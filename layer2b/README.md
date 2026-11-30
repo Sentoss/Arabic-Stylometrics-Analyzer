@@ -15,9 +15,9 @@ words whose source answers that question, and skips the rest.
 | hidden | a verb's subject is a ضمير مستتر | |
 | conj, part, subj, enc | the attached pieces: و/ف، another prefix, subject pronoun, object/possessive pronoun | |
 | cm | the case or mood it carries | رفع، نصب، جر، مضارع مرفوع/منصوب/مجزوم, or none (مبني) |
-| ptype | the kind of particle or relative | حرف جر، حرف ناسخ، فعل ناسخ، حرف نفي، حرف مصدري، شرط، استفهام … |
-| mn | the meaning, where a kind has several | حرف ناسخ: توكيد/تشبيه/استدراك/تمنٍّ/ترجٍّ; حرف نفي: نافية للجنس/عاملة عمل ليس/غير عاملة; فعل ناسخ: كان وأخواتها/مقاربة/رجاء/شروع |
-| clause | the function of the clause or شبه جملة that starts at this word | صلة، شرط، جواب شرط، خبر، مفعول به، حال … |
+| ptype | the kind of particle or relative | حرف جر، حرف ناسخ، فعل ناسخ، كافة ومكفوفة (إنّما، كأنّما)، حرف نفي، حرف مصدري، شرط، استفهام … |
+| mn | the meaning, where a kind has several | حرف ناسخ: توكيد/تشبيه/استدراك/تمنٍّ/ترجٍّ; كافة ومكفوفة: حصر/تشبيه/…; حرف نفي: نافية للجنس/عاملة عمل ليس/غير عاملة; فعل ناسخ: كان وأخواتها/مقاربة/رجاء/شروع |
+| clause | the function of the clause or شبه جملة that starts at this word | صلة، شرط، جواب شرط، خبر، مفعول به، حال، مجرورة (حتى نرى، إلى أن تفعل) … |
 | end | the final vowel the word is printed with | ضمة، فتحة، كسرة، تنوين ضم/فتح/كسر، سكون، none (long vowel) |
 
 The labels follow one scheme shared by the model, the annotation pages and the

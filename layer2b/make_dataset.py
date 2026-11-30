@@ -75,11 +75,16 @@ PARTICLE_AS_FUNC = {'نفي': 'حرف نفي', 'نهي': 'نهي', 'استفها
                     'فجاءة': 'فجاءة', 'زائد': 'زائد', 'ابتداء': 'ابتداء', 'تسوية': None, 'مركب': None}
 NO_POSITION = 'حرف لا محل له'
 # ptype values that are particles (no محل); اسم موصول، شرط، استفهام may be nouns with a position
-PARTICLE_TYPES = {'حرف نداء', 'حرف نفي', 'حرف ناسخ', 'حرف مصدري', 'حرف عطف', 'حصر', 'تحقيق', 'نهي', 'كافة',
+PARTICLE_TYPES = {'كافة ومكفوفة', 'حرف نداء', 'حرف نفي', 'حرف ناسخ', 'حرف مصدري', 'حرف عطف', 'حصر', 'تحقيق', 'نهي', 'كافة',
                   'إضراب', 'استثناء', 'ابتداء', 'تفصيل', 'استدراك', 'تفسير', 'استقبال', 'جواب',
                   'تحضيض', 'فجاءة', 'ردع', 'زائد', 'حروف مقطعة'}
 MEANING = ['none', 'توكيد', 'تشبيه', 'استدراك', 'تمنٍّ', 'ترجٍّ', 'نافية للجنس', 'عاملة عمل ليس',
-           'غير عاملة', 'كان وأخواتها', 'مقاربة', 'رجاء', 'شروع']
+           'غير عاملة', 'كان وأخواتها', 'مقاربة', 'رجاء', 'شروع', 'حصر']
+# إنّ and its sisters with ما الكافة (QAC: ACC + PREV in one word) are one particle,
+# «كافة ومكفوفة»; its meaning: إنّما/أنّما حصر, كأنّما تشبيه …
+KAFFA = 'كافة ومكفوفة'
+KAFFA_MEANING = {'<in~': 'حصر', '>an~': 'حصر', 'ka>an~': 'تشبيه', 'la`kin~': 'استدراك', 'la`kin': 'استدراك',
+                 'layot': 'تمنٍّ', 'laEal~': 'ترجٍّ'}
 ACC_MEANING = {'<in~': 'توكيد', '>an~': 'توكيد', 'ka>an~': 'تشبيه', 'la`kin~': 'استدراك',
                'la`kin': 'استدراك', 'layot': 'تمنٍّ', 'laEal~': 'ترجٍّ'}
 KANA = {'kaAna', 'Zal~a', '>aSobaHa', '>amosaY', '>aDoHaY', 'baAta', 'SaAra', 'layosa', 'zaAla',
@@ -103,7 +108,10 @@ EXPERT_PTYPE = {'تعجب', 'حرف نداء'}
 # clause functions with no (or too few) QAC examples, labelled by annotators: مبتدأ (e.g. the
 # clause after همزة التسوية: سواءٌ عليهم أأنذرتهم أم لم تنذرهم, a fronted خبر before it)
 EXPERT_CLAUSE = ['مبتدأ', 'المفعول لأجله', 'مستثني']   # the last two: QAC has <10 examples
-PTYPE = ['none'] + sorted(set(PTYPE_OF.values()) | {'فعل ناسخ'} | EXPERT_PTYPE)
+# a clause or مصدر مؤول governed by a preposition (حتى نرى، إلى أن تفعل): «مجرورة». QAC marks
+# the verbal clause after حتى … as the object of the preposition (rel gen, function جار ومجرور)
+CLAUSE_GEN = 'مجرورة'
+PTYPE = ['none'] + sorted(set(PTYPE_OF.values()) | {'فعل ناسخ', KAFFA} | EXPERT_PTYPE)
 END = ['none', 'ضمة', 'فتحة', 'كسرة', 'تنوين ضم', 'تنوين فتح', 'تنوين كسر', 'سكون']
 MARK_NAME = {'\u064f': 'ضمة', '\u064e': 'فتحة', '\u0650': 'كسرة', '\u064c': 'تنوين ضم',
              '\u064b': 'تنوين فتح', '\u064d': 'تنوين كسر', '\u0652': 'سكون'}
@@ -401,7 +409,9 @@ def qac_morph_words(path):
             tag, f = stem
             pt = PTYPE_OF.get(tag, 'none')
             lem = next((x[4:] for x in f if x.startswith('LEM:')), None)
-            if tag == 'ACC':
+            if tag == 'ACC' and any(t == 'PREV' and x[0] == 'STEM' for t, x in ss):
+                pt, mn = KAFFA, KAFFA_MEANING.get(lem)    # إنّما، كأنّما …
+            elif tag == 'ACC':
                 mn = ACC_MEANING.get(lem)                 # None: unknown
             elif tag == 'NEG' and lem in ('laA', 'maA'):
                 mn = None                                 # عاملة or not: only the treebank says
@@ -656,6 +666,8 @@ def main():
                 f = NO_POSITION
             row['func'][i], row['rel'][i], row['target'][i], row['hidden'][i] = collapse(f), rl, t, h
             cf = x.get('clause_function')
+            if cf == 'جار ومجرور' and any(c.get('rel') == 'gen' for c in x.get('clause') or []):
+                cf = CLAUSE_GEN
             row['clause'][i] = 'none' if cf is None or cf in CLAUSE_SKIP else collapse(cf)
             lem = mw[i][3]
             if mw[i][0] is not None and lem in VERB_MEANING or (lem in ('laA', 'maA') and row['ptype'][i] == 'حرف نفي'):
