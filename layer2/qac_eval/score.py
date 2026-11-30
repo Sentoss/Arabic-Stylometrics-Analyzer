@@ -25,6 +25,8 @@ def cls(pos):
 
 
 def enc_match(g, p):
+    if "_" in g:                              # the second part of a fused word (fused.py)
+        return (p or "0").lower() == g
     p = (p or "0").split("_")[0]
     if p in ("na", ""):
         p = "0"

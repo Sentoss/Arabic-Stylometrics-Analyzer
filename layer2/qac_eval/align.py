@@ -9,6 +9,10 @@ import json
 import re
 import sys
 from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fused import corrections, correct, second_part  # noqa: E402
 
 BW = {"'": "ء", ">": "أ", "<": "إ", "&": "ؤ", "}": "ئ", "{": "ٱ", "A": "ا", "b": "ب",
       "p": "ة", "t": "ت", "v": "ث", "j": "ج", "H": "ح", "x": "خ", "d": "د", "*": "ذ",
@@ -87,9 +91,15 @@ def pgn(tok):
     return m.groups() if m else None
 
 
-def gold(segs):
-    """CAMeL-style gold features from the QAC segments of one word."""
-    stem = next((s for s in segs if s["kind"] == "STEM"), None)
+def gold(segs, written=None):
+    """CAMeL-style gold features from the QAC segments of one word.
+    A word with two stems (مِمّا = مِن + ما) gets the second as its enclitic (fused.py);
+    one whose split the grammarian left out gets no gold features."""
+    stems = [s for s in segs if s["kind"] == "STEM"]
+    two = second_part([(s["tag"], lem(s)) for s in stems], written)
+    if two == "skip":
+        return None
+    stem = stems[0] if stems else None
     if stem is None:
         return None
     f = stem["feats"]
@@ -127,6 +137,8 @@ def gold(segs):
     g["conj"] = any(p.split(":")[0] in ("w", "f") and not p.startswith("w:P") for p in pre)
     g["det"] = "Al+" in pre
     g["prep_clitic"] = any(p in ("bi+", "l:P+", "ka+", "w:P+", "ta+") for p in pre)
+    if "l:PRP+" in pre and tag == "SUB" and two:
+        g["prep_clitic"] = True          # لِئَلّا: the لام is a حرف جر (user, 30 Nov)
     g["q"] = any(p.startswith("A:") for p in pre)
     # object / possessive pronoun suffix (verb subject suffixes skipped)
     sufs = [s["feats"][1][5:] for s in segs if s["kind"] == "SUFFIX" and s["feats"][1].startswith("PRON:")]
@@ -137,12 +149,20 @@ def gold(segs):
         if not no_subj_suffix:
             sufs = sufs[1:]
     g["enc"] = sufs[-1].lower() if sufs else "0"
+    if two:
+        g["enc"] = two.lower()
+    if tag == "COND" and lem(stem) in (">ay~", ">aY~", "man", "maA", "mahomaA", ">ayona", ">an~aY`", "kayofa"):
+        g["cls"] = None                 # conditional nouns: CAMeL calls them pronouns/adverbs; not scored
     # بِهِ، لَهُمْ: QAC makes the pronoun the stem and the preposition a prefix;
     # CAMeL makes the preposition the stem and the pronoun an enclitic.
     if tag == "PRON" and g["prep_clitic"]:
         p = next((x for x in f if pgn(x)), None)
         g.update(cls="particle", prep_clitic=False, enc=(p or "0").lower(), qac_tag="P+PRON")
     return g
+
+
+def lem(seg):
+    return next((x[4:] for x in seg["feats"] if x.startswith("LEM:")), None)
 
 
 def load_qac(path):
@@ -154,9 +174,10 @@ def load_qac(path):
         feats = m.group(7).split("|")
         words[tuple(int(x) for x in m.group(1, 2, 3))].append(
             {"form": m.group(5), "tag": m.group(6), "kind": feats[0], "feats": feats})
+    fixes = corrections()
     verses = defaultdict(dict)
     for (s, v, w), segs in words.items():
-        verses[(s, v)][w] = segs
+        verses[(s, v)][w] = correct((s, v, w), segs, fixes)
     return verses
 
 
@@ -183,7 +204,7 @@ def main(qac_path, verses_path, out_path):
                 stats[kind] += 1
                 if len(qi) == 1 and len(wj) == 1:
                     if c <= 0.5:
-                        gold_tok[wj[0]] = gold(qw[nums[qi[0]]])
+                        gold_tok[wj[0]] = gold(qw[nums[qi[0]]], re.sub("[\u064b-\u0652\u0670\u0640]", "", toks[wj[0]]))
                         stats["scored"] += 1
                     else:
                         stats["1:1_poor_match"] += 1

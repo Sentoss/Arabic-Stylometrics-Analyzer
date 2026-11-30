@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_dataset import NO_POSITION, PARTICLE_AS_FUNC, collapse
 
 UNUSABLE = {"أخرى (في الملاحظات)", ""}
-CLITICS = ("conj", "part", "subj", "enc")
+CLITICS = ("conj", "part", "subj", "enc", "p2")
 # fields added with the shared label scheme (claude/irab-label-scheme.md); a word saved
 # before them has no "nf" and its new fields are left unlabelled
 NEW = ("ptype", "mn", "cm", "clause")

@@ -1,0 +1,4 @@
+# Corrections to QAC's morphology, decided by the project's grammarian. Used by align.py (2a gold)
+# and layer2b/make_dataset.py (2b labels).
+# loc (sura:verse:word:segment)	new tag	note
+38:70:5:2	PREV	أنّما: كافة ومكفوفة, not ما النافية (review of 30 Nov 2026)

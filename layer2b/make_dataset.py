@@ -22,6 +22,8 @@ Three more word-level fields come from the rest of QAC:
           مضارع مرفوع، منصوب، مجزوم; "none" for a word with no case or mood (مبني، حرف، ماض …)
   ptype   the kind of particle or relative the word is (QAC stem tag, whole Qur'an):
           حرف نفي، شرط، حرف مصدري، استفهام، حرف ناسخ، فعل ناسخ … "none" for other words
+  p2      the kind of the attached second part of a fused word (مِمّا = مِن + ما الموصولة,
+          إنّما = إنّ + ما الكافة, ألّا = أنْ + لا …), from QAC's split; «none» otherwise
   mn      the meaning, where one kind has several: the حرف ناسخ (توكيد، تشبيه، استدراك، تمنٍّ،
           ترجٍّ), لا/ما (نافية للجنس، عاملة عمل ليس، غير عاملة), the فعل ناسخ (كان وأخواتها،
           مقاربة، رجاء، شروع)
@@ -35,7 +37,7 @@ target: index of the linked word, or len(w)+k for the k-th محذوف slot.
 usage: python layer2b/make_dataset.py --masaq MASAQ.csv --qac qac_words.jsonl.gz
            --alfiyya alfiyya_words.jsonl.gz --out DIR
 """
-import argparse, collections, csv, gzip, json, re, zlib
+import argparse, collections, csv, gzip, json, re, sys, zlib
 from pathlib import Path
 
 SLOTS = ['محذوف خبر', 'محذوف صفة', 'محذوف حال', 'محذوف صلة', 'محذوف غير ذلك']
@@ -209,6 +211,15 @@ def tashkeela_book_rows(texts_dir, train_words, val_words, test_words, exclude, 
                 used[sp] += len(seg)
                 out.append((sp, f'book:{b}:{ln}:{k}', seg, ends))
     return out, used
+
+
+# the attached second part of a fused word (مِمّا = مِن + ما), from QAC's split (fused.py):
+# its kind; «none» for a word with no such part
+P2_OF = {'mA_rel': 'اسم موصول', 'man_rel': 'اسم موصول', 'mA_sub': 'حرف مصدري', 'ma_interrog': 'استفهام',
+         'man_interrog': 'استفهام', 'lA_neg': 'حرف نفي', 'lA_proh': 'نهي', 'mA_kaffa': 'كافة', 'mA_zaid': 'زائد'}
+P2 = ['none'] + sorted(set(P2_OF.values()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'layer2' / 'qac_eval'))
+from fused import corrections, second_part  # noqa: E402
 
 
 CLAUSE_SKIP = {'متعلق', 'جار ومجرور'}
@@ -395,14 +406,20 @@ def alfiyya_clitics(e, word):
 
 
 def qac_morph_words(path):
-    """(sura, verse, word) -> (cm, ptype, meaning, lemma) for every word of the Qur'an, from QAC morphology."""
+    """(sura, verse, word) -> (cm, ptype, meaning, lemma, second part, first stem's tag, لِ before أنْ)
+    for every word of the Qur'an, from QAC morphology."""
     segs = collections.defaultdict(list)
+    fixes = corrections()
     for line in open(path, encoding='utf-8'):
-        m = re.match(r'\((\d+):(\d+):(\d+):\d+\)\t[^\t]*\t([^\t]+)\t(\S+)', line)
+        m = re.match(r'\((\d+):(\d+):(\d+):(\d+)\)\t[^\t]*\t([^\t]+)\t(\S+)', line)
         if m:
-            segs[tuple(map(int, m.groups()[:3]))].append((m.group(4), m.group(5).split('|')))
+            loc = tuple(map(int, m.groups()[:4]))
+            segs[loc[:3]].append((fixes.get(loc, m.group(5)), m.group(6).split('|')))
     out = {}
     for k, ss in segs.items():
+        stems = [(t, next((x[4:] for x in f if x.startswith('LEM:')), None)) for t, f in ss if f[0] == 'STEM']
+        two = second_part(stems, loc=k)
+        p2 = None if two == 'skip' else P2_OF.get(two, 'none') if two else 'none'
         stem = next(((t, f) for t, f in ss if f[0] == 'STEM'), None)
         cm, pt, mn = 'none', 'none', 'none'
         if stem:
@@ -428,7 +445,10 @@ def qac_morph_words(path):
                         any(x in fs for x in ('3FP', '2FP')):
                     cm = 'none'                 # نون التوكيد / نون النسوة: مبني
                 else: cm = 'مضارع مرفوع'
-        out[k] = (cm, pt, mn, lem if stem else None)
+        if two == 'skip':                       # split not accepted (fused.py): leave the types unlabelled
+            pt = mn = None
+        prp = any(t == 'PRP' and f[0] == 'PREFIX' for t, f in ss) and stems[:1] == [('SUB', '>an')]
+        out[k] = (cm, pt, mn, lem if stem else None, p2, stems[0][0] if stems else None, prp)
     return out
 
 
@@ -608,7 +628,8 @@ def alfiyya_rows(path):
         key = '%s:%s:%s' % (r['kind'], r['page'], r['verse'][:20])
         yield {'src': r['kind'], 'id': key, 'w': words, 'role': [None] * n,
                'func': func, 'rel': rel, 'target': target, 'hidden': hidden, **cl,
-               'cm': [None] * n, 'ptype': ptype, 'mn': [None] * n, 'clause': [None] * n, 'end': [None] * n}
+               'cm': [None] * n, 'ptype': ptype, 'mn': [None] * n, 'p2': [None] * n, 'clause': [None] * n,
+               'end': [None] * n}
 
 
 def main():
@@ -653,10 +674,11 @@ def main():
         for k in ('conj', 'part', 'subj', 'enc'):
             row[k] = [x[2][k] for x in words]
         row['end'] = [ending(x[3]) for x in words]
-        mw = [morph.get((*v, i + 1), (None,) * 4) for i in range(nw)]
+        mw = [morph.get((*v, i + 1), (None,) * 7) for i in range(nw)]
         row['cm'] = [m[0] for m in mw]
         row['ptype'] = [m[1] for m in mw]
         row['mn'] = [m[2] for m in mw]
+        row['p2'] = [m[4] for m in mw]
         row['clause'] = [None] * nw
         heads = nasikh_heads(qac.get(v, {}))           # treebank: which words govern an اسم/خبر
         for w, x in qac.get(v, {}).items():
@@ -680,9 +702,15 @@ def main():
             for k, val in qac_clitics(x, order, v).items():
                 if val is not None and (val != 'none' or row[k][i] is None or k == 'conj'):
                     row[k][i] = val          # QAC's analysis wins where it has one
+        for i, m in enumerate(mw):
+            if m[4] not in (None, 'none') and m[5] == 'P' and row['enc'][i] in (None, 'none'):
+                row['enc'][i] = 'مجرور'       # مِمّا، عَمّا، فِيما: the ما is governed by the preposition
+            if m[6]:
+                row['part'][i] = 'جر'          # لِئَلّا: the لام is a حرف جر (user, 30 Nov)
         rows.append(row)
     rows.extend(alfiyya_rows(a.alfiyya))
-    fields = ('role', 'func', 'rel', 'target', 'hidden', 'conj', 'part', 'subj', 'enc', 'cm', 'ptype', 'mn', 'clause', 'end')
+    fields = ('role', 'func', 'rel', 'target', 'hidden', 'conj', 'part', 'subj', 'enc', 'cm', 'ptype', 'mn', 'p2',
+              'clause', 'end')
     tash = []
     if a.tashkeela:
         for sp in (('val', 'test') if a.tashkeela_books else ('train', 'val', 'test')):
@@ -716,7 +744,7 @@ def main():
 
     roles, funcs, rels = Vocab(), Vocab(), Vocab(RELS)
     cvoc = {'conj': Vocab(CONJ), 'part': Vocab(PART), 'subj': Vocab(SUBJ), 'enc': Vocab(ENC),
-            'cm': Vocab(CM), 'ptype': Vocab(PTYPE), 'mn': Vocab(MEANING), 'end': Vocab(END)}
+            'cm': Vocab(CM), 'ptype': Vocab(PTYPE), 'mn': Vocab(MEANING), 'p2': Vocab(P2), 'end': Vocab(END)}
     ccnt = collections.Counter(c for r in rows for c in r['clause'] if c)
     clauses = Vocab(['none'] + sorted((c for c, k in ccnt.items() if k >= 10 and c != 'none'), key=lambda c: -ccnt[c])
                     + [c for c in EXPERT_CLAUSE if not (ccnt[c] >= 10)])
@@ -754,7 +782,7 @@ def main():
                                  'words': sum(len(r['w']) for r in rows if r['src'] == src),
                                  **{f: n(f, src) for f in ('role', 'func', 'rel', 'target', 'hidden',
                                                            'conj', 'part', 'subj', 'enc',
-                                                           'cm', 'ptype', 'mn', 'clause', 'end')}}
+                                                           'cm', 'ptype', 'mn', 'p2', 'clause', 'end')}}
                            for src in ('quran', 'alfiyya', 'shahid', 'tashkeela', 'tashkeela_book')},
              'labels': {'roles': len(roles.items), 'funcs': len(funcs.items), 'rels': len(rels.items),
                         'clause': len(clauses.items)},

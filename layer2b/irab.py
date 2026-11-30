@@ -31,7 +31,7 @@ import torch.nn as nn
 from transformers import AutoConfig, AutoModel, AutoTokenizer
 
 N_SLOTS = 5
-CLITICS = ("conj", "part", "subj", "enc", "cm", "ptype", "mn", "clause", "end")
+CLITICS = ("conj", "part", "subj", "enc", "cm", "ptype", "mn", "p2", "clause", "end")
 VOWELS = re.compile(r"[ً-ْٰـ]")
 STOP = set(".!?؟:;؛")
 CONN = re.compile(r"^(ف|ثم$|و)")

@@ -16,14 +16,18 @@ from camel_tools.morphology.database import MorphologyDB
 
 BASE = Path.home() / ".camel_tools/data/morphology_db/calima-msa-r13/morphology.db"
 RES = Path(__file__).resolve().parents[1] / "resources"
-STEMS = (RES / "lane_stems.tsv", RES / "lane_verbs.tsv", RES / "arramooz_stems.tsv", RES / "lane_names.tsv")
+STEMS = (RES / "lane_stems.tsv", RES / "lane_verbs.tsv", RES / "arramooz_stems.tsv", RES / "lane_names.tsv",
+         RES / "fused_words.tsv")
+# enclitic values the hand-entered fused words use and CAMeL's database lacks
+NEW_ENC0 = ("mA_kaffa", "mA_zaid", "lA_proh")
+VERSION = b"enc0-v1"                 # part of the cache key: bump when the patching below changes
 RARE_TRIAL = RES / "lane_rare_trial.tsv"                         # trial: rare competing words, low prior
 CACHE = Path.home() / ".cache" / "arabic_stylometrics"
 
 
 def merged_path(stems=STEMS):
     stems = [Path(x) for x in ([stems] if isinstance(stems, (str, Path)) else stems) if Path(x).exists()]
-    h = hashlib.sha1(b"".join(x.read_bytes() for x in stems)).hexdigest()[:10]
+    h = hashlib.sha1(VERSION + b"".join(x.read_bytes() for x in stems)).hexdigest()[:10]
     out = CACHE / f"calima-msa-r13+lane-{h}.db"
     if out.exists():
         return out
@@ -32,7 +36,7 @@ def merged_path(stems=STEMS):
     for f in stems:
         for line in open(f, encoding="utf-8"):
             p = line.rstrip("\n").split("\t")
-            if len(p) >= 3:
+            if len(p) >= 3 and not line.startswith("#"):
                 rows.append("\t".join(p[:3]) + "\n")
     import os
     tmp = out.with_suffix(f".{os.getpid()}.tmp")          # several processes may build it at once
@@ -40,6 +44,8 @@ def merged_path(stems=STEMS):
         for line in src:
             if line.startswith("###TABLE AB###"):
                 dst.writelines(rows)          # end of the STEMS section
+            if line.startswith("DEFINE enc0 "):
+                line = line.rstrip("\n") + "".join(f" enc0:{v}" for v in NEW_ENC0) + "\n"
             dst.write(line)
     os.replace(tmp, out)
     return out
