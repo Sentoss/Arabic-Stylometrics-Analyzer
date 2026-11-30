@@ -635,7 +635,7 @@ def alfiyya_rows(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--masaq', required=True); ap.add_argument('--qac', required=True)
-    ap.add_argument('--alfiyya', required=True); ap.add_argument('--qac-morph', required=True)
+    ap.add_argument('--alfiyya', help='Alfiyya/shawahid iʿrāb (alfiyya_words.jsonl.gz); leave out to train without it'); ap.add_argument('--qac-morph', required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--tashkeela', help='folder with the AliOsm split of Tashkeela (train/val/test.txt)')
     ap.add_argument('--tashkeela-words', type=int, default=0, help='use at most this many training words (0: all)')
@@ -708,7 +708,8 @@ def main():
             if m[6]:
                 row['part'][i] = 'جر'          # لِئَلّا: the لام is a حرف جر (user, 30 Nov)
         rows.append(row)
-    rows.extend(alfiyya_rows(a.alfiyya))
+    if a.alfiyya:
+        rows.extend(alfiyya_rows(a.alfiyya))
     fields = ('role', 'func', 'rel', 'target', 'hidden', 'conj', 'part', 'subj', 'enc', 'cm', 'ptype', 'mn', 'p2',
               'clause', 'end')
     tash = []

@@ -167,7 +167,8 @@ training (8,440 words), all features except case and mood:
 | CAMeL MSA disambiguator | 87.9% |
 | ours, Tashkeela labels only | 88.9% |
 | ours, Tashkeela + QAC gold labels (`morph_v4`) | 92.2% |
-| ours, + Lane/Arramooz words, attested forms (`morph_v5`, the default) | **92.4%** |
+| ours, + Lane/Arramooz words, attested forms (`morph_v5`) | 92.4% |
+| ours, + fused words (إنّما، أينما…; `morph_v6`, the default since 30 Nov) | **92.75%** |
 
 The gold labels fixed what vowels can't decide (relative ما: 30% → 98%).
 
@@ -201,8 +202,12 @@ form. Case-vowel endings right, full pipeline:
 | Tashkeela test lines (10,946 words) | 82.4% | **95.1%** |
 | Qur'an verses 2b never trained on (4,484 words) | 77.1% | **93.8%** |
 
-**The default pipeline** (`restorer.restore.Restorer()`): morph_v5 with the
-Lane/Arramooz dictionary (`lane=True`) and irab_v5 for the ending
+Since 30 Nov the defaults are morph_v6 and irab_v7. Old pair (morph_v5 + irab_v5)
+vs new, full pipeline: case-vowel endings on 400 passages from 49 held-out
+Tashkeela books 93.8% → 94.4%; Qur'an test verses 93.8% → 93.6% (6 words of 4,484).
+
+**The default pipeline** (`restorer.restore.Restorer()`): morph_v6 with the
+Lane/Arramooz dictionary (`lane=True`) and irab_v7 for the ending
 (`irab_model="default"`, i.e. `models/irab_model`; env `MORPH_MODEL`,
 `IRAB_MODEL`). `Restorer(irab_model=None, lane=False)` gives the earlier
 behaviour. Imperatives and question readings at run time are off by default.

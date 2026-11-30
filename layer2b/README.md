@@ -63,7 +63,12 @@ there is.
 
 ## Results
 
-**irab_v5** (the default; 1M Tashkeela words + Qur'an/Alfiyya), test set:
+**irab_v7** (the default since 30 Nov; label scheme of 30 Nov, head p2; 1M words from the
+training books + Qur'an/Alfiyya): role 94.3, func 92.4, rel 95.0, target 86.4, cm 97.7,
+ptype 99.2, clause 97.2, end 97.5; p2 43/43 on the Qur'an test. Endings on the held-out
+books 96.4% (v5 96.8%); in the full pipeline with morph_v6, 94.4% vs 93.8% for the old pair.
+
+**irab_v5** (1M Tashkeela words + Qur'an/Alfiyya), test set:
 role 94.1, func 92.2, rel 95.1, target 88.1, hidden 96.9, cm 97.5, ptype 99.3,
 mn 99.8, clause 97.1, end 98.0.
 

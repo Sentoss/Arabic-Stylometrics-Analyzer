@@ -252,6 +252,9 @@ def load_attested(path=ATTESTED_PATH):
     return _ATTESTED
 
 
+ALIF_VOWEL = re.compile("([اى])[\u064b-\u0650]+(?=[\u0621-\u064a])")
+
+
 class ClassicalAnalyzer:
     """CAMeL's analyzer plus Classical passives and harvested variants."""
 
@@ -417,6 +420,9 @@ class ClassicalAnalyzer:
         for a in base:     # database error: the verb رَأَى carries the lemma راوَنْد
             if a.get("lex") == "راوَنْد" and a.get("pos") == "verb":
                 a["lex"] = "رَأَى"
+            # database error: a noun ending in alif with a pronoun gets its case vowel on
+            # the alif (هُداُهُ، عَصاِنا). A long alif carries no vowel inside a word.
+            a["diac"] = ALIF_VOWEL.sub(r"\1", a["diac"])
         out = list(base)
         seen = {(a["diac"], a["lex"], a["pos"]) for a in base}
 
