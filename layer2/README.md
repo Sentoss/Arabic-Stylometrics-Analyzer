@@ -8,9 +8,9 @@ correct readings are known.
 How the pieces fit:
 
 - **The dictionary** lists every possible reading of a bare word. It is CAMeL's
-  *MSA* database (calima-msa-r13) plus the supplement described in step 2.
-  There is no Classical lexicon behind it yet: a word the MSA database lacks has
-  no reading (see "Known gaps" below).
+  *MSA* database (calima-msa-r13), plus the supplement described in step 2,
+  plus Classical words from Lane's Lexicon and Arramooz (step 4). A word none of
+  them has still gets no reading (see "Known gaps" below).
 - **The labels** (step 1) say which of those readings is right in a given
   sentence. They come from vowelled text: Tashkeela's printed vowels rule out
   readings (silver labels), and the Quranic Arabic Corpus gives hand-checked
@@ -166,17 +166,55 @@ training (8,440 words), all features except case and mood:
 |---|---|
 | CAMeL MSA disambiguator | 87.9% |
 | ours, Tashkeela labels only | 88.9% |
-| ours, Tashkeela + QAC gold labels (`morph_v4`) | **92.2%** |
+| ours, Tashkeela + QAC gold labels (`morph_v4`) | 92.2% |
+| ours, + Lane/Arramooz words, attested forms (`morph_v5`, the default) | **92.4%** |
 
 The gold labels fixed what vowels can't decide (relative ما: 30% → 98%).
 
+## Step 4: Classical words from Lane and Arramooz; rule-made forms only if attested (done)
+
+- **Words** (`lane/`, see [`lane/README.md`](lane/README.md)): 8,652 nouns,
+  adjectives, plurals, maṣdars and feminines and 1,403 verbs (Forms I–X) from
+  Lane's Lexicon; 1,244 Arramooz nouns for roots ك–ي, where Lane is thin; 433
+  proper-noun twins for Lane words our corpus uses as names (مُصْعَب، قُتَيْبَة).
+  A word is added only if it does not collide with an existing reading, or if
+  Tashkeela attests its vowelling often enough. The merged database is built
+  and cached on first use (`lane/lexicon_db.py`).
+- **Attestation** (`supplement.py`, `attested="default"`): the rule-made
+  passives, imperatives and question readings, and Lane's verb stems, are kept
+  only if their vowelled form occurs in the full Tashkeela (66M words; list in
+  `resources/tashkeela_forms.tsv`). No form is offered just because a rule can
+  make it.
+- Gains: Tashkeela labels with no matching reading 1.25% → 1.03%, unknown words
+  2.14% → 1.84%; corpus words with no reading 3.18% → 2.56%.
+
+## Step 5: the final vowel comes from layer 2b (done; the default)
+
+2a chooses the word ignoring case and mood. The iʿrāb model (layer 2b) predicts
+the vowel the word ends with, learned from Tashkeela's printed endings
+(`ending_from_irab.py`): the dictionary's form of the same reading with that
+ending is used if there is one, otherwise the predicted vowel is put on 2a's
+form. Case-vowel endings right, full pipeline:
+
+| test | 2a's own endings | ending from 2b |
+|---|---|---|
+| Tashkeela test lines (10,946 words) | 82.4% | **95.1%** |
+| Qur'an verses 2b never trained on (4,484 words) | 77.1% | **93.8%** |
+
+**The default pipeline** (`restorer.restore.Restorer()`): morph_v5 with the
+Lane/Arramooz dictionary (`lane=True`) and irab_v5 for the ending
+(`irab_model="default"`, i.e. `models/irab_model`; env `MORPH_MODEL`,
+`IRAB_MODEL`). `Restorer(irab_model=None, lane=False)` gives the earlier
+behaviour. Imperatives and question readings at run time are off by default.
+
 ## Known gaps
 
-- **No Classical lexicon.** Words missing from the MSA database get no reading
-  and fall back to "proper noun". Planned: a Classical lexicon (Lane's Lexicon,
-  possibly Arramooz or Qabas) and a candidate generator for unknown words
-  (root-and-pattern matching).
+- **Unknown words.** Words none of the dictionaries has still fall back to
+  "proper noun" (صَهْرَج). Planned: a candidate generator (root-and-pattern
+  matching) whose readings the model chooses from.
 - **Imperatives** are offered only as secondary readings, so unvowelled text
-  rarely gets them (≈41% right on the Qur'an).
-- **Case and mood** are often left open by the chosen reading; by design they
-  will come from layer 2b (iʿrāb).
+  rarely gets them (≈41% right on the Qur'an; 83% with imperatives and
+  questions switched on at run time, which is not yet the default).
+- **Attested passives** can still beat the active: يُجْرَى for يَجْرِي.
+- **Lane verbs not added:** 1,284 with no template verb (mostly weak roots),
+  221 Form I verbs with no aorist vowel; quadriliterals.

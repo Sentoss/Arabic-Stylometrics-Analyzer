@@ -6,12 +6,15 @@ counting surface words: features are computed over morphology (lemmas, roots,
 patterns, part of speech), and the analysis extends to the rhetorical devices of
 the Arabic tradition (بلاغة) and to metre and rhyme in poetry.
 
-> **Status (November 2026):** Layer 1 (spelling restoration) and layer 3
+> **Status (end of November 2026):** Layer 1 (spelling restoration) and layer 3
 > (stylometry: attribution, verification, clustering, PCA, on a cleaned
-> 26-author benchmark) work and are evaluated. See
-> [`reports/layer3/`](reports/layer3/README.md) for results. Layer 2 (Classical
-> morphology) is next; layers 4–6 are planned. Scope is Classical Arabic and
-> MSA; dialects are deliberately out of scope.
+> 26-author benchmark) work and are evaluated; see
+> [`reports/layer3/`](reports/layer3/README.md). Layer 2 works end to end: 2a
+> (Classical morphology, with words from Lane's Lexicon and Arramooz) picks each
+> word, and 2b (the iʿrāb model) gives its grammatical analysis and its final
+> vowel. 2b's iʿrāb is measured on the Qur'an only so far; prose test data is
+> being annotated. Layers 4–7 are planned. Scope is Classical Arabic and MSA;
+> dialects are deliberately out of scope.
 
 ## Why this project
 
@@ -30,8 +33,8 @@ the Arabic tradition (بلاغة) and to metre and rhyme in poetry.
 | Layer | What it does | Status |
 |---|---|---|
 | 1. Spelling restoration | Undoes each edition's printing conventions (dropped hamza, ى for ي, ه for ة) while keeping real distinctions; strips apparatus; flags Qur'an quotations | ✅ working |
-| 2a. Classical morphology | A Classical disambiguator on top of the CAMeL analyzer, trained on labels from diacritized text (Tashkeela) and on QAC's hand-checked Qur'an morphology; a Classical lexicon (Lane's Lexicon) is planned | ⏳ in progress (model trained; Classical lexicon to come) |
-| 2b. Classical syntax (i'rāb) | Each word's head and its function in the terms of naḥw (فاعل، نائب فاعل، حال، تمييز، اسم إنّ وخبرها…), hidden subjects, clause functions. Interim: CAMeL Lab's CATiB parser, relabelled. Target: a CAMeLBERT-CA model trained on MASAQ's i'rāb roles (v5, CC BY 4.0), the Quranic Arabic Corpus treebank (functions, heads, hidden subjects) and Muḥyī al-Dīn's iʿrāb of the Alfiyya and its shawāhid (public domain), adapted to prose with hand-checked corpus sentences. Feeds layer 3 (syntactic features) and layers 4 and 7 | ⏳ in progress (training set: `layer2b/make_dataset.py`; tagger: `layer2b/irab.py`; layer-3 features: `stylometry/irab_features.py`; model training) |
+| 2a. Classical morphology | Which word each word is (lemma, part of speech, clitics, internal vowels): a CAMeLBERT-CA disambiguator over CAMeL's analyzer plus words from Lane's Lexicon and Arramooz, trained on labels from vowelled text (Tashkeela) and on QAC's hand-checked Qur'an morphology. See [`layer2/README.md`](layer2/README.md) | ✅ working (`morph_v5`); unknown words still fall back to proper nouns |
+| 2b. Classical syntax (iʿrāb) | Each word's function in the terms of naḥw (فاعل، مفعول به، اسم/خبر حرف ناسخ…) and the word it depends on, hidden subjects, the kind and meaning of particles, case or mood, the function of the clause a word opens, and the word's final vowel. A CAMeLBERT-CA model trained on MASAQ's iʿrāb roles, the Quranic Arabic Corpus (morphology and treebank), Muḥyī al-Dīn's iʿrāb of the Alfiyya and its shawāhid, and Tashkeela's printed endings (learned by prediction); prose iʿrāb to come from hand-checked corpus sentences. See [`layer2b/README.md`](layer2b/README.md) | ⏳ working (`irab_v5`); endings checked on prose, iʿrāb on the Qur'an only |
 | 3. Stylometry | Delta, clustering and classifiers over lemmas, patterns, POS sequences and function words; Impostors verification | ✅ working (first results) |
 | 4. Surface rhetoric | Rule-based سجع, جناس, طباق, repetition, parallelism | planned |
 | 5. Poetry | Metre (عروض) and rhyme (قافية); metre also constrains vowels for layer 2 | planned (on hold for al-Farāhīdī's MCP) |
@@ -41,7 +44,9 @@ the Arabic tradition (بلاغة) and to metre and rhyme in poetry.
 ### Data sources
 - **Qur'an:** Arabic Wikisource, الرسم الإملائي edition (Ḥafṣ). Standard spelling, so no Uthmānī conversion is needed.
 - **Classical prose and poetry:** al-Maktaba al-Shāmila, OpenITI.
-- **Training/frequency data:** Tashkeela (diacritized Classical text).
+- **Training/frequency data:** Tashkeela (diacritized Classical text: the AliOsm split, and the full 97 books split by book for layer 2b).
+- **Dictionaries:** CAMeL's MSA morphology database; Lane's *Arabic-English Lexicon* (Perseus TEI XML); Arramooz (Zerrouki).
+- **Grammar:** MASAQ (iʿrāb roles), the Quranic Arabic Corpus (morphology and treebank), Muḥyī al-Dīn ʿAbd al-Ḥamīd's iʿrāb of the Alfiyya.
 - **Gold evaluation:** QuranMorph (Qabas lemmas, SAMA tagset), QAC morphology (whole Qur'an, used in `layer2/qac_eval/`); Noor-Sharaye (205k words, 17 Classical books; only al-Fātiḥa and al-Baqara are public).
 
 ## Layer 1: spelling restorer
@@ -280,7 +285,12 @@ restore_cli.py       command-line interface
 evaluate.py          synthetic corruption test
 run_samples.py       runs the Shamela samples
 resources/           Classical form frequencies (from Tashkeela)
-layer2/              layer 2: build_labels.py (training labels from Tashkeela vowels), probe_labels.py
+layer2/              layer 2a: analyzer supplement, training labels from Tashkeela, the disambiguator,
+                     endings from 2b (ending_from_irab.py); lane/ (Lane and Arramooz words);
+                     qac_eval/ (gold tests against QAC)
+layer2b/             layer 2b: QAC/MASAQ/Alfiyya conversion, the training set (make_dataset.py),
+                     the tagger (irab.py), hand annotations (annotations.py)
+training/            training scripts and Kaggle notebooks for both models (TRAINING.md)
 stylometry/          layer 3: chunk analysis, features, methods, evaluation, verification, figures
 analyze.py           analyse an outside text against the benchmark
 reports/layer3/      results report, figures, evaluation and verification data
@@ -293,11 +303,11 @@ samples/             test passages from al-Maktaba al-Shāmila
 1. ~~Layer 1: spelling restoration~~
 2. ~~Layer 3: stylometry~~ (re-run with 40 chunks per book; feature profiles by author/genre/book; next: syntactic features such as clause types, masking of content words, and a larger corpus with authors spanning several genres)
    - Planned, after the layer 2 issues are settled: **cross-genre normalisation** re-test. The first genre-centring test failed because genre norms were built mostly from the candidates' own books. Next: norms from books by *other* authors only ([`corpus/normalization_books.tsv`](corpus/normalization_books.tsv): 6 each for law, criticism and history, the genres of 11 of the 12 cross-genre test books), compared in two ways: feature centring and distance-score normalisation (Barlas & Stamatatos's "normalization corpus"). These books are not downloaded or analysed yet.
-3. Layer 2 (in progress): Classical disambiguator. Done: a Classical supplement to CAMeL's analyzer (passives and imperatives by rule for all verb forms; the interrogative أَ; 464 Classical vowelings, Form II verbs such as حَدَّثَ and name forms harvested from Tashkeela; lightened كَأَنْ; the lemma of رَأَى corrected from راوَنْد) and training labels for 2.1 M Tashkeela words: 79.9% settled, 16.9% ties kept as option sets, 1.1% unmatched (was 4.0%), 2.1% unknown. The model (CAMeLBERT-CA fine-tuned on these labels, plus QAC's hand-checked Qur'an morphology) is trained and plugged into layer 1: 92.2% of words right on all features except case and mood on held-out Qur'an sūras, against 87.9% for CAMeL's MSA disambiguator. Note that the supplement is mostly rule-generated forms of words the MSA database already has; it is not a Classical lexicon. See [`layer2/README.md`](layer2/README.md). Training set and scripts ready: `layer2/make_dataset.py`, `training/` (Kaggle notebooks, local scripts, [`training/TRAINING.md`](training/TRAINING.md)).
-4. Layer 2b (in progress): Classical syntax. Done: the corpus parsed with CAMeL Lab's CATiB parser; syntactic features in layer 3 (combined + syntax 51% vs 46% of books at 8 chunks/book; parse errors cost accuracy); a rule test showing that heads cannot be derived from MASAQ's roles by rule (حال 0%, صفة 33%). Next: head-annotated training data from openly licensed sources only (MASAQ roles, the Quranic Arabic Corpus treebank, public-domain i'rāb texts), then a CAMeLBERT-CA i'rāb model. Modern i'rāb books under copyright are not used.
+3. Layer 2a (working): Classical disambiguator, `morph_v5`. Done: a supplement to CAMeL's analyzer, whose rule-made forms (passives, imperatives, the interrogative أَ) are kept only if the full Tashkeela attests them; words from Lane's Lexicon (8,652 nouns, 1,403 verbs, 433 proper-noun twins) and Arramooz (1,244 nouns); the model trained on Tashkeela labels and QAC's hand-checked morphology: 92.4% of words right on all features except case and mood on held-out Qur'an sūras, against 87.9% for CAMeL's MSA disambiguator. Next: a candidate generator for words the dictionary lacks. See [`layer2/README.md`](layer2/README.md) and [`training/TRAINING.md`](training/TRAINING.md).
+4. Layer 2b (working, iʿrāb measured on the Qur'an only): the iʿrāb model, `irab_v5`. Done: the whole of QAC converted (case and mood, particle types, clause functions) with MASAQ and the Alfiyya; one label scheme shared by the model, the annotation pages and the planned expert site; the final vowel learned by prediction from Tashkeela, now the default source of each word's ending (case-vowel endings right on unseen Tashkeela lines 82% → 95%). Training on ten times more prose (`irab_v6`) did not improve the ending on held-out books (96.8% vs 96.6%), so the remaining errors are to be studied before any larger run. Next: prose test sentences (hand annotation), then an expert annotation site. Modern iʿrāb books under copyright are not used. See [`layer2b/README.md`](layer2b/README.md).
 5. Layers 4–5: rule-based rhetoric; metre and rhyme (layer 5 on hold until al-Farāhīdī's MCP server is available).
 6. Layer 6: semantics. Start with distributional usage profiles (how an author uses a word, compared with others) and semantic fields from *al-Mukhaṣṣaṣ*; then word senses. Semantic features follow topic closely, so they serve stylistic description more than attribution, and are compared within a genre.
-7. Layer 7 (deep rhetoric); a Classical lexicon for layer 2 (Lane's Lexicon; possibly Arramooz or Qabas).
+7. Layer 7 (deep rhetoric).
 8. Graphical interface: load a text, see its restored spelling and morphology,
    its feature profile against the corpus, the closest authors and the
    verification against a chosen candidate, without using the command line.
@@ -324,13 +334,17 @@ move to GPL v3 if a future data source requires it.
 
 | source | used for | license | consequence |
 |---|---|---|---|
-| [Tashkeela](https://sourceforge.net/projects/tashkeela/) (Zerrouki & Balla 2017), via the [AliOsm split](https://github.com/AliOsm/arabic-text-diacritization) (code MIT) | frequency prior (`resources/form_freq_tashkeela.tsv`), layer 2 labels, Classical variants (`layer2/resources/classical_variants.tsv`), the future layer 2 model | GPL v2 (listed as "v2 only" by some redistributors) | derived files and models are distributed under GPL v2; they cannot be combined with GPL-v3-only material unless the author permits "v2 or later" |
+| [Tashkeela](https://sourceforge.net/projects/tashkeela/) (Zerrouki & Balla 2017), via the [AliOsm split](https://github.com/AliOsm/arabic-text-diacritization) (code MIT) and the full 97 books | frequency prior (`resources/form_freq_tashkeela.tsv`), layer 2a labels, Classical variants (`layer2/resources/classical_variants.tsv`), attested forms (`layer2/resources/tashkeela_forms.tsv`), the ending learned by layer 2b; the author confirmed (Nov 2026) that he holds the rights to the corpus | GPL v2 (listed as "v2 only" by some redistributors) | derived files and models are distributed under GPL v2; they cannot be combined with GPL-v3-only material unless the author permits "v2 or later" |
 | [CAMeL Tools](https://github.com/CAMeL-Lab/camel_tools) | analyzer, MSA disambiguator | code MIT; MSA morphology database GPL v2 | as above |
 | [CamelParser](https://github.com/CAMeL-Lab/camel_parser) and its CATiB model | dependency parses (syntax experiments) | see its repository; not redistributed here | parses are produced locally |
 | [OpenITI](https://openiti.org) | benchmark texts, downloaded at build time | OpenITI's own terms | texts are not redistributed here |
 | al-Maktaba al-Shāmila | short sample passages for testing | excerpts | — |
 | [al-Farāhīdī](https://www.faraheedy.com) (planned, layer 5) | metre content | CC BY-NC-SA | kept separate from GPL material, or used through its service only |
-| [MASAQ](https://data.mendeley.com/datasets/9yvrzxktmr) (planned, i'rāb parser) | traditional-grammar treebank of the whole Qur'an | **version 5 (11 Nov 2024): CC BY 4.0**, used here (MASAQ.csv, sha256 777d0cc8…aca900); version 6 changed to CC BY-NC 3.0 | attribution required; a model trained on it ships as a separate file under CC BY 4.0 |
-| Quranic Arabic Corpus (possible i'rāb source) | traditional-grammar treebank (partial) | GPL (version to be checked) | check compatibility with GPL v2 before use |
+| [MASAQ](https://data.mendeley.com/datasets/9yvrzxktmr) | iʿrāb roles of the whole Qur'an (layer 2b) | **version 5 (11 Nov 2024): CC BY 4.0**, used here (MASAQ.csv, sha256 777d0cc8…aca900); version 6 changed to CC BY-NC 3.0 | attribution required; a model trained on it ships as a separate file under CC BY 4.0 |
+| [Quranic Arabic Corpus](https://corpus.quran.com) (Kais Dukes) | morphology (layer 2a gold labels and test), treebank, case and particle types (layer 2b) | GNU GPL terms of use | used for training; the data is not redistributed, and datasets containing it are kept private |
+| [Lane's *Arabic-English Lexicon*](https://github.com/quranic-research/lexicon_xml) (Perseus TEI XML, ed. Leclaire) | Classical words added to the layer 2a dictionary | may be freely distributed with the credit "Text provided by Perseus Digital Library, with funding from The U.S. Department of Education and The Max Planck Society.", the availability statement intact, and modifications offered to Perseus | credited here and in [`layer2/lane/README.md`](layer2/lane/README.md) |
+| [Arramooz](https://github.com/linuxscout/arramooz) (Taha Zerrouki) | nouns for roots ك–ي and verb conjugation classes (layer 2a) | GPL v2 | as for Tashkeela |
+| Sylajone / ArAnaSyn (Taha Zerrouki; Mishkal's syntax analyzer) | read as a reference only (relation → case list) | GPL | no code or data copied |
+| Camel Treebank (NYU Abu Dhabi, Habash et al. 2022) | evaluation only | internal research and evaluation only; no modification or redistribution | not used for training; not redistributed |
 | pre-modern i'rāb works (e.g. al-ʿUkbarī, Makkī, al-Samīn al-Ḥalabī) and other public-domain texts | i'rāb training data | public domain | modern i'rāb books under copyright are not used |
 

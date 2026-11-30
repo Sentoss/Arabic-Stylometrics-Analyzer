@@ -6,7 +6,7 @@ Classical Arabic):
 | model | what it learns | training data | file to train with | time on a T4 GPU |
 |---|---|---|---|---|
 | **2a, morphology** | 14 features of every unvowelled word (part of speech, clitics, person, aspect, voice, mood, gender, number, state, case, pronoun suffix) | `morph_dataset.zip`: 2.1 M Tashkeela words, labels from their vowels (GPL v2) | `train_morph.py` / `kaggle_morph.ipynb` | about 1 hour (3 epochs) |
-| **2b, i'rab** | each word's i'rab role, its naḥw function, its link (المتعلَّق به، المتبوع، صاحب الحال, or a محذوف) and hidden subjects | MASAQ roles (CC BY 4.0) for the whole Qur'an, plus functions, links and hidden subjects from the Quranic Arabic Corpus treebank (~40% of the Qur'an) and Muḥyī al-Dīn ʿAbd al-Ḥamīd's iʿrāb of the Alfiyya (vols 1–2) and its shawāhid; built by `layer2b/make_dataset.py` | `train_irab.py` / `kaggle_irab.ipynb` | 15–30 minutes (10 epochs) |
+| **2b, iʿrāb** | each word's position (الوظيفة), its link and the word it links to (or a محذوف), hidden subjects, attached pieces, case or mood, the kind and meaning of particles, the function of the clause it opens, and its printed final vowel | MASAQ roles (CC BY 4.0), the Quranic Arabic Corpus (morphology of the whole Qur'an; treebank for ~40%), Muḥyī al-Dīn ʿAbd al-Ḥamīd's iʿrāb of the Alfiyya (vols 1–2) and its shawāhid, and Tashkeela's printed endings; built by `layer2b/make_dataset.py` (see [`layer2b/README.md`](../layer2b/README.md)) | `train_irab.py` / `kaggle_irab.ipynb` | ~50 min with 1M Tashkeela words (5 epochs, P100); ~4½ h with 10M (3 epochs) |
 
 > The i'rab dataset uses openly licensed or public-domain sources only. The
 > QAC labels may be used for training but not redistributed: keep the Kaggle
@@ -40,8 +40,9 @@ is a folder with `model.pt`, `config.json` and `tokenizer/`. Send that folder
 6. **Download the result.** When the version has finished, open it →
    **Output** → download `morph_model.zip` (or `irab_model.zip`).
 
-Kaggle gives about 30 GPU hours a week; both trainings together need about
-1.5 hours.
+Kaggle gives about 30 GPU hours a week. A long run saves a checkpoint before
+Kaggle's 12-hour limit (`--max-minutes`); run the notebook again with
+`--resume` to continue.
 
 The notebook first runs a one-minute **smoke test**. If that fails, the
 error message is near the bottom of the cell's output; send it to me.

@@ -1,0 +1,105 @@
+# Layer 2b: the iʿrāb model
+
+Goal: the grammatical analysis of each word of unvowelled Classical text in the
+terms of naḥw, and the vowel the word ends with. The model is CAMeLBERT-CA
+fine-tuned with one output ("head") per question; a head is trained only on the
+words whose source answers that question, and skips the rest.
+
+## What it outputs, per word
+
+| head | answers | example |
+|---|---|---|
+| role | MASAQ's iʿrāb role | فاعل، مفعول به، … |
+| func | the word's position (الوظيفة) | مبتدأ، فاعل، اسم حرف ناسخ، خبر فعل ناسخ، «حرف لا محل له» for particles |
+| rel, target | its link and the word it links to (or an omitted head: محذوف خبر …) | تعلق، نعت، عطف، عطف جملة، بدل، حال |
+| hidden | a verb's subject is a ضمير مستتر | |
+| conj, part, subj, enc | the attached pieces: و/ف، another prefix, subject pronoun, object/possessive pronoun | |
+| cm | the case or mood it carries | رفع، نصب، جر، مضارع مرفوع/منصوب/مجزوم, or none (مبني) |
+| ptype | the kind of particle or relative | حرف جر، حرف ناسخ، فعل ناسخ، حرف نفي، حرف مصدري، شرط، استفهام … |
+| mn | the meaning, where a kind has several | حرف ناسخ: توكيد/تشبيه/استدراك/تمنٍّ/ترجٍّ; حرف نفي: نافية للجنس/عاملة عمل ليس/غير عاملة; فعل ناسخ: كان وأخواتها/مقاربة/رجاء/شروع |
+| clause | the function of the clause or شبه جملة that starts at this word | صلة، شرط، جواب شرط، خبر، مفعول به، حال … |
+| end | the final vowel the word is printed with | ضمة، فتحة، كسرة، تنوين ضم/فتح/كسر، سكون، none (long vowel) |
+
+The labels follow one scheme shared by the model, the annotation pages and the
+converter (`annotations.py`); a label is changed in all of them or not at all.
+
+## Where the labels come from
+
+| source | gives | licence |
+|---|---|---|
+| [MASAQ](https://data.mendeley.com/datasets/9yvrzxktmr) v5 | iʿrāb roles and attached pieces for the whole Qur'an; its vowelled words for `end` | CC BY 4.0 |
+| [Quranic Arabic Corpus](https://corpus.quran.com) morphology (whole Qur'an) | case and mood, particle type (stem tag), the meaning of the حرف ناسخ (its lemma) | GNU GPL terms; used for training, not redistributed |
+| QAC treebank (sūras 1–9, 59–114; 32,617 words) | positions, links, hidden subjects, clause functions; فعل ناسخ and whether لا/ما governs | as above |
+| Muḥyī al-Dīn ʿAbd al-Ḥamīd's iʿrāb of the Alfiyya (vols 1–2) and its shawāhid | positions and links | public domain |
+| Tashkeela | `end` only, by prediction: the vowels are stripped and the model predicts the printed final vowel | see the main README |
+| hand annotations (batch-1 page; the planned expert site) | every head, including labels QAC lacks (تعجب، حرف نداء، clause مبتدأ) | CC BY-NC-SA when released |
+
+Where a source says nothing (e.g. clause functions outside the treebank), the
+word is left unlabelled for that head, not guessed.
+
+## Building the training set
+
+```
+python layer2b/qac_convert.py QAC_DIR qac_words.jsonl.gz        # treebank + morphology → per-word records
+python layer2b/make_dataset.py --masaq MASAQ.csv --qac qac_words.jsonl.gz \
+    --alfiyya alfiyya_words.jsonl.gz --qac-morph quranic-corpus-morphology-0.4.txt \
+    --tashkeela TASHKEELA_ALIOSM/dataset \
+    [--tashkeela-books TASHKEELA_FULL/texts.txt --books-train-words 10000000] \
+    --out irab_dataset
+python layer2b/annotations.py BATCH ANNOTATIONS irab_dataset    # add hand annotations
+```
+
+- Qur'an verses and Alfiyya rows are split by hash: 10% test, 10% validation.
+- `--tashkeela-books` splits the full Tashkeela by book: 48 books (31.6M words)
+  for training, 49 books (34.9M words) never trained on, from which the test
+  rows are drawn (`src = tashkeela_book`). Lines also in the AliOsm
+  validation/test split are left out of training.
+- Datasets containing QAC are kept private (Kaggle `rebornash/irab-dataset-1`).
+
+Training: `training/train_irab.py` or `training/kaggle_irab.ipynb` (see
+[`training/TRAINING.md`](../training/TRAINING.md)). Every batch has a fixed
+share of rows with iʿrāb labels (`--grammar-share 0.2`), however much prose
+there is.
+
+## Results
+
+**irab_v5** (the default; 1M Tashkeela words + Qur'an/Alfiyya), test set:
+role 94.1, func 92.2, rel 95.1, target 88.1, hidden 96.9, cm 97.5, ptype 99.3,
+mn 99.8, clause 97.1, end 98.0.
+
+The `end` head, words ending in a case vowel or tanwīn:
+
+| test | irab_v5 | irab_v6 (10M words) |
+|---|---|---|
+| 49 held-out Tashkeela books (134k words; unseen authors) | 96.8% | 96.6% |
+| AliOsm test lines (same books as training) | 97.3% | 97.5% |
+| Qur'an test verses | 97.0% | 97.9% |
+
+Ten times more prose did not help on unseen books, so the remaining errors are
+to be studied (by book and by construction) before any larger run.
+
+**Caveats.** The iʿrāb heads are measured on the Qur'an and the Alfiyya only;
+on prose they are untested until the hand-annotated test sentences exist. In
+prose, the case head (`cm`) made endings worse than 2a's own (it has seen only
+the Qur'an), which is why the ending comes from `end` instead (see
+`layer2/ending_from_irab.py`).
+
+## Using it
+
+```python
+from layer2b.irab import IrabTagger
+IrabTagger("models/irab_model").tag(["قال", "محمد", "هو", "ابن", "مالك"])
+```
+
+The layer-1 restorer uses it for each word's ending by default
+(`Restorer(irab_model="default")`). Corpus run for layer-3 features:
+`python -m layer2b.irab MODEL_DIR CORPUS_DIR SAMPLE.tsv OUT_DIR`.
+
+## Files
+
+- `qac_convert.py`: QAC treebank and morphology → per-word records (functions, links, clause functions, nasikh names).
+- `make_dataset.py`: the training set from MASAQ, QAC, the Alfiyya and Tashkeela; the label lists.
+- `alfiyya_extract.py`, `alfiyya_parse.py`: the iʿrāb of the Alfiyya from Muḥyī al-Dīn's commentary.
+- `annotations.py`: hand annotations from the batch pages into training rows (older saves converted to the current scheme).
+- `irab.py`: the tagger, and the corpus run.
+- `resources/qac_relations.json`: QAC's 45 relations and their Arabic names.
