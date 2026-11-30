@@ -38,6 +38,11 @@ def read(path, limit=0):
     plain = path.with_suffix("") if path.suffix == ".gz" else path
     if path.exists():
         f = gzip.open(path, "rt", encoding="utf-8")
+    elif plain.is_dir():                  # Kaggle sometimes unpacks x.jsonl.gz into a folder x.jsonl/
+        inner = sorted(q for q in plain.rglob("*") if q.is_file())
+        if not inner:
+            raise SystemExit(f"ERROR: {plain} is an empty folder")
+        f = gzip.open(inner[0], "rt", encoding="utf-8") if inner[0].suffix == ".gz" else open(inner[0], encoding="utf-8")
     elif plain.exists():
         f = open(plain, encoding="utf-8")
     else:
