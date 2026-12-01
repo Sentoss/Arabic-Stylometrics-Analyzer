@@ -32,11 +32,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 from probe_labels import MARK, WORD, compatible  # noqa: E402
 
 from supplement import ClassicalAnalyzer  # noqa: E402
+from stem_pattern import stem_pattern  # noqa: E402
 
 FEATS = ["prc3", "prc2", "prc1", "prc0", "per", "asp", "vox", "mod",
          "gen", "num", "stt", "cas", "enc0"]
 LEXICAL = ("lex", "pos")
-KEEP = FEATS + ["pos", "lex", "diac", "d3tok", "pos_lex_logprob", "source"]
+KEEP = FEATS + ["pos", "lex", "diac", "d3tok", "pos_lex_logprob", "source", "stem", "root"]
 SECONDARY = ("classical_question", "classical_imperative")
 
 
@@ -179,7 +180,8 @@ def label(written, readings, secondary=True):
     lexical = {tuple(a[k] for k in LEXICAL) for a in kept}
     full_keys = {tuple(a[k] for k in LEXICAL) + (feats(a),) for a in kept}
     status = "unique" if len(full_keys) == 1 else "case_tie" if len(lexical) == 1 else "tie"
-    options = sorted({f"{a['lex']}~{a['pos']}~{feats(a)}" for a in kept})
+    # each option: lemma~pos~features~stem pattern (the pattern is for 2a's pattern head)
+    options = sorted({f"{a['lex']}~{a['pos']}~{feats(a)}~{stem_pattern(a.get('stem'), a.get('root'))}" for a in kept})
     return status, best, len(kept), ";".join(options)
 
 
@@ -197,7 +199,7 @@ def name_context(rows, stats):
         near = {prev, rows[j + 1][3] if j + 1 < len(rows) else ""}
         if near & NAME_NEXT or prev in NAME_AFTER:
             opts = [o for o in r[11].split(";") if o.split("~")[1] == "noun_prop"]
-            lex, pos, fs = opts[0].split("~", 2)
+            lex, pos, fs = opts[0].split("~")[:3]
             r[4] = "unique" if len(opts) == 1 else "case_tie"
             r[6], r[7], r[8], r[9], r[11] = len(opts), lex, pos, fs, ";".join(opts)
             stats["name_context"] += 1

@@ -8,7 +8,11 @@ time, the program picks the dictionary reading (CAMeL + Classical supplement)
 that agrees best with these predictions; that gives the lemma too.
 
 Data: the folder made by layer2/make_dataset.py (train/val/test .jsonl.gz,
-labels.json).
+labels.json). With --patterns, labels.json lists a 15th, auxiliary feature: the
+stem pattern (وزن). Its head is trained like the others; it is not counted in
+ALL_FEATURES (so the best checkpoint is chosen on the 14 as before) and is
+reported on its own, also on test_unseen (lemmas whose patterns were hidden in
+training). QAC rows have no pattern label.
 
 usage:
   python training/train_morph.py --data DATA_DIR --out OUT_DIR [--epochs 3]
@@ -88,7 +92,7 @@ def collate(batch, pad_id, sizes):
         for i, t in zip(first, targets):
             pos.append((b, i))
             for k, n in enumerate(sizes):
-                if t is None or not t[k]:
+                if t is None or k >= len(t) or not t[k]:
                     allowed[k].append(None)
                 else:
                     m = torch.zeros(n, dtype=torch.bool)
@@ -130,7 +134,7 @@ def partial_label_loss(logits, mask, valid):
 
 
 @torch.no_grad()
-def evaluate(model, loader, dev, names):
+def evaluate(model, loader, dev, names, aux=()):
     model.eval()
     right = [0] * len(names)
     total = [0] * len(names)
@@ -144,6 +148,8 @@ def evaluate(model, loader, dev, names):
             v = valid[k]
             right[k] += int(ok[v].sum())
             total[k] += int(v.sum())
+            if names[k] in aux:              # auxiliary heads (pattern): reported, not in ALL_FEATURES
+                continue
             ok_or_skip = ok | ~v
             word_ok = ok_or_skip if word_ok is None else (word_ok & ok_or_skip)
         labelled = valid[0]
@@ -169,8 +175,9 @@ def main():
     ap.add_argument("--smoke", action="store_true", help="tiny run to check that everything works")
     ap.add_argument("--init", default="", help="start from this model.pt (continue training)")
     ap.add_argument("--skip-test", action="store_true")
-    ap.add_argument("--extra-test", default="test_qac.jsonl.gz",
-                    help="also score this file of DATA if present (gold QAC words held out by sūra)")
+    ap.add_argument("--extra-test", default="test_qac.jsonl.gz,test_unseen.jsonl.gz",
+                    help="also score these files of DATA if present (comma-separated): gold QAC words held "
+                         "out by sūra; test_unseen = the pattern head on lemmas it was never taught")
     a = ap.parse_args()
     if a.smoke:
         a.limit, a.epochs, a.batch = 40, 1, 8
@@ -182,6 +189,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     labels = json.load(open(data / "labels.json", encoding="utf-8"))
     names = labels["features"]
+    aux = tuple(labels.get("aux", []))
     sizes = [len(labels["values"][n]) for n in names]
     tok = AutoTokenizer.from_pretrained(a.base)
     lim_eval = 20 if a.smoke else 0
@@ -219,21 +227,23 @@ def main():
                 el = time.time() - t0
                 print(f"epoch {ep + 1} step {step}/{len(tl)} loss {loss.item():.4f} "
                       f"({el / 60:.1f} min)", flush=True)
-        acc = evaluate(model, vl, dev, names)
+        acc = evaluate(model, vl, dev, names, aux)
         print(f"epoch {ep + 1} validation: " + "  ".join(f"{k} {v:.3f}" for k, v in acc.items()), flush=True)
         if acc["ALL_FEATURES"] > best:
             best = acc["ALL_FEATURES"]
             torch.save(model.state_dict(), out / "model.pt")
             print(f"  saved (best so far: {best:.3f})", flush=True)
     model.load_state_dict(torch.load(out / "model.pt", map_location=dev))
-    acc = evaluate(model, sl, dev, names) if not a.skip_test else {}
+    acc = evaluate(model, sl, dev, names, aux) if not a.skip_test else {}
     print("test: " + "  ".join(f"{k} {v:.3f}" for k, v in acc.items()), flush=True)
     extra = {}
-    xp = data / a.extra_test
-    if a.extra_test and not a.skip_test and (xp.exists() or xp.with_suffix("").exists()):
+    for name in [x for x in a.extra_test.split(",") if x]:
+        xp = data / name
+        if a.skip_test or not (xp.exists() or xp.with_suffix("").exists()):
+            continue
         xt = Segments(read(xp, lim_eval), tok, len(names), a.max_len)
-        extra = evaluate(model, DataLoader(xt, batch_size=a.batch * 2, collate_fn=col), dev, names)
-        print(f"{a.extra_test}: " + "  ".join(f"{k} {v:.3f}" for k, v in extra.items()), flush=True)
+        extra[name] = evaluate(model, DataLoader(xt, batch_size=a.batch * 2, collate_fn=col), dev, names, aux)
+        print(f"{name}: " + "  ".join(f"{k} {v:.3f}" for k, v in extra[name].items()), flush=True)
     tok.save_pretrained(out / "tokenizer")
     json.dump({"base": a.base, "labels": labels, "test": acc, "test_extra": extra, "args": vars(a)},
               open(out / "config.json", "w"), ensure_ascii=False, indent=1)
