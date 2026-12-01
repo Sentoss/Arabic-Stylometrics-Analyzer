@@ -168,7 +168,8 @@ training (8,440 words), all features except case and mood:
 | ours, Tashkeela labels only | 88.9% |
 | ours, Tashkeela + QAC gold labels (`morph_v4`) | 92.2% |
 | ours, + Lane/Arramooz words, attested forms (`morph_v5`) | 92.4% |
-| ours, + fused words (إنّما، أينما…; `morph_v6`, the default since 30 Nov) | **92.75%** |
+| ours, + fused words (إنّما، أينما…; `morph_v6`) | **92.75%** |
+| ours, + tanwīn counted in the labels (`morph_v7`, the default since 1 Dec) | 92.70% |
 
 The gold labels fixed what vowels can't decide (relative ما: 30% → 98%).
 
@@ -206,7 +207,13 @@ Since 30 Nov the defaults are morph_v6 and irab_v7. Old pair (morph_v5 + irab_v5
 vs new, full pipeline: case-vowel endings on 400 passages from 49 held-out
 Tashkeela books 93.8% → 94.4%; Qur'an test verses 93.8% → 93.6% (6 words of 4,484).
 
-**The default pipeline** (`restorer.restore.Restorer()`): morph_v6 with the
+Since 1 Dec 2a is morph_v7: its labels count tanwīn when matching (`build_labels.tanwin_ok`), which
+settles ties such as أَمّا / أَمًّا and إذا / إذًا. Same score on the held-out sūras (92.70% vs 92.75%)
+and on 400 held-out prose passages (internal vowels 92.86% vs 92.83%; CAMeL's MSA disambiguator
+87.44%), but أَمّا is now read right (6 of 6 in a passage of al-Rawḍ al-Unuf; morph_v6: 0, as إِمّا).
+Words with no dictionary reading keep 2a's own prediction (`Result.predicted`).
+
+**The default pipeline** (`restorer.restore.Restorer()`): morph_v7 with the
 Lane/Arramooz dictionary (`lane=True`) and irab_v7 for the ending
 (`irab_model="default"`, i.e. `models/irab_model`; env `MORPH_MODEL`,
 `IRAB_MODEL`). `Restorer(irab_model=None, lane=False)` gives the earlier
