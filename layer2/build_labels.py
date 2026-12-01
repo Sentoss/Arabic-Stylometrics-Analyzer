@@ -108,6 +108,27 @@ def sukun_ok(written, a):
     return True
 
 
+TANWIN = set("ًٌٍ")
+
+
+def tail_marks(d, k=2):
+    """The marks on the last k letters (tanwīn al-fatḥ sits on the letter before
+    the alif in Tashkeela, on the alif in CAMeL, so two letters are looked at)."""
+    return set().union(*[m for _, m in letters(d)[-k:]]) if letters(d) else set()
+
+
+def tanwin_ok(written, a, full):
+    """The case vowel is ignored when matching, but tanwīn is not only case: it
+    tells أَمّا (the particle) from أَمًّا (the noun أَمّ). In fully vowelled text
+    whose ending is marked, a reading with tanwīn needs tanwīn in the text."""
+    if not full or a.get("pos") == "noun_prop":
+        return True
+    if not tail_marks(a["diac"]) & TANWIN:
+        return True
+    w = tail_marks(written)
+    return bool(w & TANWIN) or not (w - {"ْ"})
+
+
 def strict(written, a, full):
     """compatible() plus the case vowel, when the text gives one."""
     diac = a["diac"]
@@ -124,7 +145,8 @@ def label(written, readings, secondary=True):
     full = len(MARK.findall(written)) >= len(bare) - 1
     # final ى may stand for ي (أَبِى); try the text both ways
     spellings = [written] + ([re.sub("ى(?=[ً-ْ]*$)", "ي", written)] if bare.endswith("ى") else [])
-    readings = [a for a in readings if any(built_ending(w, a) and sukun_ok(w, a) for w in spellings)]
+    readings = [a for a in readings if any(built_ending(w, a) and sukun_ok(w, a) and tanwin_ok(w, a, full)
+                                           for w in spellings)]
     # فَقَدَ: the verb's written final vowel beats a particle whose (unwritten)
     # final sukun the text does not show
     strict_k = [a for a in readings if any(strict(w, a, full) for w in spellings)]

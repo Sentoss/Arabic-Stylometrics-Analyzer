@@ -38,6 +38,8 @@ def norm(d):
     d = d.replace(DAGGER, FATHA)
     d = re.sub(TANWIN_FATH + "([اى])", r"\1" + TANWIN_FATH, d)
     d = re.sub(FATHA + "(?=[اى])", "", d)
+    d = re.sub(FATHA + "(?=" + SHADDA + "[اى])", "", d)          # أَمَّا = أَمّا (fatḥa written before the shadda)
+    d = re.sub(SHADDA + FATHA + "(?=[اى])", SHADDA, d)           # أَمَّا (after it)
     d = re.sub(KASRA + "(?=ي(?![ً-ّ]))", "", d)
     d = re.sub(DAMMA + "(?=و(?![ً-ّ]))", "", d)
     return d
