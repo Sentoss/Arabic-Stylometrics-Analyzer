@@ -40,19 +40,26 @@ def main():
                     help="layer 1 without the layer 2 Classical supplement (the original setup)")
     ap.add_argument("--max-chunks", type=int, default=0,
                     help="stop after N chunks (rerun to resume; keeps memory in check)")
+    ap.add_argument("--sample", default="",
+                    help="analyse exactly the chunks listed in this sample file of DATA_DIR "
+                         "(e.g. sample_syn.tsv) instead of sampling --per-book; sample.tsv is left alone")
     ap.add_argument("--worker", default="0/1",
                     help="k/n: process every n-th chunk starting at k (parallel runs)")
     a = ap.parse_args()
     root = Path(a.data_dir)
     manifest = list(csv.DictReader(open(root / "manifest_authorial.tsv", encoding="utf-8"),
                                    delimiter="\t"))
-    todo = sample_chunks(manifest, a.per_book)
     outdir = root / a.out
     outdir.mkdir(exist_ok=True)
-    with open(root / "sample.tsv", "w", encoding="utf-8") as f:
-        f.write("\t".join(manifest[0].keys()) + "\n")
-        for r in todo:
-            f.write("\t".join(r.values()) + "\n")
+    if a.sample:
+        want = {r["chunk_id"] for r in csv.DictReader(open(root / a.sample, encoding="utf-8"), delimiter="\t")}
+        todo = [r for r in manifest if r["chunk_id"] in want]
+    else:
+        todo = sample_chunks(manifest, a.per_book)
+        with open(root / "sample.tsv", "w", encoding="utf-8") as f:
+            f.write("\t".join(manifest[0].keys()) + "\n")
+            for r in todo:
+                f.write("\t".join(r.values()) + "\n")
     # round-robin over books, so partial results already cover every author
     by = defaultdict(list)
     for r in todo:

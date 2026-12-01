@@ -144,6 +144,9 @@ def main():
     ap.add_argument("--max-words", type=int, default=100)
     ap.add_argument("--patterns", action="store_true",
                     help="add the pattern head's labels (needs labels built with stem patterns in the options)")
+    ap.add_argument("--no-hide", action="store_true",
+                    help="with --patterns: teach every lemma's pattern (the model for use); the default hides "
+                         "~1 lemma in 10 so that test_unseen can measure unseen lemmas")
     ap.add_argument("--vocab", default="", help="reuse this labels.json (keeps value ids, e.g. to continue training)")
     a = ap.parse_args()
     out = Path(a.out_dir)
@@ -157,7 +160,7 @@ def main():
         feats.append(PATTERN)
     for split, path in paths.items():
         n_seg, n_w, n_lab = convert(path, out / f"{split}.jsonl.gz", vocab, a.max_words,
-                                    hide_test_lemmas=a.patterns and split != "test")
+                                    hide_test_lemmas=a.patterns and not a.no_hide and split != "test")
         print(f"{split}: {n_seg} segments, {n_w} words, {n_lab} labelled ({n_lab / n_w:.1%})")
     if a.patterns:
         convert(paths["test"], out / "test_unseen.jsonl.gz", vocab, a.max_words, only_test_lemmas=True)

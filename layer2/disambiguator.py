@@ -24,6 +24,8 @@ sys.path.insert(0, str(ROOT / "training"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 MARK = re.compile("[ً-ْٰـ]")
+from stem_pattern import stem_pattern  # noqa: E402
+
 FLOOR = 1e-4          # probability of a value the tagger never saw
 DIAC_FREQ = Path(__file__).parent / "resources" / "diac_freq.tsv"
 
@@ -98,12 +100,19 @@ class ClassicalDisambiguator:
     # (CAMeL writes names caseless) is not out-scored by a common noun with one
     ignore = ()
 
+    def pattern_of(self, analysis):
+        """The reading's stem pattern in the pattern head's classes (morph_v8 on). Not
+        CAMeL's own `pattern` field, which is the whole word with its affixes."""
+        p = stem_pattern(analysis.get("stem"), analysis.get("root"))
+        return p if p in self.index["pattern"] else "other"
+
     def score(self, analysis, lp):
         s, n = 0.0, 0
         for f in self.feats:
             if f in self.ignore:
                 continue
-            i = self.index[f].get(analysis.get(f))
+            v = self.pattern_of(analysis) if f == "pattern" else analysis.get(f)
+            i = self.index[f].get(v)
             s += float(lp[f][i]) if i is not None else math.log(FLOOR)
             n += 1
         return math.exp(s / n)
