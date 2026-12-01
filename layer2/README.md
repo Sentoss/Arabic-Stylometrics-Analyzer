@@ -41,7 +41,19 @@ python layer2/build_labels.py DATA/tashkeela_aliosm/dataset/train.txt DATA/layer
 Writing conventions are reconciled first (`probe_labels.norm`): sukun, dagger
 alif, tanwīn al-fatḥ placement, sun-letter shadda, vowel on the connecting alif
 (وَاَللَّهُ), final ى for ي (أَبِى), and the case/mood vowel before a pronoun
-suffix (يَلْزَمُهُ).
+suffix (يَلْزَمُهُ). A fatḥa written on a doubled letter before a long alif
+(أَمَّا) counts as no mark, like any fatḥa before a long alif.
+
+**Tanwīn counts, even though the case vowel does not (1 Dec 2026).** The final
+vowel is ignored when matching, because 2a chooses the word, not its ending.
+But tanwīn also tells words apart: without it, the text's أَمّا matched both the
+particle أَمّا and the noun أَمًّا (أَمّ with tanwīn), the label became a tie, and
+2a never learned the particle (it chose إِمّا). Now, in fully vowelled text whose
+ending is marked, a reading with tanwīn is kept only if the text has tanwīn too
+(`build_labels.tanwin_ok`; proper nouns are exempt). On the AliOsm train split:
+unique 67.0% → 67.7%, ties 15.3% → 14.3%; about 1,500 ties settled, mostly
+إذا / إذًا; أَمّا is now labelled the particle 1,227 times. A few words where the
+book leaves out the tanwīn (مِثْلَا) lose their label. Used for morph_v7.
 
 ### Results (AliOsm split of Tashkeela, train = 2.1 M words)
 
