@@ -200,6 +200,7 @@ def main():
     ap.add_argument("data_dir")
     ap.add_argument("--noise", action="store_true", help="also run with corrupted parses")
     ap.add_argument("--irab", help="folder (inside DATA_DIR) of layer-2b output; adds the iʿrāb configurations")
+    ap.add_argument("--analyzed", default="analyzed_l2", help="folder (inside DATA_DIR) of layer 1-2 token files")
     ap.add_argument("--out", default="reports/syntax/evaluation.json")
     a = ap.parse_args()
     configs = dict(CONFIGS, **(IRAB_CONFIGS if a.irab else {}))
@@ -207,7 +208,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     results = {}
     for noise in ([0.0, 0.1, 0.25, 0.5] if a.noise else [0.0]):
-        metas, feats = load(a.data_dir, noise=noise, irab=a.irab)
+        metas, feats = load(a.data_dir, analyzed=a.analyzed, noise=noise, irab=a.irab)
         cands = candidates(metas)
         fams = Families(feats, families=sorted({f for spec in configs.values() for f, _ in spec}))
         tag = f"noise{int(noise * 100)}"

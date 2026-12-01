@@ -181,7 +181,8 @@ training (8,440 words), all features except case and mood:
 | ours, Tashkeela + QAC gold labels (`morph_v4`) | 92.2% |
 | ours, + Lane/Arramooz words, attested forms (`morph_v5`) | 92.4% |
 | ours, + fused words (إنّما، أينما…; `morph_v6`) | **92.75%** |
-| ours, + tanwīn counted in the labels (`morph_v7`, the default since 1 Dec) | 92.70% |
+| ours, + tanwīn counted in the labels (`morph_v7`) | 92.70% |
+| ours, + the stem-pattern head used in choosing (`morph_v9`, the default since 1 Dec) | 92.59% |
 
 The gold labels fixed what vowels can't decide (relative ما: 30% → 98%).
 
@@ -219,7 +220,9 @@ Since 30 Nov the defaults are morph_v6 and irab_v7. Old pair (morph_v5 + irab_v5
 vs new, full pipeline: case-vowel endings on 400 passages from 49 held-out
 Tashkeela books 93.8% → 94.4%; Qur'an test verses 93.8% → 93.6% (6 words of 4,484).
 
-Since 1 Dec 2a is morph_v7: its labels count tanwīn when matching (`build_labels.tanwin_ok`), which
+Since 1 Dec (late) 2a is **morph_v9**: a 15th head predicts the stem pattern (وزن, 1,004 classes, `stem_pattern.py`), and each reading's stem pattern is scored with the other features when choosing. 133 of 180 wrong choices on held-out prose were readings identical on the 14 features (الدَّيْن / الدِّين); with the pattern, internal vowels on the 400 held-out prose passages go from 92.86% (morph_v7) to 93.42% (wrong readings 3.65% → 3.00%), held-out sūras 92.70% → 92.59%. (morph_v8, trained with ~1 lemma in 10 hidden to measure unseen lemmas — 39% right on those — got only 93.16%: hiding also took the pattern away from common words such as يكن and الجنة.)
+
+Before that, 2a was morph_v7: its labels count tanwīn when matching (`build_labels.tanwin_ok`), which
 settles ties such as أَمّا / أَمًّا and إذا / إذًا. Same score on the held-out sūras (92.70% vs 92.75%)
 and on 400 held-out prose passages (internal vowels 92.86% vs 92.83%; CAMeL's MSA disambiguator
 87.44%), but أَمّا is now read right (6 of 6 in a passage of al-Rawḍ al-Unuf; morph_v6: 0, as إِمّا).
