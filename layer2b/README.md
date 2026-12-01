@@ -100,6 +100,12 @@ The layer-1 restorer uses it for each word's ending by default
 (`Restorer(irab_model="default")`). Corpus run for layer-3 features:
 `python -m layer2b.irab MODEL_DIR CORPUS_DIR SAMPLE.tsv OUT_DIR`.
 
+## A standalone مُعرِب or iʿrāb checker
+
+Not part of the stylometry program, which needs only the functions. What it would take
+to build one from layers 2a and 2b (tables, missing pieces, licences):
+[`IRAB_TOOL.md`](IRAB_TOOL.md).
+
 ## Files
 
 - `qac_convert.py`: QAC treebank and morphology → per-word records (functions, links, clause functions, nasikh names).
