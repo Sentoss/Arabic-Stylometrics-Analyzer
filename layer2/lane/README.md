@@ -56,6 +56,12 @@ TEI XML as restructured and corrected by Winfried H. Leclaire
 
 `lexicon_db.py` merges lane_stems, lane_verbs, arramooz_stems and lane_names.
 
+**Roots** are written in CAMeL's notation (`roots.py`), so every source labels them
+alike: every weak or hamza radical is `#` (ح.ا.ج → ح.#.ج، ا.ب.د → #.ب.د، ا.ت.ى → #.ت.#)
+and a doubled root has three letters (م.د → م.د.د). The 3,141 entries whose root
+changed keep Lane's or Arramooz's own form in `resources/lane_roots_original.tsv`
+(Lane's notation tells و from ي and hamza, which CAMeL's does not).
+
 Tried and rejected: the ~8,400 rare Lane words whose bare spelling is also a
 common word, with a very low prior: most of the 538 extra prose changes were
 wrong (زَهْد for زُهْد، الرَيْق، بَصْرِي), and Tashkeela ties rose by 0.6 points.

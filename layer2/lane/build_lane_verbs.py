@@ -30,6 +30,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 from probe_labels import MARK  # noqa: E402
 from build_lane_stems import DB, Base, check, lane_norm, letters, load_forms  # noqa: E402
+from lane.roots import camel_root  # noqa: E402
 
 BAB = {"1": "u", "2": "i", "3": "a", "4": "a", "5": "u", "6": "i"}         # imperfect vowel
 BAB_PV = {"1": "a", "2": "a", "3": "a", "4": "i", "5": "u", "6": "i"}      # perfect vowel
@@ -202,7 +203,7 @@ def main(cov_path, forms_path, arr_path, out_path):
             diac = fill(f0["pattern"], rad)
             f = dict(f0)
             f.update({"diac": diac, "lex": lex, "bw": diac + "/" + f0.get("bw", "/").split("/")[-1],
-                      "gloss": f"Lane:{r.get('entry') or ''}~like:{t_lex}", "root": ".".join(rad),
+                      "gloss": f"Lane:{r.get('entry') or ''}~like:{t_lex}", "root": camel_root(".".join(rad)),
                       "source": "lane", "lex_logprob": logp, "pos_lex_logprob": logp, "caphi": "_",
                       "d1tok": diac, "d2tok": diac, "d3tok": diac, "atbtok": diac, "bwtok": diac,
                       "d1seg": diac, "d2seg": diac, "d3seg": diac, "atbseg": diac})

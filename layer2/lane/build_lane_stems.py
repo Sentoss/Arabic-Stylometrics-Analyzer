@@ -31,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from diac_freq import key  # noqa: E402
 from probe_labels import MARK  # noqa: E402
+from lane.roots import camel_root  # noqa: E402
 
 DB = Path.home() / ".camel_tools/data/morphology_db/calima-msa-r13/morphology.db"
 WEAK = set("ويىاءأإآؤئ")
@@ -222,7 +223,7 @@ def main(cov_path, forms_path, out_path, rare_path=None):
         if status == "shared_rare":
             logp = min(logp, RARE_LOGP)
         f.update({"diac": stem, "lex": lex, "bw": stem + "/" + f.get("pos", "noun").upper(),
-                  "gloss": "Lane:" + (r.get("entry") or ""), "root": ".".join(letters(root)),
+                  "gloss": "Lane:" + (r.get("entry") or ""), "root": camel_root(".".join(letters(root))),
                   "pattern": pat, "source": "lane", "lex_logprob": logp, "pos_lex_logprob": logp,
                   "caphi": "_", "d1tok": stem, "d2tok": stem, "d3tok": stem, "atbtok": stem, "bwtok": stem,
                   "d1seg": stem, "d2seg": stem, "d3seg": stem, "atbseg": stem})
