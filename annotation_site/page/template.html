@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إعراب الجمل</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Same look and labels as the batch-1 page. Layout: the sentence fixed on the
+   left (pinned at the top on phones), the words and their iʿrāb on the right. */
+:root{--bg:#faf8f4;--card:#fff;--ink:#222;--muted:#6b6b6b;--line:#e6e1d8;--acc:#7a4b1e;--soft:#f3eee6;--ok:#2e7d32;--warn:#b3261e;--focus:#fff3d6}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--card:#252320;--ink:#ece8e1;--muted:#a59f95;--line:#3a3631;--acc:#e0b07a;--soft:#2e2b27;--ok:#81c784;--warn:#ff8a80;--focus:#3a3020}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic",serif;font-size:15px;line-height:1.7}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:16px;margin:0}
+.role{font:12px system-ui,sans-serif;color:var(--muted)}
+button,select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:4px 10px;min-height:36px}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.45}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;max-width:1240px;margin:0 auto;padding:12px}
+/* rtl: the first column is on the right (the words), the second on the left (the sentence) */
+.words{grid-column:1}
+.side{grid-column:2;position:sticky;top:60px;align-self:start;max-height:calc(100vh - 72px);overflow:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:8px 12px 0;flex-wrap:wrap}
+.sent{font-family:Amiri,serif;font-size:23px;line-height:2.2;padding:6px 12px 10px}
+.sent span{cursor:pointer;border-radius:5px;padding:0 2px}
+.sent span.fo{background:var(--focus);box-shadow:inset 0 -2px 0 var(--acc)}
+.sent span.ck{color:var(--ok)}
+.sent span.cur{outline:2px solid var(--acc)}
+.ctxbtn{margin:0 12px 10px}
+.ctx{font-family:Amiri,serif;font-size:19px;line-height:2;padding:8px 12px;border-top:1px solid var(--line);color:var(--muted)}
+.ctx mark{background:var(--focus);color:var(--ink);border-radius:4px}
+.count{padding:8px 12px;border-top:1px solid var(--line);font-size:14px}
+.count b{color:var(--warn)}.count.all b{color:var(--ok)}
+.word{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px}
+.word.fo{background:var(--focus)}
+.word.ok{border-color:var(--ok)}
+.wh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wh .w{font-family:Amiri,serif;font-size:21px;font-weight:700}
+.wh .mp{font:11px system-ui,sans-serif;color:var(--muted);direction:ltr}
+.okb{font-size:13px;padding:2px 10px}
+.okb.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:center;margin-top:6px;font-size:13px}
+.grid label{color:var(--muted)}
+.grid select{width:100%;font-size:15px;padding:5px 6px}
+.more-p{font-size:12px;padding:1px 8px;justify-self:start;color:var(--acc);min-height:28px}
+.more-p:empty{display:none}
+.foot{padding:10px 12px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}
+.foot textarea{width:100%;min-height:56px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.st{font-size:12px;color:var(--muted)}.st.ok2{color:var(--ok)}.st.err{color:var(--warn)}
+.chk{display:flex;gap:6px;align-items:center}
+.help{font:13px system-ui,sans-serif;color:var(--muted);direction:ltr;text-align:left;margin:0 12px}
+.help summary{cursor:pointer;color:var(--acc)}
+.msg{max-width:640px;margin:40px auto;padding:16px;text-align:center}
+@media (max-width:820px){
+  .layout{grid-template-columns:minmax(0,1fr);padding:0 8px 12px}
+  .side{grid-column:1;grid-row:1;position:sticky;top:52px;z-index:4;max-height:38vh;border-radius:0 0 12px 12px;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+  .words{grid-column:1;grid-row:2}
+  .sent{font-size:20px;line-height:2}
+}
+</style>
+</head>
+<body>
+<header><h1>إعراب الجمل</h1><span class="role" id="role"></span><span class="st" id="stats"></span></header>
+<div id="app"><p class="msg" id="msg">جارٍ التحميل…</p></div>
+<script>
+{
+const SCRIPT_URL = '__SCRIPT_URL__';
+const L = __LABELS__;
+const SHOW={'منادي':'منادى','مستثني':'مستثنى'};
+const GROUPS=[
+ ['الأفعال',['فعل ماض','فعل مضارع','فعل أمر']],
+ ['المرفوعات',['مبتدأ','خبر','فاعل','نائب فاعل']],
+ ['المنصوبات',['مفعول به','مفعول به أول','مفعول به ثان','مفعول مطلق','المفعول لأجله','ظرف زمان','ظرف مكان','حال','تمييز','مستثني','منادي']],
+ ['النواسخ',['اسم فعل ناسخ','خبر فعل ناسخ','اسم حرف ناسخ','خبر حرف ناسخ']],
+ ['المجرورات والتوابع',['جار ومجرور','مضاف إليه','صفة','معطوف','بدل','عطف بيان','توكيد']],
+ ['غير ذلك',['حرف لا محل له','أخرى (في الملاحظات)']]];
+const MEANINGS={'حرف ناسخ':['توكيد','تشبيه','استدراك','تمنٍّ','ترجٍّ'],'كافة ومكفوفة':['حصر','تشبيه','استدراك','تمنٍّ','ترجٍّ'],'حرف نفي':['نافية للجنس','عاملة عمل ليس','غير عاملة'],'فعل ناسخ':['كان وأخواتها','مقاربة','رجاء','شروع']};
+const CMS=['رفع','نصب','جر','جزم','مبني'];
+const VERBS=new Set(['فعل ماض','فعل مضارع','فعل أمر']);
+const RSHOW={'عطف':'عطف (مفرد على مفرد)','عطف جملة':'عطف جملة على جملة'};
+const CL=[['conj','الواو/الفاء'],['part','حرف ملتصق'],['subj','ضمير الرفع المتصل'],['enc','الضمير المتصل'],['p2','ما/لا/مَن المتصلة']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const params=new URLSearchParams(location.search);
+const KEY=params.get('k')||'';
+let TOKEN; try{ TOKEN=sessionStorage.getItem('tok'); if(!TOKEN){ TOKEN=Math.random().toString(36).slice(2)+Date.now().toString(36); sessionStorage.setItem('tok',TOKEN);} }catch(e){ TOKEN=Math.random().toString(36).slice(2); }
+let S=null;            // the current sentence: {id, sentence, state, answers, notes, role…}
+let W=null;            // its words' current answers
+let notes='', skip=false, role='', showCtx=false, busy=false, skipIds=[];
+const showAll={};
+
+// ---------- talking to the Sheet ----------
+async function call(action, body){
+  if(window.__mock) return window.__mock(action, {...body, key:KEY, token:TOKEN});
+  const r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({...body, action, key:KEY, token:TOKEN})});
+  return r.json();
+}
+// ---------- drafts in this browser ----------
+const dkey=id=>'draft:'+KEY.slice(-6)+':'+id;
+function saveDraft(){ if(!S) return; try{ localStorage.setItem(dkey(S.id), JSON.stringify({W,notes,skip})); }catch(e){} }
+function loadDraft(id){ try{ return JSON.parse(localStorage.getItem(dkey(id))||'null'); }catch(e){ return null; } }
+function dropDraft(id){ try{ localStorage.removeItem(dkey(id)); }catch(e){} }
+
+function startWords(s, answers){
+  return s.m.map((m,i)=>{
+    const a=answers&&answers[i];
+    const base={f:m.f,r:m.r||'none',t:(m.t===null||m.t===undefined)?'':String(m.t),h:m.h,conj:m.conj||'none',part:m.part||'none',
+      subj:m.subj||'none',enc:m.enc||'none',p2:m.p2||'none',pt:m.pt||'none',mn:m.mn||'',cm:m.cm||'',cl:m.cl||'none',ok:false};
+    if(!a) return base;
+    const w={...base};
+    for(const k of Object.keys(base)) if(a[k]!==undefined && a[k]!=='' && a[k]!==null) w[k]=a[k];
+    for(const k of ['r','conj','part','subj','enc','p2','pt','cl']) if(a[k]==='' && a.ok) w[k]='none';
+    w.t=a.t===undefined?base.t:String(a.t??''); w.h=a.h===undefined?base.h:a.h; w.ok=!!a.ok;
+    return w; });
+}
+async function load(action, extra){
+  busy=true; msg('جارٍ التحميل…');
+  try{
+    const r=await call(action, extra||{});
+    if(r.error){ msg(r.error==='wrong link'?'الرابط غير صحيح.':'خطأ: '+r.error, true); return; }
+    if(r.stats) showStats(r.stats);
+    if(r.done){ S=null; msg(role==='reviewer'?'لا توجد جمل مكتملة تنتظر المراجعة الآن.':'لا توجد جمل متاحة الآن. شكرًا!'); return; }
+    S=r; role=r.role||role;
+    const d=loadDraft(r.id);
+    W=d&&Array.isArray(d.W)&&d.W.length===r.sentence.w.length? d.W : startWords(r.sentence, r.answers);
+    notes=d?d.notes:(role==='reviewer'?(r.reviewerNotes||''):(r.notes||'')); skip=d?!!d.skip:false; showCtx=false;
+    render(); window.scrollTo(0,0);
+  }catch(e){ msg('تعذّر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.', true); }
+  finally{ busy=false; }
+}
+function msg(t, err){ document.getElementById('app').innerHTML=`<p class="msg" style="${err?'color:var(--warn)':''}">${esc(t)}</p>`+(err||!S?`<p class="msg"><button id="retry">أعد المحاولة</button></p>`:''); }
+function showStats(st){ if(!st) return; role=st.role||role; document.getElementById('role').textContent=role==='reviewer'?'مراجِع':'مُعلِّق';
+  const c=st.counts||{}; document.getElementById('stats').textContent=`مكتملة ${(c['مكتملة']||0)+(c['متخطّاة']||0)} · مراجَعة ${c['مراجَعة']||0} · ناقصة ${c['ناقصة']||0} · من ${st.total}`; }
+
+// ---------- rendering (same fields and labels as the batch-1 page) ----------
+function fopts(v){ const known=GROUPS.some(g=>g[1].includes(v));
+  return (known?'':`<option value="${esc(v)}" selected>${esc(SHOW[v]||v)}</option>`)+GROUPS.map(g=>`<optgroup label="${g[0]}">`+g[1].map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(SHOW[x]||x)}</option>`).join('')+'</optgroup>').join(''); }
+function ropts(v){ return L.rels.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${x==='none'?'— لا ربط':esc(RSHOW[x]||x)}</option>`).join(''); }
+function topts(s,i,v){ let o='<option value="">—</option>';
+  s.w.forEach((w,j)=>{ if(j!==i) o+=`<option value="${j}" ${String(j)===v?'selected':''}>${j+1}. ${esc(w)}</option>`; });
+  L.slots.forEach(x=>{ o+=`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)}</option>`; }); return o; }
+function popts(v){ return L.pt.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${x==='none'?'— ليس حرفًا ولا أداة':esc(x)}</option>`).join(''); }
+function mopts(pt,v){ const l=MEANINGS[pt]||[]; return `<option value="" ${v?'':'selected'}>—</option>`+l.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)}</option>`).join(''); }
+function cmopts(v){ return `<option value="" ${v?'':'selected'}>—</option>`+CMS.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)}</option>`).join(''); }
+function clopts(v){ return L.clause.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${x==='none'?'— لا تبدأ بها جملة ذات محل':esc(SHOW[x]||x)}</option>`).join('')+`<option value="أخرى (في الملاحظات)" ${v==='أخرى (في الملاحظات)'?'selected':''}>أخرى (في الملاحظات)</option>`; }
+function copts(k,v){ let o=L.cl[k].map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${x==='none'?'— لا يوجد':esc(x)}</option>`).join('');
+  if(k==='conj') o+=`<option value="__qasam">واو القسم (تُسجَّل حرفَ جر للقسم)</option>`;
+  if(k==='part') o=o.replace('>قسم<','>قسم (واو/باء/تاء القسم)<'); return o; }
+function pieceLabel(s,i,k){ const p=(s.pc[i]||{})[k]; return p&&p!=='ضمير متصل'?' ('+p+')':''; }
+function clRows(s,i){ const w=W[i], pc=s.pc[i]||{}, key=S.id+':'+i;
+  const has=CL.filter(([k])=>showAll[key]||pc[k]||(w[k]&&w[k]!=='none'));
+  return has.map(([k,lab])=>`<label>${lab}${esc(pieceLabel(s,i,k))}</label><select data-i="${i}" data-k="${k}">${copts(k,w[k]||'none')}</select>`).join('')
+   + (has.length<CL.length?`<span></span><button class="more-p" data-all="${key}">+ أجزاء أخرى</button>`:''); }
+function wordRow(s,i){ const w=W[i], fo=s.focus.includes(i), m=s.m[i];
+  return `<div class="word ${fo?'fo':''} ${w.ok?'ok':''}" id="w${i}">
+   <div class="wh"><span class="w">${esc(s.w[i])} <small class="mp">(${i+1})</small></span><span class="mp">model ${Math.round((m.p||0)*100)}%</span>
+   <button class="okb ${w.ok?'on':''}" data-ok="${i}">${w.ok?'✓ رُوجعت':'✓ صحيح كما هو'}</button></div>
+   <div class="grid">
+    <label>الوظيفة</label><select data-i="${i}" data-k="f">${fopts(w.f)}</select>
+    <label>نوع الحرف أو الأداة</label><select data-i="${i}" data-k="pt">${popts(w.pt||'none')}</select>
+    ${MEANINGS[w.pt]?`<label>المعنى</label><select data-i="${i}" data-k="mn">${mopts(w.pt,w.mn)}</select>`:''}
+    <label>حكم الإعراب</label><select data-i="${i}" data-k="cm">${cmopts(w.cm)}</select>
+    <label>وظيفة الجملة</label><select data-i="${i}" data-k="cl">${clopts(w.cl||'none')}</select>
+    <label>الربط</label><select data-i="${i}" data-k="r">${ropts(w.r)}</select>
+    <label>بـ</label><select data-i="${i}" data-k="t" ${w.r==='none'?'disabled':''}>${topts(s,i,w.t)}</select>
+    ${clRows(s,i)}
+    ${VERBS.has(w.f)?`<label>فاعل مستتر؟</label><select data-i="${i}" data-k="h"><option value="0" ${w.h?'':'selected'}>لا</option><option value="1" ${w.h?'selected':''}>نعم</option></select>`:''}
+   </div></div>`; }
+function ctxHtml(s){ const c=s.ctx||{}; const para=esc(c.para||s.text);
+  const hi=para.replace(esc(s.text),`<mark>${esc(s.text)}</mark>`);
+  return [c.before?esc(c.before):'', hi, c.after?esc(c.after):''].filter(Boolean).join(' '); }
+function left(){ return W.filter(w=>!w.ok).length; }
+function render(){
+  const s=S.sentence, n=left();
+  document.getElementById('app').innerHTML=`<div class="layout">
+   <section class="words" aria-label="الكلمات">${s.w.map((_,i)=>wordRow(s,i)).join('')}
+    <div class="card foot">
+     ${role==='annotator'?`<label class="chk"><input type="checkbox" id="skip" ${skip?'checked':''}> الجملة مكسورة أو غير صالحة (تخطَّها)</label>`:''}
+     <textarea id="notes" placeholder="${role==='reviewer'?'ملاحظات المراجع…':'ملاحظات (فيه وجهان، تسمية ناقصة…)'}">${esc(notes)}</textarea>
+     <div class="row"><span class="st" id="st"></span>
+      <span class="row">
+       ${role==='reviewer'
+         ?`<button id="later">حفظ دون اعتماد</button><button class="pri" id="approve" ${n&&!skip?'disabled':''}>اعتماد ← التالية</button>`
+         :`<button id="partial">حفظ ناقصًا ← التالية</button><button class="pri" id="done" ${n&&!skip?'disabled':''}>تمت ← التالية</button>`}
+      </span></div>
+    </div>
+   </section>
+   <aside class="side card" aria-label="الجملة">
+    <div class="meta"><span>${esc(s.author||'')} · ${esc(s.genre||'')}</span><span>${esc(S.id)}${S.state?' · '+esc(S.state):''}</span></div>
+    <div class="sent">${s.w.map((w,i)=>`<span data-go="${i}" class="${s.focus.includes(i)?'fo':''} ${W[i].ok?'ck':''}">${esc(w)}</span>`).join(' ')}</div>
+    <button class="ctxbtn" id="ctxb">${showCtx?'إخفاء السياق':'السياق'}</button>
+    ${showCtx?`<div class="ctx">${ctxHtml(s)}</div>`:''}
+    <div class="count ${n?'':'all'}">${n?`باقٍ <b>${n}</b> من ${s.w.length} كلمة لم تُراجَع`:`<b>✓</b> رُوجعت كل الكلمات`}</div>
+    <details class="help"><summary>How to annotate</summary>
+     <p>Every word starts with the model's answer; the highlighted words are the ones this sentence was chosen for. For every word, either correct its fields (that marks it as checked) or press «✓ صحيح كما هو». The sentence can be finished only when every word is checked; otherwise save it unfinished and someone else continues it. «السياق» shows the paragraph the sentence comes from.</p>
+     <p>Fields as on the batch-1 page: function; particle kind and meaning; حكم الإعراب; the function of a clause on its first word; the link and the word or «محذوف» slot it attaches to; the attached pieces (و/ف، حرف ملتصق، subject and object pronouns، ما/لا/مَن); a hidden subject for verbs. Anything the labels cannot express goes in the notes.</p>
+    </details>
+   </aside></div>`;
+}
+let lastNet=0;
+async function send(opts){
+  const st=document.getElementById('st'); if(st){ st.textContent='جارٍ الحفظ…'; st.className='st'; }
+  const r=await call('save',{id:S.id, words:W, notes, skip, ...opts});
+  if(r.error){ if(st){ st.textContent='لم يُحفظ: '+r.error; st.className='st err'; } return false; }
+  dropDraft(S.id); if(st){ st.textContent='محفوظ'; st.className='st ok2'; } return true;
+}
+async function finishAndNext(opts){ if(busy) return; busy=true;
+  try{ const ok=await send({...opts, release:true}); busy=false; if(ok){ skipIds.push(S.id); await load('next',{skip:skipIds.slice(-50)}); } }
+  catch(e){ busy=false; const st=document.getElementById('st'); if(st){ st.textContent='تعذّر الاتصال: لم يُحفظ. أعد المحاولة.'; st.className='st err'; } } }
+
+document.addEventListener('change',ev=>{ if(!S) return; const t=ev.target;
+  if(t.dataset.k){ const i=+t.dataset.i, w=W[i];
+    if(t.dataset.k==='h') w.h=t.value==='1';
+    else if(t.dataset.k==='conj' && t.value==='__qasam'){ w.conj='none'; w.part='قسم'; }
+    else w[t.dataset.k]=t.value;
+    if(t.dataset.k==='r' && t.value==='none') w.t='';
+    if(t.dataset.k==='f' && !VERBS.has(t.value)) w.h=null;
+    if(t.dataset.k==='f' && VERBS.has(t.value) && w.h==null) w.h=false;
+    if(t.dataset.k==='pt' && !(MEANINGS[t.value]||[]).includes(w.mn)) w.mn='';
+    w.ok=true; saveDraft(); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if(t.id==='skip'){ skip=t.checked; saveDraft(); const y=window.scrollY; render(); window.scrollTo(0,y); }
+});
+document.addEventListener('input',ev=>{ if(ev.target.id==='notes'){ notes=ev.target.value; saveDraft(); } });
+document.addEventListener('click',ev=>{ const t=ev.target.closest('button,[data-go]'); if(!t) return;
+  if(t.id==='retry'){ load(S?'open':'next', S?{id:S.id}:{}); return; }
+  if(!S) return;
+  if(t.dataset.all!==undefined){ showAll[t.dataset.all]=true; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if(t.dataset.ok!==undefined){ const w=W[+t.dataset.ok]; w.ok=!w.ok; saveDraft(); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if(t.dataset.go!==undefined){ const e=document.getElementById('w'+t.dataset.go); if(e) e.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  if(t.id==='ctxb'){ showCtx=!showCtx; render(); return; }
+  if(t.id==='done'){ finishAndNext({}); return; }
+  if(t.id==='partial'){ finishAndNext({}); return; }
+  if(t.id==='approve'){ finishAndNext({finished:true}); return; }
+  if(t.id==='later'){ finishAndNext({finished:false}); return; }
+});
+// leaving the page: the reservation runs out by itself after 30 minutes; the draft stays in this browser
+window.addEventListener('pagehide',()=>{ if(S && !window.__mock && navigator.sendBeacon){ try{ navigator.sendBeacon(SCRIPT_URL, new Blob([JSON.stringify({action:'release',id:S.id,key:KEY,token:TOKEN})],{type:'text/plain'})); }catch(e){} } });
+
+(async()=>{ if(!KEY){ msg('هذه الصفحة تُفتح من رابط المُعلِّق أو المراجع فقط.', true); return; }
+  try{ const st=await call('stats',{}); if(st.error){ msg(st.error==='wrong link'?'الرابط غير صحيح.':'خطأ: '+st.error,true); return; } showStats(st); role=st.role; }
+  catch(e){ msg('تعذّر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.', true); return; }
+  load('next',{}); })();
+window.__page={get S(){return S}, get W(){return W}};
+}
+</script>
+</body>
+</html>
