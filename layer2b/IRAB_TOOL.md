@@ -26,12 +26,14 @@ A new program should read that format rather than the model's internals.
 ## What a مُعرِب still needs
 
 1. **Table 1: function → الحالة الإعرابية or المحل** (فاعل → مرفوع، مفعول به → منصوب،
-   ضمير متصل → في محل جر …; «مبني» for الفعل الماضي and the like). A draft for a reviewer
-   to fill in exists (`i3rab_functions_to_case.xlsx`, not yet in the repo).
+   ضمير متصل → في محل جر …; «مبني» for الفعل الماضي and the like). The empty table, ready
+   to fill in: [`resources/irab_tables/i3rab_functions_to_case.xlsx`](resources/irab_tables/i3rab_functions_to_case.xlsx)
+   (three sheets: word functions, clause functions, attached pronouns).
 2. **Table 2: word form → علامة الإعراب or البناء** (مثنى: الألف/الياء؛ جمع مذكر سالم:
    الواو/الياء؛ الأسماء الخمسة؛ الممنوع من الصرف؛ المقصور والمنقوص: مقدّرة للتعذر/للثقل؛
-   الأفعال الخمسة: ثبوت النون/حذفها؛ the built verbs and nouns). Draft:
-   `i3rab_shape_to_sign.xlsx`. Each row also says which of 2a's features pick out the form.
+   الأفعال الخمسة: ثبوت النون/حذفها؛ the built verbs and nouns). The empty table:
+   [`resources/irab_tables/i3rab_shape_to_sign.xlsx`](resources/irab_tables/i3rab_shape_to_sign.xlsx)
+   (five sheets: المعرب من الأسماء والأفعال، المبني من الأفعال والأسماء، الحروف). Each row also says which of 2a's features pick out the form.
    Still open on our side: recognising الممنوع من الصرف and the الملحقات.
 3. **Separate paths for what neither table covers:** الحالة الإعرابية of الفعل المضارع
    comes from the particle before it (`ptype`), not from a function; اسم لا النافية للجنس;
@@ -72,4 +74,6 @@ A new program should read that format rather than the model's internals.
 ## Status
 
 Not started; parked on 1 Dec 2026 so the stylometry program can focus on functions.
-The two tables are with a reviewer. Nothing in the stylometry program depends on them.
+The two tables are in `resources/irab_tables/`, with the function labels exactly as the
+model writes them (keep their spelling, e.g. «منادي», «مستثني»); a reviewer is filling in
+a copy. Fill in only the yellow columns; the legend at the top of each sheet says how. Nothing in the stylometry program depends on them.
