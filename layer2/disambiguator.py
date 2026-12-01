@@ -108,10 +108,22 @@ class ClassicalDisambiguator:
             n += 1
         return math.exp(s / n)
 
+    def top_features(self, lp):
+        """{feature: most likely value} for one word's prediction."""
+        out = {}
+        for f in self.feats:
+            v = lp[f]
+            i = max(range(len(v)), key=lambda k: float(v[k]))
+            out[f] = self.values[f][i]
+        return out
+
     # -- camel-tools interface ----------------------------------------------
     def disambiguate(self, sentence):
         from camel_tools.disambig.common import DisambiguatedWord, ScoredAnalysis
         preds = self.predict(sentence)
+        # the model's own reading of each word, from context alone (no dictionary):
+        # used for words the dictionary has no reading for (restorer: status oov)
+        self.last_predictions = [self.top_features(lp) for lp in preds]
         out = []
         for word, lp in zip(sentence, preds):
             analyses = self._analyzer.analyze(word)

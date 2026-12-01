@@ -13,7 +13,7 @@ For each word:
      (its diacritics are kept), giving the restored form.
 """
 import re
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 from pathlib import Path
 
 from .text import bare, split_marks, SHADDA
@@ -110,6 +110,7 @@ class Result:
     start: int = 0
     end: int = 0
     sent: int = 0
+    predicted: dict = field(default_factory=dict)   # 2a's own features, for words with no dictionary reading
 
     def to_dict(self):
         return asdict(self)
@@ -228,11 +229,20 @@ class Restorer:
         order = sorted(sents)
         inputs = [[for_analysis(t.text.replace("ـ", "")) for t in sents[k]] for k in order]
         # one call per sentence: camel-tools 1.6 batching breaks on mixed lengths
-        disamb = [self.dis.disambiguate(s) for s in inputs]
+        disamb, preds = [], []
+        for s in inputs:
+            disamb.append(self.dis.disambiguate(s))
+            preds.append(getattr(self.dis, "last_predictions", None) or [None] * len(s))
         results = []
-        for k, dws in zip(order, disamb):
-            for tok, dw in zip(sents[k], dws):
-                results.append(self._decide(tok, dw, profile))
+        for k, dws, ps in zip(order, disamb, preds):
+            for tok, dw, p in zip(sents[k], dws, ps):
+                r = self._decide(tok, dw, profile)
+                if p and r.status in ("oov", "no_compatible") and not r.pos:
+                    # no dictionary reading: keep what 2a predicts from context
+                    # (part of speech, prefixes, attached pronoun, gender, number…)
+                    r.predicted = {f: v for f, v in p.items() if v not in ("na",)}
+                    r.pos = p.get("pos", "")
+                results.append(r)
         return results
 
     def _decide(self, tok, dw, profile):
