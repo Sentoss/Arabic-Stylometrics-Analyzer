@@ -1,4 +1,4 @@
-# Iʿrāb annotation site
+# مُدوَّنة الإعراب: the iʿrāb annotation site
 
 A page where annotators correct the iʿrāb of real corpus sentences, and a reviewer
 approves them. The answers go to a Google Sheet in the project owner's account
