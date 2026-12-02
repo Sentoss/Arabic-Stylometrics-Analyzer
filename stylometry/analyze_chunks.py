@@ -43,6 +43,8 @@ def main():
     ap.add_argument("--sample", default="",
                     help="analyse exactly the chunks listed in this sample file of DATA_DIR "
                          "(e.g. sample_syn.tsv) instead of sampling --per-book; sample.tsv is left alone")
+    ap.add_argument("--endings", action="store_true",
+                    help="also predict final vowels with layer 2b (off by default; not used by stylometry)")
     ap.add_argument("--worker", default="0/1",
                     help="k/n: process every n-th chunk starting at k (parallel runs)")
     a = ap.parse_args()
@@ -75,7 +77,7 @@ def main():
     if not todo:
         return
     from restorer import Restorer
-    R = Restorer(classical=not a.msa_only)
+    R = Restorer(classical=not a.msa_only, irab_model="default" if a.endings else None)
     t0, words = time.time(), 0
     for i, r in enumerate(todo, 1):
         text = (root / r["path"]).read_text(encoding="utf-8")

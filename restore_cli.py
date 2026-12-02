@@ -45,10 +45,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("input")
     ap.add_argument("outdir")
+    ap.add_argument("--endings", action="store_true", help="final vowels from layer 2b (off by default)")
     ap.add_argument("--force", nargs="*", default=[], help="CONV=on|off")
     a = ap.parse_args()
     overrides = {k: v == "on" for k, v in (x.split("=") for x in a.force)}
-    text, profile, results = Restorer().run(Path(a.input).read_text(encoding="utf-8"), overrides)
+    text, profile, results = Restorer(irab_model="default" if a.endings else None).run(Path(a.input).read_text(encoding="utf-8"), overrides)
     write_outputs(Path(a.input).stem, Path(a.outdir), text, profile, results)
     ch = [r for r in results if r.changed]
     print(f"{len(results)} tokens, {len(ch)} changed; conventions on: "
