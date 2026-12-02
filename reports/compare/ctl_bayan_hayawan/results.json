@@ -1326,7 +1326,7 @@
   "pos": {
    "al-Bayān": [
     {
-     "feature": "verb + noun_prop",
+     "feature": "فعل + علم",
      "d": 2.37,
      "lead": "al-Bayān",
      "rate_a": 6.8,
@@ -1334,7 +1334,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun_prop",
+     "feature": "علم",
      "d": 2.35,
      "lead": "al-Bayān",
      "rate_a": 31.04,
@@ -1342,7 +1342,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun_prop + noun_prop + noun",
+     "feature": "علم + علم + اسم",
      "d": 2.27,
      "lead": "al-Bayān",
      "rate_a": 3.64,
@@ -1350,7 +1350,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun_prop + noun",
+     "feature": "علم + اسم",
      "d": 2.13,
      "lead": "al-Bayān",
      "rate_a": 8.91,
@@ -1358,7 +1358,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + verb + noun_prop",
+     "feature": "اسم + فعل + علم",
      "d": 2.11,
      "lead": "al-Bayān",
      "rate_a": 2.27,
@@ -1366,7 +1366,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "verb + noun_prop + noun_prop",
+     "feature": "فعل + علم + علم",
      "d": 2.09,
      "lead": "al-Bayān",
      "rate_a": 2.08,
@@ -1374,7 +1374,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun_prop + noun_prop",
+     "feature": "علم + علم",
      "d": 2.08,
      "lead": "al-Bayān",
      "rate_a": 10.07,
@@ -1382,7 +1382,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "verb + verb + noun_prop",
+     "feature": "فعل + فعل + علم",
      "d": 2.05,
      "lead": "al-Bayān",
      "rate_a": 1.45,
@@ -1390,7 +1390,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + noun_prop",
+     "feature": "اسم + علم",
      "d": 1.94,
      "lead": "al-Bayān",
      "rate_a": 10.35,
@@ -1398,7 +1398,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun_prop + verb",
+     "feature": "علم + فعل",
      "d": 1.79,
      "lead": "al-Bayān",
      "rate_a": 5.13,
@@ -1408,7 +1408,7 @@
    ],
    "al-Ḥayawān": [
     {
-     "feature": "pron_dem",
+     "feature": "اسم إشارة",
      "d": -2.01,
      "lead": "al-Ḥayawān",
      "rate_a": 5.14,
@@ -1416,7 +1416,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "conj_sub + noun",
+     "feature": "أداة مصدرية أو شرطية + اسم",
      "d": -1.81,
      "lead": "al-Ḥayawān",
      "rate_a": 0.88,
@@ -1424,7 +1424,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "pron_dem + noun",
+     "feature": "اسم إشارة + اسم",
      "d": -1.76,
      "lead": "al-Ḥayawān",
      "rate_a": 2.73,
@@ -1432,7 +1432,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + conj",
+     "feature": "اسم + حرف عطف",
      "d": -1.74,
      "lead": "al-Ḥayawān",
      "rate_a": 3.46,
@@ -1440,7 +1440,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "verb + pron_dem",
+     "feature": "فعل + اسم إشارة",
      "d": -1.7,
      "lead": "al-Ḥayawān",
      "rate_a": 1.41,
@@ -1448,7 +1448,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "conj_sub",
+     "feature": "أداة مصدرية أو شرطية (أنْ، أنّ، إنْ، لو)",
      "d": -1.69,
      "lead": "al-Ḥayawān",
      "rate_a": 5.37,
@@ -1456,7 +1456,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + conj_sub",
+     "feature": "اسم + أداة مصدرية أو شرطية",
      "d": -1.66,
      "lead": "al-Ḥayawān",
      "rate_a": 1.68,
@@ -1464,7 +1464,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + conj_sub + noun",
+     "feature": "اسم + أداة مصدرية أو شرطية + اسم",
      "d": -1.58,
      "lead": "al-Ḥayawān",
      "rate_a": 0.24,
@@ -1472,7 +1472,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + conj + verb",
+     "feature": "اسم + حرف عطف + فعل",
      "d": -1.5,
      "lead": "al-Ḥayawān",
      "rate_a": 2.39,
@@ -1480,7 +1480,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "prep + noun + noun",
+     "feature": "حرف جر + اسم + اسم",
      "d": -1.46,
      "lead": "al-Ḥayawān",
      "rate_a": 9.36,

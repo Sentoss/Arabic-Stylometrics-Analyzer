@@ -1326,7 +1326,7 @@
   "pos": {
    "al-Imtāʿ": [
     {
-     "feature": "pron_dem + noun",
+     "feature": "اسم إشارة + اسم",
      "d": 2.04,
      "lead": "al-Imtāʿ",
      "rate_a": 5.33,
@@ -1334,7 +1334,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "prep + pron_dem + noun",
+     "feature": "حرف جر + اسم إشارة + اسم",
      "d": 1.94,
      "lead": "al-Imtāʿ",
      "rate_a": 1.65,
@@ -1342,7 +1342,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "pron_dem + noun + noun",
+     "feature": "اسم إشارة + اسم + اسم",
      "d": 1.77,
      "lead": "al-Imtāʿ",
      "rate_a": 1.64,
@@ -1350,7 +1350,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "pron_dem",
+     "feature": "اسم إشارة",
      "d": 1.75,
      "lead": "al-Imtāʿ",
      "rate_a": 8.79,
@@ -1358,7 +1358,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "prep + pron_dem",
+     "feature": "حرف جر + اسم إشارة",
      "d": 1.69,
      "lead": "al-Imtāʿ",
      "rate_a": 2.3,
@@ -1366,7 +1366,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + prep + pron_dem",
+     "feature": "اسم + حرف جر + اسم إشارة",
      "d": 1.65,
      "lead": "al-Imtāʿ",
      "rate_a": 0.93,
@@ -1374,7 +1374,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "verb + pron_dem + noun",
+     "feature": "فعل + اسم إشارة + اسم",
      "d": 1.55,
      "lead": "al-Imtāʿ",
      "rate_a": 1.42,
@@ -1382,7 +1382,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + pron_dem",
+     "feature": "اسم + اسم إشارة",
      "d": 1.4,
      "lead": "al-Imtāʿ",
      "rate_a": 2.9,
@@ -1390,7 +1390,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "pron_dem + noun + adj",
+     "feature": "اسم إشارة + اسم + صفة",
      "d": 1.36,
      "lead": "al-Imtāʿ",
      "rate_a": 0.54,
@@ -1398,7 +1398,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + adj",
+     "feature": "اسم + صفة",
      "d": 1.35,
      "lead": "al-Imtāʿ",
      "rate_a": 10.03,
@@ -1408,7 +1408,7 @@
    ],
    "al-Baṣāʾir": [
     {
-     "feature": "verb",
+     "feature": "فعل",
      "d": -1.35,
      "lead": "al-Baṣāʾir",
      "rate_a": 69.25,
@@ -1416,7 +1416,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "verb + noun",
+     "feature": "فعل + اسم",
      "d": -1.31,
      "lead": "al-Baṣāʾir",
      "rate_a": 25.99,
@@ -1424,7 +1424,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + verb",
+     "feature": "اسم + فعل",
      "d": -1.26,
      "lead": "al-Baṣāʾir",
      "rate_a": 23.33,
@@ -1432,7 +1432,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "verb + adj + noun",
+     "feature": "فعل + صفة + اسم",
      "d": -1.21,
      "lead": "al-Baṣāʾir",
      "rate_a": 0.8,
@@ -1440,7 +1440,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "verb + adj",
+     "feature": "فعل + صفة",
      "d": -1.2,
      "lead": "al-Baṣāʾir",
      "rate_a": 2.65,
@@ -1448,7 +1448,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + noun + verb",
+     "feature": "اسم + اسم + فعل",
      "d": -1.18,
      "lead": "al-Baṣāʾir",
      "rate_a": 8.51,
@@ -1456,7 +1456,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "prep + noun + verb",
+     "feature": "حرف جر + اسم + فعل",
      "d": -1.17,
      "lead": "al-Baṣāʾir",
      "rate_a": 4.54,
@@ -1464,7 +1464,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun_prop + verb",
+     "feature": "علم + فعل",
      "d": -1.13,
      "lead": "al-Baṣāʾir",
      "rate_a": 2.1,
@@ -1472,7 +1472,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "verb + verb + noun",
+     "feature": "فعل + فعل + اسم",
      "d": -1.07,
      "lead": "al-Baṣāʾir",
      "rate_a": 2.75,
@@ -1480,7 +1480,7 @@
      "units_agree": 1.0
     },
     {
-     "feature": "noun + verb + adj",
+     "feature": "اسم + فعل + صفة",
      "d": -1.07,
      "lead": "al-Baṣāʾir",
      "rate_a": 1.05,

@@ -40,7 +40,7 @@ from stylometry.richness import chunk_richness
 FAMILIES = {"function": 150, "lemma": 300, "pos": 300, "pattern": 200,
             "nfunc": 200, "nlink": 150, "nrole": 150}
 LABEL = {"function": "Function words and clitics", "lemma": "Lemmas",
-         "pos": "Part-of-speech sequences", "pattern": "Patterns (awzān)",
+         "pos": "Part-of-speech sequences (أقسام الكلم)", "pattern": "Patterns (awzān)",
          "nfunc": "iʿrāb functions", "nlink": "iʿrāb links", "nrole": "iʿrāb roles"}
 SETS = {
     "function words + clitics": ["function"],
