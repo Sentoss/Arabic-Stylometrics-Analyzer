@@ -243,6 +243,12 @@ Candidate IDs are the OpenITI author IDs in `corpus/books.tsv`. Verdicts on
 fewer than three ~2,000-word chunks are weak.
 
 
+### Date as a confound
+
+Do wrong attributions go to the true author's contemporaries? If so, part of what the features pick up is the language of a period, not of a person. `python -m stylometry.date_confound EVALUATION_JSON DATA_DIR` compares, for every wrongly attributed book, the gap in death dates between the true and the chosen author with what a random wrong choice would give: among all other candidates, and among other candidates who wrote in the same genre (the fair baseline). Results in [`reports/date_confound/`](reports/date_confound/).
+
+**First result (2 Dec 2026):** no period effect for the classifiers. With logistic regression, wrong attributions are as far apart in date as chance would make them, in every feature set (40 chunks per book: e.g. combined 56.9 vs 60.2 years, p = 0.32; the 574-chunk run with iʿrāb features: no set below p = 0.05). A mild one for the distance measures on vocabulary: with Burrows's and Cosine Delta on lemmas, wrong authors are nearer in date (48–50 vs ~60 years, p ≈ 0.02–0.03), and 5 of the 28 method × feature tests are below p = 0.05 (about 1.4 expected by chance). Reading: lemma frequencies carry some period vocabulary, which the classifiers do not lean on.
+
 ### Feature profiles
 
 Which features characterise an author, a genre or a book, compared with the rest of the corpus:
