@@ -1,0 +1,2355 @@
+{
+ "sides": [
+  "al-Bayān",
+  "al-Ḥayawān"
+ ],
+ "books": {
+  "al-Bayān": [
+   "0255Jahiz.BayanWaTabyin"
+  ],
+  "al-Ḥayawān": [
+   "0255Jahiz.Hayawan"
+  ]
+ },
+ "chunks": {
+  "al-Bayān": 61,
+  "al-Ḥayawān": 127
+ },
+ "held_out": "each of 5 consecutive blocks of both works",
+ "separability": {
+  "function words + clitics": {
+   "logreg": [
+    0.8825997160191041,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 6,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 25,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 23,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 25,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 10,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ],
+   "cosine": [
+    0.867174390086485,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 6,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 18,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 10,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 20,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ]
+  },
+  "lemmas": {
+   "logreg": [
+    0.9390086485091003,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 9,
+      "verdict": "al-Bayān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 25,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 10,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 25,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ],
+   "cosine": [
+    0.9163547179553375,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 20,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ]
+  },
+  "POS 1-3-grams": {
+   "logreg": [
+    0.898670453078611,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 10,
+      "verdict": "al-Bayān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 25,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 23,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 8,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 23,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 10,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 23,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ],
+   "cosine": [
+    0.8845359493997677,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 10,
+      "verdict": "al-Bayān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 22,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 22,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 20,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ]
+  },
+  "patterns": {
+   "logreg": [
+    0.9393313540725442,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 23,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 25,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ],
+   "cosine": [
+    0.9002839808958307,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 10,
+      "verdict": "al-Bayān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ]
+  },
+  "iʿrāb (functions, links, roles)": {
+   "logreg": [
+    0.8662062733961533,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 5,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 22,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 22,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 8,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ],
+   "cosine": [
+    0.8878275461468956,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 8,
+      "verdict": "al-Bayān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 23,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 22,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ]
+  },
+  "lemma + function + POS + pattern": {
+   "logreg": [
+    0.9144184845746741,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 9,
+      "verdict": "al-Bayān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 25,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 9,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 10,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 25,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ],
+   "cosine": [
+    0.9002839808958307,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 10,
+      "verdict": "al-Bayān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 22,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 25,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ]
+  },
+  "all of the above + iʿrāb": {
+   "logreg": [
+    0.9226152058861494,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 9,
+      "verdict": "al-Bayān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 25,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 9,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 24,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 25,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ],
+   "cosine": [
+    0.9081579966438622,
+    {
+     "block 1 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 13,
+      "right": 10,
+      "verdict": "al-Bayān"
+     },
+     "block 1 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 22,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 2 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 2 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 3 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 3 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 4 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 11,
+      "verdict": "al-Bayān"
+     },
+     "block 4 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 22,
+      "verdict": "al-Ḥayawān"
+     },
+     "block 5 (al-Bayān)": {
+      "truth": "al-Bayān",
+      "chunks": 12,
+      "right": 12,
+      "verdict": "al-Bayān"
+     },
+     "block 5 (al-Ḥayawān)": {
+      "truth": "al-Ḥayawān",
+      "chunks": 25,
+      "right": 21,
+      "verdict": "al-Ḥayawān"
+     }
+    }
+   ]
+  }
+ },
+ "consistency": {
+  "units": [
+   "BayanWaTabyin 1st half",
+   "BayanWaTabyin 2nd half",
+   "Hayawan 1st half",
+   "Hayawan 2nd half"
+  ],
+  "side": {
+   "BayanWaTabyin 1st half": "al-Bayān",
+   "BayanWaTabyin 2nd half": "al-Bayān",
+   "Hayawan 1st half": "al-Ḥayawān",
+   "Hayawan 2nd half": "al-Ḥayawān"
+  },
+  "distance": [
+   [
+    0.0,
+    0.364,
+    1.749,
+    1.778
+   ],
+   [
+    0.364,
+    0.0,
+    1.803,
+    1.775
+   ],
+   [
+    1.749,
+    1.803,
+    0.0,
+    0.524
+   ],
+   [
+    1.778,
+    1.775,
+    0.524,
+    0.0
+   ]
+  ],
+  "within": 0.4440637976106637,
+  "between": 1.776446965044486,
+  "nearer_own_side": {
+   "BayanWaTabyin 1st half": true,
+   "BayanWaTabyin 2nd half": true,
+   "Hayawan 1st half": true,
+   "Hayawan 2nd half": true
+  }
+ },
+ "distinctive": {
+  "function": {
+   "al-Bayān": [
+    {
+     "feature": "يا",
+     "d": 1.72,
+     "lead": "al-Bayān",
+     "rate_a": 3.78,
+     "rate_b": 0.72,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "لما",
+     "d": 1.22,
+     "lead": "al-Bayān",
+     "rate_a": 3.82,
+     "rate_b": 1.64,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ل",
+     "d": 1.19,
+     "lead": "al-Bayān",
+     "rate_a": 15.86,
+     "rate_b": 10.6,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إيا",
+     "d": 1.19,
+     "lead": "al-Bayān",
+     "rate_a": 0.87,
+     "rate_b": 0.18,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إن",
+     "d": 1.15,
+     "lead": "al-Bayān",
+     "rate_a": 16.46,
+     "rate_b": 10.93,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ـكم (suffix)",
+     "d": 1.1,
+     "lead": "al-Bayān",
+     "rate_a": 7.36,
+     "rate_b": 1.28,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أيها",
+     "d": 0.97,
+     "lead": "al-Bayān",
+     "rate_a": 0.59,
+     "rate_b": 0.07,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أنت",
+     "d": 0.93,
+     "lead": "al-Bayān",
+     "rate_a": 1.54,
+     "rate_b": 0.5,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ـك (suffix)",
+     "d": 0.88,
+     "lead": "al-Bayān",
+     "rate_a": 34.89,
+     "rate_b": 26.06,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عن",
+     "d": 0.82,
+     "lead": "al-Bayān",
+     "rate_a": 10.53,
+     "rate_b": 6.81,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Ḥayawān": [
+    {
+     "feature": "ذلك",
+     "d": -1.85,
+     "lead": "al-Ḥayawān",
+     "rate_a": 10.34,
+     "rate_b": 21.37,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أن",
+     "d": -1.6,
+     "lead": "al-Ḥayawān",
+     "rate_a": 15.88,
+     "rate_b": 26.67,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "كـ (proclitic)",
+     "d": -1.35,
+     "lead": "al-Ḥayawān",
+     "rate_a": 2.67,
+     "rate_b": 5.72,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ـها (suffix)",
+     "d": -1.01,
+     "lead": "al-Ḥayawān",
+     "rate_a": 19.52,
+     "rate_b": 32.94,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إما",
+     "d": -0.78,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.09,
+     "rate_b": 0.75,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أو",
+     "d": -0.77,
+     "lead": "al-Ḥayawān",
+     "rate_a": 2.83,
+     "rate_b": 4.56,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "متى",
+     "d": -0.75,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.27,
+     "rate_b": 0.91,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إنما",
+     "d": -0.73,
+     "lead": "al-Ḥayawān",
+     "rate_a": 2.45,
+     "rate_b": 3.86,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "الذي",
+     "d": -0.69,
+     "lead": "al-Ḥayawān",
+     "rate_a": 6.14,
+     "rate_b": 8.11,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "هي",
+     "d": -0.66,
+     "lead": "al-Ḥayawān",
+     "rate_a": 1.46,
+     "rate_b": 2.63,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "lemma": {
+   "al-Bayān": [
+    {
+     "feature": "بن",
+     "d": 1.93,
+     "lead": "al-Bayān",
+     "rate_a": 24.93,
+     "rate_b": 7.36,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عبد",
+     "d": 1.9,
+     "lead": "al-Bayān",
+     "rate_a": 5.9,
+     "rate_b": 1.32,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "الله",
+     "d": 1.75,
+     "lead": "al-Bayān",
+     "rate_a": 17.29,
+     "rate_b": 6.31,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "يا",
+     "d": 1.63,
+     "lead": "al-Bayān",
+     "rate_a": 2.74,
+     "rate_b": 0.59,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "علي",
+     "d": 1.62,
+     "lead": "al-Bayān",
+     "rate_a": 1.55,
+     "rate_b": 0.25,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "حسن",
+     "d": 1.61,
+     "lead": "al-Bayān",
+     "rate_a": 3.52,
+     "rate_b": 1.04,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مؤمن",
+     "d": 1.4,
+     "lead": "al-Bayān",
+     "rate_a": 1.26,
+     "rate_b": 0.11,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أمير",
+     "d": 1.37,
+     "lead": "al-Bayān",
+     "rate_a": 1.63,
+     "rate_b": 0.19,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "قال",
+     "d": 1.25,
+     "lead": "al-Bayān",
+     "rate_a": 60.56,
+     "rate_b": 35.06,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "معاوية",
+     "d": 1.25,
+     "lead": "al-Bayān",
+     "rate_a": 1.53,
+     "rate_b": 0.2,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Ḥayawān": [
+    {
+     "feature": "ذلك",
+     "d": -2.03,
+     "lead": "al-Ḥayawān",
+     "rate_a": 7.78,
+     "rate_b": 18.41,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أن",
+     "d": -1.87,
+     "lead": "al-Ḥayawān",
+     "rate_a": 11.82,
+     "rate_b": 22.92,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "في",
+     "d": -1.27,
+     "lead": "al-Ḥayawān",
+     "rate_a": 26.11,
+     "rate_b": 33.92,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "زعم",
+     "d": -1.19,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.56,
+     "rate_b": 2.73,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ليس",
+     "d": -1.14,
+     "lead": "al-Ḥayawān",
+     "rate_a": 2.27,
+     "rate_b": 4.27,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "موضع",
+     "d": -1.11,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.76,
+     "rate_b": 1.95,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "شيء",
+     "d": -1.06,
+     "lead": "al-Ḥayawān",
+     "rate_a": 2.51,
+     "rate_b": 4.59,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إنسان",
+     "d": -1.05,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.29,
+     "rate_b": 1.5,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "حيوان",
+     "d": -1.05,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.09,
+     "rate_b": 1.12,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جنس",
+     "d": -1.02,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.08,
+     "rate_b": 1.16,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "pos": {
+   "al-Bayān": [
+    {
+     "feature": "verb + noun_prop",
+     "d": 2.37,
+     "lead": "al-Bayān",
+     "rate_a": 6.8,
+     "rate_b": 2.63,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun_prop",
+     "d": 2.35,
+     "lead": "al-Bayān",
+     "rate_a": 31.04,
+     "rate_b": 11.51,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun_prop + noun_prop + noun",
+     "d": 2.27,
+     "lead": "al-Bayān",
+     "rate_a": 3.64,
+     "rate_b": 1.0,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun_prop + noun",
+     "d": 2.13,
+     "lead": "al-Bayān",
+     "rate_a": 8.91,
+     "rate_b": 3.2,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + verb + noun_prop",
+     "d": 2.11,
+     "lead": "al-Bayān",
+     "rate_a": 2.27,
+     "rate_b": 0.81,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "verb + noun_prop + noun_prop",
+     "d": 2.09,
+     "lead": "al-Bayān",
+     "rate_a": 2.08,
+     "rate_b": 0.6,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun_prop + noun_prop",
+     "d": 2.08,
+     "lead": "al-Bayān",
+     "rate_a": 10.07,
+     "rate_b": 2.91,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "verb + verb + noun_prop",
+     "d": 2.05,
+     "lead": "al-Bayān",
+     "rate_a": 1.45,
+     "rate_b": 0.34,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + noun_prop",
+     "d": 1.94,
+     "lead": "al-Bayān",
+     "rate_a": 10.35,
+     "rate_b": 4.33,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun_prop + verb",
+     "d": 1.79,
+     "lead": "al-Bayān",
+     "rate_a": 5.13,
+     "rate_b": 2.43,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Ḥayawān": [
+    {
+     "feature": "pron_dem",
+     "d": -2.01,
+     "lead": "al-Ḥayawān",
+     "rate_a": 5.14,
+     "rate_b": 9.22,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "conj_sub + noun",
+     "d": -1.81,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.88,
+     "rate_b": 2.58,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "pron_dem + noun",
+     "d": -1.76,
+     "lead": "al-Ḥayawān",
+     "rate_a": 2.73,
+     "rate_b": 5.17,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + conj",
+     "d": -1.74,
+     "lead": "al-Ḥayawān",
+     "rate_a": 3.46,
+     "rate_b": 5.6,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "verb + pron_dem",
+     "d": -1.7,
+     "lead": "al-Ḥayawān",
+     "rate_a": 1.41,
+     "rate_b": 2.85,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "conj_sub",
+     "d": -1.69,
+     "lead": "al-Ḥayawān",
+     "rate_a": 5.37,
+     "rate_b": 9.09,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + conj_sub",
+     "d": -1.66,
+     "lead": "al-Ḥayawān",
+     "rate_a": 1.68,
+     "rate_b": 3.39,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + conj_sub + noun",
+     "d": -1.58,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.24,
+     "rate_b": 0.93,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + conj + verb",
+     "d": -1.5,
+     "lead": "al-Ḥayawān",
+     "rate_a": 2.39,
+     "rate_b": 3.81,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "prep + noun + noun",
+     "d": -1.46,
+     "lead": "al-Ḥayawān",
+     "rate_a": 9.36,
+     "rate_b": 12.91,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "pattern": {
+   "al-Bayān": [
+    {
+     "feature": "علّٰل (noun)",
+     "d": 1.69,
+     "lead": "al-Bayān",
+     "rate_a": 25.24,
+     "rate_b": 9.24,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فُعَل (noun)",
+     "d": 1.64,
+     "lead": "al-Bayān",
+     "rate_a": 5.06,
+     "rate_b": 1.5,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عِيل (noun)",
+     "d": 1.31,
+     "lead": "al-Bayān",
+     "rate_a": 4.44,
+     "rate_b": 1.61,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فال (verb)",
+     "d": 1.28,
+     "lead": "al-Bayān",
+     "rate_a": 101.7,
+     "rate_b": 68.63,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعَّل (noun)",
+     "d": 1.15,
+     "lead": "al-Bayān",
+     "rate_a": 3.32,
+     "rate_b": 1.53,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعِي (noun)",
+     "d": 1.13,
+     "lead": "al-Bayān",
+     "rate_a": 6.72,
+     "rate_b": 3.03,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فُعَيْل (noun)",
+     "d": 1.13,
+     "lead": "al-Bayān",
+     "rate_a": 5.19,
+     "rate_b": 2.32,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فُعَلا (noun)",
+     "d": 1.05,
+     "lead": "al-Bayān",
+     "rate_a": 5.12,
+     "rate_b": 1.77,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعِل (noun)",
+     "d": 1.02,
+     "lead": "al-Bayān",
+     "rate_a": 3.67,
+     "rate_b": 1.87,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عِي (noun)",
+     "d": 1.0,
+     "lead": "al-Bayān",
+     "rate_a": 2.71,
+     "rate_b": 1.21,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Ḥayawān": [
+    {
+     "feature": "فَيْع (verb)",
+     "d": -1.36,
+     "lead": "al-Ḥayawān",
+     "rate_a": 2.51,
+     "rate_b": 5.71,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عْلا (noun)",
+     "d": -1.07,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.98,
+     "rate_b": 3.0,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَي (noun)",
+     "d": -1.04,
+     "lead": "al-Ḥayawān",
+     "rate_a": 5.27,
+     "rate_b": 11.86,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعُل (verb)",
+     "d": -0.99,
+     "lead": "al-Ḥayawān",
+     "rate_a": 7.44,
+     "rate_b": 11.42,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعال (noun)",
+     "d": -0.86,
+     "lead": "al-Ḥayawān",
+     "rate_a": 11.84,
+     "rate_b": 17.57,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فِعّ (noun)",
+     "d": -0.81,
+     "lead": "al-Ḥayawān",
+     "rate_a": 4.18,
+     "rate_b": 6.68,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فُعُول (noun)",
+     "d": -0.8,
+     "lead": "al-Ḥayawān",
+     "rate_a": 6.77,
+     "rate_b": 10.47,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْتَعِل (verb)",
+     "d": -0.8,
+     "lead": "al-Ḥayawān",
+     "rate_a": 1.23,
+     "rate_b": 2.51,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فُعّ (adv)",
+     "d": -0.79,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.63,
+     "rate_b": 2.17,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فُعّ (noun)",
+     "d": -0.74,
+     "lead": "al-Ḥayawān",
+     "rate_a": 7.59,
+     "rate_b": 10.32,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nfunc": {
+   "al-Bayān": [
+    {
+     "feature": "F:منادي",
+     "d": 1.88,
+     "lead": "al-Bayān",
+     "rate_a": 3.39,
+     "rate_b": 0.58,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:فعل أمر",
+     "d": 1.85,
+     "lead": "al-Bayān",
+     "rate_a": 5.01,
+     "rate_b": 1.41,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "منادي>منادي",
+     "d": 1.76,
+     "lead": "al-Bayān",
+     "rate_a": 0.97,
+     "rate_b": 0.14,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل>مضاف إليه",
+     "d": 1.72,
+     "lead": "al-Bayān",
+     "rate_a": 4.57,
+     "rate_b": 1.36,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "منادي>مضاف إليه",
+     "d": 1.68,
+     "lead": "al-Bayān",
+     "rate_a": 0.93,
+     "rate_b": 0.12,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مضاف إليه>فعل ماض",
+     "d": 1.59,
+     "lead": "al-Bayān",
+     "rate_a": 7.36,
+     "rate_b": 4.65,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فاعل>فاعل",
+     "d": 1.48,
+     "lead": "al-Bayān",
+     "rate_a": 3.8,
+     "rate_b": 1.48,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:فاعل",
+     "d": 1.42,
+     "lead": "al-Bayān",
+     "rate_a": 37.71,
+     "rate_b": 24.52,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل أمر>مفعول به",
+     "d": 1.42,
+     "lead": "al-Bayān",
+     "rate_a": 1.48,
+     "rate_b": 0.36,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل أمر>جار ومجرور",
+     "d": 1.37,
+     "lead": "al-Bayān",
+     "rate_a": 1.65,
+     "rate_b": 0.5,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Ḥayawān": [
+    {
+     "feature": "F:فعل مضارع",
+     "d": -1.54,
+     "lead": "al-Ḥayawān",
+     "rate_a": 29.49,
+     "rate_b": 39.5,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جار ومجرور>جار ومجرور",
+     "d": -1.47,
+     "lead": "al-Ḥayawān",
+     "rate_a": 45.96,
+     "rate_b": 55.47,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل مضارع>جار ومجرور",
+     "d": -1.41,
+     "lead": "al-Ḥayawān",
+     "rate_a": 9.83,
+     "rate_b": 13.72,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:جار ومجرور",
+     "d": -1.39,
+     "lead": "al-Ḥayawān",
+     "rate_a": 120.86,
+     "rate_b": 135.0,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "حرف لا محل له>فعل مضارع",
+     "d": -1.23,
+     "lead": "al-Ḥayawān",
+     "rate_a": 8.44,
+     "rate_b": 11.98,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جار ومجرور>فعل مضارع",
+     "d": -1.11,
+     "lead": "al-Ḥayawān",
+     "rate_a": 4.12,
+     "rate_b": 5.93,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:اسم حرف ناسخ",
+     "d": -1.03,
+     "lead": "al-Ḥayawān",
+     "rate_a": 4.93,
+     "rate_b": 7.11,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "توكيد>اسم حرف ناسخ",
+     "d": -1.03,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.64,
+     "rate_b": 1.37,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل مضارع>فعل مضارع",
+     "d": -1.01,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.76,
+     "rate_b": 1.63,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل مضارع>نائب فاعل",
+     "d": -1.01,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.34,
+     "rate_b": 0.93,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nlink": {
+   "al-Bayān": [
+    {
+     "feature": "تعلق→فعل أمر",
+     "d": 1.63,
+     "lead": "al-Bayān",
+     "rate_a": 6.79,
+     "rate_b": 1.78,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل:-2-3",
+     "d": 1.55,
+     "lead": "al-Bayān",
+     "rate_a": 4.41,
+     "rate_b": 1.46,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "hidden:no",
+     "d": 1.17,
+     "lead": "al-Bayān",
+     "rate_a": 143.63,
+     "rate_b": 113.25,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل→مضاف إليه",
+     "d": 1.09,
+     "lead": "al-Bayān",
+     "rate_a": 7.04,
+     "rate_b": 3.27,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف جملة→فعل أمر",
+     "d": 1.06,
+     "lead": "al-Bayān",
+     "rate_a": 1.32,
+     "rate_b": 0.32,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "نعت:-2-3",
+     "d": 1.04,
+     "lead": "al-Bayān",
+     "rate_a": 7.41,
+     "rate_b": 4.45,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل→منادي",
+     "d": 1.02,
+     "lead": "al-Bayān",
+     "rate_a": 1.69,
+     "rate_b": 0.46,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل:-1",
+     "d": 0.84,
+     "lead": "al-Bayān",
+     "rate_a": 16.55,
+     "rate_b": 12.09,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف→حرف لا محل له",
+     "d": 0.84,
+     "lead": "al-Bayān",
+     "rate_a": 1.6,
+     "rate_b": 0.77,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "نعت→صفة",
+     "d": 0.82,
+     "lead": "al-Bayān",
+     "rate_a": 1.32,
+     "rate_b": 0.34,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Ḥayawān": [
+    {
+     "feature": "تعلق→فعل مضارع",
+     "d": -1.63,
+     "lead": "al-Ḥayawān",
+     "rate_a": 39.46,
+     "rate_b": 57.83,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف:-1",
+     "d": -1.4,
+     "lead": "al-Ḥayawān",
+     "rate_a": 21.39,
+     "rate_b": 34.88,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→محذوف صفة",
+     "d": -1.1,
+     "lead": "al-Ḥayawān",
+     "rate_a": 11.79,
+     "rate_b": 16.57,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق:-8+",
+     "d": -0.99,
+     "lead": "al-Ḥayawān",
+     "rate_a": 6.88,
+     "rate_b": 10.15,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق:+4-7",
+     "d": -0.88,
+     "lead": "al-Ḥayawān",
+     "rate_a": 5.03,
+     "rate_b": 6.91,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف→جار ومجرور",
+     "d": -0.86,
+     "lead": "al-Ḥayawān",
+     "rate_a": 11.11,
+     "rate_b": 16.13,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف→مضاف إليه",
+     "d": -0.86,
+     "lead": "al-Ḥayawān",
+     "rate_a": 6.26,
+     "rate_b": 9.84,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→محذوف حال",
+     "d": -0.79,
+     "lead": "al-Ḥayawān",
+     "rate_a": 11.03,
+     "rate_b": 14.71,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→اسم حرف ناسخ",
+     "d": -0.74,
+     "lead": "al-Ḥayawān",
+     "rate_a": 1.29,
+     "rate_b": 2.78,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق:+8+",
+     "d": -0.73,
+     "lead": "al-Ḥayawān",
+     "rate_a": 2.7,
+     "rate_b": 4.24,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nrole": {
+   "al-Bayān": [
+    {
+     "feature": "R:VOC_PART",
+     "d": 1.9,
+     "lead": "al-Bayān",
+     "rate_a": 2.13,
+     "rate_b": 0.39,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:CV",
+     "d": 1.84,
+     "lead": "al-Bayān",
+     "rate_a": 4.67,
+     "rate_b": 1.33,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "APPOS>GEN_CONS",
+     "d": 1.62,
+     "lead": "al-Bayān",
+     "rate_a": 3.21,
+     "rate_b": 0.77,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "CV>OBJ",
+     "d": 1.54,
+     "lead": "al-Bayān",
+     "rate_a": 1.84,
+     "rate_b": 0.43,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "AGNT>AGNT",
+     "d": 1.53,
+     "lead": "al-Bayān",
+     "rate_a": 4.37,
+     "rate_b": 1.92,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "NON_INFLECT>AGNT",
+     "d": 1.48,
+     "lead": "al-Bayān",
+     "rate_a": 8.33,
+     "rate_b": 4.96,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:AGNT",
+     "d": 1.46,
+     "lead": "al-Bayān",
+     "rate_a": 42.85,
+     "rate_b": 29.39,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ADJ>GEN_CONS",
+     "d": 1.45,
+     "lead": "al-Bayān",
+     "rate_a": 4.6,
+     "rate_b": 2.08,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "GEN_CONS>OBJ",
+     "d": 1.45,
+     "lead": "al-Bayān",
+     "rate_a": 2.9,
+     "rate_b": 1.73,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "GEN_CONS>GEN_CONS",
+     "d": 1.29,
+     "lead": "al-Bayān",
+     "rate_a": 11.0,
+     "rate_b": 7.01,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Ḥayawān": [
+    {
+     "feature": "R:SUBOR_ANN_CONJ",
+     "d": -2.08,
+     "lead": "al-Ḥayawān",
+     "rate_a": 3.28,
+     "rate_b": 8.15,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "SUBOR_ANN_CONJ>SUBJ_COP_PART",
+     "d": -1.79,
+     "lead": "al-Ḥayawān",
+     "rate_a": 1.6,
+     "rate_b": 4.44,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:PREP_OBJ",
+     "d": -1.46,
+     "lead": "al-Ḥayawān",
+     "rate_a": 56.58,
+     "rate_b": 65.11,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "PREP>PREP_OBJ",
+     "d": -1.45,
+     "lead": "al-Ḥayawān",
+     "rate_a": 35.84,
+     "rate_b": 43.05,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:SUBJ_COP_PART",
+     "d": -1.19,
+     "lead": "al-Ḥayawān",
+     "rate_a": 4.13,
+     "rate_b": 6.45,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:IV",
+     "d": -1.15,
+     "lead": "al-Ḥayawān",
+     "rate_a": 31.06,
+     "rate_b": 38.13,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "PREP_OBJ>PREP",
+     "d": -1.04,
+     "lead": "al-Ḥayawān",
+     "rate_a": 4.18,
+     "rate_b": 5.76,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "PREP_OBJ>APPOS",
+     "d": -0.97,
+     "lead": "al-Ḥayawān",
+     "rate_a": 1.21,
+     "rate_b": 2.03,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:PREP",
+     "d": -0.95,
+     "lead": "al-Ḥayawān",
+     "rate_a": 58.73,
+     "rate_b": 64.26,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "IV>SUBOR_ANN_CONJ",
+     "d": -0.94,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.53,
+     "rate_b": 1.13,
+     "units_agree": 1.0
+    }
+   ]
+  }
+ },
+ "profiles": {
+  "richness": {
+   "lemma/mattr": {
+    "al-Bayān": [
+     0.5137,
+     0.0081,
+     61
+    ],
+    "al-Ḥayawān": [
+     0.495,
+     0.0049,
+     127
+    ],
+    "p": 0.0002913284141245312
+   },
+   "lemma/mtld": {
+    "al-Bayān": [
+     60.343,
+     3.4417,
+     61
+    ],
+    "al-Ḥayawān": [
+     61.8546,
+     2.0305,
+     127
+    ],
+    "p": 0.3641362957414268
+   },
+   "lemma/yule_k": {
+    "al-Bayān": [
+     108.4828,
+     8.7132,
+     61
+    ],
+    "al-Ḥayawān": [
+     91.4728,
+     3.4784,
+     127
+    ],
+    "p": 0.00018699123274398504
+   },
+   "lemma/hapax": {
+    "al-Bayān": [
+     0.2706,
+     0.0072,
+     61
+    ],
+    "al-Ḥayawān": [
+     0.2534,
+     0.0048,
+     127
+    ],
+    "p": 0.0004804020879592587
+   },
+   "lemma_nn/mattr": {
+    "al-Bayān": [
+     0.5148,
+     0.0085,
+     61
+    ],
+    "al-Ḥayawān": [
+     0.4902,
+     0.0048,
+     127
+    ],
+    "p": 2.284184604136085e-06
+   },
+   "lemma_nn/mtld": {
+    "al-Bayān": [
+     57.4424,
+     3.5058,
+     61
+    ],
+    "al-Ḥayawān": [
+     59.05,
+     1.9902,
+     127
+    ],
+    "p": 0.2728787071010421
+   },
+   "lemma_nn/yule_k": {
+    "al-Bayān": [
+     115.8011,
+     9.4392,
+     61
+    ],
+    "al-Ḥayawān": [
+     96.3977,
+     3.9747,
+     127
+    ],
+    "p": 2.0851066389292363e-05
+   },
+   "lemma_nn/hapax": {
+    "al-Bayān": [
+     0.2729,
+     0.0071,
+     61
+    ],
+    "al-Ḥayawān": [
+     0.2498,
+     0.0047,
+     127
+    ],
+    "p": 1.6103685284114524e-06
+   },
+   "form/mattr": {
+    "al-Bayān": [
+     0.6655,
+     0.0086,
+     61
+    ],
+    "al-Ḥayawān": [
+     0.6745,
+     0.0046,
+     127
+    ],
+    "p": 0.060184675143850425
+   },
+   "form/mtld": {
+    "al-Bayān": [
+     219.5127,
+     22.3435,
+     61
+    ],
+    "al-Ḥayawān": [
+     257.1966,
+     13.7241,
+     127
+    ],
+    "p": 0.002573677208495216
+   },
+   "form/yule_k": {
+    "al-Bayān": [
+     47.4396,
+     5.2822,
+     61
+    ],
+    "al-Ḥayawān": [
+     39.5479,
+     1.8807,
+     127
+    ],
+    "p": 0.002454717497254635
+   },
+   "form/hapax": {
+    "al-Bayān": [
+     0.4484,
+     0.0095,
+     61
+    ],
+    "al-Ḥayawān": [
+     0.4519,
+     0.0059,
+     127
+    ],
+    "p": 0.3114979771995512
+   }
+  },
+  "richness_by_unit": {
+   "BayanWaTabyin 1st half": [
+    0.5185,
+    31
+   ],
+   "BayanWaTabyin 2nd half": [
+    0.511,
+    30
+   ],
+   "Hayawan 1st half": [
+    0.4886,
+    64
+   ],
+   "Hayawan 2nd half": [
+    0.4919,
+    63
+   ]
+  },
+  "quoting": {
+   "al-Bayān": {
+    "Q": 0.53,
+    "Q-BLOCK": 1.15,
+    "H": 0.49,
+    "H-BLOCK": 0.42,
+    "M": 0.17,
+    "M-BLOCK": 0.28,
+    "ISNAD": 0.82
+   },
+   "al-Ḥayawān": {
+    "Q": 0.16,
+    "Q-BLOCK": 1.4,
+    "H": 0.07,
+    "H-BLOCK": 0.09,
+    "M": 0.1,
+    "M-BLOCK": 0.32,
+    "ISNAD": 0.45
+   }
+  }
+ }
+}

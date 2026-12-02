@@ -1,0 +1,2501 @@
+{
+ "sides": [
+  "al-Jāḥiẓ",
+  "al-Tawḥīdī"
+ ],
+ "books": {
+  "al-Jāḥiẓ": [
+   "0255Jahiz.BayanWaTabyin",
+   "0255Jahiz.Bukhala",
+   "0255Jahiz.BursanWaCurjan",
+   "0255Jahiz.Cuthmaniyya",
+   "0255Jahiz.Hayawan",
+   "0255Jahiz.Rasail",
+   "0255Jahiz.TarbicWaTadwir"
+  ],
+  "al-Tawḥīdī": [
+   "0414AbuHayyanTawhidi.AkhlaqWazirayn",
+   "0414AbuHayyanTawhidi.Basair",
+   "0414AbuHayyanTawhidi.Imtac"
+  ]
+ },
+ "chunks": {
+  "al-Jāḥiẓ": 296,
+  "al-Tawḥīdī": 219
+ },
+ "held_out": "each book",
+ "separability": {
+  "function words + clitics": {
+   "logreg": [
+    0.7948522152289275,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 29,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 22,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 24,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 126,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 36,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 7,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 25,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 90,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 43,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ],
+   "cosine": [
+    0.8864540910773788,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 21,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 20,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 24,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 126,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 35,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 6,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 139,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 42,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ]
+  },
+  "lemmas": {
+   "logreg": [
+    0.8155852770578798,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 26,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 21,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 24,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 120,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 38,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 7,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 25,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 104,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 44,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ],
+   "cosine": [
+    0.8725317783536961,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 16,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 17,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 24,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 123,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 31,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 6,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 140,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 46,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ]
+  },
+  "POS 1-3-grams": {
+   "logreg": [
+    0.7754921016907319,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 36,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 21,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 22,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 120,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 37,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 6,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 24,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 84,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 43,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ],
+   "cosine": [
+    0.6258793039614957,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 10,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 18,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 12,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 23,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 78,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 36,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 7,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 18,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 92,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 28,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ]
+  },
+  "patterns": {
+   "logreg": [
+    0.7643542515117858,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 29,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 22,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 24,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 116,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 32,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 7,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 25,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 95,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 35,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ],
+   "cosine": [
+    0.7986548192027644,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 29,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 15,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 24,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 103,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 28,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 4,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 127,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 37,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ]
+  },
+  "iʿrāb (functions, links, roles)": {
+   "logreg": [
+    0.7795569542144885,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 39,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 22,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 23,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 111,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 37,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 7,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 22,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 87,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 46,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ],
+   "cosine": [
+    0.7322596569171912,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 24,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 17,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 12,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 23,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 107,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 35,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 6,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 22,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 104,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 29,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ]
+  },
+  "lemma + function + POS + pattern": {
+   "logreg": [
+    0.8359481056398864,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 30,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 22,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 24,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 125,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 36,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 7,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 104,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 46,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ],
+   "cosine": [
+    0.8468237072689127,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 13,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 18,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 24,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 122,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 34,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 7,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 136,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 38,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ]
+  },
+  "all of the above + iʿrāb": {
+   "logreg": [
+    0.8438001357521905,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 33,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 22,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 24,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 126,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 38,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 7,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 103,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 46,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ],
+   "cosine": [
+    0.8365034555103048,
+    {
+     "0255Jahiz.BayanWaTabyin": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 61,
+      "right": 19,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0255Jahiz.Bukhala": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 22,
+      "right": 18,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.BursanWaCurjan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Cuthmaniyya": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 24,
+      "right": 24,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Hayawan": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 127,
+      "right": 119,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.Rasail": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 42,
+      "right": 34,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0255Jahiz.TarbicWaTadwir": {
+      "truth": "al-Jāḥiẓ",
+      "chunks": 7,
+      "right": 6,
+      "verdict": "al-Jāḥiẓ"
+     },
+     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 26,
+      "right": 26,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Basair": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 141,
+      "right": 129,
+      "verdict": "al-Tawḥīdī"
+     },
+     "0414AbuHayyanTawhidi.Imtac": {
+      "truth": "al-Tawḥīdī",
+      "chunks": 52,
+      "right": 39,
+      "verdict": "al-Tawḥīdī"
+     }
+    }
+   ]
+  }
+ },
+ "consistency": {
+  "units": [
+   "0255Jahiz.BayanWaTabyin",
+   "0255Jahiz.Bukhala",
+   "0255Jahiz.BursanWaCurjan",
+   "0255Jahiz.Cuthmaniyya",
+   "0255Jahiz.Hayawan",
+   "0255Jahiz.Rasail",
+   "0255Jahiz.TarbicWaTadwir",
+   "0414AbuHayyanTawhidi.AkhlaqWazirayn",
+   "0414AbuHayyanTawhidi.Basair",
+   "0414AbuHayyanTawhidi.Imtac"
+  ],
+  "side": {
+   "0255Jahiz.BayanWaTabyin": "al-Jāḥiẓ",
+   "0255Jahiz.Bukhala": "al-Jāḥiẓ",
+   "0255Jahiz.BursanWaCurjan": "al-Jāḥiẓ",
+   "0255Jahiz.Cuthmaniyya": "al-Jāḥiẓ",
+   "0255Jahiz.Hayawan": "al-Jāḥiẓ",
+   "0255Jahiz.Rasail": "al-Jāḥiẓ",
+   "0255Jahiz.TarbicWaTadwir": "al-Jāḥiẓ",
+   "0414AbuHayyanTawhidi.AkhlaqWazirayn": "al-Tawḥīdī",
+   "0414AbuHayyanTawhidi.Basair": "al-Tawḥīdī",
+   "0414AbuHayyanTawhidi.Imtac": "al-Tawḥīdī"
+  },
+  "distance": [
+   [
+    0.0,
+    1.24,
+    0.497,
+    1.026,
+    1.484,
+    1.065,
+    1.367,
+    1.373,
+    0.758,
+    1.432
+   ],
+   [
+    1.24,
+    0.0,
+    1.273,
+    0.922,
+    0.788,
+    1.074,
+    0.896,
+    0.972,
+    1.194,
+    1.187
+   ],
+   [
+    0.497,
+    1.273,
+    0.0,
+    0.99,
+    0.958,
+    0.98,
+    1.275,
+    1.397,
+    1.174,
+    1.307
+   ],
+   [
+    1.026,
+    0.922,
+    0.99,
+    0.0,
+    1.035,
+    0.507,
+    0.937,
+    1.123,
+    1.384,
+    1.228
+   ],
+   [
+    1.484,
+    0.788,
+    0.958,
+    1.035,
+    0.0,
+    1.06,
+    0.91,
+    1.154,
+    1.701,
+    0.987
+   ],
+   [
+    1.065,
+    1.074,
+    0.98,
+    0.507,
+    1.06,
+    0.0,
+    0.52,
+    0.994,
+    1.443,
+    1.103
+   ],
+   [
+    1.367,
+    0.896,
+    1.275,
+    0.937,
+    0.91,
+    0.52,
+    0.0,
+    0.782,
+    1.264,
+    0.922
+   ],
+   [
+    1.373,
+    0.972,
+    1.397,
+    1.123,
+    1.154,
+    0.994,
+    0.782,
+    0.0,
+    1.039,
+    0.466
+   ],
+   [
+    0.758,
+    1.194,
+    1.174,
+    1.384,
+    1.701,
+    1.443,
+    1.264,
+    1.039,
+    0.0,
+    1.119
+   ],
+   [
+    1.432,
+    1.187,
+    1.307,
+    1.228,
+    0.987,
+    1.103,
+    0.922,
+    0.466,
+    1.119,
+    0.0
+   ]
+  ],
+  "within": 0.9761523116317177,
+  "between": 1.1847516321083156,
+  "nearer_own_side": {
+   "0255Jahiz.BayanWaTabyin": true,
+   "0255Jahiz.Bukhala": true,
+   "0255Jahiz.BursanWaCurjan": true,
+   "0255Jahiz.Cuthmaniyya": true,
+   "0255Jahiz.Hayawan": true,
+   "0255Jahiz.Rasail": true,
+   "0255Jahiz.TarbicWaTadwir": true,
+   "0414AbuHayyanTawhidi.AkhlaqWazirayn": true,
+   "0414AbuHayyanTawhidi.Basair": true,
+   "0414AbuHayyanTawhidi.Imtac": true
+  }
+ },
+ "distinctive": {
+  "function": {
+   "al-Jāḥiẓ": [
+    {
+     "feature": "ذلك",
+     "d": 1.67,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 16.12,
+     "rate_b": 6.05,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أن",
+     "d": 0.94,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 23.61,
+     "rate_b": 16.91,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "إنما",
+     "d": 0.89,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 3.25,
+     "rate_b": 1.74,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "الذي",
+     "d": 0.79,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 7.13,
+     "rate_b": 4.77,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "إلا",
+     "d": 0.72,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 6.54,
+     "rate_b": 4.64,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "لم",
+     "d": 0.71,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 9.57,
+     "rate_b": 6.88,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "في",
+     "d": 0.66,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 37.54,
+     "rate_b": 32.98,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ـهم (suffix)",
+     "d": 0.65,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 15.65,
+     "rate_b": 9.84,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "وـ (proclitic)",
+     "d": 0.62,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 187.91,
+     "rate_b": 172.24,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "من",
+     "d": 0.62,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 47.12,
+     "rate_b": 42.28,
+     "units_agree": 0.86
+    }
+   ],
+   "al-Tawḥīdī": [
+    {
+     "feature": "بـ (proclitic)",
+     "d": -1.04,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 23.13,
+     "rate_b": 28.9,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ب",
+     "d": -0.94,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 6.3,
+     "rate_b": 8.86,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إلى",
+     "d": -0.88,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 10.85,
+     "rate_b": 14.84,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "هكذا",
+     "d": -0.85,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.16,
+     "rate_b": 0.72,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ما",
+     "d": -0.84,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 16.61,
+     "rate_b": 21.64,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "هذا",
+     "d": -0.79,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 10.04,
+     "rate_b": 14.73,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ذاك",
+     "d": -0.78,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.24,
+     "rate_b": 0.76,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "يا",
+     "d": -0.71,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.68,
+     "rate_b": 3.55,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ل",
+     "d": -0.67,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 12.25,
+     "rate_b": 15.52,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أنت",
+     "d": -0.65,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.06,
+     "rate_b": 2.05,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "lemma": {
+   "al-Jāḥiẓ": [
+    {
+     "feature": "ذلك",
+     "d": 1.57,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 13.44,
+     "rate_b": 5.01,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "كان",
+     "d": 1.14,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 21.02,
+     "rate_b": 14.46,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "زعم",
+     "d": 0.99,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.87,
+     "rate_b": 0.37,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ذكر",
+     "d": 0.98,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 3.72,
+     "rate_b": 1.57,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جميع",
+     "d": 0.89,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.61,
+     "rate_b": 0.62,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أن",
+     "d": 0.88,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 19.64,
+     "rate_b": 13.86,
+     "units_agree": 0.71
+    },
+    {
+     "feature": "إنما",
+     "d": 0.88,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 2.69,
+     "rate_b": 1.42,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "موضع",
+     "d": 0.83,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.34,
+     "rate_b": 0.55,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "الذي",
+     "d": 0.75,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 5.89,
+     "rate_b": 3.94,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "لم",
+     "d": 0.74,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 7.9,
+     "rate_b": 5.53,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Tawḥīdī": [
+    {
+     "feature": "طويل",
+     "d": -0.99,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.27,
+     "rate_b": 1.08,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إلى",
+     "d": -0.87,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 8.82,
+     "rate_b": 11.97,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ب",
+     "d": -0.87,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 5.17,
+     "rate_b": 7.18,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "هذا",
+     "d": -0.77,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 8.17,
+     "rate_b": 12.35,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ما",
+     "d": -0.76,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 13.63,
+     "rate_b": 17.47,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "يا",
+     "d": -0.75,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.29,
+     "rate_b": 2.74,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل",
+     "d": -0.72,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.71,
+     "rate_b": 1.42,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ل",
+     "d": -0.71,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 9.9,
+     "rate_b": 12.42,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "نفس",
+     "d": -0.68,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 2.44,
+     "rate_b": 3.98,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عقل",
+     "d": -0.68,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.78,
+     "rate_b": 1.8,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "pos": {
+   "al-Jāḥiẓ": [
+    {
+     "feature": "conj_sub",
+     "d": 0.81,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 8.25,
+     "rate_b": 6.23,
+     "units_agree": 0.71
+    },
+    {
+     "feature": "adv",
+     "d": 0.8,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 2.03,
+     "rate_b": 1.29,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + adv",
+     "d": 0.74,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.13,
+     "rate_b": 0.66,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "conj_sub + noun",
+     "d": 0.68,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.97,
+     "rate_b": 1.29,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "noun + conj_sub",
+     "d": 0.67,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 2.95,
+     "rate_b": 2.19,
+     "units_agree": 0.71
+    },
+    {
+     "feature": "pron_dem + prep",
+     "d": 0.67,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 0.72,
+     "rate_b": 0.43,
+     "units_agree": 0.71
+    },
+    {
+     "feature": "pron_dem + prep + noun",
+     "d": 0.67,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 0.49,
+     "rate_b": 0.28,
+     "units_agree": 0.71
+    },
+    {
+     "feature": "noun + noun + adv",
+     "d": 0.67,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 0.48,
+     "rate_b": 0.26,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "part",
+     "d": 0.66,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.95,
+     "rate_b": 1.43,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "part_verb + verb",
+     "d": 0.64,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 2.79,
+     "rate_b": 2.22,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Tawḥīdī": [
+    {
+     "feature": "verb + prep + verb",
+     "d": -0.95,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.27,
+     "rate_b": 1.9,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "adj",
+     "d": -0.89,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 14.06,
+     "rate_b": 16.65,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "adj + noun",
+     "d": -0.89,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 4.84,
+     "rate_b": 6.24,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + verb + adj",
+     "d": -0.89,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.97,
+     "rate_b": 1.64,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "part_voc",
+     "d": -0.87,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.48,
+     "rate_b": 1.08,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "prep + noun + verb",
+     "d": -0.86,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 4.26,
+     "rate_b": 5.44,
+     "units_agree": 0.67
+    },
+    {
+     "feature": "adj + noun + noun",
+     "d": -0.82,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.75,
+     "rate_b": 2.44,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + prep + verb",
+     "d": -0.8,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.03,
+     "rate_b": 1.42,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + verb",
+     "d": -0.76,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 22.75,
+     "rate_b": 26.97,
+     "units_agree": 0.67
+    },
+    {
+     "feature": "noun + adj + noun",
+     "d": -0.76,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 2.37,
+     "rate_b": 3.31,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "pattern": {
+   "al-Jāḥiẓ": [
+    {
+     "feature": "فالُو (verb)",
+     "d": 1.12,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 5.29,
+     "rate_b": 1.71,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَيْع (verb)",
+     "d": 0.73,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 4.61,
+     "rate_b": 2.85,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "فَعَلُو (verb)",
+     "d": 0.73,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 2.62,
+     "rate_b": 1.29,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فُعّ (adv)",
+     "d": 0.68,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.38,
+     "rate_b": 0.34,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "فَعّ (adv)",
+     "d": 0.66,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 5.74,
+     "rate_b": 3.55,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعَل (adj)",
+     "d": 0.62,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 3.91,
+     "rate_b": 2.59,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فاعِيل (noun)",
+     "d": 0.61,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.12,
+     "rate_b": 0.5,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فُعَيْل (noun)",
+     "d": 0.6,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 3.55,
+     "rate_b": 1.79,
+     "units_agree": 0.71
+    },
+    {
+     "feature": "فْعُلُو (verb)",
+     "d": 0.57,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.18,
+     "rate_b": 0.58,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "فِعال (noun)",
+     "d": 0.56,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 17.97,
+     "rate_b": 14.58,
+     "units_agree": 0.71
+    }
+   ],
+   "al-Tawḥīdī": [
+    {
+     "feature": "فَوِيل (adj)",
+     "d": -1.06,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.32,
+     "rate_b": 1.53,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعْلِي (noun)",
+     "d": -1.0,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.95,
+     "rate_b": 2.42,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فِعّ (verb)",
+     "d": -0.91,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.65,
+     "rate_b": 3.02,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فاعِل (adj)",
+     "d": -0.81,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 3.68,
+     "rate_b": 5.82,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعّ (verb)",
+     "d": -0.8,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 7.47,
+     "rate_b": 10.89,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعُول (adj)",
+     "d": -0.69,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 2.63,
+     "rate_b": 4.2,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عَّل (verb)",
+     "d": -0.66,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.98,
+     "rate_b": 1.75,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فاعِي (adj)",
+     "d": -0.65,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.7,
+     "rate_b": 1.4,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعِيل (adj)",
+     "d": -0.64,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 7.17,
+     "rate_b": 9.61,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَع (verb)",
+     "d": -0.64,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.88,
+     "rate_b": 1.56,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nfunc": {
+   "al-Jāḥiẓ": [
+    {
+     "feature": "F:مضاف إليه",
+     "d": 1.11,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 63.55,
+     "rate_b": 51.81,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جار ومجرور>مضاف إليه",
+     "d": 1.09,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 17.59,
+     "rate_b": 14.32,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مضاف إليه>مضاف إليه",
+     "d": 1.0,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 8.52,
+     "rate_b": 5.0,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:اسم فعل ناسخ",
+     "d": 0.99,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 5.26,
+     "rate_b": 3.53,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "حرف لا محل له>حرف لا محل له",
+     "d": 0.81,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 10.91,
+     "rate_b": 8.39,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل ماض>اسم فعل ناسخ",
+     "d": 0.81,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 3.06,
+     "rate_b": 2.05,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "اسم حرف ناسخ>مضاف إليه",
+     "d": 0.74,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.11,
+     "rate_b": 0.68,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مضاف إليه>معطوف",
+     "d": 0.73,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 7.39,
+     "rate_b": 5.24,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:حرف لا محل له",
+     "d": 0.72,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 53.86,
+     "rate_b": 47.39,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "مضاف إليه>جار ومجرور",
+     "d": 0.7,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 8.69,
+     "rate_b": 7.23,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Tawḥīdī": [
+    {
+     "feature": "F:خبر",
+     "d": -1.2,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 12.96,
+     "rate_b": 18.34,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:مبتدأ",
+     "d": -1.18,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 22.58,
+     "rate_b": 29.07,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مبتدأ>خبر",
+     "d": -0.98,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 6.38,
+     "rate_b": 9.17,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مبتدأ>جار ومجرور",
+     "d": -0.91,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 3.37,
+     "rate_b": 4.66,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:فعل أمر",
+     "d": -0.91,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 2.51,
+     "rate_b": 4.66,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "خبر>مبتدأ",
+     "d": -0.9,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.87,
+     "rate_b": 2.04,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جار ومجرور>خبر",
+     "d": -0.82,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.11,
+     "rate_b": 1.81,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل أمر>جار ومجرور",
+     "d": -0.82,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.88,
+     "rate_b": 1.69,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:منادي",
+     "d": -0.81,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.4,
+     "rate_b": 2.93,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل ماض>فعل ماض",
+     "d": -0.78,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 3.27,
+     "rate_b": 4.56,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nlink": {
+   "al-Jāḥiẓ": [
+    {
+     "feature": "عطف→مضاف إليه",
+     "d": 0.76,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 8.7,
+     "rate_b": 5.65,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "عطف جملة→جار ومجرور",
+     "d": 0.74,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 2.53,
+     "rate_b": 0.92,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف→مفعول به",
+     "d": 0.72,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 5.22,
+     "rate_b": 3.64,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "توكيد:+1",
+     "d": 0.64,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 2.14,
+     "rate_b": 1.26,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف:-1",
+     "d": 0.6,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 29.63,
+     "rate_b": 23.64,
+     "units_agree": 0.71
+    },
+    {
+     "feature": "بدل→مضاف إليه",
+     "d": 0.55,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 4.53,
+     "rate_b": 2.31,
+     "units_agree": 0.71
+    },
+    {
+     "feature": "تعلق→جار ومجرور",
+     "d": 0.51,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 9.51,
+     "rate_b": 7.45,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق:-4-7",
+     "d": 0.48,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 16.92,
+     "rate_b": 15.21,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف→خبر فعل ناسخ",
+     "d": 0.46,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.43,
+     "rate_b": 0.82,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف→اسم فعل ناسخ",
+     "d": 0.46,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.08,
+     "rate_b": 0.6,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Tawḥīdī": [
+    {
+     "feature": "تعلق→فعل أمر",
+     "d": -0.8,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 3.41,
+     "rate_b": 6.42,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل→منادي",
+     "d": -0.68,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.77,
+     "rate_b": 1.68,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق:-1",
+     "d": -0.63,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 98.82,
+     "rate_b": 105.94,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→حال",
+     "d": -0.61,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.91,
+     "rate_b": 1.89,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "hidden:yes",
+     "d": -0.57,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 147.17,
+     "rate_b": 161.94,
+     "units_agree": 0.33
+    },
+    {
+     "feature": "تعلق→خبر",
+     "d": -0.52,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 9.77,
+     "rate_b": 12.32,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف→مبتدأ",
+     "d": -0.51,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 4.39,
+     "rate_b": 6.1,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "نعت:+2-3",
+     "d": -0.5,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.58,
+     "rate_b": 1.01,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→فاعل",
+     "d": -0.48,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 6.87,
+     "rate_b": 9.27,
+     "units_agree": 0.67
+    },
+    {
+     "feature": "تعلق→صفة",
+     "d": -0.45,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.61,
+     "rate_b": 2.43,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nrole": {
+   "al-Jāḥiẓ": [
+    {
+     "feature": "PREP_OBJ>GEN_CONS",
+     "d": 1.12,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 16.65,
+     "rate_b": 13.45,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:GEN_CONS",
+     "d": 1.1,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 61.58,
+     "rate_b": 50.25,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "GEN_CONS>GEN_CONS",
+     "d": 0.94,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 8.68,
+     "rate_b": 5.13,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:SUBJ_COP_V",
+     "d": 0.94,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 7.35,
+     "rate_b": 5.33,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:IV_COP",
+     "d": 0.94,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 3.31,
+     "rate_b": 2.01,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:SUBOR_ANN_CONJ",
+     "d": 0.91,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 6.73,
+     "rate_b": 4.26,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "SUBOR_ANN_CONJ>SUBJ_COP_PART",
+     "d": 0.87,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 3.61,
+     "rate_b": 2.08,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "R:PART_PREV",
+     "d": 0.77,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.32,
+     "rate_b": 0.76,
+     "units_agree": 0.86
+    },
+    {
+     "feature": "SUBJ_COP_PART>GEN_CONS",
+     "d": 0.75,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.09,
+     "rate_b": 0.66,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "GEN_CONS>CONJ_N",
+     "d": 0.72,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 6.83,
+     "rate_b": 4.8,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Tawḥīdī": [
+    {
+     "feature": "R:PRED",
+     "d": -1.22,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 11.15,
+     "rate_b": 16.04,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:SUBJ",
+     "d": -1.16,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 21.21,
+     "rate_b": 27.96,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "SUBJ>PRED",
+     "d": -1.0,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 6.19,
+     "rate_b": 8.98,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:CV",
+     "d": -0.93,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 2.37,
+     "rate_b": 4.43,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "SUBJ>PREP_OBJ",
+     "d": -0.92,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.77,
+     "rate_b": 1.41,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "PRED>SUBJ",
+     "d": -0.85,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.79,
+     "rate_b": 1.86,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "PREP_OBJ>CONJ",
+     "d": -0.75,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 2.87,
+     "rate_b": 3.89,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:VOC_PART",
+     "d": -0.75,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.95,
+     "rate_b": 1.94,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "AGNT>PREP_OBJ",
+     "d": -0.74,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.47,
+     "rate_b": 2.11,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "OBJ>CONJ",
+     "d": -0.73,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 2.57,
+     "rate_b": 3.57,
+     "units_agree": 1.0
+    }
+   ]
+  }
+ },
+ "profiles": {
+  "richness": {
+   "lemma/mattr": {
+    "al-Jāḥiẓ": [
+     0.5002,
+     0.0043,
+     296
+    ],
+    "al-Tawḥīdī": [
+     0.5635,
+     0.0059,
+     218
+    ],
+    "p": 3.8211831718807814e-45
+   },
+   "lemma/mtld": {
+    "al-Jāḥiẓ": [
+     63.631,
+     1.7449,
+     296
+    ],
+    "al-Tawḥīdī": [
+     92.365,
+     3.6663,
+     218
+    ],
+    "p": 3.4765859779738086e-37
+   },
+   "lemma/yule_k": {
+    "al-Jāḥiẓ": [
+     93.4462,
+     2.7587,
+     296
+    ],
+    "al-Tawḥīdī": [
+     77.4087,
+     2.0584,
+     218
+    ],
+    "p": 9.733923912836103e-24
+   },
+   "lemma/hapax": {
+    "al-Jāḥiẓ": [
+     0.2582,
+     0.0043,
+     296
+    ],
+    "al-Tawḥīdī": [
+     0.3254,
+     0.0056,
+     218
+    ],
+    "p": 4.130497940078677e-50
+   },
+   "lemma_nn/mattr": {
+    "al-Jāḥiẓ": [
+     0.4982,
+     0.0042,
+     296
+    ],
+    "al-Tawḥīdī": [
+     0.5631,
+     0.0058,
+     218
+    ],
+    "p": 3.041531464271404e-47
+   },
+   "lemma_nn/mtld": {
+    "al-Jāḥiẓ": [
+     61.0025,
+     1.7484,
+     296
+    ],
+    "al-Tawḥīdī": [
+     88.5422,
+     3.579,
+     218
+    ],
+    "p": 7.850318335372349e-37
+   },
+   "lemma_nn/yule_k": {
+    "al-Jāḥiẓ": [
+     98.231,
+     3.0281,
+     296
+    ],
+    "al-Tawḥīdī": [
+     81.652,
+     2.1555,
+     218
+    ],
+    "p": 1.5148828117226598e-20
+   },
+   "lemma_nn/hapax": {
+    "al-Jāḥiẓ": [
+     0.2575,
+     0.0042,
+     296
+    ],
+    "al-Tawḥīdī": [
+     0.3251,
+     0.0055,
+     218
+    ],
+    "p": 2.731152810574155e-51
+   },
+   "form/mattr": {
+    "al-Jāḥiẓ": [
+     0.6688,
+     0.0042,
+     296
+    ],
+    "al-Tawḥīdī": [
+     0.7186,
+     0.0049,
+     218
+    ],
+    "p": 1.062426009659486e-39
+   },
+   "form/mtld": {
+    "al-Jāḥiẓ": [
+     247.5194,
+     11.3335,
+     296
+    ],
+    "al-Tawḥīdī": [
+     426.3874,
+     23.9679,
+     218
+    ],
+    "p": 3.6590412150695057e-33
+   },
+   "form/yule_k": {
+    "al-Jāḥiẓ": [
+     41.8619,
+     1.6317,
+     296
+    ],
+    "al-Tawḥīdī": [
+     32.1722,
+     0.9741,
+     218
+    ],
+    "p": 4.6056805591363045e-34
+   },
+   "form/hapax": {
+    "al-Jāḥiẓ": [
+     0.4488,
+     0.0052,
+     296
+    ],
+    "al-Tawḥīdī": [
+     0.5214,
+     0.0062,
+     218
+    ],
+    "p": 2.706545577783836e-47
+   }
+  },
+  "richness_by_unit": {
+   "0255Jahiz.BayanWaTabyin": [
+    0.5148,
+    61
+   ],
+   "0255Jahiz.Bukhala": [
+    0.5095,
+    22
+   ],
+   "0255Jahiz.BursanWaCurjan": [
+    0.501,
+    13
+   ],
+   "0255Jahiz.Cuthmaniyya": [
+    0.45,
+    24
+   ],
+   "0255Jahiz.Hayawan": [
+    0.4902,
+    127
+   ],
+   "0255Jahiz.Rasail": [
+    0.5138,
+    42
+   ],
+   "0255Jahiz.TarbicWaTadwir": [
+    0.5283,
+    7
+   ],
+   "0414AbuHayyanTawhidi.AkhlaqWazirayn": [
+    0.5759,
+    26
+   ],
+   "0414AbuHayyanTawhidi.Basair": [
+    0.5708,
+    140
+   ],
+   "0414AbuHayyanTawhidi.Imtac": [
+    0.536,
+    52
+   ]
+  },
+  "quoting": {
+   "al-Jāḥiẓ": {
+    "Q": 0.28,
+    "Q-BLOCK": 1.1,
+    "H": 0.22,
+    "H-BLOCK": 0.17,
+    "M": 0.11,
+    "M-BLOCK": 0.25,
+    "ISNAD": 0.47
+   },
+   "al-Tawḥīdī": {
+    "Q": 0.4,
+    "Q-BLOCK": 0.95,
+    "H": 0.19,
+    "H-BLOCK": 0.17,
+    "M": 0.12,
+    "M-BLOCK": 0.16,
+    "ISNAD": 0.65
+   }
+  }
+ }
+}

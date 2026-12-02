@@ -1,0 +1,2355 @@
+{
+ "sides": [
+  "al-Kāmil (al-Mubarrad)",
+  "ʿUyūn al-akhbār (Ibn Qutayba)"
+ ],
+ "books": {
+  "al-Kāmil (al-Mubarrad)": [
+   "0285IbnYazidMubarrad.KamilFiLugha"
+  ],
+  "ʿUyūn al-akhbār (Ibn Qutayba)": [
+   "0276IbnQutaybaDinawari.CuyunAkhbar"
+  ]
+ },
+ "chunks": {
+  "al-Kāmil (al-Mubarrad)": 68,
+  "ʿUyūn al-akhbār (Ibn Qutayba)": 81
+ },
+ "held_out": "each of 5 consecutive blocks of both works",
+ "separability": {
+  "function words + clitics": {
+   "logreg": [
+    0.947076978939724,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 14,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 14,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 11,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ],
+   "cosine": [
+    0.9164851125635439,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 15,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 13,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 12,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 7,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ]
+  },
+  "lemmas": {
+   "logreg": [
+    0.9926470588235294,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ],
+   "cosine": [
+    0.958242556281772,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 15,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 15,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 10,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ]
+  },
+  "POS 1-3-grams": {
+   "logreg": [
+    0.9285584604212056,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 12,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 12,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 11,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ],
+   "cosine": [
+    0.9247458242556281,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 15,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 12,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 11,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 12,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ]
+  },
+  "patterns": {
+   "logreg": [
+    0.9447167755991286,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 14,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 12,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 11,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 15,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ],
+   "cosine": [
+    0.9064996368917937,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 10,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 12,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 15,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 12,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 11,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 15,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ]
+  },
+  "iʿrāb (functions, links, roles)": {
+   "logreg": [
+    0.9064996368917937,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 11,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 14,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 12,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 9,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 15,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ],
+   "cosine": [
+    0.847403776325345,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 10,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 11,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 9,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 9,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 13,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ]
+  },
+  "lemma + function + POS + pattern": {
+   "logreg": [
+    0.9814814814814814,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 14,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 15,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ],
+   "cosine": [
+    0.9494371822803196,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 12,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 13,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 12,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ]
+  },
+  "all of the above + iʿrāb": {
+   "logreg": [
+    0.9606027596223674,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 13,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 15,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 11,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ],
+   "cosine": [
+    0.9150326797385621,
+    {
+     "block 1 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 1 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 17,
+      "right": 17,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 2 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 12,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 3 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 13,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 12,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 4 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 14,
+      "right": 14,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 16,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     },
+     "block 5 (al-Kāmil (al-Mubarrad))": {
+      "truth": "al-Kāmil (al-Mubarrad)",
+      "chunks": 13,
+      "right": 9,
+      "verdict": "al-Kāmil (al-Mubarrad)"
+     },
+     "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
+      "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+      "chunks": 16,
+      "right": 15,
+      "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
+     }
+    }
+   ]
+  }
+ },
+ "consistency": {
+  "units": [
+   "KamilFiLugha 1st half",
+   "KamilFiLugha 2nd half",
+   "CuyunAkhbar 1st half",
+   "CuyunAkhbar 2nd half"
+  ],
+  "side": {
+   "KamilFiLugha 1st half": "al-Kāmil (al-Mubarrad)",
+   "KamilFiLugha 2nd half": "al-Kāmil (al-Mubarrad)",
+   "CuyunAkhbar 1st half": "ʿUyūn al-akhbār (Ibn Qutayba)",
+   "CuyunAkhbar 2nd half": "ʿUyūn al-akhbār (Ibn Qutayba)"
+  },
+  "distance": [
+   [
+    0.0,
+    0.598,
+    1.745,
+    1.764
+   ],
+   [
+    0.598,
+    0.0,
+    1.629,
+    1.727
+   ],
+   [
+    1.745,
+    1.629,
+    0.0,
+    0.521
+   ],
+   [
+    1.764,
+    1.727,
+    0.521,
+    0.0
+   ]
+  ],
+  "within": 0.5592429658596365,
+  "between": 1.716324485737258,
+  "nearer_own_side": {
+   "KamilFiLugha 1st half": true,
+   "KamilFiLugha 2nd half": true,
+   "CuyunAkhbar 1st half": true,
+   "CuyunAkhbar 2nd half": true
+  }
+ },
+ "distinctive": {
+  "function": {
+   "al-Kāmil (al-Mubarrad)": [
+    {
+     "feature": "هذا",
+     "d": 1.95,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 15.56,
+     "rate_b": 7.24,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إنما",
+     "d": 1.81,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 5.18,
+     "rate_b": 1.47,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "كما",
+     "d": 1.46,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.63,
+     "rate_b": 1.03,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "هو",
+     "d": 1.38,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 9.23,
+     "rate_b": 5.02,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أي",
+     "d": 1.31,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 4.52,
+     "rate_b": 1.31,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ذلك",
+     "d": 1.09,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 11.08,
+     "rate_b": 6.8,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "كـ (proclitic)",
+     "d": 1.01,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 4.49,
+     "rate_b": 2.29,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أما",
+     "d": 0.75,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.34,
+     "rate_b": 2.01,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "لكن",
+     "d": 0.67,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.89,
+     "rate_b": 1.18,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أن",
+     "d": 0.64,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 20.87,
+     "rate_b": 17.59,
+     "units_agree": 1.0
+    }
+   ],
+   "ʿUyūn al-akhbār (Ibn Qutayba)": [
+    {
+     "feature": "لا",
+     "d": -1.65,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 12.27,
+     "rate_b": 22.23,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عن",
+     "d": -1.3,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 8.14,
+     "rate_b": 13.75,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إن",
+     "d": -1.14,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 13.53,
+     "rate_b": 19.31,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بـ (proclitic)",
+     "d": -1.0,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 20.99,
+     "rate_b": 26.6,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "هل",
+     "d": -0.89,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.19,
+     "rate_b": 0.97,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ـك (suffix)",
+     "d": -0.75,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 29.44,
+     "rate_b": 42.84,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ما",
+     "d": -0.65,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 15.77,
+     "rate_b": 19.27,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إلا",
+     "d": -0.62,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 3.92,
+     "rate_b": 5.34,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أنا",
+     "d": -0.58,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.35,
+     "rate_b": 2.25,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إيا",
+     "d": -0.55,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.37,
+     "rate_b": 0.75,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "lemma": {
+   "al-Kāmil (al-Mubarrad)": [
+    {
+     "feature": "قول",
+     "d": 2.15,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 13.0,
+     "rate_b": 1.98,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "هذا",
+     "d": 2.01,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 11.68,
+     "rate_b": 5.4,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إنما",
+     "d": 1.79,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.91,
+     "rate_b": 1.11,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جل",
+     "d": 1.63,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.29,
+     "rate_b": 0.42,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "هو",
+     "d": 1.44,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 6.92,
+     "rate_b": 3.74,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "كما",
+     "d": 1.44,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.74,
+     "rate_b": 0.79,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عز",
+     "d": 1.41,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.14,
+     "rate_b": 0.54,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "معنى",
+     "d": 1.36,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.44,
+     "rate_b": 0.31,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أي",
+     "d": 1.31,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.41,
+     "rate_b": 0.97,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "روى",
+     "d": 1.31,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.06,
+     "rate_b": 0.46,
+     "units_agree": 1.0
+    }
+   ],
+   "ʿUyūn al-akhbār (Ibn Qutayba)": [
+    {
+     "feature": "لا",
+     "d": -1.57,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 9.27,
+     "rate_b": 16.86,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عن",
+     "d": -1.36,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 6.1,
+     "rate_b": 10.3,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "وجد",
+     "d": -1.18,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.49,
+     "rate_b": 1.34,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إن",
+     "d": -1.05,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 10.23,
+     "rate_b": 14.64,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بعض",
+     "d": -1.01,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.76,
+     "rate_b": 3.53,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "قدر",
+     "d": -0.92,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.33,
+     "rate_b": 1.02,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أعرابي",
+     "d": -0.89,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.57,
+     "rate_b": 1.79,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بلغ",
+     "d": -0.88,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.77,
+     "rate_b": 1.64,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "نفس",
+     "d": -0.87,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.43,
+     "rate_b": 2.88,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "حين",
+     "d": -0.85,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.28,
+     "rate_b": 0.75,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "pos": {
+   "al-Kāmil (al-Mubarrad)": [
+    {
+     "feature": "pron_dem",
+     "d": 2.07,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 6.96,
+     "rate_b": 3.71,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "pron_dem + noun",
+     "d": 1.86,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.75,
+     "rate_b": 1.77,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + pron_dem",
+     "d": 1.8,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.35,
+     "rate_b": 1.01,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "pron_dem + noun + verb",
+     "d": 1.46,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.01,
+     "rate_b": 0.48,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + pron_dem + noun",
+     "d": 1.36,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.21,
+     "rate_b": 0.55,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + noun + pron_dem",
+     "d": 1.31,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 0.85,
+     "rate_b": 0.32,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "conj_sub + noun",
+     "d": 1.23,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.6,
+     "rate_b": 0.86,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun_prop + noun + noun_prop",
+     "d": 1.21,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.08,
+     "rate_b": 0.97,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + pron",
+     "d": 1.2,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.9,
+     "rate_b": 1.16,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "verb + pron_dem",
+     "d": 1.19,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.04,
+     "rate_b": 1.22,
+     "units_agree": 1.0
+    }
+   ],
+   "ʿUyūn al-akhbār (Ibn Qutayba)": [
+    {
+     "feature": "part_neg",
+     "d": -1.34,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 8.26,
+     "rate_b": 11.38,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "part_neg + verb",
+     "d": -1.22,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 6.49,
+     "rate_b": 8.69,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + part_neg",
+     "d": -1.11,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 3.5,
+     "rate_b": 5.02,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "part_neg + verb + noun",
+     "d": -1.1,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 2.08,
+     "rate_b": 3.08,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "verb + noun + part_neg",
+     "d": -1.01,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.77,
+     "rate_b": 1.25,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + prep + noun",
+     "d": -0.97,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 7.72,
+     "rate_b": 9.69,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + noun + prep",
+     "d": -0.97,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 3.82,
+     "rate_b": 5.13,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + verb + adj",
+     "d": -0.97,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.92,
+     "rate_b": 1.51,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + prep",
+     "d": -0.95,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 12.27,
+     "rate_b": 14.68,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "prep + noun + verb",
+     "d": -0.95,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 5.42,
+     "rate_b": 6.73,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "pattern": {
+   "al-Kāmil (al-Mubarrad)": [
+    {
+     "feature": "فَوْل (noun)",
+     "d": 1.87,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 27.5,
+     "rate_b": 11.51,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعَى (noun)",
+     "d": 1.23,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.65,
+     "rate_b": 1.02,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعّ (verb)",
+     "d": 1.16,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 13.9,
+     "rate_b": 8.7,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فُول (verb)",
+     "d": 1.04,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 16.5,
+     "rate_b": 11.07,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعا (noun)",
+     "d": 0.9,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.04,
+     "rate_b": 1.5,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعّال (noun)",
+     "d": 0.87,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 6.4,
+     "rate_b": 3.95,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعِي (noun)",
+     "d": 0.84,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 8.11,
+     "rate_b": 4.92,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعِيل (noun)",
+     "d": 0.8,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.8,
+     "rate_b": 1.54,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعِيلَل (noun)",
+     "d": 0.8,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.28,
+     "rate_b": 0.4,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَواعِل (noun)",
+     "d": 0.66,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.77,
+     "rate_b": 0.8,
+     "units_agree": 1.0
+    }
+   ],
+   "ʿUyūn al-akhbār (Ibn Qutayba)": [
+    {
+     "feature": "فَعْل (adj)",
+     "d": -0.9,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 3.4,
+     "rate_b": 5.67,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فُعَلا (noun)",
+     "d": -0.89,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.02,
+     "rate_b": 2.58,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعالِي (adj)",
+     "d": -0.85,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.9,
+     "rate_b": 2.6,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعَل (verb)",
+     "d": -0.73,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 21.97,
+     "rate_b": 26.63,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعِل (verb)",
+     "d": -0.73,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 10.3,
+     "rate_b": 13.04,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعّ (noun)",
+     "d": -0.71,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 10.09,
+     "rate_b": 13.52,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فُعُول (noun)",
+     "d": -0.71,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 4.65,
+     "rate_b": 6.9,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عَل (verb)",
+     "d": -0.69,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 9.33,
+     "rate_b": 11.87,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعا (noun)",
+     "d": -0.67,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 4.5,
+     "rate_b": 6.83,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عَلا (noun)",
+     "d": -0.67,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.7,
+     "rate_b": 1.45,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nfunc": {
+   "al-Kāmil (al-Mubarrad)": [
+    {
+     "feature": "مبتدأ>خبر",
+     "d": 1.48,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 9.17,
+     "rate_b": 5.64,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:بدل",
+     "d": 1.43,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 8.55,
+     "rate_b": 5.22,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مضاف إليه>بدل",
+     "d": 1.39,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.12,
+     "rate_b": 1.28,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مضاف إليه>مضاف إليه",
+     "d": 1.29,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 10.85,
+     "rate_b": 6.8,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "خبر>صفة",
+     "d": 1.26,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.26,
+     "rate_b": 0.51,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:خبر",
+     "d": 1.17,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 16.84,
+     "rate_b": 11.56,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مضاف إليه>مبتدأ",
+     "d": 1.15,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.03,
+     "rate_b": 1.79,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "خبر>فعل ماض",
+     "d": 1.14,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.38,
+     "rate_b": 0.7,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "توكيد>اسم حرف ناسخ",
+     "d": 1.12,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.08,
+     "rate_b": 0.46,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:مبتدأ",
+     "d": 1.11,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 28.53,
+     "rate_b": 21.23,
+     "units_agree": 1.0
+    }
+   ],
+   "ʿUyūn al-akhbār (Ibn Qutayba)": [
+    {
+     "feature": "حرف لا محل له>حرف لا محل له",
+     "d": -1.01,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 8.12,
+     "rate_b": 11.45,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مفعول به>حرف لا محل له",
+     "d": -1.0,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.41,
+     "rate_b": 2.26,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:مفعول به",
+     "d": -0.95,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 22.46,
+     "rate_b": 26.28,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جار ومجرور>مفعول به",
+     "d": -0.94,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 2.83,
+     "rate_b": 4.2,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:فعل أمر",
+     "d": -0.89,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 4.21,
+     "rate_b": 6.42,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل أمر>مفعول به",
+     "d": -0.86,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.8,
+     "rate_b": 1.58,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مفعول به>جار ومجرور",
+     "d": -0.84,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 3.6,
+     "rate_b": 4.58,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ظرف مكان>مضاف إليه",
+     "d": -0.82,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.99,
+     "rate_b": 2.76,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مضاف إليه>جار ومجرور",
+     "d": -0.81,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 6.02,
+     "rate_b": 7.64,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مفعول به>فعل أمر",
+     "d": -0.8,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.19,
+     "rate_b": 0.51,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nlink": {
+   "al-Kāmil (al-Mubarrad)": [
+    {
+     "feature": "بدل→مضاف إليه",
+     "d": 1.61,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 10.91,
+     "rate_b": 2.77,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل:-1",
+     "d": 1.46,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 17.61,
+     "rate_b": 10.19,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→محذوف خبر",
+     "d": 1.18,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 13.24,
+     "rate_b": 8.88,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "نعت→خبر",
+     "d": 1.15,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 4.26,
+     "rate_b": 1.92,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل:+1",
+     "d": 1.06,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.66,
+     "rate_b": 0.38,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→محذوف صفة",
+     "d": 0.83,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 14.57,
+     "rate_b": 11.15,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل:-2-3",
+     "d": 0.79,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 4.2,
+     "rate_b": 2.52,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل→جار ومجرور",
+     "d": 0.77,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 7.0,
+     "rate_b": 4.76,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل→مبتدأ",
+     "d": 0.77,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.18,
+     "rate_b": 0.49,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بدل:+4-7",
+     "d": 0.74,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 0.63,
+     "rate_b": 0.14,
+     "units_agree": 1.0
+    }
+   ],
+   "ʿUyūn al-akhbār (Ibn Qutayba)": [
+    {
+     "feature": "تعلق:-4-7",
+     "d": -1.04,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 12.88,
+     "rate_b": 16.52,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف جملة:-8+",
+     "d": -1.03,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.35,
+     "rate_b": 1.39,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف جملة:-2-3",
+     "d": -1.0,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 7.36,
+     "rate_b": 11.01,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف جملة:-4-7",
+     "d": -0.99,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 2.35,
+     "rate_b": 4.78,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف:-4-7",
+     "d": -0.98,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 4.56,
+     "rate_b": 7.8,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف جملة→فعل مضارع",
+     "d": -0.95,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 4.51,
+     "rate_b": 7.54,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→جار ومجرور",
+     "d": -0.93,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 5.46,
+     "rate_b": 8.44,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→معطوف",
+     "d": -0.92,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 2.04,
+     "rate_b": 4.66,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق:-2-3",
+     "d": -0.9,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 39.77,
+     "rate_b": 46.65,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف:-8+",
+     "d": -0.84,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.04,
+     "rate_b": 2.71,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nrole": {
+   "al-Kāmil (al-Mubarrad)": [
+    {
+     "feature": "R:PART_PREV",
+     "d": 1.75,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.0,
+     "rate_b": 0.63,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:APPOS",
+     "d": 1.65,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 8.43,
+     "rate_b": 5.08,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "GEN_CONS>APPOS",
+     "d": 1.63,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.47,
+     "rate_b": 0.81,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "GEN_CONS>SUBJ",
+     "d": 1.54,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.0,
+     "rate_b": 1.56,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:SUBOR_ANN_CONJ",
+     "d": 1.42,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 5.52,
+     "rate_b": 3.39,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "SUBJ>PRED",
+     "d": 1.38,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 8.9,
+     "rate_b": 5.62,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:SUBJ",
+     "d": 1.35,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 28.86,
+     "rate_b": 19.98,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:COMPL",
+     "d": 1.26,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.83,
+     "rate_b": 0.75,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "GEN_CONS>GEN_CONS",
+     "d": 1.25,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 11.17,
+     "rate_b": 7.08,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "SUBOR_ANN_CONJ>SUBJ_COP_PART",
+     "d": 1.17,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.68,
+     "rate_b": 1.57,
+     "units_agree": 1.0
+    }
+   ],
+   "ʿUyūn al-akhbār (Ibn Qutayba)": [
+    {
+     "feature": "R:NON_INFLECT",
+     "d": -1.2,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 31.74,
+     "rate_b": 38.23,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "NON_INFLECT>IV",
+     "d": -1.06,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 3.85,
+     "rate_b": 5.59,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:PREP",
+     "d": -0.9,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 58.83,
+     "rate_b": 65.4,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:CV",
+     "d": -0.86,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 4.04,
+     "rate_b": 6.03,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "PREP_OBJ>NON_INFLECT",
+     "d": -0.79,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 2.43,
+     "rate_b": 3.24,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "CV>OBJ",
+     "d": -0.79,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.07,
+     "rate_b": 1.86,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:SUBOR_CONJ",
+     "d": -0.77,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 3.01,
+     "rate_b": 4.1,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ADV_PLCE>GEN_CONS",
+     "d": -0.77,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 2.24,
+     "rate_b": 3.12,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "GEN_CONS>PREP",
+     "d": -0.76,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 4.14,
+     "rate_b": 5.38,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "OBJ>NON_INFLECT",
+     "d": -0.76,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.48,
+     "rate_b": 2.19,
+     "units_agree": 1.0
+    }
+   ]
+  }
+ },
+ "profiles": {
+  "richness": {
+   "lemma/mattr": {
+    "al-Kāmil (al-Mubarrad)": [
+     0.4827,
+     0.0061,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     0.5058,
+     0.0057,
+     80
+    ],
+    "p": 1.6809305079801197e-06
+   },
+   "lemma/mtld": {
+    "al-Kāmil (al-Mubarrad)": [
+     59.9253,
+     2.2696,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     62.9479,
+     2.8789,
+     80
+    ],
+    "p": 0.18885294283923748
+   },
+   "lemma/yule_k": {
+    "al-Kāmil (al-Mubarrad)": [
+     95.9072,
+     3.0997,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     109.4942,
+     5.7375,
+     80
+    ],
+    "p": 0.00395270564860374
+   },
+   "lemma/hapax": {
+    "al-Kāmil (al-Mubarrad)": [
+     0.2332,
+     0.0062,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     0.2612,
+     0.0058,
+     80
+    ],
+    "p": 9.832162175658054e-09
+   },
+   "lemma_nn/mattr": {
+    "al-Kāmil (al-Mubarrad)": [
+     0.4834,
+     0.0059,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     0.5029,
+     0.006,
+     80
+    ],
+    "p": 3.560016821911938e-05
+   },
+   "lemma_nn/mtld": {
+    "al-Kāmil (al-Mubarrad)": [
+     58.663,
+     2.4117,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     60.5884,
+     3.3004,
+     80
+    ],
+    "p": 0.5967673695022695
+   },
+   "lemma_nn/yule_k": {
+    "al-Kāmil (al-Mubarrad)": [
+     102.3043,
+     3.6352,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     119.9696,
+     7.3131,
+     80
+    ],
+    "p": 0.0025727038968261892
+   },
+   "lemma_nn/hapax": {
+    "al-Kāmil (al-Mubarrad)": [
+     0.2375,
+     0.0054,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     0.2611,
+     0.0054,
+     80
+    ],
+    "p": 7.308324589516145e-08
+   },
+   "form/mattr": {
+    "al-Kāmil (al-Mubarrad)": [
+     0.6575,
+     0.0059,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     0.6725,
+     0.0066,
+     80
+    ],
+    "p": 0.0017822105065805136
+   },
+   "form/mtld": {
+    "al-Kāmil (al-Mubarrad)": [
+     222.0651,
+     13.918,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     247.6592,
+     20.5808,
+     80
+    ],
+    "p": 0.16192433753747537
+   },
+   "form/yule_k": {
+    "al-Kāmil (al-Mubarrad)": [
+     38.752,
+     1.8748,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     42.1012,
+     2.0063,
+     80
+    ],
+    "p": 0.012451731645631141
+   },
+   "form/hapax": {
+    "al-Kāmil (al-Mubarrad)": [
+     0.4218,
+     0.007,
+     68
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     0.4559,
+     0.0081,
+     80
+    ],
+    "p": 4.7010895880983205e-08
+   }
+  },
+  "richness_by_unit": {
+   "CuyunAkhbar 1st half": [
+    0.4988,
+    41
+   ],
+   "CuyunAkhbar 2nd half": [
+    0.5073,
+    39
+   ],
+   "KamilFiLugha 1st half": [
+    0.4833,
+    34
+   ],
+   "KamilFiLugha 2nd half": [
+    0.4835,
+    34
+   ]
+  },
+  "quoting": {
+   "al-Kāmil (al-Mubarrad)": {
+    "Q": 0.3,
+    "Q-BLOCK": 2.67,
+    "H": 0.18,
+    "H-BLOCK": 0.11,
+    "M": 0.09,
+    "M-BLOCK": 0.21,
+    "ISNAD": 0.62
+   },
+   "ʿUyūn al-akhbār (Ibn Qutayba)": {
+    "Q": 0.47,
+    "Q-BLOCK": 0.67,
+    "H": 0.47,
+    "H-BLOCK": 0.39,
+    "M": 0.12,
+    "M-BLOCK": 0.48,
+    "ISNAD": 3.68
+   }
+  }
+ }
+}

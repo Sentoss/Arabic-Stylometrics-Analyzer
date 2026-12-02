@@ -1,0 +1,2355 @@
+{
+ "sides": [
+  "al-Imtāʿ",
+  "al-Baṣāʾir"
+ ],
+ "books": {
+  "al-Imtāʿ": [
+   "0414AbuHayyanTawhidi.Imtac"
+  ],
+  "al-Baṣāʾir": [
+   "0414AbuHayyanTawhidi.Basair"
+  ]
+ },
+ "chunks": {
+  "al-Imtāʿ": 52,
+  "al-Baṣāʾir": 141
+ },
+ "held_out": "each of 5 consecutive blocks of both works",
+ "separability": {
+  "function words + clitics": {
+   "logreg": [
+    0.8623158756137479,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 29,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 28,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 28,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 21,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 26,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ],
+   "cosine": [
+    0.8267866884888162,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 17,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 26,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 22,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 9,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 17,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 9,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 21,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 9,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ]
+  },
+  "lemmas": {
+   "logreg": [
+    0.8537234042553192,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 29,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 27,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 27,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 6,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 24,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 5,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 28,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ],
+   "cosine": [
+    0.8202400436442989,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 21,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 25,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 23,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 19,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 24,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ]
+  },
+  "POS 1-3-grams": {
+   "logreg": [
+    0.8228314238952537,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 27,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 26,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 9,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 26,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 24,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 4,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 26,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ],
+   "cosine": [
+    0.7893480632842335,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 17,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 24,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 23,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 20,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 22,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ]
+  },
+  "patterns": {
+   "logreg": [
+    0.8177850518276051,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 29,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 27,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 9,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 27,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 6,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 25,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 3,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 25,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ],
+   "cosine": [
+    0.7665711947626841,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 18,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 26,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 23,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 19,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 5,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 19,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ]
+  },
+  "iʿrāb (functions, links, roles)": {
+   "logreg": [
+    0.898254228041462,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 26,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 27,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 9,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 28,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 25,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 28,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 9,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ],
+   "cosine": [
+    0.8263093289689034,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 16,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 26,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 24,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 9,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 18,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 27,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ]
+  },
+  "lemma + function + POS + pattern": {
+   "logreg": [
+    0.8800463720676486,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 29,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 28,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 28,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 6,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 24,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 6,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 28,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ],
+   "cosine": [
+    0.8202400436442989,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 19,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 26,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 24,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 20,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 23,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ]
+  },
+  "all of the above + iʿrāb": {
+   "logreg": [
+    0.8992771412984178,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 29,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 28,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 28,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 6,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 24,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 28,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 9,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ],
+   "cosine": [
+    0.8237861429350791,
+    {
+     "block 1 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 29,
+      "right": 18,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 1 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 11,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 2 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 26,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 2 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 10,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 3 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 24,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 3 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 11,
+      "right": 7,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 4 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 20,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 4 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     },
+     "block 5 (al-Baṣāʾir)": {
+      "truth": "al-Baṣāʾir",
+      "chunks": 28,
+      "right": 25,
+      "verdict": "al-Baṣāʾir"
+     },
+     "block 5 (al-Imtāʿ)": {
+      "truth": "al-Imtāʿ",
+      "chunks": 10,
+      "right": 8,
+      "verdict": "al-Imtāʿ"
+     }
+    }
+   ]
+  }
+ },
+ "consistency": {
+  "units": [
+   "Basair 1st half",
+   "Basair 2nd half",
+   "Imtac 1st half",
+   "Imtac 2nd half"
+  ],
+  "side": {
+   "Basair 1st half": "al-Baṣāʾir",
+   "Basair 2nd half": "al-Baṣāʾir",
+   "Imtac 1st half": "al-Imtāʿ",
+   "Imtac 2nd half": "al-Imtāʿ"
+  },
+  "distance": [
+   [
+    0.0,
+    0.628,
+    1.748,
+    1.721
+   ],
+   [
+    0.628,
+    0.0,
+    1.815,
+    1.693
+   ],
+   [
+    1.748,
+    1.815,
+    0.0,
+    0.365
+   ],
+   [
+    1.721,
+    1.693,
+    0.365,
+    0.0
+   ]
+  ],
+  "within": 0.4964433588596912,
+  "between": 1.7444142001155063,
+  "nearer_own_side": {
+   "Basair 1st half": true,
+   "Basair 2nd half": true,
+   "Imtac 1st half": true,
+   "Imtac 2nd half": true
+  }
+ },
+ "distinctive": {
+  "function": {
+   "al-Imtāʿ": [
+    {
+     "feature": "هذا",
+     "d": 1.47,
+     "lead": "al-Imtāʿ",
+     "rate_a": 20.57,
+     "rate_b": 11.49,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "وـ (proclitic)",
+     "d": 1.27,
+     "lead": "al-Imtāʿ",
+     "rate_a": 188.81,
+     "rate_b": 160.77,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ذلك",
+     "d": 1.01,
+     "lead": "al-Imtāʿ",
+     "rate_a": 8.16,
+     "rate_b": 5.2,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "الذي",
+     "d": 0.88,
+     "lead": "al-Imtāʿ",
+     "rate_a": 6.13,
+     "rate_b": 4.0,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "وهاهنا",
+     "d": 0.73,
+     "lead": "al-Imtāʿ",
+     "rate_a": 0.08,
+     "rate_b": 0.0,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أن",
+     "d": 0.61,
+     "lead": "al-Imtāʿ",
+     "rate_a": 19.33,
+     "rate_b": 15.96,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بل",
+     "d": 0.58,
+     "lead": "al-Imtāʿ",
+     "rate_a": 0.86,
+     "rate_b": 0.47,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ـهم (suffix)",
+     "d": 0.57,
+     "lead": "al-Imtāʿ",
+     "rate_a": 12.58,
+     "rate_b": 9.26,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إما",
+     "d": 0.55,
+     "lead": "al-Imtāʿ",
+     "rate_a": 0.73,
+     "rate_b": 0.32,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فو",
+     "d": 0.54,
+     "lead": "al-Imtāʿ",
+     "rate_a": 0.19,
+     "rate_b": 0.03,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Baṣāʾir": [
+    {
+     "feature": "فـ (proclitic)",
+     "d": -0.9,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 41.47,
+     "rate_b": 55.73,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ـك (suffix)",
+     "d": -0.9,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 26.83,
+     "rate_b": 39.55,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أي",
+     "d": -0.81,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 1.18,
+     "rate_b": 3.32,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عن",
+     "d": -0.68,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 8.25,
+     "rate_b": 10.42,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إن",
+     "d": -0.66,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 12.32,
+     "rate_b": 15.51,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إيا",
+     "d": -0.64,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.23,
+     "rate_b": 0.67,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "يا",
+     "d": -0.63,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 2.25,
+     "rate_b": 4.26,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "كأن",
+     "d": -0.63,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.98,
+     "rate_b": 2.93,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ن",
+     "d": -0.6,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.0,
+     "rate_b": 0.15,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "لم",
+     "d": -0.58,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 5.78,
+     "rate_b": 7.39,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "lemma": {
+   "al-Imtāʿ": [
+    {
+     "feature": "هذا",
+     "d": 1.65,
+     "lead": "al-Imtāʿ",
+     "rate_a": 18.46,
+     "rate_b": 9.01,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ذلك",
+     "d": 1.24,
+     "lead": "al-Imtāʿ",
+     "rate_a": 7.21,
+     "rate_b": 4.06,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "إنسان",
+     "d": 1.22,
+     "lead": "al-Imtāʿ",
+     "rate_a": 2.31,
+     "rate_b": 0.64,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جواب",
+     "d": 1.22,
+     "lead": "al-Imtāʿ",
+     "rate_a": 1.25,
+     "rate_b": 0.3,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "الذي",
+     "d": 1.13,
+     "lead": "al-Imtāʿ",
+     "rate_a": 5.45,
+     "rate_b": 3.09,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "وزير",
+     "d": 1.12,
+     "lead": "al-Imtāʿ",
+     "rate_a": 1.06,
+     "rate_b": 0.22,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "حديث",
+     "d": 1.09,
+     "lead": "al-Imtāʿ",
+     "rate_a": 1.82,
+     "rate_b": 0.73,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "كل",
+     "d": 1.08,
+     "lead": "al-Imtāʿ",
+     "rate_a": 5.48,
+     "rate_b": 3.39,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "في",
+     "d": 1.06,
+     "lead": "al-Imtāʿ",
+     "rate_a": 30.03,
+     "rate_b": 24.61,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أن",
+     "d": 0.99,
+     "lead": "al-Imtāʿ",
+     "rate_a": 17.18,
+     "rate_b": 12.37,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Baṣāʾir": [
+    {
+     "feature": "طويل",
+     "d": -1.11,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.34,
+     "rate_b": 1.47,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "قال",
+     "d": -1.08,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 31.98,
+     "rate_b": 48.89,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أعرابي",
+     "d": -1.02,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.57,
+     "rate_b": 2.65,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "رجل",
+     "d": -0.95,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 2.54,
+     "rate_b": 5.06,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعالى",
+     "d": -0.88,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.58,
+     "rate_b": 1.69,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "كامل",
+     "d": -0.87,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.15,
+     "rate_b": 0.73,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "بن",
+     "d": -0.8,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 4.39,
+     "rate_b": 8.13,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "دهر",
+     "d": -0.78,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.23,
+     "rate_b": 0.74,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "أي",
+     "d": -0.76,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.99,
+     "rate_b": 2.59,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عبد",
+     "d": -0.75,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 1.42,
+     "rate_b": 2.68,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "pos": {
+   "al-Imtāʿ": [
+    {
+     "feature": "pron_dem + noun",
+     "d": 2.04,
+     "lead": "al-Imtāʿ",
+     "rate_a": 5.33,
+     "rate_b": 2.48,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "prep + pron_dem + noun",
+     "d": 1.94,
+     "lead": "al-Imtāʿ",
+     "rate_a": 1.65,
+     "rate_b": 0.6,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "pron_dem + noun + noun",
+     "d": 1.77,
+     "lead": "al-Imtāʿ",
+     "rate_a": 1.64,
+     "rate_b": 0.72,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "pron_dem",
+     "d": 1.75,
+     "lead": "al-Imtāʿ",
+     "rate_a": 8.79,
+     "rate_b": 4.71,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "prep + pron_dem",
+     "d": 1.69,
+     "lead": "al-Imtāʿ",
+     "rate_a": 2.3,
+     "rate_b": 1.04,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + prep + pron_dem",
+     "d": 1.65,
+     "lead": "al-Imtāʿ",
+     "rate_a": 0.93,
+     "rate_b": 0.34,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "verb + pron_dem + noun",
+     "d": 1.55,
+     "lead": "al-Imtāʿ",
+     "rate_a": 1.42,
+     "rate_b": 0.72,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + pron_dem",
+     "d": 1.4,
+     "lead": "al-Imtāʿ",
+     "rate_a": 2.9,
+     "rate_b": 1.5,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "pron_dem + noun + adj",
+     "d": 1.36,
+     "lead": "al-Imtāʿ",
+     "rate_a": 0.54,
+     "rate_b": 0.19,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + adj",
+     "d": 1.35,
+     "lead": "al-Imtāʿ",
+     "rate_a": 10.03,
+     "rate_b": 7.19,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Baṣāʾir": [
+    {
+     "feature": "verb",
+     "d": -1.35,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 69.25,
+     "rate_b": 80.22,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "verb + noun",
+     "d": -1.31,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 25.99,
+     "rate_b": 31.27,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + verb",
+     "d": -1.26,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 23.33,
+     "rate_b": 29.18,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "verb + adj + noun",
+     "d": -1.21,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.8,
+     "rate_b": 1.56,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "verb + adj",
+     "d": -1.2,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 2.65,
+     "rate_b": 4.21,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + noun + verb",
+     "d": -1.18,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 8.51,
+     "rate_b": 10.92,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "prep + noun + verb",
+     "d": -1.17,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 4.54,
+     "rate_b": 6.01,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun_prop + verb",
+     "d": -1.13,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 2.1,
+     "rate_b": 3.72,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "verb + verb + noun",
+     "d": -1.07,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 2.75,
+     "rate_b": 3.96,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "noun + verb + adj",
+     "d": -1.07,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 1.05,
+     "rate_b": 1.98,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "pattern": {
+   "al-Imtāʿ": [
+    {
+     "feature": "عْلا (noun)",
+     "d": 1.19,
+     "lead": "al-Imtāʿ",
+     "rate_a": 4.37,
+     "rate_b": 1.74,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعِيل (noun)",
+     "d": 0.99,
+     "lead": "al-Imtāʿ",
+     "rate_a": 24.14,
+     "rate_b": 18.11,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَي (noun)",
+     "d": 0.99,
+     "lead": "al-Imtāʿ",
+     "rate_a": 8.58,
+     "rate_b": 5.47,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْتِعال (noun)",
+     "d": 0.96,
+     "lead": "al-Imtāʿ",
+     "rate_a": 3.75,
+     "rate_b": 1.98,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْوال (noun)",
+     "d": 0.95,
+     "lead": "al-Imtāʿ",
+     "rate_a": 2.5,
+     "rate_b": 1.28,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عُول (noun)",
+     "d": 0.93,
+     "lead": "al-Imtāʿ",
+     "rate_a": 3.7,
+     "rate_b": 2.07,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَوال (noun)",
+     "d": 0.85,
+     "lead": "al-Imtāʿ",
+     "rate_a": 3.15,
+     "rate_b": 1.85,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَيْع (verb)",
+     "d": 0.78,
+     "lead": "al-Imtāʿ",
+     "rate_a": 3.85,
+     "rate_b": 2.48,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعائِل (noun)",
+     "d": 0.77,
+     "lead": "al-Imtāʿ",
+     "rate_a": 3.5,
+     "rate_b": 2.1,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعال (noun)",
+     "d": 0.75,
+     "lead": "al-Imtāʿ",
+     "rate_a": 15.29,
+     "rate_b": 11.8,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Baṣāʾir": [
+    {
+     "feature": "فَوِيل (adj)",
+     "d": -1.07,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.5,
+     "rate_b": 2.06,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فْعالِي (adj)",
+     "d": -1.04,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.83,
+     "rate_b": 3.86,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فال (verb)",
+     "d": -0.92,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 60.86,
+     "rate_b": 79.56,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فاعَى (verb)",
+     "d": -0.86,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 1.16,
+     "rate_b": 2.79,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعُل (noun)",
+     "d": -0.83,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 2.85,
+     "rate_b": 5.4,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعّ (verb)",
+     "d": -0.8,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 8.46,
+     "rate_b": 12.16,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعَى (noun)",
+     "d": -0.76,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.52,
+     "rate_b": 1.43,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعَل (verb)",
+     "d": -0.75,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 26.09,
+     "rate_b": 31.36,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ف (verb)",
+     "d": -0.73,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 3.87,
+     "rate_b": 5.99,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعْلِي (noun)",
+     "d": -0.71,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 1.58,
+     "rate_b": 2.7,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nfunc": {
+   "al-Imtāʿ": [
+    {
+     "feature": "جار ومجرور>صفة",
+     "d": 1.81,
+     "lead": "al-Imtāʿ",
+     "rate_a": 5.02,
+     "rate_b": 2.67,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:صفة",
+     "d": 1.59,
+     "lead": "al-Imtāʿ",
+     "rate_a": 19.3,
+     "rate_b": 12.8,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "صفة>جار ومجرور",
+     "d": 1.59,
+     "lead": "al-Imtāʿ",
+     "rate_a": 3.57,
+     "rate_b": 1.76,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:معطوف",
+     "d": 1.49,
+     "lead": "al-Imtāʿ",
+     "rate_a": 36.05,
+     "rate_b": 22.8,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جار ومجرور>معطوف",
+     "d": 1.41,
+     "lead": "al-Imtāʿ",
+     "rate_a": 7.74,
+     "rate_b": 4.5,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جار ومجرور>بدل",
+     "d": 1.39,
+     "lead": "al-Imtāʿ",
+     "rate_a": 2.46,
+     "rate_b": 1.31,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "صفة>معطوف",
+     "d": 1.36,
+     "lead": "al-Imtāʿ",
+     "rate_a": 3.04,
+     "rate_b": 1.16,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "جار ومجرور>جار ومجرور",
+     "d": 1.26,
+     "lead": "al-Imtāʿ",
+     "rate_a": 52.55,
+     "rate_b": 45.18,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "معطوف>جار ومجرور",
+     "d": 1.24,
+     "lead": "al-Imtāʿ",
+     "rate_a": 5.79,
+     "rate_b": 3.38,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "معطوف>معطوف",
+     "d": 1.19,
+     "lead": "al-Imtāʿ",
+     "rate_a": 7.94,
+     "rate_b": 3.21,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Baṣāʾir": [
+    {
+     "feature": "F:فاعل",
+     "d": -1.59,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 21.87,
+     "rate_b": 34.56,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:فعل ماض",
+     "d": -1.32,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 57.61,
+     "rate_b": 73.35,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل ماض>فاعل",
+     "d": -1.27,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 12.35,
+     "rate_b": 19.85,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فاعل>مفعول به",
+     "d": -1.26,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 1.83,
+     "rate_b": 3.24,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فاعل>جار ومجرور",
+     "d": -1.2,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 5.08,
+     "rate_b": 7.38,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:مفعول به ثان",
+     "d": -1.14,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 1.61,
+     "rate_b": 2.75,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فاعل>مضاف إليه",
+     "d": -1.05,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 3.63,
+     "rate_b": 6.25,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "خبر>فعل ماض",
+     "d": -1.03,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.6,
+     "rate_b": 1.27,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مضاف إليه>فعل ماض",
+     "d": -0.99,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 4.5,
+     "rate_b": 6.38,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل مضارع>فعل ماض",
+     "d": -0.97,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.5,
+     "rate_b": 1.07,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nlink": {
+   "al-Imtāʿ": [
+    {
+     "feature": "عطف→جار ومجرور",
+     "d": 1.68,
+     "lead": "al-Imtāʿ",
+     "rate_a": 18.13,
+     "rate_b": 10.24,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق:-8+",
+     "d": 1.55,
+     "lead": "al-Imtāʿ",
+     "rate_a": 11.73,
+     "rate_b": 7.03,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "نعت:-1",
+     "d": 1.37,
+     "lead": "al-Imtāʿ",
+     "rate_a": 30.91,
+     "rate_b": 22.06,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف:-1",
+     "d": 1.34,
+     "lead": "al-Imtāʿ",
+     "rate_a": 30.44,
+     "rate_b": 19.98,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف→معطوف",
+     "d": 1.2,
+     "lead": "al-Imtāʿ",
+     "rate_a": 25.84,
+     "rate_b": 12.6,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "نعت→جار ومجرور",
+     "d": 1.16,
+     "lead": "al-Imtāʿ",
+     "rate_a": 12.34,
+     "rate_b": 8.16,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "نعت→معطوف",
+     "d": 1.12,
+     "lead": "al-Imtāʿ",
+     "rate_a": 7.73,
+     "rate_b": 3.69,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف:-2-3",
+     "d": 1.09,
+     "lead": "al-Imtāʿ",
+     "rate_a": 26.97,
+     "rate_b": 19.42,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف:+8+",
+     "d": 1.08,
+     "lead": "al-Imtāʿ",
+     "rate_a": 1.68,
+     "rate_b": 0.6,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "نعت:+8+",
+     "d": 1.01,
+     "lead": "al-Imtāʿ",
+     "rate_a": 0.88,
+     "rate_b": 0.23,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Baṣāʾir": [
+    {
+     "feature": "hidden:yes",
+     "d": -1.72,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 136.8,
+     "rate_b": 174.02,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→فاعل",
+     "d": -1.29,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 5.4,
+     "rate_b": 10.68,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "hidden:no",
+     "d": -1.23,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 97.23,
+     "rate_b": 129.62,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→فعل ماض",
+     "d": -0.93,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 60.64,
+     "rate_b": 72.24,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→محذوف خبر",
+     "d": -0.93,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 9.7,
+     "rate_b": 13.28,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق:-2-3",
+     "d": -0.84,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 36.26,
+     "rate_b": 41.58,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→فعل أمر",
+     "d": -0.83,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 4.46,
+     "rate_b": 7.49,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "حال→فاعل",
+     "d": -0.77,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.33,
+     "rate_b": 1.0,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق:+1",
+     "d": -0.7,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 5.54,
+     "rate_b": 7.14,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق:-1",
+     "d": -0.66,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 101.08,
+     "rate_b": 107.35,
+     "units_agree": 1.0
+    }
+   ]
+  },
+  "nrole": {
+   "al-Imtāʿ": [
+    {
+     "feature": "PREP_OBJ>CONJ_N",
+     "d": 1.72,
+     "lead": "al-Imtāʿ",
+     "rate_a": 6.26,
+     "rate_b": 3.22,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "PREP_OBJ>APPOS",
+     "d": 1.56,
+     "lead": "al-Imtāʿ",
+     "rate_a": 2.38,
+     "rate_b": 1.04,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:CONJ_N",
+     "d": 1.53,
+     "lead": "al-Imtāʿ",
+     "rate_a": 32.13,
+     "rate_b": 19.25,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:ADJ",
+     "d": 1.53,
+     "lead": "al-Imtāʿ",
+     "rate_a": 19.41,
+     "rate_b": 13.62,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "PREP_OBJ>ADJ",
+     "d": 1.51,
+     "lead": "al-Imtāʿ",
+     "rate_a": 4.96,
+     "rate_b": 3.07,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ADJ>PREP",
+     "d": 1.45,
+     "lead": "al-Imtāʿ",
+     "rate_a": 2.28,
+     "rate_b": 1.15,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "ADJ>CONJ_N",
+     "d": 1.34,
+     "lead": "al-Imtāʿ",
+     "rate_a": 2.82,
+     "rate_b": 1.06,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "PREP>PREP_OBJ",
+     "d": 1.23,
+     "lead": "al-Imtāʿ",
+     "rate_a": 39.91,
+     "rate_b": 34.62,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "CONJ_N>CONJ_N",
+     "d": 1.2,
+     "lead": "al-Imtāʿ",
+     "rate_a": 7.47,
+     "rate_b": 2.93,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "SUBOR_ANN_CONJ>SUBJ_COP_PART",
+     "d": 1.16,
+     "lead": "al-Imtāʿ",
+     "rate_a": 3.16,
+     "rate_b": 1.69,
+     "units_agree": 1.0
+    }
+   ],
+   "al-Baṣāʾir": [
+    {
+     "feature": "R:OBJ",
+     "d": -1.58,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 34.84,
+     "rate_b": 43.51,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "R:AGNT",
+     "d": -1.56,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 26.21,
+     "rate_b": 39.49,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "NON_INFLECT>AGNT",
+     "d": -1.51,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 5.59,
+     "rate_b": 10.65,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "AGNT>OBJ",
+     "d": -1.43,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 3.69,
+     "rate_b": 5.89,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "OBJ>AGNT",
+     "d": -1.22,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 2.5,
+     "rate_b": 3.82,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "GEN_CONS>CONJ",
+     "d": -1.18,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 2.18,
+     "rate_b": 3.66,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "OBJ>GEN_CONS",
+     "d": -1.05,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 3.61,
+     "rate_b": 4.96,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "AGNT>GEN_CONS",
+     "d": -1.03,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 3.55,
+     "rate_b": 6.02,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "AGNT>PREP_OBJ",
+     "d": -1.02,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 1.53,
+     "rate_b": 2.43,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "PREP_OBJ>CONJ",
+     "d": -0.96,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 2.98,
+     "rate_b": 4.35,
+     "units_agree": 1.0
+    }
+   ]
+  }
+ },
+ "profiles": {
+  "richness": {
+   "lemma/mattr": {
+    "al-Imtāʿ": [
+     0.5364,
+     0.0149,
+     52
+    ],
+    "al-Baṣāʾir": [
+     0.571,
+     0.0061,
+     140
+    ],
+    "p": 0.00011517948713334399
+   },
+   "lemma/mtld": {
+    "al-Imtāʿ": [
+     85.3794,
+     8.9479,
+     52
+    ],
+    "al-Baṣāʾir": [
+     92.1874,
+     4.0377,
+     140
+    ],
+    "p": 0.03679002114106577
+   },
+   "lemma/yule_k": {
+    "al-Imtāʿ": [
+     81.6561,
+     5.2357,
+     52
+    ],
+    "al-Baṣāʾir": [
+     76.5552,
+     2.3973,
+     140
+    ],
+    "p": 0.14678075363914758
+   },
+   "lemma/hapax": {
+    "al-Imtāʿ": [
+     0.2992,
+     0.0148,
+     52
+    ],
+    "al-Baṣāʾir": [
+     0.3319,
+     0.0055,
+     140
+    ],
+    "p": 0.00010775951176297702
+   },
+   "lemma_nn/mattr": {
+    "al-Imtāʿ": [
+     0.536,
+     0.0145,
+     52
+    ],
+    "al-Baṣāʾir": [
+     0.5708,
+     0.0059,
+     140
+    ],
+    "p": 5.752378684736919e-05
+   },
+   "lemma_nn/mtld": {
+    "al-Imtāʿ": [
+     82.8175,
+     9.0551,
+     52
+    ],
+    "al-Baṣāʾir": [
+     87.7917,
+     3.8274,
+     140
+    ],
+    "p": 0.04180233504960098
+   },
+   "lemma_nn/yule_k": {
+    "al-Imtāʿ": [
+     84.5554,
+     5.2229,
+     52
+    ],
+    "al-Baṣāʾir": [
+     81.4597,
+     2.5988,
+     140
+    ],
+    "p": 0.5423055906670837
+   },
+   "lemma_nn/hapax": {
+    "al-Imtāʿ": [
+     0.2989,
+     0.0146,
+     52
+    ],
+    "al-Baṣāʾir": [
+     0.3315,
+     0.0054,
+     140
+    ],
+    "p": 8.777201562863952e-05
+   },
+   "form/mattr": {
+    "al-Imtāʿ": [
+     0.6996,
+     0.0124,
+     52
+    ],
+    "al-Baṣāʾir": [
+     0.7231,
+     0.0053,
+     140
+    ],
+    "p": 0.0007176926836811202
+   },
+   "form/mtld": {
+    "al-Imtāʿ": [
+     371.2888,
+     48.8383,
+     52
+    ],
+    "al-Baṣāʾir": [
+     435.3398,
+     29.2238,
+     140
+    ],
+    "p": 0.018717618678367288
+   },
+   "form/yule_k": {
+    "al-Imtāʿ": [
+     35.1732,
+     2.589,
+     52
+    ],
+    "al-Baṣāʾir": [
+     31.3564,
+     1.0937,
+     140
+    ],
+    "p": 0.0010417942783222229
+   },
+   "form/hapax": {
+    "al-Imtāʿ": [
+     0.4965,
+     0.016,
+     52
+    ],
+    "al-Baṣāʾir": [
+     0.5273,
+     0.0063,
+     140
+    ],
+    "p": 0.0009531582553647558
+   }
+  },
+  "richness_by_unit": {
+   "Basair 1st half": [
+    0.5771,
+    71
+   ],
+   "Basair 2nd half": [
+    0.5643,
+    69
+   ],
+   "Imtac 1st half": [
+    0.5505,
+    26
+   ],
+   "Imtac 2nd half": [
+    0.5216,
+    26
+   ]
+  },
+  "quoting": {
+   "al-Imtāʿ": {
+    "Q": 0.4,
+    "Q-BLOCK": 0.3,
+    "H": 0.21,
+    "H-BLOCK": 0.13,
+    "M": 0.07,
+    "M-BLOCK": 0.11,
+    "ISNAD": 0.52
+   },
+   "al-Baṣāʾir": {
+    "Q": 0.39,
+    "Q-BLOCK": 1.1,
+    "H": 0.21,
+    "H-BLOCK": 0.2,
+    "M": 0.14,
+    "M-BLOCK": 0.19,
+    "ISNAD": 0.69
+   }
+  }
+ }
+}
