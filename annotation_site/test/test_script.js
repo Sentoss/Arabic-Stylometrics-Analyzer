@@ -81,6 +81,12 @@ ok(g.post({ action: 'open', key: A, token: 't6', id: sk.id }).error, 'a removed 
 let handed = 0; for (let k = 0; k < 6; k++) { const x = g.post({ action: 'next', key: A, token: 'u' + k }); if (x.id === sk.id) handed++; }
 ok(handed === 0, 'a removed sentence never comes back in next');
 ok(g.ctx.__cache && g.ctx.__cache.size > 0, 'sentences are cached');
+// a re-import with a new version label in the header bypasses the old cache entries
+const first = [...g.ctx.__cache.keys()][0];
+g.sheets.sentences.data[0][4] = 'data v2';
+const fresh = g.post({ action: 'open', key: R, token: 'v9', id: a1.id });   // the others are reserved by now
+ok([...g.ctx.__cache.keys()].some(k => k.startsWith('s:data v2:')) && first.startsWith('s:data:'), 'a new data version is read afresh');
+if (fresh.id) g.post({ action: 'release', key: R, token: 'v9', id: fresh.id });
 const st = g.post({ action: 'stats', key: A });
 console.log(JSON.stringify(st));
 console.log(fails ? `${fails} FAILED` : 'all passed');

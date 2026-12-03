@@ -55,6 +55,11 @@ In `words`, «بـ» holds the number of the word linked to (counted from 1) or 
 7. Links: `…/annotate/?k=ANNOTATOR_KEY` for annotators, `…/annotate/?k=REVIEWER_KEY`
    for the reviewer. Whoever has a link can use it: share them privately.
 
+**Updating the sentences** (same ids and words, e.g. better context or pre-fill): open the
+`sentences` tab → File → Import → Upload the new `sentences.csv` → **Replace current sheet**. The
+header of its fifth column names the data version (e.g. «data 2026-12-03»); the web app keys its
+cache on it, so the new data is used at once. Saved answers are kept (they live in `words`).
+
 After changing `Code.gs`, deploy again with Deploy → Manage deployments → edit → New version
 (the URL stays the same).
 

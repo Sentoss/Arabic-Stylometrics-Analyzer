@@ -58,6 +58,38 @@ def words_of(text):
     return [w for w in (VOWELS.sub("", t) for t in text.split()) for w in ARABIC.findall(w)]
 
 
+def clip(text, n, keep_end):
+    """At most n words of a context sentence, cut on the side away from the target."""
+    t = text.split()
+    if len(t) <= n:
+        return text.strip()
+    return ("… " + " ".join(t[-n:])) if keep_end else (" ".join(t[:n]) + " …")
+
+
+def context(lines, li, k):
+    """Context for sentence k of line li (lines: a chunk's paragraphs, each a list
+    of sentences). The whole paragraph if it holds more than the sentence and has
+    at most CONTEXT_MAX words; otherwise the sentence before and the sentence after,
+    taken from the neighbouring paragraphs when the sentence opens or closes its own
+    (fixed 3 Dec 2026: one-sentence paragraphs used to get no context at all)."""
+    sents = lines[li]
+    line = " ".join(sents)
+    if len(sents) > 1 and len(words_of(line)) <= CONTEXT_MAX:
+        return {"before": "", "para": line, "after": ""}
+    before = sents[k - 1] if k else next((lines[j][-1] for j in range(li - 1, -1, -1) if lines[j]), "")
+    after = sents[k + 1] if k + 1 < len(sents) else next((lines[j][0] for j in range(li + 1, len(lines)) if lines[j]), "")
+    return {"before": clip(before, 60, True), "para": sents[k], "after": clip(after, 60, False)}
+
+
+def chunk_lines(path):
+    lines = []
+    for line in open(path, encoding="utf-8"):
+        line = line.strip().rstrip("*").strip()
+        if line:
+            lines.append([x for x in STOP.split(line) if x.strip()])
+    return lines
+
+
 def pool_from(corpus, sample, skip):
     meta = list(csv.DictReader(open(corpus / sample, encoding="utf-8"), delimiter="\t"))
     pool = []
@@ -65,25 +97,16 @@ def pool_from(corpus, sample, skip):
         p = corpus / m["path"]
         if not p.exists():
             continue
-        for line in open(p, encoding="utf-8"):
-            line = line.strip().rstrip("*").strip()
-            if not line:
-                continue
-            sents = [s for s in STOP.split(line) if s.strip()]
-            pw = words_of(line)
+        lines = chunk_lines(p)
+        for li, sents in enumerate(lines):
             for k, s in enumerate(sents):
                 if BAD.search(s) or not re.search(r"[.؟!?]\s*$", s):
                     continue
                 w = words_of(s)
                 if not 6 <= len(w) <= 30 or tuple(w) in skip:
                     continue
-                if len(pw) <= CONTEXT_MAX:
-                    ctx = {"before": "", "para": line, "after": ""}
-                else:
-                    ctx = {"before": sents[k - 1] if k else "", "para": s,
-                           "after": sents[k + 1] if k + 1 < len(sents) else ""}
                 pool.append({"chunk": m["chunk_id"], "book": m["book"], "author": m["author"],
-                             "genre": m["genre"], "w": w, "text": s.strip(), "ctx": ctx})
+                             "genre": m["genre"], "w": w, "text": s.strip(), "ctx": context(lines, li, k)})
     return pool
 
 

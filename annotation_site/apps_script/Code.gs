@@ -134,13 +134,16 @@ function reserve(status, rowNo, token) {
 
 /** One sentence's JSON: from the cache, else its own row of the sentences tab. */
 function sentenceJson(sh, id) {
+  // the header of the data column names the data version (e.g. «data 2026-12-03»): a new
+  // import with a new version label is picked up at once, without waiting for the cache
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('s:' + id);
+  const key = 's:' + String(sh.src.getRange(1, 5).getValue()) + ':' + id;
+  const hit = cache.get(key);
   if (hit) return hit;
   const cell = sh.src.getRange('A:A').createTextFinder(String(id)).matchEntireCell(true).findNext();
   if (!cell) throw new Error('sentence not found: ' + id);
   const json = String(sh.src.getRange(cell.getRow(), 5).getValue());
-  if (json.length < 95000) cache.put('s:' + id, json, 21600);
+  if (json.length < 95000) cache.put(key, json, 21600);
   return json;
 }
 
