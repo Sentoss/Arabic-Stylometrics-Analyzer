@@ -415,12 +415,12 @@
   },
   "patterns": {
    "logreg": [
-    0.8177850518276051,
+    0.870430987452264,
     {
      "block 1 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 29,
-      "right": 29,
+      "right": 28,
       "verdict": "al-Baṣāʾir"
      },
      "block 1 (al-Imtāʿ)": {
@@ -444,48 +444,48 @@
      "block 3 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 27,
+      "right": 28,
       "verdict": "al-Baṣāʾir"
      },
      "block 3 (al-Imtāʿ)": {
       "truth": "al-Imtāʿ",
       "chunks": 11,
-      "right": 6,
+      "right": 8,
       "verdict": "al-Imtāʿ"
      },
      "block 4 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 25,
+      "right": 27,
       "verdict": "al-Baṣāʾir"
      },
      "block 4 (al-Imtāʿ)": {
       "truth": "al-Imtāʿ",
       "chunks": 10,
-      "right": 3,
+      "right": 4,
       "verdict": "al-Baṣāʾir"
      },
      "block 5 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 25,
+      "right": 27,
       "verdict": "al-Baṣāʾir"
      },
      "block 5 (al-Imtāʿ)": {
       "truth": "al-Imtāʿ",
       "chunks": 10,
-      "right": 7,
+      "right": 8,
       "verdict": "al-Imtāʿ"
      }
     }
    ],
    "cosine": [
-    0.7665711947626841,
+    0.7868248772504092,
     {
      "block 1 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 29,
-      "right": 18,
+      "right": 16,
       "verdict": "al-Baṣāʾir"
      },
      "block 1 (al-Imtāʿ)": {
@@ -503,7 +503,7 @@
      "block 2 (al-Imtāʿ)": {
       "truth": "al-Imtāʿ",
       "chunks": 10,
-      "right": 10,
+      "right": 9,
       "verdict": "al-Imtāʿ"
      },
      "block 3 (al-Baṣāʾir)": {
@@ -527,13 +527,13 @@
      "block 4 (al-Imtāʿ)": {
       "truth": "al-Imtāʿ",
       "chunks": 10,
-      "right": 5,
+      "right": 7,
       "verdict": "al-Imtāʿ"
      },
      "block 5 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 19,
+      "right": 24,
       "verdict": "al-Baṣāʾir"
      },
      "block 5 (al-Imtāʿ)": {
@@ -679,7 +679,7 @@
   },
   "lemma + function + POS + pattern": {
    "logreg": [
-    0.8800463720676486,
+    0.8739770867430442,
     {
      "block 1 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
@@ -720,14 +720,14 @@
      "block 4 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 24,
+      "right": 25,
       "verdict": "al-Baṣāʾir"
      },
      "block 4 (al-Imtāʿ)": {
       "truth": "al-Imtāʿ",
       "chunks": 10,
-      "right": 6,
-      "verdict": "al-Imtāʿ"
+      "right": 5,
+      "verdict": "al-Baṣāʾir"
      },
      "block 5 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
@@ -744,7 +744,7 @@
     }
    ],
    "cosine": [
-    0.8202400436442989,
+    0.8166939443535188,
     {
      "block 1 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
@@ -761,7 +761,7 @@
      "block 2 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 26,
+      "right": 24,
       "verdict": "al-Baṣāʾir"
      },
      "block 2 (al-Imtāʿ)": {
@@ -797,7 +797,7 @@
      "block 5 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 23,
+      "right": 24,
       "verdict": "al-Baṣāʾir"
      },
      "block 5 (al-Imtāʿ)": {
@@ -811,7 +811,7 @@
   },
   "all of the above + iʿrāb": {
    "logreg": [
-    0.8992771412984178,
+    0.902823240589198,
     {
      "block 1 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
@@ -846,13 +846,13 @@
      "block 3 (al-Imtāʿ)": {
       "truth": "al-Imtāʿ",
       "chunks": 11,
-      "right": 6,
+      "right": 7,
       "verdict": "al-Imtāʿ"
      },
      "block 4 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 24,
+      "right": 25,
       "verdict": "al-Baṣāʾir"
      },
      "block 4 (al-Imtāʿ)": {
@@ -870,13 +870,13 @@
      "block 5 (al-Imtāʿ)": {
       "truth": "al-Imtāʿ",
       "chunks": 10,
-      "right": 9,
+      "right": 8,
       "verdict": "al-Imtāʿ"
      }
     }
    ],
    "cosine": [
-    0.8237861429350791,
+    0.8202400436442989,
     {
      "block 1 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
@@ -893,7 +893,7 @@
      "block 2 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 26,
+      "right": 25,
       "verdict": "al-Baṣāʾir"
      },
      "block 2 (al-Imtāʿ)": {
@@ -958,31 +958,31 @@
   "distance": [
    [
     0.0,
-    0.628,
-    1.748,
-    1.721
+    0.625,
+    1.749,
+    1.717
    ],
    [
-    0.628,
+    0.625,
     0.0,
     1.815,
-    1.693
+    1.702
    ],
    [
-    1.748,
+    1.749,
     1.815,
     0.0,
-    0.365
+    0.362
    ],
    [
-    1.721,
-    1.693,
-    0.365,
+    1.717,
+    1.702,
+    0.362,
     0.0
    ]
   ],
-  "within": 0.4964433588596912,
-  "between": 1.7444142001155063,
+  "within": 0.49376961376848855,
+  "between": 1.7458391322100142,
   "nearer_own_side": {
    "Basair 1st half": true,
    "Basair 2nd half": true,
@@ -1492,165 +1492,165 @@
   "pattern": {
    "al-Imtāʿ": [
     {
-     "feature": "عْلا (noun)",
-     "d": 1.19,
+     "feature": "فَعِيلَة (اسم)",
+     "d": 1.23,
      "lead": "al-Imtāʿ",
-     "rate_a": 4.37,
-     "rate_b": 1.74,
+     "rate_a": 7.49,
+     "rate_b": 3.43,
      "units_agree": 1.0
     },
     {
-     "feature": "فَعِيل (noun)",
-     "d": 0.99,
+     "feature": "إِعْلان (اسم)",
+     "d": 1.21,
      "lead": "al-Imtāʿ",
-     "rate_a": 24.14,
-     "rate_b": 18.11,
+     "rate_a": 3.2,
+     "rate_b": 0.85,
      "units_agree": 1.0
     },
     {
-     "feature": "فَي (noun)",
-     "d": 0.99,
+     "feature": "فاعِلَة (صفة)",
+     "d": 1.06,
      "lead": "al-Imtāʿ",
-     "rate_a": 8.58,
-     "rate_b": 5.47,
+     "rate_a": 1.76,
+     "rate_b": 0.75,
      "units_agree": 1.0
     },
     {
-     "feature": "فْتِعال (noun)",
-     "d": 0.96,
+     "feature": "فاعِلَة (اسم)",
+     "d": 1.05,
      "lead": "al-Imtāʿ",
-     "rate_a": 3.75,
-     "rate_b": 1.98,
+     "rate_a": 3.1,
+     "rate_b": 1.65,
      "units_agree": 1.0
     },
     {
-     "feature": "فْوال (noun)",
-     "d": 0.95,
+     "feature": "فَعِيلَة (صفة)",
+     "d": 1.03,
      "lead": "al-Imtāʿ",
-     "rate_a": 2.5,
-     "rate_b": 1.28,
+     "rate_a": 2.18,
+     "rate_b": 0.98,
      "units_agree": 1.0
     },
     {
-     "feature": "عُول (noun)",
-     "d": 0.93,
+     "feature": "أَفْوال (اسم)",
+     "d": 0.98,
      "lead": "al-Imtāʿ",
-     "rate_a": 3.7,
-     "rate_b": 2.07,
+     "rate_a": 2.43,
+     "rate_b": 1.2,
      "units_agree": 1.0
     },
     {
-     "feature": "فَوال (noun)",
-     "d": 0.85,
+     "feature": "فُعّ (اسم)",
+     "d": 0.97,
      "lead": "al-Imtāʿ",
-     "rate_a": 3.15,
-     "rate_b": 1.85,
+     "rate_a": 8.99,
+     "rate_b": 6.1,
      "units_agree": 1.0
     },
     {
-     "feature": "فَيْع (verb)",
-     "d": 0.78,
+     "feature": "فِعْلَة (اسم)",
+     "d": 0.94,
      "lead": "al-Imtāʿ",
-     "rate_a": 3.85,
-     "rate_b": 2.48,
+     "rate_a": 4.64,
+     "rate_b": 2.84,
      "units_agree": 1.0
     },
     {
-     "feature": "فَعائِل (noun)",
-     "d": 0.77,
+     "feature": "ٱِفْتِعال (اسم)",
+     "d": 0.91,
      "lead": "al-Imtāʿ",
-     "rate_a": 3.5,
-     "rate_b": 2.1,
+     "rate_a": 3.64,
+     "rate_b": 1.96,
      "units_agree": 1.0
     },
     {
-     "feature": "فْعال (noun)",
-     "d": 0.75,
+     "feature": "فَوال (اسم)",
+     "d": 0.87,
      "lead": "al-Imtāʿ",
-     "rate_a": 15.29,
-     "rate_b": 11.8,
+     "rate_a": 3.17,
+     "rate_b": 1.82,
      "units_agree": 1.0
     }
    ],
    "al-Baṣāʾir": [
     {
-     "feature": "فَوِيل (adj)",
+     "feature": "فَوِيل (صفة)",
      "d": -1.07,
      "lead": "al-Baṣāʾir",
-     "rate_a": 0.5,
-     "rate_b": 2.06,
+     "rate_a": 0.45,
+     "rate_b": 1.99,
      "units_agree": 1.0
     },
     {
-     "feature": "فْعالِي (adj)",
-     "d": -1.04,
+     "feature": "أَفْعالِيّ (صفة)",
+     "d": -1.0,
      "lead": "al-Baṣāʾir",
-     "rate_a": 0.83,
-     "rate_b": 3.86,
+     "rate_a": 0.78,
+     "rate_b": 3.47,
      "units_agree": 1.0
     },
     {
-     "feature": "فال (verb)",
-     "d": -0.92,
+     "feature": "تَفاعَى (فعل)",
+     "d": -0.87,
      "lead": "al-Baṣāʾir",
-     "rate_a": 60.86,
-     "rate_b": 79.56,
+     "rate_a": 0.95,
+     "rate_b": 2.57,
      "units_agree": 1.0
     },
     {
-     "feature": "فاعَى (verb)",
-     "d": -0.86,
-     "lead": "al-Baṣāʾir",
-     "rate_a": 1.16,
-     "rate_b": 2.79,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "فَعُل (noun)",
+     "feature": "فَعُل (اسم)",
      "d": -0.83,
      "lead": "al-Baṣāʾir",
-     "rate_a": 2.85,
+     "rate_a": 2.83,
      "rate_b": 5.4,
      "units_agree": 1.0
     },
     {
-     "feature": "فَعّ (verb)",
+     "feature": "أَفْعَلْت (فعل)",
      "d": -0.8,
      "lead": "al-Baṣāʾir",
-     "rate_a": 8.46,
-     "rate_b": 12.16,
+     "rate_a": 1.01,
+     "rate_b": 1.96,
      "units_agree": 1.0
     },
     {
-     "feature": "فَعَى (noun)",
+     "feature": "فَعْلِي (اسم)",
+     "d": -0.78,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 1.14,
+     "rate_b": 2.25,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فال (فعل)",
+     "d": -0.77,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 49.29,
+     "rate_b": 65.2,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعَلْت (فعل)",
      "d": -0.76,
      "lead": "al-Baṣāʾir",
-     "rate_a": 0.52,
-     "rate_b": 1.43,
+     "rate_a": 3.8,
+     "rate_b": 6.06,
      "units_agree": 1.0
     },
     {
-     "feature": "فَعَل (verb)",
+     "feature": "أَعِيل (اسم)",
+     "d": -0.76,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 0.9,
+     "rate_b": 2.43,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فَعَى (اسم)",
      "d": -0.75,
      "lead": "al-Baṣāʾir",
-     "rate_a": 26.09,
-     "rate_b": 31.36,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "ف (verb)",
-     "d": -0.73,
-     "lead": "al-Baṣāʾir",
-     "rate_a": 3.87,
-     "rate_b": 5.99,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "فَعْلِي (noun)",
-     "d": -0.71,
-     "lead": "al-Baṣāʾir",
-     "rate_a": 1.58,
-     "rate_b": 2.7,
+     "rate_a": 0.49,
+     "rate_b": 1.39,
      "units_agree": 1.0
     }
    ]

@@ -11,10 +11,10 @@ Held out in turn: each of 5 consecutive blocks of both works. Balanced accuracy 
 | function words + clitics | 86.2% | 82.7% |
 | lemmas | 85.4% | 82.0% |
 | POS 1-3-grams | 82.3% | 78.9% |
-| patterns | 81.8% | 76.7% |
+| patterns | 87.0% | 78.7% |
 | iʿrāb (functions, links, roles) | 89.8% | 82.6% |
-| lemma + function + POS + pattern | 88.0% | 82.0% |
-| all of the above + iʿrāb | 89.9% | 82.4% |
+| lemma + function + POS + pattern | 87.4% | 81.7% |
+| all of the above + iʿrāb | 90.3% | 82.0% |
 
 Verdicts per held-out unit (all of the above + iʿrāb, logistic regression):
 
@@ -25,15 +25,15 @@ Verdicts per held-out unit (all of the above + iʿrāb, logistic regression):
 | block 2 (al-Baṣāʾir) | al-Baṣāʾir | 28/28 | al-Baṣāʾir |
 | block 2 (al-Imtāʿ) | al-Imtāʿ | 10/10 | al-Imtāʿ |
 | block 3 (al-Baṣāʾir) | al-Baṣāʾir | 28/28 | al-Baṣāʾir |
-| block 3 (al-Imtāʿ) | al-Imtāʿ | 6/11 | al-Imtāʿ |
-| block 4 (al-Baṣāʾir) | al-Baṣāʾir | 24/28 | al-Baṣāʾir |
+| block 3 (al-Imtāʿ) | al-Imtāʿ | 7/11 | al-Imtāʿ |
+| block 4 (al-Baṣāʾir) | al-Baṣāʾir | 25/28 | al-Baṣāʾir |
 | block 4 (al-Imtāʿ) | al-Imtāʿ | 7/10 | al-Imtāʿ |
 | block 5 (al-Baṣāʾir) | al-Baṣāʾir | 28/28 | al-Baṣāʾir |
-| block 5 (al-Imtāʿ) | al-Imtāʿ | 9/10 | al-Imtāʿ |
+| block 5 (al-Imtāʿ) | al-Imtāʿ | 8/10 | al-Imtāʿ |
 
 ## 2. Is each side consistent?
 
-Mean cosine distance between unit profiles (all feature families): within a side 0.496, between the sides 1.744.
+Mean cosine distance between unit profiles (all feature families): within a side 0.494, between the sides 1.746.
 
 | unit | side | nearer its own side? |
 |---|---|---|
@@ -148,31 +148,31 @@ d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rate
 
 | feature | d | al-Imtāʿ | al-Baṣāʾir | agree |
 |---|---|---|---|---|
-| عْلا (noun) | +1.19 | 4.37 | 1.74 | 100% |
-| فَعِيل (noun) | +0.99 | 24.14 | 18.11 | 100% |
-| فَي (noun) | +0.99 | 8.58 | 5.47 | 100% |
-| فْتِعال (noun) | +0.96 | 3.75 | 1.98 | 100% |
-| فْوال (noun) | +0.95 | 2.5 | 1.28 | 100% |
-| عُول (noun) | +0.93 | 3.7 | 2.07 | 100% |
-| فَوال (noun) | +0.85 | 3.15 | 1.85 | 100% |
-| فَيْع (verb) | +0.78 | 3.85 | 2.48 | 100% |
-| فَعائِل (noun) | +0.77 | 3.5 | 2.1 | 100% |
-| فْعال (noun) | +0.75 | 15.29 | 11.8 | 100% |
+| فَعِيلَة (اسم) | +1.23 | 7.49 | 3.43 | 100% |
+| إِعْلان (اسم) | +1.21 | 3.2 | 0.85 | 100% |
+| فاعِلَة (صفة) | +1.06 | 1.76 | 0.75 | 100% |
+| فاعِلَة (اسم) | +1.05 | 3.1 | 1.65 | 100% |
+| فَعِيلَة (صفة) | +1.03 | 2.18 | 0.98 | 100% |
+| أَفْوال (اسم) | +0.98 | 2.43 | 1.2 | 100% |
+| فُعّ (اسم) | +0.97 | 8.99 | 6.1 | 100% |
+| فِعْلَة (اسم) | +0.94 | 4.64 | 2.84 | 100% |
+| ٱِفْتِعال (اسم) | +0.91 | 3.64 | 1.96 | 100% |
+| فَوال (اسم) | +0.87 | 3.17 | 1.82 | 100% |
 
 **Used more by al-Baṣāʾir**
 
 | feature | d | al-Imtāʿ | al-Baṣāʾir | agree |
 |---|---|---|---|---|
-| فَوِيل (adj) | -1.07 | 0.5 | 2.06 | 100% |
-| فْعالِي (adj) | -1.04 | 0.83 | 3.86 | 100% |
-| فال (verb) | -0.92 | 60.86 | 79.56 | 100% |
-| فاعَى (verb) | -0.86 | 1.16 | 2.79 | 100% |
-| فَعُل (noun) | -0.83 | 2.85 | 5.4 | 100% |
-| فَعّ (verb) | -0.80 | 8.46 | 12.16 | 100% |
-| فَعَى (noun) | -0.76 | 0.52 | 1.43 | 100% |
-| فَعَل (verb) | -0.75 | 26.09 | 31.36 | 100% |
-| ف (verb) | -0.73 | 3.87 | 5.99 | 100% |
-| فَعْلِي (noun) | -0.71 | 1.58 | 2.7 | 100% |
+| فَوِيل (صفة) | -1.07 | 0.45 | 1.99 | 100% |
+| أَفْعالِيّ (صفة) | -1.00 | 0.78 | 3.47 | 100% |
+| تَفاعَى (فعل) | -0.87 | 0.95 | 2.57 | 100% |
+| فَعُل (اسم) | -0.83 | 2.83 | 5.4 | 100% |
+| أَفْعَلْت (فعل) | -0.80 | 1.01 | 1.96 | 100% |
+| فَعْلِي (اسم) | -0.78 | 1.14 | 2.25 | 100% |
+| فال (فعل) | -0.77 | 49.29 | 65.2 | 100% |
+| فَعَلْت (فعل) | -0.76 | 3.8 | 6.06 | 100% |
+| أَعِيل (اسم) | -0.76 | 0.9 | 2.43 | 100% |
+| فَعَى (اسم) | -0.75 | 0.49 | 1.39 | 100% |
 
 ### iʿrāb functions
 

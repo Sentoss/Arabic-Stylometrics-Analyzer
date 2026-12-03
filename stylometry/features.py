@@ -60,17 +60,50 @@ def clitics(pattern):
     return out
 
 
-def core_pattern(pattern):
-    """Strip clitics: keep the stretch from the first to the last root slot."""
+VOWELS = "[ًٌٍَُِْ]"               # short vowels, tanwīn, sukūn (not shadda)
+ENCLITICS = ("هما", "هم", "هن", "كما", "كم", "كن", "نا", "ها", "ه", "ك")
+# words CAMeL tags as adverbs that ṣarf treats as particles (الحروف لا توزن)
+UNWEIGHED = {"رب", "ربما", "ثم", "اذ", "اذا", "اذن", "لما", "قط", "كلا", "لدى", "لدن", "منذ", "مذ"}
+
+
+def core_pattern(pattern, root=""):
+    """The word's wazn without its clitics, in CAMeL's notation (root slots as
+    digits). Peels the proclitics (و/ف, ب/ك/ل, future سَ, the article) and the
+    enclitic pronoun, and the final short vowel or tanwīn (case and mood are
+    syntax, and model guesses); keeps the augment letters that belong to the
+    wazn: مَ1ْ2ُو3 (مَفْعُول), أَ1ْ2َ3 (أَفْعَل), تَ1ْ2َ3 (تَفْعَل), اِسْتَ1ْ2َ3.
+    Until 3 Dec 2026 the augments before the first root letter were cut too
+    (مَفْعُول showed as فْعُول)."""
     if not pattern or not re.search(r"\d", pattern):
         return ""
     first = re.search(r"\d", pattern).start()
     last = max(m.start() for m in re.finditer(r"\d", pattern))
-    core = pattern[first:last + 1]
-    # keep a following long vowel that belongs to the stem (1ا2ِي, 1َ2ا), but
-    # not the case vowel: case endings come from syntax and are model guesses
-    tail = re.match(r"ّ?(?:[َ-ِ]?[اىوي])?", pattern[last + 1:])
-    return core + (tail.group(0) if tail else "")
+    pre, core, post = pattern[:first], pattern[first:last + 1], pattern[last + 1:]
+    # a weak or hamza first radical is written as a letter just before the digits
+    # (وَ2َ3 for وَعَد, أَ2َ3 for أَخَذ): it belongs to the core, not to the prefix
+    slots = root.split(".") if "." in root else []
+    if slots and slots[0] == "#":
+        m = re.search(r"[ء-ي]" + VOWELS + "*ّ?" + VOWELS + "*$", pre)
+        if m:
+            pre, core = pre[:m.start()], pre[m.start():] + core
+    pre = re.sub("^[وف]" + VOWELS + "?", "", pre)                  # conjunction
+    pre = re.sub("^[بك]" + VOWELS + "?", "", pre)                  # preposition
+    if re.match("^لِ", pre):                                       # لِ (+ article: لِل)
+        pre = pre[2:]
+        pre = re.sub("^ل(?=" + VOWELS + "|ّ|$)", "", pre) if not pre.startswith("ل" + "ِ") else pre
+    pre = re.sub("^سَ(?=[يتنأ])", "", pre)                         # future
+    article = bool(re.match("^[اٱ]ل", pre)) or pattern.startswith("لِل")
+    pre = re.sub("^[اٱ]ل", "", pre)                                # article
+    if article and not pre:                                      # sun letter: الشَّمْس
+        core = re.sub("^1(" + VOWELS + "?)ّ", r"1\1", core)
+    # enclitic pronoun, then the case / mood vowel
+    for e in ENCLITICS:
+        m = re.search("".join(ch + VOWELS + "*" for ch in e) + "$", post)
+        if m and m.start() > 0 or m and not post[:m.start()].strip():
+            post = post[:m.start()]
+            break
+    post = re.sub(VOWELS + "+$", "", post)
+    return pre + core + post
 
 
 def read_tokens(path):
@@ -94,8 +127,8 @@ def chunk_features(tokens, chunk_text=""):
             f["function"]["W:" + lem] += 1
         for c in clitics(t["pattern"]):
             f["function"][c] += 1
-        cp = core_pattern(t["pattern"])
-        if cp and pos not in CLOSED_POS:
+        cp = core_pattern(t["pattern"], t.get("root", ""))
+        if cp and pos not in CLOSED_POS and lem not in UNWEIGHED:
             f["pattern"][pos[:4] + ":" + cp] += 1
         padded = f" {surf} "
         for n in (3, 4):

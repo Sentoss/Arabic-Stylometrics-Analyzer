@@ -11,16 +11,16 @@ Held out in turn: each book. Balanced accuracy over chunks (chance 50%).
 | function words + clitics | 79.5% | 88.6% |
 | lemmas | 81.6% | 87.3% |
 | POS 1-3-grams | 77.5% | 62.6% |
-| patterns | 76.4% | 79.9% |
+| patterns | 76.4% | 80.6% |
 | iʿrāb (functions, links, roles) | 78.0% | 73.2% |
-| lemma + function + POS + pattern | 83.6% | 84.7% |
-| all of the above + iʿrāb | 84.4% | 83.7% |
+| lemma + function + POS + pattern | 84.3% | 84.8% |
+| all of the above + iʿrāb | 85.0% | 83.8% |
 
 Verdicts per held-out unit (all of the above + iʿrāb, logistic regression):
 
 | held out | truth | chunks right | verdict |
 |---|---|---|---|
-| 0255Jahiz.BayanWaTabyin | al-Jāḥiẓ | 33/61 | al-Jāḥiẓ |
+| 0255Jahiz.BayanWaTabyin | al-Jāḥiẓ | 34/61 | al-Jāḥiẓ |
 | 0255Jahiz.Bukhala | al-Jāḥiẓ | 22/22 | al-Jāḥiẓ |
 | 0255Jahiz.BursanWaCurjan | al-Jāḥiẓ | 13/13 | al-Jāḥiẓ |
 | 0255Jahiz.Cuthmaniyya | al-Jāḥiẓ | 24/24 | al-Jāḥiẓ |
@@ -28,12 +28,12 @@ Verdicts per held-out unit (all of the above + iʿrāb, logistic regression):
 | 0255Jahiz.Rasail | al-Jāḥiẓ | 38/42 | al-Jāḥiẓ |
 | 0255Jahiz.TarbicWaTadwir | al-Jāḥiẓ | 7/7 | al-Jāḥiẓ |
 | 0414AbuHayyanTawhidi.AkhlaqWazirayn | al-Tawḥīdī | 26/26 | al-Tawḥīdī |
-| 0414AbuHayyanTawhidi.Basair | al-Tawḥīdī | 103/141 | al-Tawḥīdī |
+| 0414AbuHayyanTawhidi.Basair | al-Tawḥīdī | 105/141 | al-Tawḥīdī |
 | 0414AbuHayyanTawhidi.Imtac | al-Tawḥīdī | 46/52 | al-Tawḥīdī |
 
 ## 2. Is each side consistent?
 
-Mean cosine distance between unit profiles (all feature families): within a side 0.976, between the sides 1.185.
+Mean cosine distance between unit profiles (all feature families): within a side 0.976, between the sides 1.184.
 
 | unit | side | nearer its own side? |
 |---|---|---|
@@ -154,31 +154,31 @@ d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rate
 
 | feature | d | al-Jāḥiẓ | al-Tawḥīdī | agree |
 |---|---|---|---|---|
-| فالُو (verb) | +1.12 | 5.29 | 1.71 | 100% |
-| فَيْع (verb) | +0.73 | 4.61 | 2.85 | 86% |
-| فَعَلُو (verb) | +0.73 | 2.62 | 1.29 | 100% |
-| فُعّ (adv) | +0.68 | 1.38 | 0.34 | 86% |
-| فَعّ (adv) | +0.66 | 5.74 | 3.55 | 100% |
-| فْعَل (adj) | +0.62 | 3.91 | 2.59 | 100% |
-| فاعِيل (noun) | +0.61 | 1.12 | 0.5 | 100% |
-| فُعَيْل (noun) | +0.60 | 3.55 | 1.79 | 71% |
-| فْعُلُو (verb) | +0.57 | 1.18 | 0.58 | 86% |
-| فِعال (noun) | +0.56 | 17.97 | 14.58 | 71% |
+| فالُوا (فعل) | +1.10 | 4.75 | 1.45 | 100% |
+| فَيْع (فعل) | +0.74 | 4.65 | 2.86 | 86% |
+| أَفْعَل (صفة) | +0.72 | 3.15 | 1.8 | 100% |
+| فِعال (اسم) | +0.69 | 16.1 | 11.97 | 71% |
+| فَعَلُوا (فعل) | +0.68 | 2.15 | 1.06 | 100% |
+| مَوْعِل (اسم) | +0.68 | 1.82 | 0.94 | 100% |
+| أَفُعّ (اسم) | +0.66 | 1.14 | 0.5 | 100% |
+| فُعَيْل (اسم) | +0.63 | 3.27 | 1.55 | 71% |
+| أَفْعال (اسم) | +0.62 | 10.44 | 7.61 | 100% |
+| يَفُول (فعل) | +0.62 | 9.95 | 7.41 | 100% |
 
 **Used more by al-Tawḥīdī**
 
 | feature | d | al-Jāḥiẓ | al-Tawḥīdī | agree |
 |---|---|---|---|---|
-| فَوِيل (adj) | -1.06 | 0.32 | 1.53 | 100% |
-| فَعْلِي (noun) | -1.00 | 0.95 | 2.42 | 100% |
-| فِعّ (verb) | -0.91 | 1.65 | 3.02 | 100% |
-| فاعِل (adj) | -0.81 | 3.68 | 5.82 | 100% |
-| فَعّ (verb) | -0.80 | 7.47 | 10.89 | 100% |
-| فْعُول (adj) | -0.69 | 2.63 | 4.2 | 100% |
-| عَّل (verb) | -0.66 | 0.98 | 1.75 | 100% |
-| فاعِي (adj) | -0.65 | 0.7 | 1.4 | 100% |
-| فَعِيل (adj) | -0.64 | 7.17 | 9.61 | 100% |
-| فَع (verb) | -0.64 | 0.88 | 1.56 | 100% |
+| فَعْلِي (اسم) | -1.01 | 0.64 | 1.95 | 100% |
+| فَعِلْت (فعل) | -0.89 | 1.23 | 2.48 | 100% |
+| فاعِل (صفة) | -0.87 | 2.74 | 4.67 | 100% |
+| فَعَلْت (فعل) | -0.78 | 3.23 | 5.63 | 100% |
+| فِيل (فعل) | -0.78 | 1.62 | 3.47 | 67% |
+| فُلْت (فعل) | -0.75 | 3.14 | 5.98 | 100% |
+| فاعِيَة (اسم) | -0.74 | 1.11 | 2.13 | 100% |
+| مَفْعُول (صفة) | -0.72 | 1.97 | 3.4 | 100% |
+| فَعاء (اسم) | -0.71 | 1.88 | 3.22 | 100% |
+| فَعِيل (صفة) | -0.67 | 5.96 | 8.25 | 100% |
 
 ### iʿrāb functions
 

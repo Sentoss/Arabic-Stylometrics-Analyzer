@@ -11,10 +11,10 @@ Held out in turn: each of 5 consecutive blocks of both works. Balanced accuracy 
 | function words + clitics | 94.7% | 91.6% |
 | lemmas | 99.3% | 95.8% |
 | POS 1-3-grams | 92.9% | 92.5% |
-| patterns | 94.5% | 90.6% |
+| patterns | 98.0% | 96.7% |
 | iʿrāb (functions, links, roles) | 90.6% | 84.7% |
-| lemma + function + POS + pattern | 98.1% | 94.9% |
-| all of the above + iʿrāb | 96.1% | 91.5% |
+| lemma + function + POS + pattern | 98.1% | 95.6% |
+| all of the above + iʿrāb | 98.1% | 92.1% |
 
 Verdicts per held-out unit (lemmas, logistic regression):
 
@@ -33,7 +33,7 @@ Verdicts per held-out unit (lemmas, logistic regression):
 
 ## 2. Is each side consistent?
 
-Mean cosine distance between unit profiles (all feature families): within a side 0.559, between the sides 1.716.
+Mean cosine distance between unit profiles (all feature families): within a side 0.546, between the sides 1.723.
 
 | unit | side | nearer its own side? |
 |---|---|---|
@@ -148,31 +148,31 @@ d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rate
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree |
 |---|---|---|---|---|
-| فَوْل (noun) | +1.87 | 27.5 | 11.51 | 100% |
-| فْعَى (noun) | +1.23 | 3.65 | 1.02 | 100% |
-| فَعّ (verb) | +1.16 | 13.9 | 8.7 | 100% |
-| فُول (verb) | +1.04 | 16.5 | 11.07 | 100% |
-| فْعا (noun) | +0.90 | 3.04 | 1.5 | 100% |
-| فَعّال (noun) | +0.87 | 6.4 | 3.95 | 100% |
-| فَعِي (noun) | +0.84 | 8.11 | 4.92 | 100% |
-| فْعِيل (noun) | +0.80 | 3.8 | 1.54 | 100% |
-| فَعِيلَل (noun) | +0.80 | 1.28 | 0.4 | 100% |
-| فَواعِل (noun) | +0.66 | 2.77 | 0.8 | 100% |
+| فَوْل (اسم) | +1.91 | 27.18 | 10.85 | 100% |
+| يَفْوِي (فعل) | +1.65 | 2.16 | 0.11 | 100% |
+| يُفال (فعل) | +1.45 | 10.06 | 3.36 | 100% |
+| فَعّ (فعل) | +1.32 | 10.87 | 5.72 | 100% |
+| مَفْعَى (اسم) | +1.30 | 2.72 | 0.35 | 100% |
+| يُفِيل (فعل) | +1.20 | 3.31 | 1.24 | 100% |
+| يَفُول (فعل) | +1.15 | 11.25 | 6.92 | 100% |
+| فَعِي (اسم) | +1.12 | 3.88 | 1.6 | 100% |
+| فَعّال (اسم) | +0.99 | 6.11 | 3.44 | 100% |
+| تَفْعِيل (اسم) | +0.85 | 3.69 | 1.38 | 100% |
 
 **Used more by ʿUyūn al-akhbār (Ibn Qutayba)**
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree |
 |---|---|---|---|---|
-| فَعْل (adj) | -0.90 | 3.4 | 5.67 | 100% |
-| فُعَلا (noun) | -0.89 | 1.02 | 2.58 | 100% |
-| فْعالِي (adj) | -0.85 | 0.9 | 2.6 | 100% |
-| فْعَل (verb) | -0.73 | 21.97 | 26.63 | 100% |
-| فْعِل (verb) | -0.73 | 10.3 | 13.04 | 100% |
-| فَعّ (noun) | -0.71 | 10.09 | 13.52 | 100% |
-| فُعُول (noun) | -0.71 | 4.65 | 6.9 | 100% |
-| عَل (verb) | -0.69 | 9.33 | 11.87 | 100% |
-| فَعا (noun) | -0.67 | 4.5 | 6.83 | 100% |
-| عَلا (noun) | -0.67 | 0.7 | 1.45 | 100% |
+| فَعْل (صفة) | -0.95 | 2.89 | 5.27 | 100% |
+| فُعَلاء (اسم) | -0.88 | 0.78 | 2.23 | 100% |
+| أَفْعالِيّ (صفة) | -0.84 | 0.76 | 2.33 | 100% |
+| آعِل (اسم) | -0.74 | 3.12 | 5.75 | 100% |
+| فُعُول (اسم) | -0.70 | 4.27 | 6.44 | 100% |
+| فَعّ (اسم) | -0.66 | 5.39 | 7.85 | 100% |
+| فَعَلَنِي (فعل) | -0.64 | 0.88 | 1.73 | 100% |
+| أَفُول (فعل) | -0.63 | 0.61 | 1.39 | 100% |
+| فَعاء (اسم) | -0.59 | 2.04 | 3.65 | 100% |
+| فُعْل (اسم) | -0.57 | 5.38 | 7.4 | 100% |
 
 ### iʿrāb functions
 

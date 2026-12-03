@@ -11,29 +11,29 @@ Held out in turn: each of 5 consecutive blocks of both works. Balanced accuracy 
 | function words + clitics | 88.3% | 86.7% |
 | lemmas | 93.9% | 91.6% |
 | POS 1-3-grams | 89.9% | 88.5% |
-| patterns | 93.9% | 90.0% |
+| patterns | 89.4% | 90.0% |
 | iʿrāb (functions, links, roles) | 86.6% | 88.8% |
 | lemma + function + POS + pattern | 91.4% | 90.0% |
-| all of the above + iʿrāb | 92.3% | 90.8% |
+| all of the above + iʿrāb | 91.4% | 90.4% |
 
-Verdicts per held-out unit (patterns, logistic regression):
+Verdicts per held-out unit (lemmas, logistic regression):
 
 | held out | truth | chunks right | verdict |
 |---|---|---|---|
-| block 1 (al-Bayān) | al-Bayān | 11/13 | al-Bayān |
-| block 1 (al-Ḥayawān) | al-Ḥayawān | 24/26 | al-Ḥayawān |
-| block 2 (al-Bayān) | al-Bayān | 11/12 | al-Bayān |
+| block 1 (al-Bayān) | al-Bayān | 9/13 | al-Bayān |
+| block 1 (al-Ḥayawān) | al-Ḥayawān | 25/26 | al-Ḥayawān |
+| block 2 (al-Bayān) | al-Bayān | 12/12 | al-Bayān |
 | block 2 (al-Ḥayawān) | al-Ḥayawān | 24/25 | al-Ḥayawān |
-| block 3 (al-Bayān) | al-Bayān | 11/12 | al-Bayān |
+| block 3 (al-Bayān) | al-Bayān | 12/12 | al-Bayān |
 | block 3 (al-Ḥayawān) | al-Ḥayawān | 26/26 | al-Ḥayawān |
-| block 4 (al-Bayān) | al-Bayān | 11/12 | al-Bayān |
-| block 4 (al-Ḥayawān) | al-Ḥayawān | 23/25 | al-Ḥayawān |
+| block 4 (al-Bayān) | al-Bayān | 10/12 | al-Bayān |
+| block 4 (al-Ḥayawān) | al-Ḥayawān | 24/25 | al-Ḥayawān |
 | block 5 (al-Bayān) | al-Bayān | 12/12 | al-Bayān |
 | block 5 (al-Ḥayawān) | al-Ḥayawān | 25/25 | al-Ḥayawān |
 
 ## 2. Is each side consistent?
 
-Mean cosine distance between unit profiles (all feature families): within a side 0.444, between the sides 1.776.
+Mean cosine distance between unit profiles (all feature families): within a side 0.449, between the sides 1.774.
 
 | unit | side | nearer its own side? |
 |---|---|---|
@@ -148,31 +148,31 @@ d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rate
 
 | feature | d | al-Bayān | al-Ḥayawān | agree |
 |---|---|---|---|---|
-| علّٰل (noun) | +1.69 | 25.24 | 9.24 | 100% |
-| فُعَل (noun) | +1.64 | 5.06 | 1.5 | 100% |
-| عِيل (noun) | +1.31 | 4.44 | 1.61 | 100% |
-| فال (verb) | +1.28 | 101.7 | 68.63 | 100% |
-| فَعَّل (noun) | +1.15 | 3.32 | 1.53 | 100% |
-| فَعِي (noun) | +1.13 | 6.72 | 3.03 | 100% |
-| فُعَيْل (noun) | +1.13 | 5.19 | 2.32 | 100% |
-| فُعَلا (noun) | +1.05 | 5.12 | 1.77 | 100% |
-| فَعِل (noun) | +1.02 | 3.67 | 1.87 | 100% |
-| عِي (noun) | +1.00 | 2.71 | 1.21 | 100% |
+| اعلّٰل (اسم) | +1.71 | 24.33 | 9.19 | 100% |
+| فُعَل (اسم) | +1.64 | 5.1 | 1.51 | 100% |
+| فال (فعل) | +1.45 | 91.46 | 55.41 | 100% |
+| أَعِيل (اسم) | +1.31 | 2.46 | 0.44 | 100% |
+| مُفَعَّل (اسم) | +1.30 | 3.14 | 1.23 | 100% |
+| فُعَلاء (اسم) | +1.01 | 4.5 | 1.49 | 100% |
+| فُعَيْل (اسم) | +0.99 | 4.57 | 2.18 | 100% |
+| فَعْلو (اسم) | +0.99 | 2.28 | 0.76 | 100% |
+| فَعِل (فعل) | +0.96 | 5.89 | 3.46 | 100% |
+| فِيل (فعل) | +0.94 | 3.07 | 1.36 | 100% |
 
 **Used more by al-Ḥayawān**
 
 | feature | d | al-Bayān | al-Ḥayawān | agree |
 |---|---|---|---|---|
-| فَيْع (verb) | -1.36 | 2.51 | 5.71 | 100% |
-| عْلا (noun) | -1.07 | 0.98 | 3.0 | 100% |
-| فَي (noun) | -1.04 | 5.27 | 11.86 | 100% |
-| فْعُل (verb) | -0.99 | 7.44 | 11.42 | 100% |
-| فْعال (noun) | -0.86 | 11.84 | 17.57 | 100% |
-| فِعّ (noun) | -0.81 | 4.18 | 6.68 | 100% |
-| فُعُول (noun) | -0.80 | 6.77 | 10.47 | 100% |
-| فْتَعِل (verb) | -0.80 | 1.23 | 2.51 | 100% |
-| فُعّ (adv) | -0.79 | 0.63 | 2.17 | 100% |
-| فُعّ (noun) | -0.74 | 7.59 | 10.32 | 100% |
+| فَيْع (فعل) | -1.37 | 2.53 | 5.77 | 100% |
+| يَفْعُل (فعل) | -1.20 | 3.44 | 6.9 | 100% |
+| فَيَوان (اسم) | -1.04 | 0.13 | 1.62 | 100% |
+| فَيْء (اسم) | -0.99 | 2.74 | 5.15 | 100% |
+| إِعْلان (اسم) | -0.97 | 0.36 | 2.04 | 100% |
+| فُعّ (اسم) | -0.94 | 5.19 | 8.05 | 100% |
+| وَعْل (اسم) | -0.82 | 1.92 | 3.52 | 100% |
+| يُفْعَل (فعل) | -0.82 | 0.71 | 1.66 | 100% |
+| مَوْعِل (اسم) | -0.78 | 1.23 | 2.4 | 100% |
+| فِيل (اسم) | -0.76 | 1.0 | 5.34 | 100% |
 
 ### iʿrāb functions
 

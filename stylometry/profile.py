@@ -59,7 +59,8 @@ def readable(fam, name):
             return "ـ" + name[4:] + " (suffix)"
     if fam == "pattern" and ":" in name:
         pos, pat = name.split(":", 1)
-        return f"{re.sub('[1-4]', lambda m: ROOT_SLOTS[m.group()], pat)} ({pos})"
+        short = {"noun": "اسم", "adj": "صفة", "verb": "فعل", "adv": "ظرف"}.get(pos, POS_AR.get(pos, pos))
+        return f"{re.sub('[1-4]', lambda m: ROOT_SLOTS[m.group()], pat)} ({short})"
     if fam == "pos":
         tags = name.split()
         if len(tags) == 1:
