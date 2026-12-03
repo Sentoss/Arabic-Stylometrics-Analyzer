@@ -61,6 +61,17 @@ with sync_playwright() as p:
     pg.goto(BASE + "?k=" + A); pg.wait_for_selector(".word"); sid2 = pg.evaluate("window.__page.S.id")
     pg.locator('[data-ok="0"]').click(); pg.reload(); pg.wait_for_selector(".word")
     ok(pg.evaluate("window.__page.S.id") == sid2 and pg.locator(".word.ok").count() >= 1, "a draft survives a reload")
+    # broken sentence: the annotator marks it, the reviewer removes it
+    sid2 = pg.evaluate("window.__page.S.id")
+    pg.check("#skip"); pg.click("#done"); pg.wait_for_timeout(800)
+    p4 = b.new_page(); p4.goto(BASE + "?k=" + R); p4.wait_for_selector(".word")
+    ok(p4.evaluate("window.__page.S.id") == sid2 and p4.locator(".flag").count() == 1
+       and p4.locator("#remove").count() == 1 and p4.locator("#approve").count() == 0,
+       "the reviewer sees the broken-sentence flag with remove / send back")
+    p4.click("#remove"); p4.wait_for_timeout(800)
+    d = json.loads(urllib.request.urlopen(BASE + "dump").read())
+    ok([r for r in d["status"] if r[0] == sid2][0][2] == "محذوفة", "removed -> محذوفة")
+    ok("محذوفة 1" in p4.inner_text("#stats"), "the counts show the removed sentence")
     pg2 = b.new_page(); pg2.goto(BASE + "?k=wrong"); pg2.wait_for_timeout(800)
     ok("الرابط غير صحيح" in pg2.inner_text("body"), "a wrong link is refused")
     ok(not errs, "no script errors" + (": " + "; ".join(errs[:3]) if errs else ""))

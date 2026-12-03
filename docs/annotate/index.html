@@ -62,6 +62,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px sol
   .words{grid-column:1;grid-row:2}
   .sent{font-size:20px;line-height:2}
 }
+.flag{background:#fff4e5;border:1px solid #f0c27b;border-radius:8px;padding:8px 10px;margin:0 0 8px;font-size:.95em}
 </style>
 </head>
 <body>
@@ -124,6 +125,7 @@ async function load(action, extra){
     const r=await call(action, extra||{});
     if(r.error){ msg(r.error==='wrong link'?'الرابط غير صحيح.':'خطأ: '+r.error, true); return; }
     if(r.stats) showStats(r.stats);
+    else if(!role){ const st=await call('stats',{}); if(!st.error) showStats(st); }   // older server: no role in the answer
     if(r.done){ S=null; msg(role==='reviewer'?'لا توجد جمل مكتملة تنتظر المراجعة الآن.':'لا توجد جمل متاحة الآن. شكرًا!'); return; }
     S=r; role=r.role||role;
     const d=loadDraft(r.id);
@@ -135,7 +137,7 @@ async function load(action, extra){
 }
 function msg(t, err){ document.getElementById('app').innerHTML=`<p class="msg" style="${err?'color:var(--warn)':''}">${esc(t)}</p>`+(err||!S?`<p class="msg"><button id="retry">أعد المحاولة</button></p>`:''); }
 function showStats(st){ if(!st) return; role=st.role||role; document.getElementById('role').textContent=role==='reviewer'?'مراجِع':'مُعلِّق';
-  const c=st.counts||{}; document.getElementById('stats').textContent=`مكتملة ${(c['مكتملة']||0)+(c['متخطّاة']||0)} · مراجَعة ${c['مراجَعة']||0} · ناقصة ${c['ناقصة']||0} · من ${st.total}`; }
+  const c=st.counts||{}; document.getElementById('stats').textContent=`مكتملة ${c['مكتملة']||0} · مراجَعة ${c['مراجَعة']||0} · ناقصة ${c['ناقصة']||0} · مكسورة ${c['متخطّاة']||0} · محذوفة ${c['محذوفة']||0} · من ${st.total}`; }
 
 // ---------- rendering (same fields and labels as the batch-1 page) ----------
 function fopts(v){ const known=GROUPS.some(g=>g[1].includes(v));
@@ -180,12 +182,15 @@ function render(){
   document.getElementById('app').innerHTML=`<div class="layout">
    <section class="words" aria-label="الكلمات">${s.w.map((_,i)=>wordRow(s,i)).join('')}
     <div class="card foot">
+     ${role==='reviewer'&&S.state==='متخطّاة'?`<p class="flag">أشار المُعلِّق إلى أن هذه الجملة مكسورة أو غير صالحة${S.notes?': «'+esc(S.notes)+'»':''}. احذفها من المدوّنة، أو أعِدها للمُعلِّقين إن كانت سليمة.</p>`:''}
      ${role==='annotator'?`<label class="chk"><input type="checkbox" id="skip" ${skip?'checked':''}> الجملة مكسورة أو غير صالحة (تخطَّها)</label>`:''}
      <textarea id="notes" placeholder="${role==='reviewer'?'ملاحظات المراجع…':'ملاحظات (فيه وجهان، تسمية ناقصة…)'}">${esc(notes)}</textarea>
      <div class="row"><span class="st" id="st"></span>
       <span class="row">
-       ${role==='reviewer'
-         ?`<button id="later">حفظ دون اعتماد</button><button class="pri" id="approve" ${n&&!skip?'disabled':''}>اعتماد ← التالية</button>`
+       ${role==='reviewer' && S.state==='متخطّاة'
+         ?`<button id="restore">ليست مكسورة: أعِدها للمُعلِّقين ← التالية</button><button class="pri" id="remove">احذف الجملة ← التالية</button>`
+         :role==='reviewer'
+         ?`<button id="remove2">الجملة مكسورة: احذفها</button><button id="later">حفظ دون اعتماد</button><button class="pri" id="approve" ${n&&!skip?'disabled':''}>اعتماد ← التالية</button>`
          :`<button id="partial">حفظ ناقصًا ← التالية</button><button class="pri" id="done" ${n&&!skip?'disabled':''}>تمت ← التالية</button>`}
       </span></div>
     </div>
@@ -237,14 +242,15 @@ document.addEventListener('click',ev=>{ const t=ev.target.closest('button,[data-
   if(t.id==='partial'){ finishAndNext({}); return; }
   if(t.id==='approve'){ finishAndNext({finished:true}); return; }
   if(t.id==='later'){ finishAndNext({finished:false}); return; }
+  if(t.id==='remove'){ finishAndNext({remove:true}); return; }
+  if(t.id==='remove2'){ if(confirm('حذف هذه الجملة من المدوّنة؟ لن تُعرض على أحد بعد ذلك.')) finishAndNext({remove:true}); return; }
+  if(t.id==='restore'){ finishAndNext({restore:true}); return; }
 });
 // leaving the page: the reservation runs out by itself after 30 minutes; the draft stays in this browser
 window.addEventListener('pagehide',()=>{ if(S && !window.__mock && navigator.sendBeacon){ try{ navigator.sendBeacon(SCRIPT_URL, new Blob([JSON.stringify({action:'release',id:S.id,key:KEY,token:TOKEN})],{type:'text/plain'})); }catch(e){} } });
 
 (async()=>{ if(!KEY){ msg('هذه الصفحة تُفتح من رابط المُعلِّق أو المراجع فقط.', true); return; }
-  try{ const st=await call('stats',{}); if(st.error){ msg(st.error==='wrong link'?'الرابط غير صحيح.':'خطأ: '+st.error,true); return; } showStats(st); role=st.role; }
-  catch(e){ msg('تعذّر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.', true); return; }
-  load('next',{}); })();
+  load('next',{}); })();   // the first answer brings the role and the counts too
 window.__page={get S(){return S}, get W(){return W}};
 }
 </script>

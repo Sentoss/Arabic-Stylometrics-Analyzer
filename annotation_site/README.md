@@ -18,6 +18,14 @@ Pages); the sentences live in the Sheet.
   30 minutes while someone works on it. Rows are overwritten (no history; the Sheet's
   own version history is the safety net). Drafts stay in the annotator's browser
   until Save / Next.
+- **Broken sentences:** an annotator ticks «الجملة مكسورة أو غير صالحة» (state «متخطّاة»). The
+  reviewer then either removes it («احذف الجملة»: state «محذوفة», never handed out again and
+  left out of the data) or sends it back («ليست مكسورة: أعِدها للمُعلِّقين»). The reviewer can
+  also remove a completed sentence («الجملة مكسورة: احذفها»). **When using the data, drop
+  every sentence whose state is «محذوفة».**
+- **Speed:** each sentence is read on its own and cached for 6 hours (before 3 Dec 2026 every
+  request read the whole 3 MB sentences tab); the page's first request also brings the role and
+  the counts; reading the counts takes no lock.
 - **Layout:** the sentence on the left (pinned at the top on phones), the words and
   their iʿrāb on the right.
 
@@ -26,7 +34,7 @@ Pages); the sentences live in the Sheet.
 | tab | made by | one row per |
 |---|---|---|
 | `sentences` | import of `sentences.csv` | sentence: id, split (train/test), author, genre, data (JSON) |
-| `status` | `setup()` | sentence: الحالة (ناقصة / مكتملة / متخطّاة / مراجَعة), words checked, notes, reservation |
+| `status` | `setup()` | sentence: الحالة (ناقصة / مكتملة / متخطّاة / مراجَعة / محذوفة), words checked, notes, reservation |
 | `words` | `setup()` | word: الوظيفة، الربط، بـ، فاعل مستتر؟، الواو/الفاء، حرف ملتصق، ضمير الرفع المتصل، الضمير المتصل، ما/لا/مَن المتصلة، نوع الحرف أو الأداة، المعنى، حكم الإعراب، وظيفة الجملة، رُوجعت |
 
 In `words`, «بـ» holds the number of the word linked to (counted from 1) or a «محذوف …» slot.

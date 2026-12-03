@@ -64,6 +64,23 @@ ok(!wrow || typeof wrow[5] === 'number' || /محذوف/.test(wrow[5]), 'link tar
 const sk = g.post({ action: 'next', key: A, token: 't4' });
 r = g.post({ action: 'save', key: A, token: 't4', id: sk.id, words: sk.sentence.m.map(m => ({ ...m, ok: false })), skip: true, release: true });
 ok(r.state === 'متخطّاة', 'broken sentence -> متخطّاة');
+// the reviewer decides on the broken sentence: send it back, then (marked again) remove it
+let rb = g.post({ action: 'next', key: R, token: 'r2' });
+ok(rb.id === sk.id && rb.state === 'متخطّاة', 'the reviewer is handed the broken sentence');
+ok(rb.role === 'reviewer' && rb.stats && rb.stats.total === 5, 'the hand-out brings the role and the counts');
+r = g.post({ action: 'save', key: R, token: 'r2', id: rb.id, words: rb.answers, restore: true, release: true });
+ok(r.state === '', 'not broken -> back to the annotators (no words checked)');
+const again = g.post({ action: 'next', key: A, token: 't5', skip: [] });
+ok(g.sheets.status.data.some(x => x[0] === sk.id && x[2] === ''), 'restored sentence is open to annotators again');
+r = g.post({ action: 'save', key: A, token: 't5', id: sk.id, words: sk.sentence.m.map(m => ({ ...m, ok: false })), skip: true, release: true });
+if (again.id !== sk.id) g.post({ action: 'release', key: A, token: 't5', id: again.id });
+rb = g.post({ action: 'next', key: R, token: 'r3' });
+r = g.post({ action: 'save', key: R, token: 'r3', id: rb.id, words: rb.answers, remove: true, release: true });
+ok(r.state === 'محذوفة', 'confirmed broken -> محذوفة');
+ok(g.post({ action: 'open', key: A, token: 't6', id: sk.id }).error, 'a removed sentence is not handed to annotators');
+let handed = 0; for (let k = 0; k < 6; k++) { const x = g.post({ action: 'next', key: A, token: 'u' + k }); if (x.id === sk.id) handed++; }
+ok(handed === 0, 'a removed sentence never comes back in next');
+ok(g.ctx.__cache && g.ctx.__cache.size > 0, 'sentences are cached');
 const st = g.post({ action: 'stats', key: A });
 console.log(JSON.stringify(st));
 console.log(fails ? `${fails} FAILED` : 'all passed');

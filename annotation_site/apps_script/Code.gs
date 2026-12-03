@@ -10,6 +10,14 @@
  * One annotator and one reviewer per sentence; no history (rows are overwritten);
  * a complete sentence is not handed to annotators again; a sentence is never
  * handed to two people at once (reservation, RESERVE_MINUTES).
+ *
+ * Broken sentences: an annotator marks them «متخطّاة»; the reviewer either removes
+ * them («محذوفة», never handed out again, left out of the data) or sends them back
+ * to the annotators. The reviewer can also remove a completed sentence.
+ *
+ * Speed (3 Dec 2026): a sentence is read on its own (TextFinder) and cached for
+ * 6 hours, instead of reading the whole sentences tab on every request; the page's
+ * first request returns the role and the counts too; reading the counts takes no lock.
  */
 
 // ---- set these two before deploying (any long random strings) ----
@@ -18,7 +26,7 @@ const REVIEWER_KEY = 'CHANGE-ME-reviewer';
 // --------------------------------------------------------------------
 
 const RESERVE_MINUTES = 30;
-const STATE = { EMPTY: '', PART: 'ناقصة', DONE: 'مكتملة', REVIEWED: 'مراجَعة', SKIPPED: 'متخطّاة' };
+const STATE = { EMPTY: '', PART: 'ناقصة', DONE: 'مكتملة', REVIEWED: 'مراجَعة', SKIPPED: 'متخطّاة', REMOVED: 'محذوفة' };
 const STATUS_HEAD = ['رقم الجملة', 'القسم', 'الحالة', 'كلمات رُوجعت', 'عدد الكلمات', 'أول صف', 'ملاحظات المُعلِّق',
   'ملاحظات المراجع', 'محجوزة حتى', 'رمز الحجز'];
 const WORD_HEAD = ['رقم الجملة', 'رقم الكلمة', 'الكلمة', 'الوظيفة', 'الربط', 'بـ', 'فاعل مستتر؟', 'الواو/الفاء',
@@ -54,6 +62,7 @@ function doPost(e) {
   try { req = JSON.parse(e.postData.contents); } catch (err) { return out({ error: 'bad request' }); }
   const role = req.key === REVIEWER_KEY ? 'reviewer' : req.key === ANNOTATOR_KEY ? 'annotator' : null;
   if (!role) return out({ error: 'wrong link' });
+  if (req.action === 'stats') return out(stats(role));       // read only: no lock
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return out({ error: 'busy, try again' });
   try {
@@ -61,7 +70,6 @@ function doPost(e) {
     if (req.action === 'open') return out(open(role, req));
     if (req.action === 'save') return out(save(role, req));
     if (req.action === 'release') return out(release(req));
-    if (req.action === 'stats') return out(stats(role));
     return out({ error: 'unknown action' });
   } catch (err) {
     return out({ error: String(err) });
@@ -102,10 +110,10 @@ function next(role, req) {
       if (skip.has(r[C.ID]) || !eligible(role, r) || reservedByOther(r, req.token)) continue;
       if (want !== null && r[C.STATE] !== want) continue;
       reserve(sh.status, i + 1, req.token);
-      return payload(sh, rows, i);
+      return payload(sh, rows, i, role);
     }
   }
-  return { done: true, stats: stats(role) };
+  return { done: true, stats: countRows(rows, role), role: role };
 }
 
 function open(role, req) {
@@ -116,7 +124,7 @@ function open(role, req) {
   if (role === 'annotator' && !eligible(role, rows[i])) return { error: 'this sentence is already complete' };
   if (reservedByOther(rows[i], req.token)) return { error: 'someone else is working on this sentence' };
   reserve(sh.status, i + 1, req.token);
-  return payload(sh, rows, i);
+  return payload(sh, rows, i, role);
 }
 
 function reserve(status, rowNo, token) {
@@ -124,10 +132,20 @@ function reserve(status, rowNo, token) {
   status.getRange(rowNo, C.UNTIL + 1, 1, 2).setValues([[until, token]]);
 }
 
-function payload(sh, rows, i) {
+/** One sentence's JSON: from the cache, else its own row of the sentences tab. */
+function sentenceJson(sh, id) {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('s:' + id);
+  if (hit) return hit;
+  const cell = sh.src.getRange('A:A').createTextFinder(String(id)).matchEntireCell(true).findNext();
+  if (!cell) throw new Error('sentence not found: ' + id);
+  const json = String(sh.src.getRange(cell.getRow(), 5).getValue());
+  if (json.length < 95000) cache.put('s:' + id, json, 21600);
+  return json;
+}
+
+function payload(sh, rows, i, role) {
   const r = rows[i];
-  const srcRows = sh.src.getDataRange().getValues();
-  const s = srcRows.find((x, j) => j > 0 && x[0] === r[C.ID]);
   const saved = sh.words.getRange(r[C.FIRST], 4, r[C.N], FIELDS.length).getValues();
   const answers = r[C.STATE] === STATE.EMPTY ? null : saved.map(v => {
     const w = {};
@@ -137,8 +155,9 @@ function payload(sh, rows, i) {
     w.t = w.t === '' ? '' : String(w.t).match(/^\d+$/) ? String(Number(w.t) - 1) : String(w.t);
     return w;
   });
-  return { sentence: JSON.parse(s[4]), id: r[C.ID], split: r[C.SPLIT], state: r[C.STATE], answers: answers,
-           notes: r[C.NOTES], reviewerNotes: r[C.RNOTES], position: i, total: rows.length - 1 };
+  return { sentence: JSON.parse(sentenceJson(sh, r[C.ID])), id: r[C.ID], split: r[C.SPLIT], state: r[C.STATE], answers: answers,
+           notes: r[C.NOTES], reviewerNotes: r[C.RNOTES], position: i, total: rows.length - 1,
+           role: role, stats: countRows(rows, role) };
 }
 
 function save(role, req) {
@@ -159,7 +178,9 @@ function save(role, req) {
   sh.words.getRange(r[C.FIRST], 4, r[C.N], FIELDS.length).setValues(vals);
   const checked = req.words.filter(w => w.ok).length;
   let state;
-  if (role === 'reviewer') state = req.finished ? STATE.REVIEWED : r[C.STATE];
+  if (role === 'reviewer' && req.remove) state = STATE.REMOVED;            // broken: out of the data
+  else if (role === 'reviewer' && req.restore) state = checked === r[C.N] ? STATE.DONE : checked ? STATE.PART : STATE.EMPTY;
+  else if (role === 'reviewer') state = req.finished ? STATE.REVIEWED : r[C.STATE];
   else if (req.skip) state = STATE.SKIPPED;
   else state = checked === r[C.N] ? STATE.DONE : STATE.PART;
   const row = rows[i].slice();
@@ -178,9 +199,10 @@ function release(req) {
   return { ok: true };
 }
 
-function stats(role) {
-  const rows = sheets().status.getDataRange().getValues().slice(1);
+function stats(role) { return countRows(sheets().status.getDataRange().getValues(), role); }
+
+function countRows(rows, role) {
   const c = {};
-  rows.forEach(r => { const k = r[C.STATE] || 'لم تبدأ'; c[k] = (c[k] || 0) + 1; });
-  return { counts: c, total: rows.length, role: role };
+  rows.slice(1).forEach(r => { const k = r[C.STATE] || 'لم تبدأ'; c[k] = (c[k] || 0) + 1; });
+  return { counts: c, total: rows.length - 1, role: role };
 }
