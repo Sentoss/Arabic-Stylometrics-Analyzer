@@ -3,3 +3,5 @@ __pycache__/
 out/
 .venv/
 models/
+annotation_site/dist/
+annotation_site/test/*.png
