@@ -114,3 +114,11 @@ to build one from layers 2a and 2b (tables, missing pieces, licences):
 - `annotations.py`: hand annotations from the batch pages into training rows (older saves converted to the current scheme).
 - `irab.py`: the tagger, and the corpus run.
 - `resources/qac_relations.json`: QAC's 45 relations and their Arabic names.
+
+## Prepositional phrases (4 Dec 2026)
+
+A separate preposition (في، إلى، على …) is «حرف لا محل له» (type «حرف جر») and keeps the
+phrase's link to its مُتعلَّق; the noun right after it is «اسم مجرور»; a word holding both
+(بالقلم، لهم، فيه) stays «جار ومجرور». The sources and models up to irab_v7 call both words
+«جار ومجرور», so `prep_labels.py` renames them when the data is built, on the model's output,
+on the annotation site's pre-fill and when reading older tagged files.

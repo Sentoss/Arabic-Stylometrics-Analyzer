@@ -220,6 +220,10 @@ P2_OF = {'mA_rel': 'اسم موصول', 'man_rel': 'اسم موصول', 'mA_sub'
 P2 = ['none'] + sorted(set(P2_OF.values()))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'layer2' / 'qac_eval'))
 from fused import corrections, second_part  # noqa: E402
+try:
+    from layer2b.prep_labels import relabel, relabel_tagged  # noqa: E402
+except ImportError:
+    from prep_labels import relabel, relabel_tagged  # noqa: E402
 
 
 CLAUSE_SKIP = {'متعلق', 'جار ومجرور'}
@@ -749,6 +753,9 @@ def main():
     ccnt = collections.Counter(c for r in rows for c in r['clause'] if c)
     clauses = Vocab(['none'] + sorted((c for c, k in ccnt.items() if k >= 10 and c != 'none'), key=lambda c: -ccnt[c])
                     + [c for c in EXPERT_CLAUSE if not (ccnt[c] >= 10)])
+    for r in rows:     # prepositional phrases: حرف لا محل له + اسم مجرور (layer2b/prep_labels.py)
+        r['func'] = relabel(r['w'], r['func'], r['ptype'], r['enc'], r['p2'], r['part'],
+                            drop_span=r['src'] in ('alfiyya', 'shahid'))
     cnt = collections.Counter(f for r in rows for f in r['func'] if f)
     keep = {f for f, c in cnt.items() if c >= 3}
     for r in rows:

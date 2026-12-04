@@ -555,7 +555,7 @@
   },
   "iʿrāb (functions, links, roles)": {
    "logreg": [
-    0.7795569542144885,
+    0.801794088609157,
     {
      "0255Jahiz.BayanWaTabyin": {
       "truth": "al-Jāḥiẓ",
@@ -584,13 +584,13 @@
      "0255Jahiz.Hayawan": {
       "truth": "al-Jāḥiẓ",
       "chunks": 127,
-      "right": 111,
+      "right": 113,
       "verdict": "al-Jāḥiẓ"
      },
      "0255Jahiz.Rasail": {
       "truth": "al-Jāḥiẓ",
       "chunks": 42,
-      "right": 37,
+      "right": 36,
       "verdict": "al-Jāḥiẓ"
      },
      "0255Jahiz.TarbicWaTadwir": {
@@ -602,30 +602,30 @@
      "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
       "truth": "al-Tawḥīdī",
       "chunks": 26,
-      "right": 22,
+      "right": 23,
       "verdict": "al-Tawḥīdī"
      },
      "0414AbuHayyanTawhidi.Basair": {
       "truth": "al-Tawḥīdī",
       "chunks": 141,
-      "right": 87,
+      "right": 97,
       "verdict": "al-Tawḥīdī"
      },
      "0414AbuHayyanTawhidi.Imtac": {
       "truth": "al-Tawḥīdī",
       "chunks": 52,
-      "right": 46,
+      "right": 44,
       "verdict": "al-Tawḥīdī"
      }
     }
    ],
    "cosine": [
-    0.7322596569171912,
+    0.7766413673947921,
     {
      "0255Jahiz.BayanWaTabyin": {
       "truth": "al-Jāḥiẓ",
       "chunks": 61,
-      "right": 24,
+      "right": 25,
       "verdict": "al-Tawḥīdī"
      },
      "0255Jahiz.Bukhala": {
@@ -637,7 +637,7 @@
      "0255Jahiz.BursanWaCurjan": {
       "truth": "al-Jāḥiẓ",
       "chunks": 13,
-      "right": 12,
+      "right": 13,
       "verdict": "al-Jāḥiẓ"
      },
      "0255Jahiz.Cuthmaniyya": {
@@ -649,13 +649,13 @@
      "0255Jahiz.Hayawan": {
       "truth": "al-Jāḥiẓ",
       "chunks": 127,
-      "right": 107,
+      "right": 110,
       "verdict": "al-Jāḥiẓ"
      },
      "0255Jahiz.Rasail": {
       "truth": "al-Jāḥiẓ",
       "chunks": 42,
-      "right": 35,
+      "right": 36,
       "verdict": "al-Jāḥiẓ"
      },
      "0255Jahiz.TarbicWaTadwir": {
@@ -673,13 +673,13 @@
      "0414AbuHayyanTawhidi.Basair": {
       "truth": "al-Tawḥīdī",
       "chunks": 141,
-      "right": 104,
+      "right": 116,
       "verdict": "al-Tawḥīdī"
      },
      "0414AbuHayyanTawhidi.Imtac": {
       "truth": "al-Tawḥīdī",
       "chunks": 52,
-      "right": 29,
+      "right": 32,
       "verdict": "al-Tawḥīdī"
      }
     }
@@ -819,7 +819,7 @@
   },
   "all of the above + iʿrāb": {
    "logreg": [
-    0.8500555349870418,
+    0.8597818709120079,
     {
      "0255Jahiz.BayanWaTabyin": {
       "truth": "al-Jāḥiẓ",
@@ -848,7 +848,7 @@
      "0255Jahiz.Hayawan": {
       "truth": "al-Jāḥiẓ",
       "chunks": 127,
-      "right": 126,
+      "right": 125,
       "verdict": "al-Jāḥiẓ"
      },
      "0255Jahiz.Rasail": {
@@ -872,19 +872,19 @@
      "0414AbuHayyanTawhidi.Basair": {
       "truth": "al-Tawḥīdī",
       "chunks": 141,
-      "right": 105,
+      "right": 109,
       "verdict": "al-Tawḥīdī"
      },
      "0414AbuHayyanTawhidi.Imtac": {
       "truth": "al-Tawḥīdī",
       "chunks": 52,
-      "right": 46,
+      "right": 47,
       "verdict": "al-Tawḥīdī"
      }
     }
    ],
    "cosine": [
-    0.8381926446994941,
+    0.8450419597679872,
     {
      "0255Jahiz.BayanWaTabyin": {
       "truth": "al-Jāḥiẓ",
@@ -895,7 +895,7 @@
      "0255Jahiz.Bukhala": {
       "truth": "al-Jāḥiẓ",
       "chunks": 22,
-      "right": 18,
+      "right": 17,
       "verdict": "al-Jāḥiẓ"
      },
      "0255Jahiz.BursanWaCurjan": {
@@ -913,7 +913,7 @@
      "0255Jahiz.Hayawan": {
       "truth": "al-Jāḥiẓ",
       "chunks": 127,
-      "right": 119,
+      "right": 120,
       "verdict": "al-Jāḥiẓ"
      },
      "0255Jahiz.Rasail": {
@@ -937,7 +937,7 @@
      "0414AbuHayyanTawhidi.Basair": {
       "truth": "al-Tawḥīdī",
       "chunks": 141,
-      "right": 130,
+      "right": 133,
       "verdict": "al-Tawḥīdī"
      },
      "0414AbuHayyanTawhidi.Imtac": {
@@ -978,127 +978,127 @@
   "distance": [
    [
     0.0,
-    1.241,
+    1.24,
     0.499,
     1.031,
-    1.486,
-    1.069,
+    1.479,
+    1.072,
+    1.358,
     1.362,
-    1.362,
-    0.754,
-    1.433
+    0.755,
+    1.435
    ],
    [
-    1.241,
+    1.24,
     0.0,
-    1.266,
-    0.924,
-    0.797,
-    1.061,
+    1.259,
+    0.926,
+    0.794,
+    1.064,
     0.894,
-    0.959,
-    1.194,
-    1.181
+    0.96,
+    1.195,
+    1.183
    ],
    [
     0.499,
-    1.266,
+    1.259,
     0.0,
-    0.991,
-    0.954,
-    0.987,
-    1.276,
-    1.388,
-    1.175,
-    1.313
+    0.981,
+    0.939,
+    0.993,
+    1.269,
+    1.399,
+    1.184,
+    1.321
    ],
    [
     1.031,
-    0.924,
-    0.991,
+    0.926,
+    0.981,
     0.0,
-    1.029,
-    0.501,
-    0.941,
-    1.123,
-    1.384,
-    1.233
+    1.017,
+    0.502,
+    0.938,
+    1.126,
+    1.393,
+    1.229
    ],
    [
-    1.486,
-    0.797,
-    0.954,
-    1.029,
+    1.479,
+    0.794,
+    0.939,
+    1.017,
     0.0,
-    1.059,
-    0.91,
-    1.157,
-    1.7,
-    0.991
+    1.06,
+    0.901,
+    1.169,
+    1.707,
+    1.002
    ],
    [
-    1.069,
-    1.061,
-    0.987,
-    0.501,
-    1.059,
+    1.072,
+    1.064,
+    0.993,
+    0.502,
+    1.06,
     0.0,
-    0.526,
-    0.996,
-    1.445,
-    1.105
+    0.533,
+    0.99,
+    1.438,
+    1.095
    ],
    [
-    1.362,
+    1.358,
     0.894,
-    1.276,
-    0.941,
-    0.91,
-    0.526,
+    1.269,
+    0.938,
+    0.901,
+    0.533,
     0.0,
-    0.789,
-    1.263,
-    0.924
+    0.794,
+    1.271,
+    0.921
    ],
    [
     1.362,
-    0.959,
-    1.388,
-    1.123,
-    1.157,
-    0.996,
-    0.789,
+    0.96,
+    1.399,
+    1.126,
+    1.169,
+    0.99,
+    0.794,
     0.0,
-    1.045,
-    0.472
+    1.032,
+    0.47
    ],
    [
-    0.754,
-    1.194,
-    1.175,
-    1.384,
-    1.7,
-    1.445,
-    1.263,
-    1.045,
+    0.755,
+    1.195,
+    1.184,
+    1.393,
+    1.707,
+    1.438,
+    1.271,
+    1.032,
     0.0,
-    1.115
+    1.108
    ],
    [
-    1.433,
-    1.181,
-    1.313,
-    1.233,
-    0.991,
-    1.105,
-    0.924,
-    0.472,
-    1.115,
+    1.435,
+    1.183,
+    1.321,
+    1.229,
+    1.002,
+    1.095,
+    0.921,
+    0.47,
+    1.108,
     0.0
    ]
   ],
-  "within": 0.9764624101601393,
-  "between": 1.184238879805854,
+  "within": 0.9733362065407114,
+  "between": 1.187200397362869,
   "nearer_own_side": {
    "0255Jahiz.BayanWaTabyin": true,
    "0255Jahiz.Bukhala": true,
@@ -1780,19 +1780,35 @@
   "nfunc": {
    "al-Jāḥiẓ": [
     {
+     "feature": "اسم مجرور>مضاف إليه",
+     "d": 1.41,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 11.79,
+     "rate_b": 8.3,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "مضاف إليه>حرف لا محل له",
+     "d": 1.19,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 8.82,
+     "rate_b": 6.55,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:حرف لا محل له",
+     "d": 1.11,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 95.38,
+     "rate_b": 83.27,
+     "units_agree": 0.86
+    },
+    {
      "feature": "F:مضاف إليه",
      "d": 1.11,
      "lead": "al-Jāḥiẓ",
      "rate_a": 63.55,
      "rate_b": 51.81,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "جار ومجرور>مضاف إليه",
-     "d": 1.09,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 17.59,
-     "rate_b": 14.32,
      "units_agree": 1.0
     },
     {
@@ -1812,11 +1828,27 @@
      "units_agree": 1.0
     },
     {
-     "feature": "حرف لا محل له>حرف لا محل له",
-     "d": 0.81,
+     "feature": "F:اسم مجرور",
+     "d": 0.91,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 10.91,
-     "rate_b": 8.39,
+     "rate_a": 39.82,
+     "rate_b": 34.5,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "حرف لا محل له>اسم مجرور",
+     "d": 0.91,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 39.72,
+     "rate_b": 34.34,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "حرف لا محل له>حرف لا محل له",
+     "d": 0.89,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 13.23,
+     "rate_b": 10.13,
      "units_agree": 1.0
     },
     {
@@ -1826,41 +1858,17 @@
      "rate_a": 3.06,
      "rate_b": 2.05,
      "units_agree": 1.0
-    },
-    {
-     "feature": "اسم حرف ناسخ>مضاف إليه",
-     "d": 0.74,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 1.11,
-     "rate_b": 0.68,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "مضاف إليه>معطوف",
-     "d": 0.73,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 7.39,
-     "rate_b": 5.24,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "F:حرف لا محل له",
-     "d": 0.72,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 53.86,
-     "rate_b": 47.39,
-     "units_agree": 0.86
-    },
-    {
-     "feature": "مضاف إليه>جار ومجرور",
-     "d": 0.7,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 8.69,
-     "rate_b": 7.23,
-     "units_agree": 1.0
     }
    ],
    "al-Tawḥīdī": [
+    {
+     "feature": "F:جار ومجرور",
+     "d": -1.63,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 49.26,
+     "rate_b": 59.91,
+     "units_agree": 1.0
+    },
     {
      "feature": "F:خبر",
      "d": -1.2,
@@ -1878,6 +1886,14 @@
      "units_agree": 1.0
     },
     {
+     "feature": "مبتدأ>جار ومجرور",
+     "d": -1.09,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.64,
+     "rate_b": 2.76,
+     "units_agree": 1.0
+    },
+    {
      "feature": "مبتدأ>خبر",
      "d": -0.98,
      "lead": "al-Tawḥīdī",
@@ -1886,11 +1902,11 @@
      "units_agree": 1.0
     },
     {
-     "feature": "مبتدأ>جار ومجرور",
-     "d": -0.91,
+     "feature": "جار ومجرور>جار ومجرور",
+     "d": -0.96,
      "lead": "al-Tawḥīdī",
-     "rate_a": 3.37,
-     "rate_b": 4.66,
+     "rate_a": 4.65,
+     "rate_b": 6.84,
      "units_agree": 1.0
     },
     {
@@ -1911,34 +1927,18 @@
     },
     {
      "feature": "جار ومجرور>خبر",
+     "d": -0.87,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.67,
+     "rate_b": 1.23,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فعل ماض>جار ومجرور",
      "d": -0.82,
      "lead": "al-Tawḥīdī",
-     "rate_a": 1.11,
-     "rate_b": 1.81,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "فعل أمر>جار ومجرور",
-     "d": -0.82,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 0.88,
-     "rate_b": 1.69,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "F:منادي",
-     "d": -0.81,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 1.4,
-     "rate_b": 2.93,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "فعل ماض>فعل ماض",
-     "d": -0.78,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 3.27,
-     "rate_b": 4.56,
+     "rate_a": 9.66,
+     "rate_b": 11.98,
      "units_agree": 1.0
     }
    ]
@@ -1954,19 +1954,27 @@
      "units_agree": 0.86
     },
     {
-     "feature": "عطف جملة→جار ومجرور",
-     "d": 0.74,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 2.53,
-     "rate_b": 0.92,
-     "units_agree": 1.0
-    },
-    {
      "feature": "عطف→مفعول به",
      "d": 0.72,
      "lead": "al-Jāḥiẓ",
      "rate_a": 5.22,
      "rate_b": 3.64,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف جملة→حرف لا محل له",
+     "d": 0.68,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 2.37,
+     "rate_b": 0.93,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "تعلق→حرف لا محل له",
+     "d": 0.67,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 10.26,
+     "rate_b": 7.73,
      "units_agree": 1.0
     },
     {
@@ -1994,12 +2002,12 @@
      "units_agree": 0.71
     },
     {
-     "feature": "تعلق→جار ومجرور",
-     "d": 0.51,
+     "feature": "عطف→اسم مجرور",
+     "d": 0.53,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 9.51,
-     "rate_b": 7.45,
-     "units_agree": 1.0
+     "rate_a": 8.69,
+     "rate_b": 6.56,
+     "units_agree": 0.71
     },
     {
      "feature": "تعلق:-4-7",
@@ -2015,14 +2023,6 @@
      "lead": "al-Jāḥiẓ",
      "rate_a": 1.43,
      "rate_b": 0.82,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "عطف→اسم فعل ناسخ",
-     "d": 0.46,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 1.08,
-     "rate_b": 0.6,
      "units_agree": 1.0
     }
    ],
@@ -2041,6 +2041,14 @@
      "lead": "al-Tawḥīdī",
      "rate_a": 0.77,
      "rate_b": 1.68,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "نعت→جار ومجرور",
+     "d": -0.65,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 3.32,
+     "rate_b": 4.85,
      "units_agree": 1.0
     },
     {
@@ -2098,14 +2106,6 @@
      "rate_a": 6.87,
      "rate_b": 9.27,
      "units_agree": 0.67
-    },
-    {
-     "feature": "تعلق→صفة",
-     "d": -0.45,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 1.61,
-     "rate_b": 2.43,
-     "units_agree": 1.0
     }
    ]
   },

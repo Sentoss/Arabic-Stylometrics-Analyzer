@@ -547,7 +547,7 @@
   },
   "iʿrāb (functions, links, roles)": {
    "logreg": [
-    0.9064996368917937,
+    0.9003267973856208,
     {
      "block 1 (al-Kāmil (al-Mubarrad))": {
       "truth": "al-Kāmil (al-Mubarrad)",
@@ -582,7 +582,7 @@
      "block 3 (ʿUyūn al-akhbār (Ibn Qutayba))": {
       "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
       "chunks": 16,
-      "right": 14,
+      "right": 13,
       "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
      },
      "block 4 (al-Kāmil (al-Mubarrad))": {
@@ -612,7 +612,7 @@
     }
    ],
    "cosine": [
-    0.847403776325345,
+    0.8412309368191722,
     {
      "block 1 (al-Kāmil (al-Mubarrad))": {
       "truth": "al-Kāmil (al-Mubarrad)",
@@ -635,7 +635,7 @@
      "block 2 (ʿUyūn al-akhbār (Ibn Qutayba))": {
       "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
       "chunks": 16,
-      "right": 10,
+      "right": 9,
       "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)"
      },
      "block 3 (al-Kāmil (al-Mubarrad))": {
@@ -811,7 +811,7 @@
   },
   "all of the above + iʿrāb": {
    "logreg": [
-    0.9814814814814814,
+    0.9741285403050108,
     {
      "block 1 (al-Kāmil (al-Mubarrad))": {
       "truth": "al-Kāmil (al-Mubarrad)",
@@ -864,7 +864,7 @@
      "block 5 (al-Kāmil (al-Mubarrad))": {
       "truth": "al-Kāmil (al-Mubarrad)",
       "chunks": 13,
-      "right": 13,
+      "right": 12,
       "verdict": "al-Kāmil (al-Mubarrad)"
      },
      "block 5 (ʿUyūn al-akhbār (Ibn Qutayba))": {
@@ -876,7 +876,7 @@
     }
    ],
    "cosine": [
-    0.9212055192447349,
+    0.9138525780682644,
     {
      "block 1 (al-Kāmil (al-Mubarrad))": {
       "truth": "al-Kāmil (al-Mubarrad)",
@@ -917,7 +917,7 @@
      "block 4 (al-Kāmil (al-Mubarrad))": {
       "truth": "al-Kāmil (al-Mubarrad)",
       "chunks": 14,
-      "right": 14,
+      "right": 13,
       "verdict": "al-Kāmil (al-Mubarrad)"
      },
      "block 4 (ʿUyūn al-akhbār (Ibn Qutayba))": {
@@ -958,31 +958,31 @@
   "distance": [
    [
     0.0,
-    0.581,
-    1.752,
-    1.769
+    0.586,
+    1.753,
+    1.767
    ],
    [
-    0.581,
+    0.586,
     0.0,
-    1.635,
+    1.631,
     1.735
    ],
    [
-    1.752,
-    1.635,
+    1.753,
+    1.631,
     0.0,
-    0.511
+    0.512
    ],
    [
-    1.769,
+    1.767,
     1.735,
-    0.511,
+    0.512,
     0.0
    ]
   ],
-  "within": 0.5458753213725145,
-  "between": 1.7230243674053478,
+  "within": 0.5487520263328494,
+  "between": 1.7214823755675877,
   "nearer_own_side": {
    "KamilFiLugha 1st half": true,
    "KamilFiLugha 2nd half": true,
@@ -1741,18 +1741,26 @@
    "ʿUyūn al-akhbār (Ibn Qutayba)": [
     {
      "feature": "حرف لا محل له>حرف لا محل له",
-     "d": -1.01,
+     "d": -1.0,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 8.12,
-     "rate_b": 11.45,
+     "rate_a": 9.82,
+     "rate_b": 13.47,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:حرف لا محل له",
+     "d": -0.99,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 81.76,
+     "rate_b": 89.89,
      "units_agree": 1.0
     },
     {
      "feature": "مفعول به>حرف لا محل له",
-     "d": -1.0,
+     "d": -0.99,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 1.41,
-     "rate_b": 2.26,
+     "rate_a": 3.29,
+     "rate_b": 4.48,
      "units_agree": 1.0
     },
     {
@@ -1761,14 +1769,6 @@
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 22.46,
      "rate_b": 26.28,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "جار ومجرور>مفعول به",
-     "d": -0.94,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 2.83,
-     "rate_b": 4.2,
      "units_agree": 1.0
     },
     {
@@ -1788,11 +1788,11 @@
      "units_agree": 1.0
     },
     {
-     "feature": "مفعول به>جار ومجرور",
-     "d": -0.84,
+     "feature": "جار ومجرور>مفعول به",
+     "d": -0.83,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 3.6,
-     "rate_b": 4.58,
+     "rate_a": 2.23,
+     "rate_b": 3.32,
      "units_agree": 1.0
     },
     {
@@ -1804,19 +1804,19 @@
      "units_agree": 1.0
     },
     {
-     "feature": "مضاف إليه>جار ومجرور",
-     "d": -0.81,
+     "feature": "مضاف إليه>حرف لا محل له",
+     "d": -0.71,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 6.02,
-     "rate_b": 7.64,
+     "rate_a": 6.29,
+     "rate_b": 7.66,
      "units_agree": 1.0
     },
     {
-     "feature": "مفعول به>فعل أمر",
-     "d": -0.8,
+     "feature": "F:ظرف مكان",
+     "d": -0.71,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 0.19,
-     "rate_b": 0.51,
+     "rate_a": 4.25,
+     "rate_b": 5.34,
      "units_agree": 1.0
     }
    ]
@@ -1880,14 +1880,6 @@
      "units_agree": 1.0
     },
     {
-     "feature": "بدل→جار ومجرور",
-     "d": 0.77,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 7.0,
-     "rate_b": 4.76,
-     "units_agree": 1.0
-    },
-    {
      "feature": "بدل→مبتدأ",
      "d": 0.77,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1902,9 +1894,25 @@
      "rate_a": 0.63,
      "rate_b": 0.14,
      "units_agree": 1.0
+    },
+    {
+     "feature": "نعت:-2-3",
+     "d": 0.71,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 6.11,
+     "rate_b": 4.27,
+     "units_agree": 1.0
     }
    ],
    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+    {
+     "feature": "تعلق→حرف لا محل له",
+     "d": -1.1,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 8.06,
+     "rate_b": 12.21,
+     "units_agree": 1.0
+    },
     {
      "feature": "تعلق:-4-7",
      "d": -1.04,
@@ -1951,14 +1959,6 @@
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 4.51,
      "rate_b": 7.54,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "تعلق→جار ومجرور",
-     "d": -0.93,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 5.46,
-     "rate_b": 8.44,
      "units_agree": 1.0
     },
     {

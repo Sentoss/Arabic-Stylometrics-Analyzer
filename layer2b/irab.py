@@ -30,6 +30,11 @@ import torch
 import torch.nn as nn
 from transformers import AutoConfig, AutoModel, AutoTokenizer
 
+try:
+    from layer2b.prep_labels import relabel, relabel_tagged  # noqa: E402
+except ImportError:
+    from prep_labels import relabel, relabel_tagged  # noqa: E402
+
 N_SLOTS = 5
 CLITICS = ("conj", "part", "subj", "enc", "cm", "ptype", "mn", "p2", "clause", "end")
 VOWELS = re.compile(r"[ً-ْٰـ]")
@@ -122,7 +127,8 @@ class IrabTagger:
             o = self.model(ids.to(self.device), att.to(self.device), first.to(self.device), wmask.to(self.device))
             probs = {k: v.float().softmax(-1).cpu() for k, v in o.items()}
             for k, i in enumerate(idx):
-                out[i] = self._decode(segments[i], enc[k][1], probs, k, W)
+                # models up to irab_v7 call both words of في الأرض «جار ومجرور»: rename
+                out[i] = relabel_tagged(self._decode(segments[i], enc[k][1], probs, k, W))
         return out
 
     def tag(self, words):

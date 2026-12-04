@@ -12,9 +12,9 @@ Held out in turn: each of 5 consecutive blocks of both works. Balanced accuracy 
 | lemmas | 99.3% | 95.8% |
 | POS 1-3-grams | 92.9% | 92.5% |
 | patterns | 98.0% | 96.7% |
-| iʿrāb (functions, links, roles) | 90.6% | 84.7% |
+| iʿrāb (functions, links, roles) | 90.0% | 84.1% |
 | lemma + function + POS + pattern | 98.1% | 95.6% |
-| all of the above + iʿrāb | 98.1% | 92.1% |
+| all of the above + iʿrāb | 97.4% | 91.4% |
 
 Verdicts per held-out unit (lemmas, logistic regression):
 
@@ -33,7 +33,7 @@ Verdicts per held-out unit (lemmas, logistic regression):
 
 ## 2. Is each side consistent?
 
-Mean cosine distance between unit profiles (all feature families): within a side 0.546, between the sides 1.723.
+Mean cosine distance between unit profiles (all feature families): within a side 0.549, between the sides 1.721.
 
 | unit | side | nearer its own side? |
 |---|---|---|
@@ -195,16 +195,16 @@ d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rate
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree |
 |---|---|---|---|---|
-| حرف لا محل له>حرف لا محل له | -1.01 | 8.12 | 11.45 | 100% |
-| مفعول به>حرف لا محل له | -1.00 | 1.41 | 2.26 | 100% |
+| حرف لا محل له>حرف لا محل له | -1.00 | 9.82 | 13.47 | 100% |
+| F:حرف لا محل له | -0.99 | 81.76 | 89.89 | 100% |
+| مفعول به>حرف لا محل له | -0.99 | 3.29 | 4.48 | 100% |
 | F:مفعول به | -0.95 | 22.46 | 26.28 | 100% |
-| جار ومجرور>مفعول به | -0.94 | 2.83 | 4.2 | 100% |
 | F:فعل أمر | -0.89 | 4.21 | 6.42 | 100% |
 | فعل أمر>مفعول به | -0.86 | 0.8 | 1.58 | 100% |
-| مفعول به>جار ومجرور | -0.84 | 3.6 | 4.58 | 100% |
+| جار ومجرور>مفعول به | -0.83 | 2.23 | 3.32 | 100% |
 | ظرف مكان>مضاف إليه | -0.82 | 1.99 | 2.76 | 100% |
-| مضاف إليه>جار ومجرور | -0.81 | 6.02 | 7.64 | 100% |
-| مفعول به>فعل أمر | -0.80 | 0.19 | 0.51 | 100% |
+| مضاف إليه>حرف لا محل له | -0.71 | 6.29 | 7.66 | 100% |
+| F:ظرف مكان | -0.71 | 4.25 | 5.34 | 100% |
 
 ### iʿrāb links
 
@@ -219,21 +219,21 @@ d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rate
 | بدل:+1 | +1.06 | 1.66 | 0.38 | 100% |
 | تعلق→محذوف صفة | +0.83 | 14.57 | 11.15 | 100% |
 | بدل:-2-3 | +0.79 | 4.2 | 2.52 | 100% |
-| بدل→جار ومجرور | +0.77 | 7.0 | 4.76 | 100% |
 | بدل→مبتدأ | +0.77 | 1.18 | 0.49 | 100% |
 | بدل:+4-7 | +0.74 | 0.63 | 0.14 | 100% |
+| نعت:-2-3 | +0.71 | 6.11 | 4.27 | 100% |
 
 **Used more by ʿUyūn al-akhbār (Ibn Qutayba)**
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree |
 |---|---|---|---|---|
+| تعلق→حرف لا محل له | -1.10 | 8.06 | 12.21 | 100% |
 | تعلق:-4-7 | -1.04 | 12.88 | 16.52 | 100% |
 | عطف جملة:-8+ | -1.03 | 0.35 | 1.39 | 100% |
 | عطف جملة:-2-3 | -1.00 | 7.36 | 11.01 | 100% |
 | عطف جملة:-4-7 | -0.99 | 2.35 | 4.78 | 100% |
 | عطف:-4-7 | -0.98 | 4.56 | 7.8 | 100% |
 | عطف جملة→فعل مضارع | -0.95 | 4.51 | 7.54 | 100% |
-| تعلق→جار ومجرور | -0.93 | 5.46 | 8.44 | 100% |
 | تعلق→معطوف | -0.92 | 2.04 | 4.66 | 100% |
 | تعلق:-2-3 | -0.90 | 39.77 | 46.65 | 100% |
 | عطف:-8+ | -0.84 | 1.04 | 2.71 | 100% |

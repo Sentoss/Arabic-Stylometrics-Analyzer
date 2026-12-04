@@ -12,9 +12,9 @@ Held out in turn: each of 5 consecutive blocks of both works. Balanced accuracy 
 | lemmas | 85.4% | 82.0% |
 | POS 1-3-grams | 82.3% | 78.9% |
 | patterns | 87.0% | 78.7% |
-| iʿrāb (functions, links, roles) | 89.8% | 82.6% |
+| iʿrāb (functions, links, roles) | 90.2% | 83.6% |
 | lemma + function + POS + pattern | 87.4% | 81.7% |
-| all of the above + iʿrāb | 90.3% | 82.0% |
+| all of the above + iʿrāb | 91.6% | 81.7% |
 
 Verdicts per held-out unit (all of the above + iʿrāb, logistic regression):
 
@@ -26,14 +26,14 @@ Verdicts per held-out unit (all of the above + iʿrāb, logistic regression):
 | block 2 (al-Imtāʿ) | al-Imtāʿ | 10/10 | al-Imtāʿ |
 | block 3 (al-Baṣāʾir) | al-Baṣāʾir | 28/28 | al-Baṣāʾir |
 | block 3 (al-Imtāʿ) | al-Imtāʿ | 7/11 | al-Imtāʿ |
-| block 4 (al-Baṣāʾir) | al-Baṣāʾir | 25/28 | al-Baṣāʾir |
+| block 4 (al-Baṣāʾir) | al-Baṣāʾir | 26/28 | al-Baṣāʾir |
 | block 4 (al-Imtāʿ) | al-Imtāʿ | 7/10 | al-Imtāʿ |
 | block 5 (al-Baṣāʾir) | al-Baṣāʾir | 28/28 | al-Baṣāʾir |
-| block 5 (al-Imtāʿ) | al-Imtāʿ | 8/10 | al-Imtāʿ |
+| block 5 (al-Imtāʿ) | al-Imtāʿ | 9/10 | al-Imtāʿ |
 
 ## 2. Is each side consistent?
 
-Mean cosine distance between unit profiles (all feature families): within a side 0.494, between the sides 1.746.
+Mean cosine distance between unit profiles (all feature families): within a side 0.486, between the sides 1.750.
 
 | unit | side | nearer its own side? |
 |---|---|---|
@@ -180,16 +180,16 @@ d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rate
 
 | feature | d | al-Imtāʿ | al-Baṣāʾir | agree |
 |---|---|---|---|---|
-| جار ومجرور>صفة | +1.81 | 5.02 | 2.67 | 100% |
+| اسم مجرور>صفة | +1.76 | 2.72 | 1.3 | 100% |
+| اسم مجرور>بدل | +1.62 | 1.8 | 0.74 | 100% |
 | F:صفة | +1.59 | 19.3 | 12.8 | 100% |
-| صفة>جار ومجرور | +1.59 | 3.57 | 1.76 | 100% |
+| حرف لا محل له>اسم مجرور | +1.49 | 38.74 | 32.06 | 100% |
 | F:معطوف | +1.49 | 36.05 | 22.8 | 100% |
-| جار ومجرور>معطوف | +1.41 | 7.74 | 4.5 | 100% |
-| جار ومجرور>بدل | +1.39 | 2.46 | 1.31 | 100% |
+| F:اسم مجرور | +1.48 | 38.85 | 32.24 | 100% |
 | صفة>معطوف | +1.36 | 3.04 | 1.16 | 100% |
-| جار ومجرور>جار ومجرور | +1.26 | 52.55 | 45.18 | 100% |
-| معطوف>جار ومجرور | +1.24 | 5.79 | 3.38 | 100% |
-| معطوف>معطوف | +1.19 | 7.94 | 3.21 | 100% |
+| اسم مجرور>معطوف | +1.34 | 3.61 | 1.95 | 100% |
+| صفة>جار ومجرور | +1.30 | 1.98 | 0.98 | 100% |
+| معطوف>حرف لا محل له | +1.23 | 4.55 | 2.76 | 100% |
 
 **Used more by al-Baṣāʾir**
 
@@ -199,12 +199,12 @@ d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rate
 | F:فعل ماض | -1.32 | 57.61 | 73.35 | 100% |
 | فعل ماض>فاعل | -1.27 | 12.35 | 19.85 | 100% |
 | فاعل>مفعول به | -1.26 | 1.83 | 3.24 | 100% |
-| فاعل>جار ومجرور | -1.20 | 5.08 | 7.38 | 100% |
 | F:مفعول به ثان | -1.14 | 1.61 | 2.75 | 100% |
+| فاعل>حرف لا محل له | -1.12 | 2.88 | 4.19 | 100% |
 | فاعل>مضاف إليه | -1.05 | 3.63 | 6.25 | 100% |
+| فاعل>جار ومجرور | -1.04 | 3.14 | 4.69 | 100% |
 | خبر>فعل ماض | -1.03 | 0.6 | 1.27 | 100% |
 | مضاف إليه>فعل ماض | -0.99 | 4.5 | 6.38 | 100% |
-| فعل مضارع>فعل ماض | -0.97 | 0.5 | 1.07 | 100% |
 
 ### iʿrāb links
 
@@ -212,16 +212,16 @@ d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rate
 
 | feature | d | al-Imtāʿ | al-Baṣāʾir | agree |
 |---|---|---|---|---|
-| عطف→جار ومجرور | +1.68 | 18.13 | 10.24 | 100% |
 | تعلق:-8+ | +1.55 | 11.73 | 7.03 | 100% |
+| عطف→اسم مجرور | +1.42 | 9.17 | 4.96 | 100% |
 | نعت:-1 | +1.37 | 30.91 | 22.06 | 100% |
 | عطف:-1 | +1.34 | 30.44 | 19.98 | 100% |
+| بدل→اسم مجرور | +1.28 | 3.8 | 1.94 | 100% |
 | عطف→معطوف | +1.20 | 25.84 | 12.6 | 100% |
-| نعت→جار ومجرور | +1.16 | 12.34 | 8.16 | 100% |
+| نعت→اسم مجرور | +1.17 | 6.73 | 3.73 | 100% |
+| عطف→جار ومجرور | +1.16 | 8.95 | 5.26 | 100% |
 | نعت→معطوف | +1.12 | 7.73 | 3.69 | 100% |
 | عطف:-2-3 | +1.09 | 26.97 | 19.42 | 100% |
-| عطف:+8+ | +1.08 | 1.68 | 0.6 | 100% |
-| نعت:+8+ | +1.01 | 0.88 | 0.23 | 100% |
 
 **Used more by al-Baṣāʾir**
 

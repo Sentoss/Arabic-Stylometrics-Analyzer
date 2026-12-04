@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from make_dataset import NO_POSITION, PARTICLE_AS_FUNC, collapse
+from make_dataset import NO_POSITION, PARTICLE_AS_FUNC, collapse, relabel
 
 UNUSABLE = {"أخرى (في الملاحظات)", ""}
 CLITICS = ("conj", "part", "subj", "enc", "p2")
@@ -78,6 +78,8 @@ def rows(batch, ann, slots):
                     if v:
                         r[k][i] = v
         if checked:
+            # saves from before 4 Dec 2026 may call both words of في الأرض «جار ومجرور»
+            r["func"] = relabel(r["w"], r["func"], r["ptype"], r["enc"], r["p2"], r["part"])
             yield r
 
 

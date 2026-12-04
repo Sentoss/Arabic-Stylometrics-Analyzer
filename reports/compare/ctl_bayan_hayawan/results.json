@@ -547,18 +547,18 @@
   },
   "iʿrāb (functions, links, roles)": {
    "logreg": [
-    0.8662062733961533,
+    0.8865367238931199,
     {
      "block 1 (al-Bayān)": {
       "truth": "al-Bayān",
       "chunks": 13,
-      "right": 5,
+      "right": 6,
       "verdict": "al-Ḥayawān"
      },
      "block 1 (al-Ḥayawān)": {
       "truth": "al-Ḥayawān",
       "chunks": 26,
-      "right": 22,
+      "right": 23,
       "verdict": "al-Ḥayawān"
      },
      "block 2 (al-Bayān)": {
@@ -588,7 +588,7 @@
      "block 4 (al-Bayān)": {
       "truth": "al-Bayān",
       "chunks": 12,
-      "right": 8,
+      "right": 9,
       "verdict": "al-Bayān"
      },
      "block 4 (al-Ḥayawān)": {
@@ -811,12 +811,12 @@
   },
   "all of the above + iʿrāb": {
    "logreg": [
-    0.9144184845746741,
+    0.9226152058861494,
     {
      "block 1 (al-Bayān)": {
       "truth": "al-Bayān",
       "chunks": 13,
-      "right": 8,
+      "right": 9,
       "verdict": "al-Bayān"
      },
      "block 1 (al-Ḥayawān)": {
@@ -958,31 +958,31 @@
   "distance": [
    [
     0.0,
-    0.362,
+    0.361,
     1.745,
-    1.777
+    1.778
    ],
    [
-    0.362,
+    0.361,
     0.0,
-    1.802,
-    1.772
+    1.803,
+    1.773
    ],
    [
     1.745,
-    1.802,
+    1.803,
     0.0,
-    0.535
+    0.533
    ],
    [
-    1.777,
-    1.772,
-    0.535,
+    1.778,
+    1.773,
+    0.533,
     0.0
    ]
   ],
-  "within": 0.4486612406389243,
-  "between": 1.773973432501348,
+  "within": 0.44685015645698284,
+  "between": 1.7748755551118374,
   "nearer_own_side": {
    "BayanWaTabyin 1st half": true,
    "BayanWaTabyin 2nd half": true,
@@ -1690,14 +1690,6 @@
      "units_agree": 1.0
     },
     {
-     "feature": "منادي>مضاف إليه",
-     "d": 1.68,
-     "lead": "al-Bayān",
-     "rate_a": 0.93,
-     "rate_b": 0.12,
-     "units_agree": 1.0
-    },
-    {
      "feature": "مضاف إليه>فعل ماض",
      "d": 1.59,
      "lead": "al-Bayān",
@@ -1730,11 +1722,19 @@
      "units_agree": 1.0
     },
     {
-     "feature": "فعل أمر>جار ومجرور",
-     "d": 1.37,
+     "feature": "مضاف إليه>بدل",
+     "d": 1.36,
      "lead": "al-Bayān",
-     "rate_a": 1.65,
-     "rate_b": 0.5,
+     "rate_a": 2.68,
+     "rate_b": 1.23,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فاعل>جار ومجرور",
+     "d": 1.32,
+     "lead": "al-Bayān",
+     "rate_a": 4.08,
+     "rate_b": 2.36,
      "units_agree": 1.0
     }
    ],
@@ -1748,43 +1748,51 @@
      "units_agree": 1.0
     },
     {
-     "feature": "جار ومجرور>جار ومجرور",
+     "feature": "حرف لا محل له>اسم مجرور",
+     "d": -1.48,
+     "lead": "al-Ḥayawān",
+     "rate_a": 35.22,
+     "rate_b": 42.74,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "F:اسم مجرور",
      "d": -1.47,
      "lead": "al-Ḥayawān",
-     "rate_a": 45.96,
-     "rate_b": 55.47,
+     "rate_a": 35.38,
+     "rate_b": 42.83,
      "units_agree": 1.0
     },
     {
-     "feature": "فعل مضارع>جار ومجرور",
-     "d": -1.41,
+     "feature": "F:حرف لا محل له",
+     "d": -1.31,
      "lead": "al-Ḥayawān",
-     "rate_a": 9.83,
-     "rate_b": 13.72,
+     "rate_a": 85.26,
+     "rate_b": 98.78,
      "units_agree": 1.0
     },
     {
-     "feature": "F:جار ومجرور",
-     "d": -1.39,
+     "feature": "فعل مضارع>حرف لا محل له",
+     "d": -1.31,
      "lead": "al-Ḥayawān",
-     "rate_a": 120.86,
-     "rate_b": 135.0,
+     "rate_a": 6.07,
+     "rate_b": 9.08,
      "units_agree": 1.0
     },
     {
      "feature": "حرف لا محل له>فعل مضارع",
-     "d": -1.23,
+     "d": -1.29,
      "lead": "al-Ḥayawān",
-     "rate_a": 8.44,
-     "rate_b": 11.98,
+     "rate_a": 8.99,
+     "rate_b": 12.99,
      "units_agree": 1.0
     },
     {
-     "feature": "جار ومجرور>فعل مضارع",
-     "d": -1.11,
+     "feature": "اسم مجرور>حرف لا محل له",
+     "d": -1.21,
      "lead": "al-Ḥayawān",
-     "rate_a": 4.12,
-     "rate_b": 5.93,
+     "rate_a": 3.8,
+     "rate_b": 5.7,
      "units_agree": 1.0
     },
     {
@@ -1809,14 +1817,6 @@
      "lead": "al-Ḥayawān",
      "rate_a": 0.76,
      "rate_b": 1.63,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "فعل مضارع>نائب فاعل",
-     "d": -1.01,
-     "lead": "al-Ḥayawān",
-     "rate_a": 0.34,
-     "rate_b": 0.93,
      "units_agree": 1.0
     }
    ]
@@ -1880,19 +1880,19 @@
      "units_agree": 1.0
     },
     {
+     "feature": "عطف→حرف لا محل له",
+     "d": 0.85,
+     "lead": "al-Bayān",
+     "rate_a": 1.63,
+     "rate_b": 0.8,
+     "units_agree": 1.0
+    },
+    {
      "feature": "بدل:-1",
      "d": 0.84,
      "lead": "al-Bayān",
      "rate_a": 16.55,
      "rate_b": 12.09,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "عطف→حرف لا محل له",
-     "d": 0.84,
-     "lead": "al-Bayān",
-     "rate_a": 1.6,
-     "rate_b": 0.77,
      "units_agree": 1.0
     },
     {
@@ -1946,14 +1946,6 @@
      "units_agree": 1.0
     },
     {
-     "feature": "عطف→جار ومجرور",
-     "d": -0.86,
-     "lead": "al-Ḥayawān",
-     "rate_a": 11.11,
-     "rate_b": 16.13,
-     "units_agree": 1.0
-    },
-    {
      "feature": "عطف→مضاف إليه",
      "d": -0.86,
      "lead": "al-Ḥayawān",
@@ -1983,6 +1975,14 @@
      "lead": "al-Ḥayawān",
      "rate_a": 2.7,
      "rate_b": 4.24,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف:+1",
+     "d": -0.72,
+     "lead": "al-Ḥayawān",
+     "rate_a": 0.85,
+     "rate_b": 1.83,
      "units_agree": 1.0
     }
    ]

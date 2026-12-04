@@ -547,7 +547,7 @@
   },
   "iʿrāb (functions, links, roles)": {
    "logreg": [
-    0.898254228041462,
+    0.9018003273322422,
     {
      "block 1 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
@@ -588,7 +588,7 @@
      "block 4 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 25,
+      "right": 26,
       "verdict": "al-Baṣāʾir"
      },
      "block 4 (al-Imtāʿ)": {
@@ -612,12 +612,12 @@
     }
    ],
    "cosine": [
-    0.8263093289689034,
+    0.835924713584288,
     {
      "block 1 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 29,
-      "right": 16,
+      "right": 17,
       "verdict": "al-Baṣāʾir"
      },
      "block 1 (al-Imtāʿ)": {
@@ -629,7 +629,7 @@
      "block 2 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 26,
+      "right": 25,
       "verdict": "al-Baṣāʾir"
      },
      "block 2 (al-Imtāʿ)": {
@@ -671,7 +671,7 @@
      "block 5 (al-Imtāʿ)": {
       "truth": "al-Imtāʿ",
       "chunks": 10,
-      "right": 7,
+      "right": 8,
       "verdict": "al-Imtāʿ"
      }
     }
@@ -811,7 +811,7 @@
   },
   "all of the above + iʿrāb": {
    "logreg": [
-    0.902823240589198,
+    0.9159847244953627,
     {
      "block 1 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
@@ -852,7 +852,7 @@
      "block 4 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 25,
+      "right": 26,
       "verdict": "al-Baṣāʾir"
      },
      "block 4 (al-Imtāʿ)": {
@@ -870,13 +870,13 @@
      "block 5 (al-Imtāʿ)": {
       "truth": "al-Imtāʿ",
       "chunks": 10,
-      "right": 8,
+      "right": 9,
       "verdict": "al-Imtāʿ"
      }
     }
    ],
    "cosine": [
-    0.8202400436442989,
+    0.8166939443535188,
     {
      "block 1 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
@@ -893,7 +893,7 @@
      "block 2 (al-Baṣāʾir)": {
       "truth": "al-Baṣāʾir",
       "chunks": 28,
-      "right": 25,
+      "right": 24,
       "verdict": "al-Baṣāʾir"
      },
      "block 2 (al-Imtāʿ)": {
@@ -958,31 +958,31 @@
   "distance": [
    [
     0.0,
-    0.625,
-    1.749,
-    1.717
+    0.617,
+    1.754,
+    1.719
    ],
    [
-    0.625,
+    0.617,
     0.0,
-    1.815,
-    1.702
+    1.817,
+    1.709
    ],
    [
-    1.749,
-    1.815,
+    1.754,
+    1.817,
     0.0,
-    0.362
+    0.356
    ],
    [
-    1.717,
-    1.702,
-    0.362,
+    1.719,
+    1.709,
+    0.356,
     0.0
    ]
   ],
-  "within": 0.49376961376848855,
-  "between": 1.7458391322100142,
+  "within": 0.4864426186581746,
+  "between": 1.749631742228438,
   "nearer_own_side": {
    "Basair 1st half": true,
    "Basair 2nd half": true,
@@ -1658,11 +1658,19 @@
   "nfunc": {
    "al-Imtāʿ": [
     {
-     "feature": "جار ومجرور>صفة",
-     "d": 1.81,
+     "feature": "اسم مجرور>صفة",
+     "d": 1.76,
      "lead": "al-Imtāʿ",
-     "rate_a": 5.02,
-     "rate_b": 2.67,
+     "rate_a": 2.72,
+     "rate_b": 1.3,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "اسم مجرور>بدل",
+     "d": 1.62,
+     "lead": "al-Imtāʿ",
+     "rate_a": 1.8,
+     "rate_b": 0.74,
      "units_agree": 1.0
     },
     {
@@ -1674,11 +1682,11 @@
      "units_agree": 1.0
     },
     {
-     "feature": "صفة>جار ومجرور",
-     "d": 1.59,
+     "feature": "حرف لا محل له>اسم مجرور",
+     "d": 1.49,
      "lead": "al-Imtāʿ",
-     "rate_a": 3.57,
-     "rate_b": 1.76,
+     "rate_a": 38.74,
+     "rate_b": 32.06,
      "units_agree": 1.0
     },
     {
@@ -1690,19 +1698,11 @@
      "units_agree": 1.0
     },
     {
-     "feature": "جار ومجرور>معطوف",
-     "d": 1.41,
+     "feature": "F:اسم مجرور",
+     "d": 1.48,
      "lead": "al-Imtāʿ",
-     "rate_a": 7.74,
-     "rate_b": 4.5,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "جار ومجرور>بدل",
-     "d": 1.39,
-     "lead": "al-Imtāʿ",
-     "rate_a": 2.46,
-     "rate_b": 1.31,
+     "rate_a": 38.85,
+     "rate_b": 32.24,
      "units_agree": 1.0
     },
     {
@@ -1714,27 +1714,27 @@
      "units_agree": 1.0
     },
     {
-     "feature": "جار ومجرور>جار ومجرور",
-     "d": 1.26,
+     "feature": "اسم مجرور>معطوف",
+     "d": 1.34,
      "lead": "al-Imtāʿ",
-     "rate_a": 52.55,
-     "rate_b": 45.18,
+     "rate_a": 3.61,
+     "rate_b": 1.95,
      "units_agree": 1.0
     },
     {
-     "feature": "معطوف>جار ومجرور",
-     "d": 1.24,
+     "feature": "صفة>جار ومجرور",
+     "d": 1.3,
      "lead": "al-Imtāʿ",
-     "rate_a": 5.79,
-     "rate_b": 3.38,
+     "rate_a": 1.98,
+     "rate_b": 0.98,
      "units_agree": 1.0
     },
     {
-     "feature": "معطوف>معطوف",
-     "d": 1.19,
+     "feature": "معطوف>حرف لا محل له",
+     "d": 1.23,
      "lead": "al-Imtāʿ",
-     "rate_a": 7.94,
-     "rate_b": 3.21,
+     "rate_a": 4.55,
+     "rate_b": 2.76,
      "units_agree": 1.0
     }
    ],
@@ -1772,14 +1772,6 @@
      "units_agree": 1.0
     },
     {
-     "feature": "فاعل>جار ومجرور",
-     "d": -1.2,
-     "lead": "al-Baṣāʾir",
-     "rate_a": 5.08,
-     "rate_b": 7.38,
-     "units_agree": 1.0
-    },
-    {
      "feature": "F:مفعول به ثان",
      "d": -1.14,
      "lead": "al-Baṣāʾir",
@@ -1788,11 +1780,27 @@
      "units_agree": 1.0
     },
     {
+     "feature": "فاعل>حرف لا محل له",
+     "d": -1.12,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 2.88,
+     "rate_b": 4.19,
+     "units_agree": 1.0
+    },
+    {
      "feature": "فاعل>مضاف إليه",
      "d": -1.05,
      "lead": "al-Baṣāʾir",
      "rate_a": 3.63,
      "rate_b": 6.25,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "فاعل>جار ومجرور",
+     "d": -1.04,
+     "lead": "al-Baṣāʾir",
+     "rate_a": 3.14,
+     "rate_b": 4.69,
      "units_agree": 1.0
     },
     {
@@ -1810,33 +1818,25 @@
      "rate_a": 4.5,
      "rate_b": 6.38,
      "units_agree": 1.0
-    },
-    {
-     "feature": "فعل مضارع>فعل ماض",
-     "d": -0.97,
-     "lead": "al-Baṣāʾir",
-     "rate_a": 0.5,
-     "rate_b": 1.07,
-     "units_agree": 1.0
     }
    ]
   },
   "nlink": {
    "al-Imtāʿ": [
     {
-     "feature": "عطف→جار ومجرور",
-     "d": 1.68,
-     "lead": "al-Imtāʿ",
-     "rate_a": 18.13,
-     "rate_b": 10.24,
-     "units_agree": 1.0
-    },
-    {
      "feature": "تعلق:-8+",
      "d": 1.55,
      "lead": "al-Imtāʿ",
      "rate_a": 11.73,
      "rate_b": 7.03,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف→اسم مجرور",
+     "d": 1.42,
+     "lead": "al-Imtāʿ",
+     "rate_a": 9.17,
+     "rate_b": 4.96,
      "units_agree": 1.0
     },
     {
@@ -1856,6 +1856,14 @@
      "units_agree": 1.0
     },
     {
+     "feature": "بدل→اسم مجرور",
+     "d": 1.28,
+     "lead": "al-Imtāʿ",
+     "rate_a": 3.8,
+     "rate_b": 1.94,
+     "units_agree": 1.0
+    },
+    {
      "feature": "عطف→معطوف",
      "d": 1.2,
      "lead": "al-Imtāʿ",
@@ -1864,11 +1872,19 @@
      "units_agree": 1.0
     },
     {
-     "feature": "نعت→جار ومجرور",
+     "feature": "نعت→اسم مجرور",
+     "d": 1.17,
+     "lead": "al-Imtāʿ",
+     "rate_a": 6.73,
+     "rate_b": 3.73,
+     "units_agree": 1.0
+    },
+    {
+     "feature": "عطف→جار ومجرور",
      "d": 1.16,
      "lead": "al-Imtāʿ",
-     "rate_a": 12.34,
-     "rate_b": 8.16,
+     "rate_a": 8.95,
+     "rate_b": 5.26,
      "units_agree": 1.0
     },
     {
@@ -1885,22 +1901,6 @@
      "lead": "al-Imtāʿ",
      "rate_a": 26.97,
      "rate_b": 19.42,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "عطف:+8+",
-     "d": 1.08,
-     "lead": "al-Imtāʿ",
-     "rate_a": 1.68,
-     "rate_b": 0.6,
-     "units_agree": 1.0
-    },
-    {
-     "feature": "نعت:+8+",
-     "d": 1.01,
-     "lead": "al-Imtāʿ",
-     "rate_a": 0.88,
-     "rate_b": 0.23,
      "units_agree": 1.0
     }
    ],

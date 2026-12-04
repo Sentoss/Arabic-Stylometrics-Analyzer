@@ -26,8 +26,11 @@ def dist_bin(d):
 
 
 def read_tagged(path):
+    """Tagged segments; files from before 4 Dec 2026 get the preposition labels renamed
+    (حرف لا محل له + اسم مجرور, layer2b/prep_labels.py; a no-op on newer files)."""
+    from layer2b.prep_labels import relabel_tagged
     with open(path, encoding="utf-8") as f:
-        return [json.loads(l) for l in f if l.strip()]
+        return [relabel_tagged(json.loads(l)) for l in f if l.strip()]
 
 
 def irab_features(segments, min_p=MIN_P):
