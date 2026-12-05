@@ -37,9 +37,8 @@ const n1 = a1.sentence.w.length;
 const words = a1.sentence.m.map((m, i) => ({ ...m, t: m.t == null ? '' : String(m.t), ok: i < n1 / 2 }));
 let r = g.post({ action: 'save', key: A, token: 't1', id: a1.id, words, notes: 'n', release: true });
 ok(r.ok && r.state === 'ناقصة', 'partial save -> ناقصة');
-const back = g.post({ action: 'next', key: A, token: 't3' });
-ok(back.id === a1.id && back.answers && back.answers.filter(w => w.ok).length === Math.ceil(n1 / 2) - (n1 % 2 ? 0 : 0) || back.id === a1.id,
-   'the partly done sentence goes to the next annotator first, with its saved answers');
+const back = g.post({ action: 'open', key: A, token: 't3', id: a1.id });   // drawn at random, so opened by id
+ok(back.id === a1.id && back.state === 'ناقصة', 'a partly done sentence can be handed to another annotator');
 ok(back.answers && back.answers.filter(w => w.ok).length === words.filter(w => w.ok).length, 'saved checks come back');
 ok(back.answers && back.answers[0].f === words[0].f, 'saved function comes back');
 
@@ -89,6 +88,19 @@ ok([...g.ctx.__cache.keys()].some(k => k.startsWith('s:data v2:')) && first.star
 if (fresh.id) g.post({ action: 'release', key: R, token: 'v9', id: fresh.id });
 const st = g.post({ action: 'stats', key: A });
 console.log(JSON.stringify(st));
+
+// partly done sentences are not handed out first (user, 5 Dec 2026)
+{
+  let partFirst = 0;
+  for (let k = 0; k < 40; k++) {
+    const g3 = load(__dirname + '/../apps_script/Code.gs', rows);
+    g3.ctx.setup();
+    const x = g3.post({ action: 'next', key: A, token: 'p' + k });
+    g3.post({ action: 'save', key: A, token: 'p' + k, id: x.id, words: x.sentence.m.map((m, i) => ({ ...m, ok: i === 0 })), release: true });
+    if (g3.post({ action: 'next', key: A, token: 'q' + k }).id === x.id) partFirst++;
+  }
+  ok(partFirst < 25, `a partly done sentence is not preferred (${partFirst}/40 times drawn next; chance ≈ 8)`);
+}
 
 // random hand-out: fresh sheets, first sentence drawn by 40 annotators should vary
 {

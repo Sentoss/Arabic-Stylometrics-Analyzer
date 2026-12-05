@@ -102,10 +102,11 @@ function next(role, req) {
   const sh = sheets();
   const rows = sh.status.getDataRange().getValues();
   const skip = new Set(req.skip || []);
-  // annotators: partly done sentences first (someone else finishes them), then new ones
-  const passes = role === 'annotator' ? [STATE.PART, STATE.EMPTY] : [null];
-  // within each group the sentence is drawn at random (5 Dec 2026: it used to be the
-  // first in sheet order, so everyone worked through the same books in the same order)
+  // annotators: any sentence not yet complete, new or partly done alike (user, 5 Dec 2026:
+  // partly done sentences are no longer handed out first)
+  const passes = [null];
+  // the sentence is drawn at random (5 Dec 2026: it used to be the first in sheet
+  // order, so everyone worked through the same books in the same order)
   for (const want of passes) {
     const free = [];
     for (let i = 1; i < rows.length; i++) {

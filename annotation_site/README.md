@@ -13,13 +13,14 @@ Pages); the sentences live in the Sheet.
   `page/template.html`), pre-filled from 2b (iʿrāb model) and 2a (attached pieces).
 - **Workflow:** one annotator and one reviewer per sentence. A sentence counts as
   complete only when every word has been changed or confirmed («✓ صحيح كما هو»);
-  otherwise it is saved unfinished («ناقصة») and handed to the next annotator first.
+  otherwise it is saved unfinished («ناقصة») and stays open for any annotator (answers kept).
   Complete sentences are not handed to annotators again. A sentence is reserved for
   30 minutes while someone works on it. Rows are overwritten (no history; the Sheet's
   own version history is the safety net). Drafts stay in the annotator's browser
   until Save / Next.
-- **Order:** unfinished sentences first, then new ones (for the reviewer: completed ones); within
-  each group the sentence is drawn at random (since 5 Dec 2026; before, in sheet order).
+- **Order:** each sentence is drawn at random among those still open, new and partly done alike
+  (for the reviewer: among the completed ones); since 5 Dec 2026 (before: sheet order, with
+  partly done sentences first).
 - **Broken sentences:** an annotator ticks «الجملة مكسورة أو غير صالحة» (state «متخطّاة»). The
   reviewer then either removes it («احذف الجملة»: state «محذوفة», never handed out again and
   left out of the data) or sends it back («ليست مكسورة: أعِدها للمُعلِّقين»). The reviewer can
