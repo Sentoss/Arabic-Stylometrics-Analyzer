@@ -89,5 +89,16 @@ ok([...g.ctx.__cache.keys()].some(k => k.startsWith('s:data v2:')) && first.star
 if (fresh.id) g.post({ action: 'release', key: R, token: 'v9', id: fresh.id });
 const st = g.post({ action: 'stats', key: A });
 console.log(JSON.stringify(st));
+
+// random hand-out: fresh sheets, first sentence drawn by 40 annotators should vary
+{
+  const seen = new Set();
+  for (let k = 0; k < 40; k++) {
+    const g2 = load(__dirname + '/../apps_script/Code.gs', rows);
+    g2.ctx.setup();
+    seen.add(g2.post({ action: 'next', key: A, token: 'x' + k }).id);
+  }
+  ok(seen.size >= 3, `sentences are handed out in random order (${seen.size} different first sentences)`);
+}
 console.log(fails ? `${fails} FAILED` : 'all passed');
 process.exit(fails ? 1 : 0);

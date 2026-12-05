@@ -104,11 +104,18 @@ function next(role, req) {
   const skip = new Set(req.skip || []);
   // annotators: partly done sentences first (someone else finishes them), then new ones
   const passes = role === 'annotator' ? [STATE.PART, STATE.EMPTY] : [null];
+  // within each group the sentence is drawn at random (5 Dec 2026: it used to be the
+  // first in sheet order, so everyone worked through the same books in the same order)
   for (const want of passes) {
+    const free = [];
     for (let i = 1; i < rows.length; i++) {
       const r = rows[i];
       if (skip.has(r[C.ID]) || !eligible(role, r) || reservedByOther(r, req.token)) continue;
       if (want !== null && r[C.STATE] !== want) continue;
+      free.push(i);
+    }
+    if (free.length) {
+      const i = free[Math.floor(Math.random() * free.length)];
       reserve(sh.status, i + 1, req.token);
       return payload(sh, rows, i, role);
     }
