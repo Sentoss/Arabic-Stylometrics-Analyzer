@@ -49,7 +49,14 @@ python layer2b/make_dataset.py --masaq MASAQ.csv --qac qac_words.jsonl.gz \
 python layer2b/annotations.py BATCH ANNOTATIONS irab_dataset    # add hand annotations
 ```
 
-- Qur'an verses and Alfiyya rows are split by hash: 10% test, 10% validation.
+- Qur'an verses are split by sūra, the same way as layer 2a: sūras with number
+  % 10 == 3 are test (3, 13 … 113; 668 verses, 8,396 words), % 10 == 7 validation
+  (768 verses), so the whole pipeline can be scored on sūras neither layer trained on
+  (`--quran-split sura`, the default since 6 Dec 2026). irab_v7 and earlier used
+  1 verse in 10 by hash (`--quran-split verse` rebuilds that split exactly), so their
+  Qur'an test scores are not comparable with later models'. The split is recorded
+  in `labels.json` (`quran_split`) and so in the model's `config.json`.
+- Alfiyya rows are split by hash: 10% test, 10% validation.
 - `--tashkeela-books` splits the full Tashkeela by book: 48 books (31.6M words)
   for training, 49 books (34.9M words) never trained on, from which the test
   rows are drawn (`src = tashkeela_book`). Lines also in the AliOsm

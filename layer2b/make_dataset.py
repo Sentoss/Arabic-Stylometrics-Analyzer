@@ -293,6 +293,16 @@ def bucket(key):
     return 'test' if h == 0 else 'val' if h == 1 else 'train'
 
 
+def quran_split(sura, verse, mode='sura'):
+    """Split of a Qur'an verse. 'sura' (default since 6 Dec 2026): the same sūras as
+    layer 2a (layer2/qac_eval/qac_labels.py): number % 10 == 3 test, == 7 validation,
+    so the whole pipeline can be tested on sūras neither layer trained on.
+    'verse': the old split by hash of the verse (irab_v4 … irab_v7)."""
+    if mode == 'verse':
+        return bucket('%d:%d' % (sura, verse))
+    return 'test' if sura % 10 == 3 else 'val' if sura % 10 == 7 else 'train'
+
+
 class Vocab:
     def __init__(self, fixed=None):
         self.items = list(fixed or [])
@@ -649,6 +659,9 @@ def main():
     ap.add_argument('--books-test-words', type=int, default=200_000)
     ap.add_argument('--quran-repeat', type=int, default=1,
                     help='copies of each Qur\'an row in train, so the iʿrāb heads are not drowned by Tashkeela rows')
+    ap.add_argument('--quran-split', choices=('sura', 'verse'), default='sura',
+                    help="sura: the same test/validation sūras as layer 2a (% 10 == 3 / 7); "
+                         "verse: the old split by hash of the verse (irab_v7 and earlier)")
     ap.add_argument('--alfiyya-repeat', type=int, default=3,
                     help='copies of each Alfiyya/shahid row in train (they are the only non-Qur\'anic data)')
     a = ap.parse_args()
@@ -673,7 +686,8 @@ def main():
         if qcount[v] != nw:
             skipped.append('%d:%d' % v)
             continue
-        row = {'src': 'quran', 'id': '%d:%d' % v, 'w': [x[0] for x in words], 'role': [x[1] for x in words],
+        row = {'src': 'quran', 'id': '%d:%d' % v, 'split': quran_split(*v, a.quran_split),
+               'w': [x[0] for x in words], 'role': [x[1] for x in words],
                'func': [None] * nw, 'rel': [None] * nw, 'target': [None] * nw, 'hidden': [None] * nw}
         for k in ('conj', 'part', 'subj', 'enc'):
             row[k] = [x[2][k] for x in words]
@@ -780,12 +794,16 @@ def main():
             for r in rs:
                 f.write(json.dumps(r, ensure_ascii=False) + '\n')
     json.dump({'roles': roles.items, 'funcs': funcs.items, 'rels': rels.items, 'slots': SLOTS,
-               **{k: v.items for k, v in cvoc.items()}, 'clause': clauses.items},
+               **{k: v.items for k, v in cvoc.items()}, 'clause': clauses.items,
+               'quran_split': a.quran_split},
               open(out / 'labels.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
     def n(field, src=None):
         return sum(1 for r in rows if src in (None, r['src']) for x in r[field] if x >= 0)
-    stats = {'rows': {s: len(rs) for s, rs in split.items()}, 'alfiyya_repeat': a.alfiyya_repeat, 'quran_repeat': a.quran_repeat,
+    stats = {'rows': {s: len(rs) for s, rs in split.items()}, 'quran_split': a.quran_split,
+             'quran_words': {s: sum(len(r['w']) for r in rs if r['src'] == 'quran')
+                             for s, rs in split.items()},
+             'alfiyya_repeat': a.alfiyya_repeat, 'quran_repeat': a.quran_repeat,
              'by_source': {src: {'units': sum(1 for r in rows if r['src'] == src),
                                  'words': sum(len(r['w']) for r in rows if r['src'] == src),
                                  **{f: n(f, src) for f in ('role', 'func', 'rel', 'target', 'hidden',
