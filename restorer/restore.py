@@ -157,6 +157,11 @@ class Restorer:
                 from layer2.lane.lexicon_db import STEMS, lane_db
                 analyzer = Analyzer(lane_db(stems=STEMS), backoff="ADD_PROP")
             disambiguator = ClassicalDisambiguator(morph_model, analyzer=analyzer)
+            # الحالة الإعرابية and mood are left out of the choice of reading (decision of
+            # 30 Nov 2026), with or without the 2b ending pass. Until 7 Dec this was set
+            # only by IrabEndings, so runs with the pass off (the default since 2 Dec)
+            # used them again.
+            disambiguator.ignore = ("cas", "mod")
         if disambiguator is None:
             from camel_tools.disambig.bert import BERTUnfactoredDisambiguator
             # MSA model only: dialect models are deliberately not used.
