@@ -16,12 +16,32 @@ This file lists what already exists and what is still missing.
 | Part | Where | What it gives |
 |---|---|---|
 | Layer 2a: the word | `layer2/`, `restorer/restore.py` | For each word: lemma, part of speech, prefixes and suffixes (التقسيم: ال + مُعَلِّم + انِ), number, gender, the internal vowels. Duals, sound plurals and الأفعال الخمسة come with their suffix, which already shows the iʿrāb sign. |
-| Layer 2b: the sentence | `layer2b/irab.py` (`IrabTagger`) | For each word: الوظيفة (`func`), the word it attaches to (`target`, or a محذوف slot), ضمير مستتر (`hidden`), the و/ف before it (`conj`), attached pronouns and their function (`subj`, `enc`), الحالة الإعرابية (`cm`), particle type and meaning (`ptype`, `mn`), the fused ما/لا/مَن (`p2`), the function of the clause it opens (`clause`), and the final vowel (`end`). |
+| Layer 2b: the sentence | `layer2b/irab.py` (`IrabTagger`) | For each word: الوظيفة (`func`), the word it attaches to (`target`, or a محذوف slot), ضمير مستتر (`hidden`), the و/ف before it (`conj`), attached pronouns and their function (`subj`, `enc`), الحالة الإعرابية (`cm`), particle type and meaning (`ptype`, `mn`), the fused ما/لا/مَن (`p2`), and the function of the clause it opens (`clause`). The final vowel (`end`) only in irab_v7 and earlier (see below). |
 | Label scheme | `layer2b/make_dataset.py` (the label lists), `layer2b/README.md` | One list of labels shared by the model, the annotation pages and the planned expert site. |
 | Layer 1 (optional) | `restorer/` | Spelling clean-up (hamza, ى/ي…) before 2a and 2b. Useful but not required. |
 
 2b's output is one record per word (JSON), documented at the top of `layer2b/irab.py`.
 A new program should read that format rather than the model's internals.
+
+## Relegated here from the stylometry program (user, 7 Dec 2026): the final vowel
+
+Up to irab_v7, 2b also predicted the vowel each word is printed with (the `end` head),
+learned by prediction from vowelled prose (Tashkeela) and the vowelled Qur'an (MASAQ), and
+the pipeline could put it on 2a's word (`layer2/ending_from_irab.py`, the `--endings`
+option). Stylometry does not use it, so on 7 Dec 2026 it was set aside for this tool:
+- `layer2b/make_dataset.py` builds no `end` labels and no Tashkeela rows; the code is
+  commented out, not deleted, with the options `--tashkeela`, `--tashkeela-books`,
+  `--books-train-words` … Models after irab_v7 have no `end` head.
+- `--endings` is commented out in `restore_cli.py`, `analyze.py` and
+  `stylometry/analyze_chunks.py`; `Restorer(irab_model=…)` still runs with irab_v7 or
+  earlier, and refuses a model without the head.
+- What was measured (`layer2b/README.md`, «Results»): endings with a case vowel or tanwīn
+  right on 96.8% of 49 held-out Tashkeela books (irab_v5); in the full pipeline 82% → 95%
+  over 2a's own endings. Ten times more prose (irab_v6) did not help on unseen books.
+- To bring it back for a مُعرِب: uncomment the Tashkeela code and the `end` labels in
+  `make_dataset.py` (and `--endings`), redo the labels as in item 4 below, retrain.
+  Whether the prose also helped the other heads was never measured; compare with and
+  without on prose test sentences.
 
 ## What a مُعرِب still needs
 
@@ -39,7 +59,7 @@ A new program should read that format rather than the model's internals.
    comes from the particle before it (`ptype`), not from a function; اسم لا النافية للجنس;
    المنادى; a noun with ياء المتكلم (اشتغال المحل); clauses with no position
    (الابتدائية، الصلة، الاعتراضية، جواب الشرط غير الجازم).
-4. **The vowel before an attached pronoun.** 2b's `end` head is trained on the last
+4. **The vowel before an attached pronoun.** 2b's `end` head (irab_v7 and earlier) was trained on the last
    vowel of the whole word, so in حُكْمُهُ it learns the vowel of هُ, not the ضمة on م.
    For a مُعرِب, the `end` labels must be redone so the model learns the vowel on the
    letter that carries the iʿrāb (حرف الإعراب), and says «بالحرف» or «مقدّرة» where the

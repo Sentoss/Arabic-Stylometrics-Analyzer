@@ -1,6 +1,10 @@
 """The word's ending from layer 2b: 2a chooses the word, 2b's `end` head says which
 final vowel it is printed with (learned by prediction from vowelled prose, Tashkeela).
 
+Relegated to the مُعرِب spin-off (user, 7 Dec 2026; layer2b/IRAB_TOOL.md): not used by
+the stylometry program, and the --endings option is commented out. 2b models after
+irab_v7 have no `end` head; this module works only with irab_v7 and earlier.
+
 For each word:
   1. 2a's reading (chosen ignoring case and mood) is kept;
   2. if 2a's form already ends in the predicted vowel, nothing changes;
@@ -67,6 +71,9 @@ class IrabEndings:
     """A drop-in disambiguator: 2a's choice with the ending 2b predicts."""
 
     def __init__(self, disambiguator, tagger):
+        if "end" not in tagger.clitics:
+            raise ValueError("this layer 2b model has no `end` head (final vowels were relegated "
+                             "to the مُعرِب spin-off on 7 Dec 2026); use irab_v7 or earlier")
         self.d, self.t = disambiguator, tagger
         self.d.ignore = ("cas", "mod")      # the ending comes from 2b
         self.d.top = max(getattr(self.d, "top", 0), 100000)

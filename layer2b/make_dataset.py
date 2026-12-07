@@ -12,7 +12,8 @@ The last four are the attached pieces of the word, each with its own function:
   part  another prefix (حرف جر، لام التعليل، أ الاستفهام، س …)
   subj  an attached subject pronoun on a verb (ت، وا، نا …): فاعل، نائب فاعل، اسم كان
   enc   an attached object / possessive pronoun: مفعول به، مضاف إليه، مجرور، اسم إنّ …
-One field is learned from vowelled text by prediction (no dictionary, no annotation):
+Relegated to the مُعرِب spin-off (user, 7 Dec 2026; layer2b/IRAB_TOOL.md), not built
+any more (the code is kept below, commented out):
   end     the final short vowel the word is printed with: ضمة، فتحة، كسرة، تنوين ضم/فتح/كسر،
           سكون، or "none" (ends in a long vowel: فِي، مُوسَى، قالُوا); -1 where the text
           leaves the last letter unvowelled. From Tashkeela (AliOsm split, prose) and from
@@ -642,8 +643,7 @@ def alfiyya_rows(path):
         key = '%s:%s:%s' % (r['kind'], r['page'], r['verse'][:20])
         yield {'src': r['kind'], 'id': key, 'w': words, 'role': [None] * n,
                'func': func, 'rel': rel, 'target': target, 'hidden': hidden, **cl,
-               'cm': [None] * n, 'ptype': ptype, 'mn': [None] * n, 'p2': [None] * n, 'clause': [None] * n,
-               'end': [None] * n}
+               'cm': [None] * n, 'ptype': ptype, 'mn': [None] * n, 'p2': [None] * n, 'clause': [None] * n}
 
 
 def main():
@@ -651,12 +651,14 @@ def main():
     ap.add_argument('--masaq', required=True); ap.add_argument('--qac', required=True)
     ap.add_argument('--alfiyya', help='Alfiyya/shawahid iʿrāb (alfiyya_words.jsonl.gz); leave out to train without it'); ap.add_argument('--qac-morph', required=True)
     ap.add_argument('--out', required=True)
-    ap.add_argument('--tashkeela', help='folder with the AliOsm split of Tashkeela (train/val/test.txt)')
-    ap.add_argument('--tashkeela-words', type=int, default=0, help='use at most this many training words (0: all)')
-    ap.add_argument('--tashkeela-books', help='folder of full Tashkeela books (texts.txt); replaces the AliOsm training lines')
-    ap.add_argument('--books-train-words', type=int, default=10_000_000)
-    ap.add_argument('--books-val-words', type=int, default=100_000)
-    ap.add_argument('--books-test-words', type=int, default=200_000)
+    # Relegated to the مُعرِب spin-off (user, 7 Dec 2026; layer2b/IRAB_TOOL.md): the `end` head and its
+    # Tashkeela rows are no longer built.
+    # ap.add_argument('--tashkeela', help='folder with the AliOsm split of Tashkeela (train/val/test.txt)')
+    # ap.add_argument('--tashkeela-words', type=int, default=0, help='use at most this many training words (0: all)')
+    # ap.add_argument('--tashkeela-books', help='folder of full Tashkeela books (texts.txt); replaces the AliOsm training lines')
+    # ap.add_argument('--books-train-words', type=int, default=10_000_000)
+    # ap.add_argument('--books-val-words', type=int, default=100_000)
+    # ap.add_argument('--books-test-words', type=int, default=200_000)
     ap.add_argument('--quran-repeat', type=int, default=1,
                     help='copies of each Qur\'an row in train, so the iʿrāb heads are not drowned by Tashkeela rows')
     ap.add_argument('--quran-split', choices=('sura', 'verse'), default='sura',
@@ -691,7 +693,7 @@ def main():
                'func': [None] * nw, 'rel': [None] * nw, 'target': [None] * nw, 'hidden': [None] * nw}
         for k in ('conj', 'part', 'subj', 'enc'):
             row[k] = [x[2][k] for x in words]
-        row['end'] = [ending(x[3]) for x in words]
+        # row['end'] = [ending(x[3]) for x in words]       # relegated to the مُعرِب spin-off (7 Dec)
         mw = [morph.get((*v, i + 1), (None,) * 7) for i in range(nw)]
         row['cm'] = [m[0] for m in mw]
         row['ptype'] = [m[1] for m in mw]
@@ -728,42 +730,43 @@ def main():
         rows.append(row)
     if a.alfiyya:
         rows.extend(alfiyya_rows(a.alfiyya))
-    fields = ('role', 'func', 'rel', 'target', 'hidden', 'conj', 'part', 'subj', 'enc', 'cm', 'ptype', 'mn', 'p2',
-              'clause', 'end')
-    tash = []
-    if a.tashkeela:
-        for sp in (('val', 'test') if a.tashkeela_books else ('train', 'val', 'test')):
-            used = 0
-            for k, seg in enumerate(tashkeela_rows(Path(a.tashkeela) / f'{sp}.txt', sp)):
-                if sp == 'train' and a.tashkeela_words and used >= a.tashkeela_words:
-                    break
-                n = len(seg)
-                r = {'src': 'tashkeela', 'id': f'tashkeela:{sp}:{k}', 'split': sp,
-                     'w': [HARAKAT.sub('', t) for t in seg], **{f: [None] * n for f in fields}}
-                r['end'] = [ending(t) for t in seg]
-                if sum(e is not None for e in r['end']) < 0.8 * n:
-                    continue                       # mostly unvowelled: skip
-                used += n
-                tash.append(r)
-    if a.tashkeela_books:
-        exclude = set()
-        if a.tashkeela:
-            for sp in ('val', 'test'):
-                exclude |= {l.strip() for l in open(Path(a.tashkeela) / f'{sp}.txt', encoding='utf-8')}
-        got, used = tashkeela_book_rows(a.tashkeela_books, a.books_train_words, a.books_val_words,
-                                        a.books_test_words, exclude)
-        print('Tashkeela books, words per split:', used, flush=True)
-        for sp, key, seg, ends in got:
-            n = len(seg)
-            r = {'src': 'tashkeela_book' if sp == 'test' else 'tashkeela', 'id': key, 'split': sp,
-                 'w': [HARAKAT.sub('', t) for t in seg], **{f: [None] * n for f in fields}}
-            r['end'] = ends
-            tash.append(r)
-    rows.extend(tash)
+    # Relegated to the مُعرِب spin-off (user, 7 Dec 2026; layer2b/IRAB_TOOL.md): Tashkeela rows (`end` only)
+    # fields = ('role', 'func', 'rel', 'target', 'hidden', 'conj', 'part', 'subj', 'enc', 'cm', 'ptype', 'mn', 'p2',
+    #           'clause', 'end')
+    # tash = []
+    # if a.tashkeela:
+    #     for sp in (('val', 'test') if a.tashkeela_books else ('train', 'val', 'test')):
+    #         used = 0
+    #         for k, seg in enumerate(tashkeela_rows(Path(a.tashkeela) / f'{sp}.txt', sp)):
+    #             if sp == 'train' and a.tashkeela_words and used >= a.tashkeela_words:
+    #                 break
+    #             n = len(seg)
+    #             r = {'src': 'tashkeela', 'id': f'tashkeela:{sp}:{k}', 'split': sp,
+    #                  'w': [HARAKAT.sub('', t) for t in seg], **{f: [None] * n for f in fields}}
+    #             r['end'] = [ending(t) for t in seg]
+    #             if sum(e is not None for e in r['end']) < 0.8 * n:
+    #                 continue                       # mostly unvowelled: skip
+    #             used += n
+    #             tash.append(r)
+    # if a.tashkeela_books:
+    #     exclude = set()
+    #     if a.tashkeela:
+    #         for sp in ('val', 'test'):
+    #             exclude |= {l.strip() for l in open(Path(a.tashkeela) / f'{sp}.txt', encoding='utf-8')}
+    #     got, used = tashkeela_book_rows(a.tashkeela_books, a.books_train_words, a.books_val_words,
+    #                                     a.books_test_words, exclude)
+    #     print('Tashkeela books, words per split:', used, flush=True)
+    #     for sp, key, seg, ends in got:
+    #         n = len(seg)
+    #         r = {'src': 'tashkeela_book' if sp == 'test' else 'tashkeela', 'id': key, 'split': sp,
+    #              'w': [HARAKAT.sub('', t) for t in seg], **{f: [None] * n for f in fields}}
+    #         r['end'] = ends
+    #         tash.append(r)
+    # rows.extend(tash)
 
     roles, funcs, rels = Vocab(), Vocab(), Vocab(RELS)
     cvoc = {'conj': Vocab(CONJ), 'part': Vocab(PART), 'subj': Vocab(SUBJ), 'enc': Vocab(ENC),
-            'cm': Vocab(CM), 'ptype': Vocab(PTYPE), 'mn': Vocab(MEANING), 'p2': Vocab(P2), 'end': Vocab(END)}
+            'cm': Vocab(CM), 'ptype': Vocab(PTYPE), 'mn': Vocab(MEANING), 'p2': Vocab(P2)}
     ccnt = collections.Counter(c for r in rows for c in r['clause'] if c)
     clauses = Vocab(['none'] + sorted((c for c, k in ccnt.items() if k >= 10 and c != 'none'), key=lambda c: -ccnt[c])
                     + [c for c in EXPERT_CLAUSE if not (ccnt[c] >= 10)])
@@ -808,8 +811,8 @@ def main():
                                  'words': sum(len(r['w']) for r in rows if r['src'] == src),
                                  **{f: n(f, src) for f in ('role', 'func', 'rel', 'target', 'hidden',
                                                            'conj', 'part', 'subj', 'enc',
-                                                           'cm', 'ptype', 'mn', 'p2', 'clause', 'end')}}
-                           for src in ('quran', 'alfiyya', 'shahid', 'tashkeela', 'tashkeela_book')},
+                                                           'cm', 'ptype', 'mn', 'p2', 'clause')}}
+                           for src in ('quran', 'alfiyya', 'shahid')},
              'labels': {'roles': len(roles.items), 'funcs': len(funcs.items), 'rels': len(rels.items),
                         'clause': len(clauses.items)},
              'clause_counts': {c: ccnt[c] for c in clauses.items},

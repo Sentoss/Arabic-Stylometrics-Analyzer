@@ -121,11 +121,12 @@ DEFAULT_PRIOR = Path(__file__).resolve().parent.parent / "resources" / "form_fre
 
 import os
 # The default pipeline (2 Dec 2026): layer 2a = morph_v9 with the Lane/Arramooz
-# dictionary picks each word. The final-vowel pass (layer 2b's `end` head) is OFF
-# by default: stylometry does not use the final vowel, and the pass costs ~30% of
-# the run time. Turn it on with irab_model="default" (or a model folder), or
-# --endings on the command lines. models/morph_model and models/irab_model
-# point at the current models.
+# dictionary picks each word. The final-vowel pass (layer 2b's `end` head) is OFF:
+# stylometry does not use the final vowel. Since 7 Dec 2026 it is relegated to the
+# مُعرِب spin-off (layer2b/IRAB_TOOL.md): the --endings option is commented out on the
+# command lines and 2b models after irab_v7 have no `end` head. irab_model= still
+# works with irab_v7 or earlier, for the old evaluations. models/morph_model and
+# models/irab_model point at the current models.
 DEFAULT_MORPH = Path(os.environ.get("MORPH_MODEL", Path(__file__).resolve().parent.parent / "models" / "morph_model"))
 DEFAULT_IRAB = Path(os.environ.get("IRAB_MODEL", Path(__file__).resolve().parent.parent / "models" / "irab_model"))
 
@@ -139,9 +140,10 @@ class Restorer:
         """classical: give the disambiguator the layer 2 Classical supplement
         (passives, imperatives, interrogative أَ, Classical vowelings, Form II
         verbs such as حَدَّثَ, the lightened كَأَنْ, the lemma of رَأَى).
-        irab_model: a layer 2b model folder with the `end` head; the word's final
-        vowel is then the one 2b predicts (layer2/ending_from_irab.py). None (the
-        default since 2 Dec): 2a's own endings; "default": models/irab_model.
+        irab_model: a layer 2b model folder with the `end` head (irab_v7 or earlier);
+        the word's final vowel is then the one 2b predicts (layer2/ending_from_irab.py).
+        None (the default since 2 Dec): 2a's own endings. Relegated to the مُعرِب
+        spin-off on 7 Dec 2026; kept for the old evaluations only.
         lane: layer 2a uses the dictionary with Lane's and Arramooz's words
         (layer2/lane/lexicon_db.py)."""
         if morph_model == "default":

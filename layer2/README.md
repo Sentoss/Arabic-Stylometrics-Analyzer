@@ -203,9 +203,9 @@ The gold labels fixed what vowels can't decide (relative ما: 30% → 98%).
 - Gains: Tashkeela labels with no matching reading 1.25% → 1.03%, unknown words
   2.14% → 1.84%; corpus words with no reading 3.18% → 2.56%.
 
-## Step 5: the final vowel comes from layer 2b (done; off by default since 2 Dec)
+## Step 5: the final vowel comes from layer 2b (relegated to the مُعرِب spin-off, 7 Dec)
 
-Since 2 Dec 2026 this pass is **off by default**: stylometry does not use the final vowel, and the pass took ~30% of the run time. Turn it on with `--endings` (`restore_cli.py`, `analyze.py`, `stylometry/analyze_chunks.py`) or `Restorer(irab_model="default")`.
+Off by default since 2 Dec 2026 (stylometry does not use the final vowel, and the pass took ~30% of the run time). **Since 7 Dec 2026 it is relegated to the standalone مُعرِب** ([`layer2b/IRAB_TOOL.md`](../layer2b/IRAB_TOOL.md)): the `--endings` option is commented out on the command lines, and 2b models after irab_v7 have no `end` head. `Restorer(irab_model=…)` still works with irab_v7 or earlier, for the evaluations below.
 
 
 2a chooses the word ignoring case and mood. The iʿrāb model (layer 2b) predicts

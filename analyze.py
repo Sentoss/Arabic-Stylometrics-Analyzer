@@ -56,7 +56,9 @@ def main():
                     help="reference texts dir (Qur'an, hadith, proverbs)")
     ap.add_argument("--candidate", help="OpenITI author ID to verify against")
     ap.add_argument("--out", default=None)
-    ap.add_argument("--endings", action="store_true", help="final vowels from layer 2b (off by default)")
+    # Final vowels from layer 2b: relegated to the مُعرِب spin-off (user, 7 Dec 2026;
+    # layer2b/IRAB_TOOL.md).
+    # ap.add_argument("--endings", action="store_true", help="final vowels from layer 2b (off by default)")
     ap.add_argument("--chunk", type=int, default=2000)
     a = ap.parse_args()
     out = Path(a.out or f"out/{Path(a.text).stem}")
@@ -89,7 +91,8 @@ def main():
     if not chunks:   # short text: one chunk of whatever there is
         text = "\n".join(p["text"] for p in paras if p["type"] == "prose")
         chunks = [("", "", len(text.split()), text)]
-    R = Restorer(irab_model="default" if a.endings else None)
+    # R = Restorer(irab_model="default" if a.endings else None)
+    R = Restorer(irab_model=None)
     feats = []
     for i, (_, _, words, text) in enumerate(chunks):
         (out / "chunks" / f"{i:04d}.txt").write_text(text, encoding="utf-8")
