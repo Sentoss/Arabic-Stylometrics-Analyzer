@@ -8,6 +8,12 @@ Each chunk becomes a dict of counters, one per feature family:
             PRC:ب, PRC:ال ..., ENC:ه, ENC:هم ...
   pos       part-of-speech 1-, 2- and 3-grams
   pattern   morphological pattern (wazn) without clitics, e.g. 1َ2َّ3َ, 1ا2ِ3
+  ptype     the same awzan counted over distinct lemmas: how many different
+            lemmas of the chunk fall in each wazn. Divided by the total (as the
+            methods do), it is each wazn's share of the chunk's vocabulary, so
+            a few frequent lemmas (قال, كان) no longer dominate their wazn and
+            overall richness is divided out. A lemma used in two awzan
+            (يقول, قُل) counts once in each.
   char      character 3- and 4-grams within words of the restored text
   quoting   placeholders per chunk: <Q> <H> <M> <ISNAD> and *-BLOCK
 
@@ -112,8 +118,10 @@ def read_tokens(path):
 
 
 def chunk_features(tokens, chunk_text=""):
-    f = {k: Counter() for k in ("surface", "lemma", "function", "pos", "pattern", "char", "quoting")}
+    f = {k: Counter() for k in ("surface", "lemma", "function", "pos", "pattern", "ptype",
+                                "char", "quoting")}
     pos_seq = []
+    wazn_lemmas = set()
     for t in tokens:
         surf = bare(t["restored"])
         if not AR_WORD.fullmatch(surf or ""):
@@ -130,6 +138,7 @@ def chunk_features(tokens, chunk_text=""):
         cp = core_pattern(t["pattern"], t.get("root", ""))
         if cp and pos not in CLOSED_POS and lem not in UNWEIGHED:
             f["pattern"][pos[:4] + ":" + cp] += 1
+            wazn_lemmas.add((pos[:4] + ":" + cp, lem))
         padded = f" {surf} "
         for n in (3, 4):
             for i in range(len(padded) - n + 1):
@@ -137,6 +146,8 @@ def chunk_features(tokens, chunk_text=""):
     for n in (1, 2, 3):
         for i in range(len(pos_seq) - n + 1):
             f["pos"][" ".join(pos_seq[i:i + n])] += 1
+    for wazn, _ in wazn_lemmas:                # distinct lemmas per wazn
+        f["ptype"][wazn] += 1
     for m in PLACEHOLDERS.finditer(chunk_text):
         f["quoting"][m.group(1)] += 1
     f["quoting"]["_words"] = sum(f["surface"].values())
