@@ -139,6 +139,10 @@ def stem_of(a):
     return None
 
 
+# (lemma, POS) readings allowed only with the article ال (user decision, 8 Dec)
+ARTICLE_ONLY = {("أَنا", "noun")}
+
+
 def make_passive(a):
     if a.get("pos") != "verb" or a.get("vox") != "a" or a.get("asp") not in ("p", "i"):
         return None
@@ -423,6 +427,10 @@ class ClassicalAnalyzer:
             # database error: a noun ending in alif with a pronoun gets its case vowel on
             # the alif (هُداُهُ، عَصاِنا). A long alif carries no vowel inside a word.
             a["diac"] = ALIF_VOWEL.sub(r"\1", a["diac"])
+        # readings that occur only with the article (user, 8 Dec): the noun أَنا "the ego" is الأنا;
+        # bare أنا is the pronoun (Tashkeela: no ego-أنا without ال, none as مضاف or with a suffix)
+        base = [a for a in base if not ((a.get("lex"), a.get("pos")) in ARTICLE_ONLY
+                                        and a.get("prc0") != "Al_det")]
         out = list(base)
         seen = {(a["diac"], a["lex"], a["pos"]) for a in base}
 

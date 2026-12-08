@@ -96,6 +96,7 @@ drop-in for CAMeL's analyzer).
 | 4. interrogative أَ | rule | أَ + verb, pronoun, demonstrative or particle |
 | 5. fixes | by hand | lightened كَأَنْ; lemma of رَأَى |
 | 6. conventions | by hand | spelling conventions reconciled when matching vowels |
+| 7. article-only readings | by hand (user, 8 Dec 2026) | the noun أَنا "the ego" only with ال (`ARTICLE_ONLY`); bare أنا is the pronoun |
 
 **1. Passives by rule** (`make_passive`). The MSA database has passives for only
 some verbs (عُلِمَ, يُذْكَرُ) and none for most (ذُكِرَ, قِيلَ, رُوِيَ, يُشْتَرَطُ).
