@@ -1,5 +1,7 @@
 # al-Bayān vs al-Ḥayawān
 
+> **Pipeline note (8 Dec 2026):** the analyses behind this report were made between 2 and 7 Dec, when 2a used الحالة الإعرابية and mood in choosing a reading, against the decision of 30 Nov (fixed in commit 3960e17). Measured on 50 of the comparison chunks: lemma, POS or pattern differ for 0.27% of words; about half of that is أنا, which commit 28665ea returns to the reading these analyses already had, so the remaining difference is about 0.1–0.15% of words (mostly names now read as names). Not rerun for so small a change; everything is rerun once after the next 2a model (morph_v10).
+
 61 chunks of al-Bayān (0255Jahiz.BayanWaTabyin), 127 chunks of al-Ḥayawān (0255Jahiz.Hayawan); about 2,000 of the authors' own words each (quotations and isnads removed). Default pipeline: layer 1, 2a morph_v9, 2b irab_v7.
 
 ## 1. Can the system tell them apart?

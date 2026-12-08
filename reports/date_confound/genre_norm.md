@@ -1,5 +1,7 @@
 # Date as a confound: `reports/genre_norm/evaluation.json`
 
+> **Pipeline note (8 Dec 2026):** the analyses behind this report were made between 2 and 7 Dec, when 2a used الحالة الإعرابية and mood in choosing a reading, against the decision of 30 Nov (fixed in commit 3960e17). Measured on 50 of the comparison chunks: lemma, POS or pattern differ for 0.27% of words; about half of that is أنا, which commit 28665ea returns to the reading these analyses already had, so the remaining difference is about 0.1–0.15% of words (mostly names now read as names). Not rerun for so small a change; everything is rerun once after the next 2a model (morph_v10).
+
 19 candidates (255–429 AH). For the wrongly attributed books: mean gap in death dates between the true and the chosen author, against two baselines (any other candidate; other candidates with a book in the same genre). p: chance of a gap this small if the wrong author were drawn from that baseline.
 
 | features | method | wrong / books | gap (AH) | any other: gap, p | same genre: gap, p | within 50 years (same-genre baseline) |
