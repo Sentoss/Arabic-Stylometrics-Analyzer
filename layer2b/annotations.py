@@ -96,6 +96,9 @@ def main():
     added = set()
     for r in rows(batch, ann, labels["slots"]):
         for k, key in (("func", "funcs"), ("rel", "rels")) + tuple((c, c) for c in CLITICS + NEW):
+            if key not in labels:             # a field the dataset does not build (cm since 8 Dec 2026)
+                r.pop(k, None)
+                continue
             ids = []
             for x in r[k]:
                 if x is None:

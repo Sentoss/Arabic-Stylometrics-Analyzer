@@ -14,7 +14,7 @@ words whose source answers that question, and skips the rest.
 | rel, target | its link and the word it links to (or an omitted head: محذوف خبر …) | تعلق، نعت، عطف، عطف جملة، بدل، حال |
 | hidden | a verb's subject is a ضمير مستتر | |
 | conj, part, subj, enc | the attached pieces: و/ف، another prefix, subject pronoun, object/possessive pronoun | |
-| cm | the case or mood it carries | رفع، نصب، جر، مضارع مرفوع/منصوب/مجزوم, or none (مبني) |
+| ~~cm~~ | the case or mood it carries; irab_v7 and earlier only (see «Relegated to the مُعرِب» below) | رفع، نصب، جر، مضارع مرفوع/منصوب/مجزوم, or none (مبني) |
 | ptype | the kind of particle or relative | حرف جر، حرف ناسخ، فعل ناسخ، كافة ومكفوفة (إنّما، كأنّما)، حرف نفي، حرف مصدري، شرط، استفهام … |
 | mn | the meaning, where a kind has several | حرف ناسخ: توكيد/تشبيه/استدراك/تمنٍّ/ترجٍّ; كافة ومكفوفة: حصر/تشبيه/…; حرف نفي: نافية للجنس/عاملة عمل ليس/غير عاملة; فعل ناسخ: كان وأخواتها/مقاربة/رجاء/شروع |
 | clause | the function of the clause or شبه جملة that starts at this word | صلة، شرط، جواب شرط، خبر، مفعول به، حال، مجرورة (حتى نرى، إلى أن تفعل) … |
@@ -28,7 +28,7 @@ converter (`annotations.py`); a label is changed in all of them or not at all.
 | source | gives | licence |
 |---|---|---|
 | [MASAQ](https://data.mendeley.com/datasets/9yvrzxktmr) v5 | iʿrāb roles and attached pieces for the whole Qur'an (its vowelled words gave `end` up to irab_v7) | CC BY 4.0 |
-| [Quranic Arabic Corpus](https://corpus.quran.com) morphology (whole Qur'an) | case and mood, particle type (stem tag), the meaning of the حرف ناسخ (its lemma) | GNU GPL terms; used for training, not redistributed |
+| [Quranic Arabic Corpus](https://corpus.quran.com) morphology (whole Qur'an) | particle type (stem tag), the meaning of the حرف ناسخ (its lemma); case and mood up to irab_v7 | GNU GPL terms; used for training, not redistributed |
 | QAC treebank (sūras 1–9, 59–114; 32,617 words) | positions, links, hidden subjects, clause functions; فعل ناسخ and whether لا/ما governs | as above |
 | Muḥyī al-Dīn ʿAbd al-Ḥamīd's iʿrāb of the Alfiyya (vols 1–2) and its shawāhid | positions and links | public domain |
 | Tashkeela (up to irab_v7; no longer used) | `end` only, by prediction: the vowels are stripped and the model predicts the printed final vowel | see the main README |
@@ -103,6 +103,15 @@ IrabTagger("models/irab_model").tag(["قال", "محمد", "هو", "ابن", "م
 
 Corpus run for layer-3 features:
 `python -m layer2b.irab MODEL_DIR CORPUS_DIR SAMPLE.tsv OUT_DIR`.
+
+## Relegated to the مُعرِب spin-off: الحالة الإعرابية (user, 8 Dec 2026)
+
+The `cm` head (رفع، نصب، جر، مضارع مرفوع/منصوب/مجزوم, مبني) is not used by stylometry
+either. `make_dataset.py` no longer builds `cm` labels (the lines are commented out; QAC's
+case and mood are still read), and `annotations.py` leaves out the field when the dataset
+has no `cm` list, so models after irab_v7 have no `cm` head. `layer2/case_from_irab.py`
+and `layer2/qac_eval/run_combined.py` need irab_v7 or earlier. The annotation site still
+asks for «حكم الإعراب»; its answers are kept in the Sheet for the مُعرِب.
 
 ## Final vowels: relegated to the مُعرِب spin-off (user, 7 Dec 2026)
 

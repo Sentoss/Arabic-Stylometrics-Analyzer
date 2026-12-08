@@ -1,5 +1,9 @@
 """Case and mood from layer 2b, written by layer 2a (the agreed division of labour).
 
+Superseded by ending_from_irab.py (Nov 2026); the cm head itself was relegated to the
+مُعرِب spin-off on 8 Dec 2026 (layer2b/IRAB_TOOL.md), so only irab_v7 and earlier have
+it. Kept for the old evaluations and for SAME, which ending_from_irab.py imports.
+
 Layer 2a chooses each word's reading ignoring case and mood (ClassicalDisambiguator
 with ignore = ("cas", "mod")). Layer 2b's cm head then says which case or mood the
 word carries (رفع، نصب، جر، مضارع مرفوع/منصوب/مجزوم, or none). This module keeps

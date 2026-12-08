@@ -21,6 +21,8 @@ any more (the code is kept below, commented out):
 Three more word-level fields come from the rest of QAC:
   cm      the case or mood the word carries (QAC morphology, whole Qur'an): رفع، نصب، جر،
           مضارع مرفوع، منصوب، مجزوم; "none" for a word with no case or mood (مبني، حرف، ماض …)
+          Relegated to the مُعرِب spin-off (user, 8 Dec 2026; layer2b/IRAB_TOOL.md): no
+          longer built (the lines are commented out; QAC's case and mood are still read).
   ptype   the kind of particle or relative the word is (QAC stem tag, whole Qur'an):
           حرف نفي، شرط، حرف مصدري، استفهام، حرف ناسخ، فعل ناسخ … "none" for other words
   p2      the kind of the attached second part of a fused word (مِمّا = مِن + ما الموصولة,
@@ -643,7 +645,8 @@ def alfiyya_rows(path):
         key = '%s:%s:%s' % (r['kind'], r['page'], r['verse'][:20])
         yield {'src': r['kind'], 'id': key, 'w': words, 'role': [None] * n,
                'func': func, 'rel': rel, 'target': target, 'hidden': hidden, **cl,
-               'cm': [None] * n, 'ptype': ptype, 'mn': [None] * n, 'p2': [None] * n, 'clause': [None] * n}
+               # 'cm': [None] * n,                                  # relegated to the مُعرِب spin-off (8 Dec)
+               'ptype': ptype, 'mn': [None] * n, 'p2': [None] * n, 'clause': [None] * n}
 
 
 def main():
@@ -695,7 +698,7 @@ def main():
             row[k] = [x[2][k] for x in words]
         # row['end'] = [ending(x[3]) for x in words]       # relegated to the مُعرِب spin-off (7 Dec)
         mw = [morph.get((*v, i + 1), (None,) * 7) for i in range(nw)]
-        row['cm'] = [m[0] for m in mw]
+        # row['cm'] = [m[0] for m in mw]                    # relegated to the مُعرِب spin-off (8 Dec)
         row['ptype'] = [m[1] for m in mw]
         row['mn'] = [m[2] for m in mw]
         row['p2'] = [m[4] for m in mw]
@@ -766,7 +769,8 @@ def main():
 
     roles, funcs, rels = Vocab(), Vocab(), Vocab(RELS)
     cvoc = {'conj': Vocab(CONJ), 'part': Vocab(PART), 'subj': Vocab(SUBJ), 'enc': Vocab(ENC),
-            'cm': Vocab(CM), 'ptype': Vocab(PTYPE), 'mn': Vocab(MEANING), 'p2': Vocab(P2)}
+            'ptype': Vocab(PTYPE), 'mn': Vocab(MEANING), 'p2': Vocab(P2)}
+    # cvoc['cm'] = Vocab(CM)                                 # relegated to the مُعرِب spin-off (8 Dec)
     ccnt = collections.Counter(c for r in rows for c in r['clause'] if c)
     clauses = Vocab(['none'] + sorted((c for c, k in ccnt.items() if k >= 10 and c != 'none'), key=lambda c: -ccnt[c])
                     + [c for c in EXPERT_CLAUSE if not (ccnt[c] >= 10)])
@@ -811,7 +815,7 @@ def main():
                                  'words': sum(len(r['w']) for r in rows if r['src'] == src),
                                  **{f: n(f, src) for f in ('role', 'func', 'rel', 'target', 'hidden',
                                                            'conj', 'part', 'subj', 'enc',
-                                                           'cm', 'ptype', 'mn', 'p2', 'clause')}}
+                                                           'ptype', 'mn', 'p2', 'clause')}}
                            for src in ('quran', 'alfiyya', 'shahid')},
              'labels': {'roles': len(roles.items), 'funcs': len(funcs.items), 'rels': len(rels.items),
                         'clause': len(clauses.items)},

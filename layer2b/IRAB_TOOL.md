@@ -16,12 +16,25 @@ This file lists what already exists and what is still missing.
 | Part | Where | What it gives |
 |---|---|---|
 | Layer 2a: the word | `layer2/`, `restorer/restore.py` | For each word: lemma, part of speech, prefixes and suffixes (التقسيم: ال + مُعَلِّم + انِ), number, gender, the internal vowels. Duals, sound plurals and الأفعال الخمسة come with their suffix, which already shows the iʿrāb sign. |
-| Layer 2b: the sentence | `layer2b/irab.py` (`IrabTagger`) | For each word: الوظيفة (`func`), the word it attaches to (`target`, or a محذوف slot), ضمير مستتر (`hidden`), the و/ف before it (`conj`), attached pronouns and their function (`subj`, `enc`), الحالة الإعرابية (`cm`), particle type and meaning (`ptype`, `mn`), the fused ما/لا/مَن (`p2`), and the function of the clause it opens (`clause`). The final vowel (`end`) only in irab_v7 and earlier (see below). |
+| Layer 2b: the sentence | `layer2b/irab.py` (`IrabTagger`) | For each word: الوظيفة (`func`), the word it attaches to (`target`, or a محذوف slot), ضمير مستتر (`hidden`), the و/ف before it (`conj`), attached pronouns and their function (`subj`, `enc`), particle type and meaning (`ptype`, `mn`), the fused ما/لا/مَن (`p2`), and the function of the clause it opens (`clause`). الحالة الإعرابية (`cm`) and the final vowel (`end`) only in irab_v7 and earlier (see below). |
 | Label scheme | `layer2b/make_dataset.py` (the label lists), `layer2b/README.md` | One list of labels shared by the model, the annotation pages and the planned expert site. |
 | Layer 1 (optional) | `restorer/` | Spelling clean-up (hamza, ى/ي…) before 2a and 2b. Useful but not required. |
 
 2b's output is one record per word (JSON), documented at the top of `layer2b/irab.py`.
 A new program should read that format rather than the model's internals.
+
+## Relegated here from the stylometry program (user, 8 Dec 2026): الحالة الإعرابية
+
+Up to irab_v7, 2b had a `cm` head: the case or mood each word carries (رفع، نصب، جر،
+مضارع مرفوع/منصوب/مجزوم, or none for مبني), learned from QAC's morphology of the whole
+Qur'an (test 97.7% in irab_v7). Stylometry does not use it, so on 8 Dec 2026 it was set
+aside for this tool: `make_dataset.py` no longer builds the labels (commented out; QAC's
+case and mood are still read in `qac_morph`), and `annotations.py` leaves the field out
+when the dataset has no `cm` list. To bring it back, uncomment the three lines marked
+«relegated to the مُعرِب spin-off (8 Dec)» in `make_dataset.py` and retrain. The
+annotation site still collects «حكم الإعراب», so prose labels for it keep accumulating
+in the Sheet. For a مُعرِب, table 1 (function → الحالة الإعرابية) is the other route;
+the two can check each other.
 
 ## Relegated here from the stylometry program (user, 7 Dec 2026): the final vowel
 

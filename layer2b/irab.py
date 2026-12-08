@@ -5,7 +5,8 @@
     -> [{"word", "role", "func", "rel", "target", "target_word", "hidden", "p_func",
          and, when the word has them, "conj", "part", "subj", "enc", "cm", "ptype", "clause"}, …]
     (conj: the و/ف prefix; part: another prefix; subj / enc: attached pronouns;
-     cm: the case or mood the word carries; ptype: the kind of particle or relative;
+     cm: the case or mood the word carries (irab_v7 and earlier only: relegated to the
+     مُعرِب spin-off on 8 Dec 2026); ptype: the kind of particle or relative;
      clause: the function of the clause that starts at this word. Models trained
      before these heads existed simply leave them out.)
 

@@ -8,7 +8,9 @@ For every (unvowelled) word the model predicts
           five "محذوف" slots (محذوف خبر / صفة / حال / صلة / غير ذلك)
   hidden  for verbs: whether the subject is a ضمير مستتر
   conj/part/subj/enc  the function of each attached piece (و/ف، حرف جر، ضمير متصل …)
-  cm      the case or mood the word carries (رفع، نصب، جر، مضارع مرفوع/منصوب/مجزوم, none)
+  cm      the case or mood the word carries (رفع، نصب، جر، مضارع مرفوع/منصوب/مجزوم, none);
+          irab_v7 and earlier only: relegated to the مُعرِب spin-off (8 Dec 2026), and a
+          dataset without it simply has no cm head
   ptype   the kind of particle or relative (حرف نفي، شرط، حرف مصدري، حرف ناسخ، فعل ناسخ …)
   mn      its meaning where one kind has several (تشبيه، نافية للجنس، مقاربة …)
   p2      the kind of the ما/لا/مَن fused to the end of a word (مِمّا، إنّما، ألّا …)

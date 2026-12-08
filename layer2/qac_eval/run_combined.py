@@ -3,6 +3,8 @@ mood that the iʿrāb model gives (layer2/case_from_irab.py).
 
 usage: python run_combined.py MORPH_SYSTEM IRAB_DIR aligned.jsonl OUT.jsonl
 MORPH_SYSTEM as in run_system.py (e.g. models/morph_v5+lane+nocase).
+Needs a 2b model with the cm head (irab_v7 or earlier; relegated to the مُعرِب spin-off
+on 8 Dec 2026).
 Each output line: {"loc", "pred" (combined), "pred_2a" (2a alone), "cm" (2b), "irab_test"}
 irab_test: the verse is in the iʿrāb model's own test split (it never trained on it):
 the sūras with number % 10 == 3 for models built with make_dataset --quran-split sura
