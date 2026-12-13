@@ -1,5 +1,7 @@
 # Awzan counted over distinct lemmas (7 Dec 2026)
 
+> **Pipeline note (8 Dec 2026):** the analyses behind this report were made between 2 and 7 Dec, when 2a used الحالة الإعرابية and mood in choosing a reading, against the decision of 30 Nov (fixed in commit 3960e17). Measured on 50 of the comparison chunks: lemma, POS or pattern differ for 0.27% of words; about half of that is أنا, which commit 28665ea returns to the reading these analyses already had, so the remaining difference is about 0.1–0.15% of words (mostly names now read as names). Not rerun for so small a change; everything is rerun once after the next 2a model (morph_v10).
+
 Suggestion from the layer-2a conversation: counted per word, a wazn mostly repeats the frequencies of the few lemmas that fill it (1ا3 ≈ قال + كان). Tested here: `ptype`, each wazn's share of a chunk's distinct lemmas (distinct lemma–wazn pairs in the wazn / all such pairs in the chunk), against `pattern` (per word) and lemmas. Script: `stylometry/wazn_types.py`. CAMeL stem patterns as in `core_pattern` (after the 3 Dec fix).
 
 ## A. Attribution benchmark (19 authors, 1664 chunks, 67 test books, leave-one-book-out, no genre normalisation)
