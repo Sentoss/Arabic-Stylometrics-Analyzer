@@ -194,8 +194,24 @@ in prose (unmarked editions) is not yet handled.
   less than 1% detected poetry. In adab and history works this usually means the
   edition's verses run on as ordinary lines, so some poetry remains in their
   chunks. Detecting verses by metre (layer 5) would fix this.
-- **Isnāds, Qur'an quotations and reported speech are still inside prose
-  chunks.** Removing them is the next step.
+- **Isnād detection is a hand-written rule and only partly right.** Checked
+  against 100 passages marked by hand (Dec 2026): 36 of 45 detected chains are
+  real, only 21 of 35 have exactly the right boundaries, and roughly a quarter of
+  all chains are missed (those that do not open with حدثنا/أخبرنا: «روى عبد الرزاق
+  عن معمر…», «أبو الحسن عن…»). Whether isnād removal changes the stylometric
+  results at all is being measured before the rule is fixed or replaced.
+- **Scope: separating narration and poetry, not detecting text reuse.** The
+  program separates the author's own words from what can be recognised in the
+  text itself: Qur'an, ḥadīth and proverbs through the reference lists above, and
+  — planned, as a trained detector to replace the isnād rule — isnād, matn and
+  verse. It does **not** detect text an author took from earlier books without
+  saying so (al-Ṭabarī copying passages from Ibn Abī Ṭāhir Ṭayfūr, for example).
+  That needs a different kind of program, one that compares each book against a
+  whole library: text-reuse detection with
+  [passim](https://github.com/dasmiq/passim) over OpenITI, whose results the
+  KITAB project publishes as the
+  [KITAB text reuse data](https://zenodo.org/records/11501559). Such reuse
+  stays in the chunks as if it were the author's.
 - **Book sizes are very unequal.** Ṭabarī's *Tārīkh*, *al-Aghānī* and *Ansāb
   al-ashrāf* contribute 400–700 chunks each, so analyses should cap chunks per
   book.
