@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "training"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 MARK = re.compile("[ً-ْٰـ]")
+import small_model  # noqa: E402
 from stem_pattern import stem_pattern  # noqa: E402
 
 FLOOR = 1e-4          # probability of a value the tagger never saw
@@ -58,10 +59,15 @@ class ClassicalDisambiguator:
         self.values = cfg["labels"]["values"]
         self.index = {f: {v: i for i, v in enumerate(self.values[f])} for f in self.feats}
         self.tok = AutoTokenizer.from_pretrained(str(model_dir / "tokenizer"))
-        self.model = Tagger(cfg["base"], [len(self.values[f]) for f in self.feats],
-                            config=encoder_config(model_dir, cfg["base"]))
-        state = torch.load(model_dir / "model.pt", map_location="cpu")
-        self.model.load_state_dict(state.get("model", state) if isinstance(state, dict) else state)
+        sizes = [len(self.values[f]) for f in self.feats]
+        if small_model.is_small(model_dir):
+            self.model = Tagger(cfg["base"], sizes, enc=small_model.OnnxEncoder(model_dir))
+            self.model.load_state_dict(small_model.heads(model_dir))
+            device = "cpu"
+        else:
+            self.model = Tagger(cfg["base"], sizes, config=encoder_config(model_dir, cfg["base"]))
+            state = torch.load(model_dir / "model.pt", map_location="cpu")
+            self.model.load_state_dict(state.get("model", state) if isinstance(state, dict) else state)
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.model.to(self.device).eval()
         self.max_len, self.top = max_len, top

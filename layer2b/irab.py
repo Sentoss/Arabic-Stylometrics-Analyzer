@@ -36,6 +36,9 @@ try:
 except ImportError:
     from prep_labels import relabel, relabel_tagged  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "layer2"))
+import small_model  # noqa: E402
+
 N_SLOTS = 5
 CLITICS = ("conj", "part", "subj", "enc", "cm", "ptype", "mn", "p2", "clause", "end")
 VOWELS = re.compile(r"[ً-ْٰـ]")
@@ -47,10 +50,10 @@ class _Model(nn.Module):
     """Same layout as IrabModel in training/train_irab.py, built from a config
     so that no download is needed at run time."""
 
-    def __init__(self, enc_config, n_roles, n_funcs, n_rels, arc_dim=256, clitics=None):
+    def __init__(self, enc_config, n_roles, n_funcs, n_rels, arc_dim=256, clitics=None, enc=None):
         super().__init__()
-        self.enc = AutoModel.from_config(enc_config)
-        h = enc_config.hidden_size
+        self.enc = enc if enc is not None else AutoModel.from_config(enc_config)
+        h = self.enc.config.hidden_size
         self.drop = nn.Dropout(0.0)
         self.role = nn.Linear(h, n_roles)
         self.func = nn.Linear(h, n_funcs)
@@ -87,27 +90,36 @@ class IrabTagger:
         cfg = json.load(open(d / "config.json", encoding="utf-8"))
         self.labels = cfg["labels"]
         self.tok = AutoTokenizer.from_pretrained(d / "tokenizer")
-        enc_cfg_path = d / "encoder_config"
-        if enc_cfg_path.exists():
-            enc_cfg = AutoConfig.from_pretrained(enc_cfg_path)
-        else:                                # first use: fetch once, keep beside the model
-            enc_cfg = AutoConfig.from_pretrained(cfg["base"])
-            try:
-                enc_cfg.save_pretrained(enc_cfg_path)
-            except OSError:
-                pass
+        small = small_model.is_small(d)
+        enc_cfg = None if small else self._encoder_config(d, cfg["base"])
         L = self.labels
         self.clitics = [k for k in CLITICS if k in L]
         self.model = _Model(enc_cfg, len(L["roles"]), len(L["funcs"]), len(L["rels"]),
-                            clitics={k: len(L[k]) for k in self.clitics})
+                            clitics={k: len(L[k]) for k in self.clitics},
+                            enc=small_model.OnnxEncoder(d) if small else None)
+        if small:
+            device = "cpu"
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        state = torch.load(d / "model.pt", map_location="cpu")
+        state = small_model.heads(d) if small else torch.load(d / "model.pt", map_location="cpu")
         missing, unexpected = self.model.load_state_dict(state, strict=False)
         if [k for k in missing if not k.startswith("enc.pooler")] or unexpected:
             raise RuntimeError(f"model.pt does not fit: missing {missing[:5]}, unexpected {unexpected[:5]}")
         self.model.to(self.device).eval()
         self.max_len, self.batch = max_len, batch
         self.slots = L.get("slots", ["محذوف"] * N_SLOTS)
+
+    @staticmethod
+    def _encoder_config(d, base):
+        enc_cfg_path = d / "encoder_config"
+        if enc_cfg_path.exists():
+            enc_cfg = AutoConfig.from_pretrained(enc_cfg_path)
+        else:                                # first use: fetch once, keep beside the model
+            enc_cfg = AutoConfig.from_pretrained(base)
+            try:
+                enc_cfg.save_pretrained(enc_cfg_path)
+            except OSError:
+                pass
+        return enc_cfg
 
     @torch.no_grad()
     def tag_many(self, segments):

@@ -249,3 +249,22 @@ behaviour. Imperatives and question readings at run time are off by default.
 - **Attested passives** can still beat the active: يُجْرَى for يَجْرِي.
 - **Lane verbs not added:** 1,284 with no template verb (mostly weak roots),
   221 Form I verbs with no aorist vowel; quadriliterals.
+
+## The small copies (for ordinary computers)
+`python training/compress.py MODEL_DIR ENCODER_CONFIG_DIR OUT_DIR` makes a small copy of a
+trained tagger (2a or 2b): the encoder with 8-bit weights for onnxruntime, the decision
+layers in full precision. Both taggers use it when the model folder has no `model.pt`
+(needs `pip install onnxruntime`; making a copy also needs `onnx`). Measured 23 Dec 2026
+on a 2-core machine, full → small:
+
+| | morph_v9 | irab_v7 |
+|---|---|---|
+| size | 440 → 109 MB | 439 → 108 MB |
+| held-out Classical books (1,000 segments), all 14 features right | 97.27% → 97.08% | |
+| held-out sūras, all 14 features right | 95.80% → 95.58% | |
+| held-out verses: function / linked word | | 89.4 → 89.3% / 92.9 → 93.2% |
+| time in the tagger | 135 → 39 s | 41 → 14 s |
+
+(The iʿrāb figures compare the two copies with each other: the test file's label names are
+newer than irab_v7's, so they are not its published scores.) In the whole program, 32,385
+tokens: 0.9% of the readings change, 0.4% of the lemmas, 2.1% of the functions.
