@@ -65,6 +65,8 @@ WEAK = set("وي")
 LONG = {"\u064E": "اى", "\u064F": "و", "\u0650": "ي"}
 F = "فعلل"
 DEFAULT = {"maful_hollow": "sibawayh", "ifala": "sibawayh", "ashyaa": "sibawayh"}
+# words whose letters were moved (القلب المكاني), weighed in their moved order
+MAQLUB = {"ه.و.ر": ({"هار", "هاري", "الهار", "الهاري"}, "فالٍ")}   # هارٍ from هائِر (لسان العرب 15/281, الأزهري)
 FAUL = {"طال"}          # base hollow verbs of the فَعُلَ class: طال (أصل طال فَعُلَ, لسان العرب 11/410
                         # https://shamela.ws/book/1687/5588, citing the grammarians and Sibawayh's طُلْتُ)
 PREFIXES = set("أإاٱتيمنس")  # letters that can stand before ف in a pattern
@@ -202,11 +204,13 @@ def align_from(us, radicals, imperfect, start):
             # by the tests' order, the first candidate that leaves a candidate for each weak
             # or hamza root letter still open before it (عَلَوِيّ: و; قَوِيّ, رَأَى: the last;
             # تَأْوِيل: ع is the و, so the hamza is left for ف)
-            open_before = [radicals[k] for k in range(i) if idx[k] is None and radicals[k] in WEAK | {"ء"}]
+            open_before = [(k, radicals[k]) for k in range(i) if idx[k] is None and radicals[k] in WEAK | {"ء"}]
             def leaves(h):
                 left = [j for j in range(0, h) if j not in idx]
-                for r0 in open_before:
-                    fit = [j for j in left if seat(us[j][0]) or (r0 in WEAK and (us[j][0] in WEAK or us[j][0] in "اى"))]
+                for k0, r0 in open_before:
+                    # (a weak ف may be written ت: تَقْوَى, تَقِيَّة)
+                    fit = [j for j in left if seat(us[j][0]) or (r0 in WEAK and (us[j][0] in WEAK or us[j][0] in "اى"))
+                           or (k0 == 0 and r0 in WEAK and us[j][0] == "ت")]
                     if not fit:
                         return False
                     left.remove(fit[-1])
@@ -221,8 +225,8 @@ def align_from(us, radicals, imperfect, start):
             if cand is None and i == n - 1:     # يَرَى: the hamza ع is deleted, ى is ل
                 # (but a hamza seat stays for an open hamza root letter: مِئَة → فِعَة)
                 # (but not a letter an open root letter before it needs: مِئَة → فِعَة, اِسْتَوَوْا → اِفْتَعَوْا)
-                usable = lambda j: (seat(us[j][0]) and "ء" in open_before) or \
-                    (any(r0 in WEAK for r0 in open_before) and (us[j][0] in WEAK or us[j][0] in "اى"))
+                usable = lambda j: (seat(us[j][0]) and any(r0 == "ء" for _, r0 in open_before)) or \
+                    (any(r0 in WEAK for _, r0 in open_before) and (us[j][0] in WEAK or us[j][0] in "اى"))
                 cand = next((j for tst in tests for j in gap if tst(j) and ok(j) and not usable(j)), None)
         if cand is None and i == 0 and r in WEAK | {"ء"}:
             t = [j for j in gap if us[j][0] == "ت"]
@@ -244,6 +248,8 @@ def traditional_wazn(form, full_root, pos="", lemma="", asp="", vox="", stem=Fal
         return None
     if full_root == "ش.ي.ء" and re.sub(f"[{MARKS}]", "", form or "") == "أشياء" and disputes["ashyaa"] == "sibawayh":
         return "لَفْعاء"
+    if full_root in MAQLUB and re.sub(f"[{MARKS}]", "", form or "") in MAQLUB[full_root][0]:
+        return MAQLUB[full_root][1]
     radicals = full_root.split(".")
     if not 3 <= len(radicals) <= 4:
         return None
@@ -565,7 +571,9 @@ if __name__ == "__main__":
              ("اِدَّعَى", "د.ع.و", "verb", "", "p"), ("طالَ", "ط.و.ل", "verb", "طال", "p"),
              ("مُنْقَضّ", "ق.ض.ض", "noun", "", ""), ("اِنْقَضَّ", "ق.ض.ض", "verb", "", "p"),
              ("مائِدَة", "م.ي.د", "noun", "", ""), ("نَبِيّ", "ن.ب.ء", "adj", "", ""),
-             ("إِيمان", "ء.م.ن", "noun", "", ""), ("يَمامَة", "ي.م.م", "noun", "", "")]
+             ("إِيمان", "ء.م.ن", "noun", "", ""), ("يَمامَة", "ي.م.م", "noun", "", ""),
+             ("تَقْوَى", "و.ق.ي", "noun", "", ""), ("تَقِيَّة", "و.ق.ي", "noun", "", ""),
+             ("هارٍ", "ه.و.ر", "adj", "", "")]
     for f, r, p, lem, asp in tests:
         vox = "p" if f == "قِيلَ" else "a"
         print(f, r, "→", traditional_wazn(f, r, pos=p, lemma=lem, asp=asp, vox=vox))
