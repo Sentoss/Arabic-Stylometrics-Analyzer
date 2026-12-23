@@ -30,6 +30,22 @@ FLOOR = 1e-4          # probability of a value the tagger never saw
 DIAC_FREQ = Path(__file__).parent / "resources" / "diac_freq.tsv"
 
 
+def encoder_config(model_dir, base):
+    """The encoder's shape, kept beside the model. The base model's own weights are not
+    needed (model.pt holds the trained ones), and their file is in an old format that
+    newer transformers versions refuse to open; only the small config is fetched, once."""
+    from transformers import AutoConfig
+    here = Path(model_dir) / "encoder_config"
+    if here.exists():
+        return AutoConfig.from_pretrained(here)
+    c = AutoConfig.from_pretrained(base)
+    try:
+        c.save_pretrained(here)
+    except OSError:
+        pass
+    return c
+
+
 class ClassicalDisambiguator:
     def __init__(self, model_dir, analyzer=None, device=None, max_len=256, top=1000):
         from transformers import AutoTokenizer
@@ -42,7 +58,8 @@ class ClassicalDisambiguator:
         self.values = cfg["labels"]["values"]
         self.index = {f: {v: i for i, v in enumerate(self.values[f])} for f in self.feats}
         self.tok = AutoTokenizer.from_pretrained(str(model_dir / "tokenizer"))
-        self.model = Tagger(cfg["base"], [len(self.values[f]) for f in self.feats])
+        self.model = Tagger(cfg["base"], [len(self.values[f]) for f in self.feats],
+                            config=encoder_config(model_dir, cfg["base"]))
         state = torch.load(model_dir / "model.pt", map_location="cpu")
         self.model.load_state_dict(state.get("model", state) if isinstance(state, dict) else state)
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")

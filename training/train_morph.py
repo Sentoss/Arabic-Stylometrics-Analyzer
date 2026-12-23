@@ -109,9 +109,10 @@ def collate(batch, pad_id, sizes):
 
 
 class Tagger(nn.Module):
-    def __init__(self, base, sizes, dropout=0.1):
+    def __init__(self, base, sizes, dropout=0.1, config=None):
         super().__init__()
-        self.enc = AutoModel.from_pretrained(base)
+        # training starts from the base model's weights; a trained model needs only its shape
+        self.enc = AutoModel.from_config(config) if config is not None else AutoModel.from_pretrained(base)
         h = self.enc.config.hidden_size
         self.drop = nn.Dropout(dropout)
         self.heads = nn.ModuleList([nn.Linear(h, n) for n in sizes])
