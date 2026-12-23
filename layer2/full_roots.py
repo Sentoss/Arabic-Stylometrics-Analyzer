@@ -42,6 +42,10 @@ Only lemmas, not word forms: the wazn comes from the word's own form
 (layer2/wazn.py).
 
 usage: python layer2/full_roots.py QAC_MORPHOLOGY.txt ARRAMOOZ.sqlite OUT.tsv
+
+The public table (layer2/resources/full_roots.tsv) is built without QAC, which may not be
+redistributed: python layer2/full_roots.py /dev/null ARRAMOOZ.sqlite OUT.tsv. QAC was
+not used to settle any row of the settled file.
 """
 import collections
 import csv

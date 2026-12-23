@@ -40,6 +40,8 @@ from stylometry.wazn_types import mcnemar, COMPARISONS, attribution as _unused  
 from stylometry import wazn_types as WT
 
 MIN_LEMMAS = 5
+# the ة written ت before a dual ending or a pronoun suffix: مَسْأَلَتِكَ، رِسالَتِهِ، ثَنِيَّتاهُ، اللُّغَتَيْنِ
+FEM_T = re.compile("ت(ا|ي)?ن?(ي|ك|كما|كم|كن|ه|ها|هما|هم|هن|نا)?$")
 TRADITIONAL = False
 MARKS = re.compile(r"[ً-ْٰـ]")
 _an = None
@@ -52,6 +54,46 @@ def analyzer():
         from camel_tools.morphology.analyzer import Analyzer
         _an = Analyzer(MorphologyDB.builtin_db("calima-msa-r13"), backoff="NONE")
     return _an
+
+
+_can = None
+STEM_TAGS = ("PV", "IV", "CV", "NOUN", "ADJ", "ADV", "VERB", "PRON", "NUM", "FOREIGN", "ABBREV")
+
+
+def classical_analyzer():
+    """The pipeline's own dictionary (CAMeL + the Classical supplement + Lane/Arramooz), so
+    the token's chosen reading, passives and variants included, can be found again."""
+    global _can
+    if _can is None:
+        from camel_tools.morphology.analyzer import Analyzer
+        from layer2.lane.lexicon_db import STEMS, lane_db
+        from layer2.supplement import ClassicalAnalyzer
+        _can = ClassicalAnalyzer(analyzer=Analyzer(lane_db(stems=STEMS), backoff="NONE"), mode="text")
+    return _can
+
+
+def same_vowels(a, b):
+    """Two vowelled words are the same reading: final vowel, sukun, ٱ and the fatha before
+    alif left aside."""
+    def n(s):
+        s = (s or "").replace("ٱ", "ا").replace("\u0652", "")
+        s = re.sub("\u064e(?=[اى])", "", s)
+        return re.sub("[\u064b-\u0650]+$", "", s)
+    return n(a) == n(b)
+
+
+def own_stem(a):
+    """The reading's stem cut out of its own vowelled form by the affixes of its segmentation
+    (the supplement's variants keep their base reading's `stem`; 8 Dec audit)."""
+    segs = [s.rsplit("/", 1) for s in (a.get("bw") or "").split("+") if "/" in s]
+    k = next((i for i, (_, tag) in enumerate(segs) if tag.split("_")[0] in STEM_TAGS), None)
+    if k is None:
+        return a.get("stem")
+    txt = lambda ss: "".join(x for x, _ in ss if x != "(null)")
+    pre, suf, d = txt(segs[:k]), txt(segs[k + 1:]), a.get("diac", "")
+    if d.startswith(pre) and (not suf or d.endswith(suf)) and len(d) > len(pre) + len(suf):
+        return d[len(pre):len(d) - len(suf)] if suf else d[len(pre):]
+    return segs[k][0] if segs[k][0] != "(null)" else a.get("stem")
 
 
 def endless(p):
@@ -81,7 +123,7 @@ def stem_wazn_of(tok, cache):
     want = endless(tok["pattern"])
     last = max(m.start() for m in re.finditer(r"\d", tok["pattern"]))
     fem = "ة" in tok["pattern"][last + 1:] or "ات" in tok["pattern"][last + 1:]
-    if TRADITIONAL and re.search("ت[ً-ْ]*([اي][ً-ْ]*[نه]?[ً-ْ]*)?$", tok["pattern"][last + 1:]) \
+    if TRADITIONAL and FEM_T.search(MARKS.sub("", tok["pattern"][last + 1:])) \
             and tok.get("pos", "").startswith(("noun", "adj")):
         fem = True      # ثَنِيَّتاهُ, مُصِيبَتِي: the ة written ت before a suffix
 
@@ -112,6 +154,21 @@ def stem_wazn_of(tok, cache):
         return sp
 
     out = None
+    if TRADITIONAL and tok.get("raw"):
+        # the token's own reading, found by its vowels in the pipeline's dictionary
+        cands = [a for a in classical_analyzer().analyze(MARKS.sub("", tok["raw"]))
+                 if same_vowels(a.get("diac"), tok["diac"])]
+        # the token's part of speech and lemma first (فَحَلَّهُ verb or noun, غَثٌّ / غَثَّ)
+        # (then the longest stem: تُعْطِي, يَدْعُونِي are 3rd person more often than 2FS / 3MP)
+        cands.sort(key=lambda a: (a.get("pos") != tok.get("pos"),
+                                  MARKS.sub("", re.sub(r"_\d+$", "", a.get("lex", ""))) != lem,
+                                  -len(own_stem(a) or "")))
+        for a in cands:
+            if True:
+                w = wazn(dict(a, stem=own_stem(a)))
+                if w:
+                    cache[key] = w
+                    return w
     for word in (tok["diac"], tok["raw"]):
         if not word:
             continue

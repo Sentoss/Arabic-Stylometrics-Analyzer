@@ -37,8 +37,10 @@ view can be chosen per call:
   maful_hollow  مَقُول, مَبِيع: Sibawayh and al-Khalil delete the واو of مفعول, so the
                 remaining letter is ع → مَفُعْل, مَفِعْل; al-Akhfash deletes ع → مَفُول, مَفِيل
                 (السيرافي، شرح كتاب سيبويه 5/245-246).
-  ifala         إِقامة, إِجابة, اِسْتِجابة: for al-Khalil and Sibawayh the deleted letter is the
-                alif of إفعال (the ة replaces it) → إِفْعَلة; for al-Akhfash it is ع → إِفالة
+  ifala         the masdars إِفْعال / اِسْتِفْعال of hollow roots (إِقامة, إِجابة, اِسْتِجابة,
+                not مَقامة): for al-Khalil and Sibawayh the deleted letter is the alif of
+                إفعال (the ة replaces it) and the alif left is ع, quiescent after the fatha
+                it gave to ف → إِفَعْلة, اِسْتِفَعْلة; for al-Akhfash it is ع → إِفالة, اِسْتِفالة
                 (ابن جني، الخصائص 2/307).
   ashyaa        أَشْياء: Sibawayh, a لَفْعاء with its ل moved to the front; al-Kisa'i, an أَفْعال
                 (الرضي، شرح الشافية 1/29).
@@ -140,7 +142,7 @@ def align(us, radicals, imperfect=False):
         idx = align_from(us, radicals, imperfect, s)
         if idx is None:
             continue
-        score = (sum(x is None for x in idx), -s)
+        score = (sum(x is None for x in idx), sum(x == "merged" for x in idx), -s)   # يَمامة: not a merged م
         if best is None or score < best[0]:
             best = (score, idx)
     return best[1] if best else None
@@ -185,8 +187,13 @@ def align_from(us, radicals, imperfect, start):
         consonant = lambda j: us[j][0] in WEAK and (vowel(us[j][1]) or SUKUN in us[j][1] or SHADDA in us[j][1])
         tests = (lambda j: seat(us[j][0]) or consonant(j),          # a written root letter
                  lambda j: r in WEAK and us[j][0] in WEAK,           # a long vowel for it
-                 lambda j: r in WEAK and i > 0 and us[j][0] in "اى")  # alif for ع / ل
-        ok = lambda j: (r != "ء" or seat(us[j][0])) and (r != "ه" or seat(us[j][0]))
+                 lambda j: r in WEAK and i > 0 and us[j][0] in "اى",  # alif for ع / ل
+                 lambda j: r == "ء" and us[j][0] in WEAK)            # a hamza made و / ي: نَبِيّ, إِيمان
+        no_seat = not any(seat(us[j][0]) for j in gap)
+        # (إِيمان, أُوتِيَ: the hamza ف after the pattern's hamza became a long vowel)
+        lengthened = lambda j: i == 0 and j == 1 and seat(us[0][0]) and not vowel(us[1][1]) and SUKUN not in us[1][1]
+        ok = lambda j: (r != "ء" or seat(us[j][0]) or ((no_seat or lengthened(j)) and us[j][0] in WEAK)) \
+            and (r != "ه" or seat(us[j][0]))
         if i == 0:
             hits = [j for j in gap if ok(j) and any(tst(j) for tst in tests)]
             if hits:
@@ -240,7 +247,8 @@ def traditional_wazn(form, full_root, pos="", lemma="", asp="", vox="", stem=Fal
     radicals = full_root.split(".")
     if not 3 <= len(radicals) <= 4:
         return None
-    form = re.sub("^(م[\u0650]?)ا(ئ)", r"\1\2", form or "")     # مائة / مِائَة: the alif is spelling only
+    if full_root == "م.ء.ي":
+        form = re.sub("^(م[\u0650]?)ا(ئ)", r"\1\2", form or "")     # مائة / مِائَة: the alif is spelling only
     us = [list(u) for u in units(form)]
     if not us:
         return None
@@ -291,6 +299,18 @@ def traditional_wazn(form, full_root, pos="", lemma="", asp="", vox="", stem=Fal
         out[idx[2]] = "ول" + us[idx[2]][1].replace(SHADDA, "").replace("\u0650", "")
         out[idx[0]] = "فْ"
         idx[0] = idx[1] = idx[2] = "done"
+    # the masdars إِقامة, اِسْتِقامة (see DEFAULT["ifala"]): only إ / اِسْت + ف + ا + ل + ة
+    if (not verb and n == 3 and radicals[1] in WEAK and isinstance(idx[0], int) and isinstance(idx[2], int)
+            and idx[2] == idx[0] + 2 and us[idx[0] + 1][0] == "ا"
+            and (idx[2] == len(us) - 2 and us[-1][0] == "ة" or idx[2] == len(us) - 1)   # a stem leaves ة out
+            and "".join(u[0] for u in us[:idx[0]]) in ("إ", "است", "ٱست", "إست")):
+        if disputes["ifala"] == "sibawayh":
+            out[idx[0]] = "ف\u064E"
+            out[idx[0] + 1] = "ع" + SUKUN                # إِفَعْلة
+        else:
+            out[idx[0]] = "ف\u064E"
+            out[idx[0] + 1] = "ا"                         # إِفالة
+        idx[0] = idx[1] = "done"
     # آ for a hamza ف: آخَر, آمَنَ, آثار (أَأْ → أَفْ); آخِذ, آكِل (ءا → فا)
     if isinstance(idx[0], int) and us[idx[0]][0] == "آ" and radicals[0] == "ء":
         nxt = us[idx[0] + 1][1] if idx[0] + 1 < len(us) else ""
@@ -329,11 +349,6 @@ def traditional_wazn(form, full_root, pos="", lemma="", asp="", vox="", stem=Fal
             else:
                 v = ain_vowel(us, idx, prev, radicals, i, pos, lemma, asp, vox, prefixed)
                 out[j] = name + v
-                if (disputes["ifala"] == "akhfash" and not verb and prefixed and us[-1][0] == "ة"
-                        and prev >= 0 and prev == idx[i - 1]):
-                    out[prev] = names[i - 1] + "\u064E"      # إِقامة → إِفالة (ع deleted)
-                    out[j] = "ا"
-                    continue
                 if prev >= 0 and prev == idx[i - 1] and transfer(us, idx, i, prefixed, verb, asp):
                     out[prev] = names[i - 1] + SUKUN
             continue
@@ -386,9 +401,17 @@ def traditional_wazn(form, full_root, pos="", lemma="", asp="", vox="", stem=Fal
 def transfer(us, idx, i, prefixed, verb, asp):
     """Was the vowel of root letter i moved to the letter before it (نقل)? Yes in
     prefixed words and in the imperfect or imperative of base verbs (يَقُول, قُومُوا)."""
+    if form_vii(us, idx):
+        return False                            # اِنْقَضَّ، مُنْقَضّ: ف had its own fatha
     if prefixed:
         return True
     return verb and asp in ("i", "c")
+
+
+def form_vii(us, idx):
+    """اِنْفَعَلَ and its derivatives: a ن with sukun right before ف."""
+    f = idx[0] if idx and isinstance(idx[0], int) else None
+    return f is not None and f >= 1 and us[f - 1][0] == "ن" and SUKUN in us[f - 1][1] and f >= 2
 
 
 def ain_vowel(us, idx, prev, radicals, i, pos, lemma, asp, vox, prefixed, merged=False):
@@ -407,6 +430,8 @@ def ain_vowel(us, idx, prev, radicals, i, pos, lemma, asp, vox, prefixed, merged
             return {"a": "\u0650"}.get(bab(lemma), "\u064E")    # شَدَّ فَعَلَ, مَلَّ فَعِلَ
         if verb and vox == "p":
             return "\u0650"
+        if not verb and form_vii(us, idx):
+            return "\u0650"                                   # مُنْقَضّ (مُنْقَضِض): the active participle
         if not verb and k >= 1 and us[k - 1][0] == "ا":
             return "\u0650"                                   # عامّ, حارّ, دابّة → فاعِل
         if not verb and not prefixed:
@@ -449,6 +474,9 @@ def final(w, verb, asp, keep_final, stem):
     return re.sub(f"[{SHORT}]$", "", w)
 
 
+# built nouns and adverbs whose root has no # (so they are not in the table): no wazn
+NO_WAZN_LEMMAS = {"ثم", "ثمة", "ثمت"}      # by letters: ثَمَّ، ثَمَّةَ، ثَمَّتَ (adverbs only, see full_root_of)
+
 TABLE_OK = {"agreed", "one_source", "written_hamza", "settled_by_claude", "dispute", "both_attested",
             "two_lemmas", "two_roots_by_meaning"}
 
@@ -470,6 +498,8 @@ def full_root_of(lex, pos, camel_root, table=None):
     """The full root for a reading, or several ('ص.و.ر/ص.ي.ر'), '-' for no wazn, None if open."""
     if not camel_root or "." not in camel_root:
         return None
+    if pos in ("adv", "pron_dem") and re.sub(f"[{MARKS}]", "", re.sub("_\\d+$", "", lex or "")) in NO_WAZN_LEMMAS:
+        return "-"
     if "#" not in camel_root:
         return camel_root
     from layer2.full_roots import key
@@ -529,12 +559,18 @@ if __name__ == "__main__":
              ("آخَر", "ء.خ.ر", "noun", "", ""), ("آخِذ", "ء.خ.ذ", "adj", "", ""),
              ("مَمْلُوك", "م.ل.ك", "adj", "", ""), ("تَأْوِيل", "ء.و.ل", "noun", "", ""),
              ("مِائَة", "م.ء.ي", "noun", "", ""), ("إِقامَة", "ق.و.م", "noun", "", ""),
+             ("اِسْتِجابَة", "ج.و.ب", "noun", "", ""), ("مَقامَة", "ق.و.م", "noun", "", ""),
              ("عامّة", "ع.م.م", "adj", "", ""), ("قُوَّة", "ق.و.ي", "noun", "", ""),
              ("آل", "ء.ه.ل", "noun", "", ""), ("أَشْياء", "ش.ي.ء", "noun", "", ""),
-             ("اِدَّعَى", "د.ع.و", "verb", "", "p"), ("طالَ", "ط.و.ل", "verb", "طال", "p")]
+             ("اِدَّعَى", "د.ع.و", "verb", "", "p"), ("طالَ", "ط.و.ل", "verb", "طال", "p"),
+             ("مُنْقَضّ", "ق.ض.ض", "noun", "", ""), ("اِنْقَضَّ", "ق.ض.ض", "verb", "", "p"),
+             ("مائِدَة", "م.ي.د", "noun", "", ""), ("نَبِيّ", "ن.ب.ء", "adj", "", ""),
+             ("إِيمان", "ء.م.ن", "noun", "", ""), ("يَمامَة", "ي.م.م", "noun", "", "")]
     for f, r, p, lem, asp in tests:
         vox = "p" if f == "قِيلَ" else "a"
         print(f, r, "→", traditional_wazn(f, r, pos=p, lemma=lem, asp=asp, vox=vox))
     print("al-Akhfash:", traditional_wazn("مَقُول", "ق.و.ل", pos="adj", disputes={"maful_hollow": "akhfash"}),
           traditional_wazn("إِقامَة", "ق.و.م", pos="noun", disputes={"ifala": "akhfash"}),
+          traditional_wazn("اِسْتِجابَة", "ج.و.ب", pos="noun", disputes={"ifala": "akhfash"}),
+          traditional_wazn("مَقامَة", "ق.و.م", pos="noun", disputes={"ifala": "akhfash"}),
           "al-Kisa'i:", traditional_wazn("أَشْياء", "ش.ي.ء", pos="noun", disputes={"ashyaa": "kisai"}))
