@@ -117,6 +117,42 @@ class ClassicalDisambiguator:
             n += 1
         return math.exp(s / n)
 
+    # readings that agree on every feature but the pattern (حِين / حَيْن, دِين / دَيْن): the
+    # pattern head cannot always tell them apart (with a tie in training, e.g. حِينَ noun /
+    # preposition, it learns «-» and leaves the two nouns to chance), so a decisive
+    # Classical frequency settles them, as in layer 1: the vowelled form seen ≥ PRIOR_MIN
+    # times in Tashkeela and ≥ PRIOR_RATIO times as often as the other one.
+    PRIOR_MIN, PRIOR_RATIO = 5, 5
+
+    def frequency_prior(self, scored, lp):
+        # only where the pattern head has no opinion on these readings: its most likely
+        # pattern is none of theirs (حين: «-»). Where it has one (تُسْقِط / تَسْقُط, البِناء /
+        # البَنّاء) the model decides, as before.
+        if "pattern" not in self.feats:
+            return scored
+        v = lp["pattern"]
+        top_pattern = self.values["pattern"][max(range(len(v)), key=lambda k: float(v[k]))]
+        skip = set(self.ignore) | {"pattern"}
+        groups = {}
+        for k, (s, a) in enumerate(scored):
+            g = tuple(a.get(f) for f in self.feats if f not in skip)
+            groups.setdefault(g, []).append(k)
+        out = list(scored)
+        for ks in groups.values():
+            forms = {}
+            for k in ks:
+                forms.setdefault(self._key(scored[k][1].get("diac") or ""), []).append(k)
+            if len(forms) < 2 or top_pattern in {self.pattern_of(scored[k][1]) for k in ks}:
+                continue
+            ranked = sorted(forms, key=lambda f: -self.freq.get(f, 0))
+            top, second = self.freq.get(ranked[0], 0), self.freq.get(ranked[1], 0)
+            if top < self.PRIOR_MIN or top < self.PRIOR_RATIO * max(second, 1):
+                continue
+            best = max(scored[k][0] for k in ks)
+            for k in forms[ranked[0]]:
+                out[k] = (max(scored[k][0], best), scored[k][1])
+        return out
+
     def top_features(self, lp):
         """{feature: most likely value} for one word's prediction."""
         out = {}
@@ -140,6 +176,7 @@ class ClassicalDisambiguator:
                 out.append(DisambiguatedWord(word, []))
                 continue
             scored = [(self.score(a, lp), a) for a in analyses]
+            scored = self.frequency_prior(scored, lp)
             best = max(s for s, _ in scored) or 1.0
             sa = [ScoredAnalysis(s / best, a, a.get("diac", ""), a.get("pos_lex_logprob", -99),
                                  a.get("lex_logprob", -99)) for s, a in scored]
