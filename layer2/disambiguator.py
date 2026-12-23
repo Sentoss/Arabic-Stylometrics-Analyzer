@@ -114,7 +114,7 @@ class ClassicalDisambiguator:
             pos = torch.tensor([[0, i] for i in first])
             logits = self.model(enc["input_ids"].to(self.device), enc["attention_mask"].to(self.device),
                                 pos.to(self.device))
-            lps = [lg.log_softmax(-1).cpu() for lg in logits]
+            lps = [lg.log_softmax(-1).cpu().numpy() for lg in logits]
             res += [{f: lps[k][j] for k, f in enumerate(self.feats)} for j in range(len(first))]
         return res
 
@@ -154,7 +154,7 @@ class ClassicalDisambiguator:
         if "pattern" not in self.feats:
             return scored
         v = lp["pattern"]
-        top_pattern = self.values["pattern"][max(range(len(v)), key=lambda k: float(v[k]))]
+        top_pattern = self.values["pattern"][int(v.argmax())]
         skip = set(self.ignore) | {"pattern"}
         groups = {}
         for k, (s, a) in enumerate(scored):
@@ -181,7 +181,7 @@ class ClassicalDisambiguator:
         out = {}
         for f in self.feats:
             v = lp[f]
-            i = max(range(len(v)), key=lambda k: float(v[k]))
+            i = int(v.argmax())
             out[f] = self.values[f][i]
         return out
 
