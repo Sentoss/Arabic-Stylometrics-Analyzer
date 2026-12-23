@@ -1,0 +1,51 @@
+lemma_letters	class	camel_root	lemma	full_root	status	reference	note	corpus_freq
+رأى	V	ر.#.#	رَأَى	ر.ء.ي	settled_by_claude	لسان العرب 14/291 https://shamela.ws/book/1687/7415	Lisan header رأي	5322
+ماء	N	م.#.#	ماء	م.و.ه	settled_by_claude	لسان العرب 13/543 https://shamela.ws/book/1687/7104; الصحاح 6/2250 https://shamela.ws/book/23235/4456	hamza replaces a ه lam; أصله مَوَه (tasghir مُوَيْه, pl. أمواه)	1589
+أيض	N	#.#.ض	أَيْض	أ.ي.ض	settled_by_claude	لسان العرب 7/116 https://shamela.ws/book/1687/3499	Lisan header أيض: آض يئيض أيضا	1127
+أعطى	V	ع.ط.#	أَعْطَى	ع.ط.و	settled_by_claude	لسان العرب 15/69 https://shamela.ws/book/1687/7681	العطاء أصله عطاو لأنه من عطوت	815
+نساء	N	ن.س.#	نِساء	ن.س.و	settled_by_claude	لسان العرب 15/321 https://shamela.ws/book/1687/7930	Lisan header نسا; النسوة	623
+دم	N	د.م.#	دَم	د.م.ي	settled_by_claude	لسان العرب 14/268-269 https://shamela.ws/book/1687/7392 https://shamela.ws/book/1687/7393	dual دميان, tasghir دُمَيّ; دموان reported as rare	548
+فتى	N	ف.ت.#	فَتَى	ف.ت.و/ف.ت.ي	both_attested	لسان العرب 15/145 https://shamela.ws/book/1687/7757	Lisan gives both فَتُوَ يفتو and فَتِيَ يفتى; wazn unaffected	405
+رضى	N	ر.ض.#	رِضَى	ر.ض.و	settled_by_claude	لسان العرب 14/323-324 https://shamela.ws/book/1687/7448	Lisan: الرضا في الأصل من بنات الواو (header رضي)	253
+خلا	V	خ.ل.#	خَلا	خ.ل.و	settled_by_claude	لسان العرب 14/238 https://shamela.ws/book/1687/7362	خلا يخلو	246
+اعترى	V	ع.ر.#	ٱِعْتَرَى	ع.ر.و	settled_by_claude	لسان العرب 15/45 https://shamela.ws/book/1687/7657	عراه... تعروه، واعتراه الهم	245
+مئة	N	م.#.#	مِئَة	م.ء.ي	settled_by_claude	لسان العرب 15/269 https://shamela.ws/book/1687/7880	Lisan header مأي; الجوهري: أصلها مئى	310
+أولى	N	#.ل.#	أَوْلَى	و.ل.ي	settled_by_claude	لسان العرب 15/407 https://shamela.ws/book/1687/8014	in the ولي entry	361
+ابتلى	V	ب.ل.#	ٱِبْتَلَى	ب.ل.و	settled_by_claude	لسان العرب 14/83 https://shamela.ws/book/1687/7207	Lisan header بلا: بلوت الرجل	89
+مروة	N	م.ر.#	مُرُوَّة	م.ر.ء	settled_by_claude	لسان العرب 1/154 https://shamela.ws/book/1687/154	Lisan header مرأ: المروءة	193
+حالة	N	ح.#.ل	حالَة	ح.و.ل	settled_by_claude	لسان العرب 11/190 https://shamela.ws/book/1687/5370	الحال كينة الإنسان, in the حول entry	161
+سيء	N	س.#.#	سَيِّء	س.و.ء	settled_by_claude	لسان العرب 1/95-96 https://shamela.ws/book/1687/95	Lisan header سوأ: ساءه يسوءه	123
+بادية	N	ب.د.#	بادِيَة	ب.د.و	settled_by_claude	لسان العرب 14/67-68 https://shamela.ws/book/1687/7191	البدو والبادية	118
+استحيى	V	ح.#.#	ٱِسْتَحْيَى	ح.ي.ي	settled_by_claude	لسان العرب 14/218-219 https://shamela.ws/book/1687/7342	استحيا/استحى two لغات (الأخفش: بياءين أهل الحجاز وهو الأصل)	106
+تقوى	N	ت.ق.#	تَقْوَى	و.ق.ي	settled_by_claude	لسان العرب 15/404 https://shamela.ws/book/1687/8011	التقوى أصلها وقوى من وقيت; ت replaces و (فاء)	104
+تقية	N	ت.ق.#	تَقِيَّة	و.ق.ي	settled_by_claude	لسان العرب 15/404 https://shamela.ws/book/1687/8011	التقية والتقاة, same entry	62
+تقى	V	ت.ق.#	تَقَى	و.ق.ي	settled_by_claude	لسان العرب 15/404 https://shamela.ws/book/1687/8011	same entry	62
+يهودي	N	#.ه.د	يَهُودِيّ	ه.و.د	settled_by_claude	لسان العرب 3/439 https://shamela.ws/book/1687/1881	Lisan header هود: ويهود اسم للقبيلة	128
+هاري	N	ه.ر.#	هارِي	ه.و.ر	settled_by_claude	لسان العرب 5/268 https://shamela.ws/book/1687/2852; لسان العرب 15/281 https://shamela.ws/book/1687/7892	هار يهور; هارٍ مقلوب of هائر (الأزهري)	104
+رضوان	N	ر.ض.#	رِضْوان	ر.ض.و	settled_by_claude	لسان العرب 14/324 https://shamela.ws/book/1687/7448	الرضوان, same entry	57
+آل	N	#.#.ل	آل	أ.ه.ل	dispute	شرح الشافية للركن الأستراباذي 2/858 https://shamela.ws/book/11750/857; لسان العرب 11/38 https://shamela.ws/book/1687/5220	Basrans: from أهل (ه→ء); al-Kisa'i: from أول (tasghir أُوَيْل). Sibawayh's own text not yet located	501
+بنون	N	ب.ن.#	بَنُون	ب.ن.و	dispute	لسان العرب 14/90 https://shamela.ws/book/1687/7214	al-Zajjaj: ابن أصله بنو، ويحتمل بني. Sibawayh's own text not yet located	253
+ابنة	N	ب.ن.#	ٱِبْنَة	ب.ن.و	dispute	لسان العرب 14/90 https://shamela.ws/book/1687/7214	as ابن	201
+أبناء	N	ب.ن.#	أَبْناء	ب.ن.و	dispute	لسان العرب 14/90 https://shamela.ws/book/1687/7214	as ابن	92
+نبوة	N	ن.ب.#	نُبُوَّة	ن.ب.ء/ن.ب.و	dispute	لسان العرب 1/163 https://shamela.ws/book/1687/163; لسان العرب 15/302 https://shamela.ws/book/1687/7913	النبي from أنبأ (al-Farra') or from النباوة الارتفاع	116
+صار	V	ص.#.ر	صار	ص.و.ر/ص.ي.ر	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	1620
+نال	V	ن.#.ل	نال	ن.و.ل/ن.ي.ل	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	347
+طار	V	ط.#.ر	طار	ط.و.ر/ط.ي.ر	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	220
+مال	V	م.#.ل	مال	م.و.ل/م.ي.ل	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	113
+بان	V	ب.#.ن	بان	ب.و.ن/ب.ي.ن	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	96
+رام	V	ر.#.م	رام	ر.و.م/ر.ي.م	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	92
+ضاع	V	ض.#.ع	ضاع	ض.و.ع/ض.ي.ع	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	89
+حاك	V	ح.#.ك	حاك	ح.و.ك/ح.ي.ك	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	84
+أغار	V	غ.#.ر	أَغار	غ.و.ر/غ.ي.ر	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	64
+عاف	V	ع.#.ف	عاف	ع.و.ف/ع.ي.ف	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	54
+زار	V	ز.#.ر	زار	ز.و.ر/ز.ي.ر	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	53
+أزال	V	ز.#.ل	أَزال	ز.و.ل/ز.ي.ل	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	52
+دان	V	د.#.ن	دان	د.و.ن/د.ي.ن	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	51
+استحال	V	ح.#.ل	ٱِسْتَحال	ح.و.ل/ح.ي.ل	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	97
+سائل	N	س.#.ل	سائِل	س.ء.ل/س.ي.ل	two_roots_by_meaning	arramooz	both roots exist; the word's meaning decides; wazn of the perfect is the same, the imperfect shows its vowel	196
+هنا	N	ه.ن.#	هُنا	-	no_wazn		built (مبني) adverb/noun	235
+هناك	N	ه.ن.#	هُناكَ	-	no_wazn		built (مبني) adverb/noun	239
+يومئذ	N	#.#.م	يَوْمَئِذٍ	-	no_wazn		built (مبني) adverb/noun	130
+حينئذ	N	ح.#.ن	حِينَئِذٍ	-	no_wazn		built (مبني) adverb/noun	66
+إذا	N	#.ذ.#	إِذاً	-	no_wazn		built (مبني) adverb/noun	118
+لدى	N	ل.د.#	لَدَى	-	no_wazn		built (مبني) adverb/noun	81

@@ -5,7 +5,9 @@ so it keeps person, number and gender affixes: كَتَبْتُ, كَتَبُو�
 awzan, يَكْتُبُ and نَكْتُبُ two. Here each analysed word is matched back to its CAMeL
 reading (same pattern and lemma), and the wazn is taken from that reading's stem
 (layer2.stem_pattern): كَتَبَ / كَتَبْتُ / كَتَبُوا → 1َ2َ3, يَكْتُبُ / نَكْتُبُ → 1ْ2ُ3,
-قُلْتُ → 1ُ3 (hollow verbs keep CAMeL's surface form until 2a's full-root table).
+قُلْتُ → 1ُ3. With --traditional (TRADITIONAL) the stem is weighed the grammarians' way
+from 2a's full-root table (layer2.wazn): قالَ / قُلْتُ → فَعَل / فُل, يَقُول → فْعُل (the stem,
+without the prefix), شَدَّ → فَعَل; a word whose root the table leaves open gets no wazn.
 For nouns the feminine ending is kept as a mark (مُكاتَبَة, مُكاتَبات → مُ1ا2َ3ة), the
 dual and sound plural endings go; broken plurals keep their own wazn (رِجال).
 
@@ -38,6 +40,7 @@ from stylometry.wazn_types import mcnemar, COMPARISONS, attribution as _unused  
 from stylometry import wazn_types as WT
 
 MIN_LEMMAS = 5
+TRADITIONAL = False
 MARKS = re.compile(r"[ً-ْٰـ]")
 _an = None
 
@@ -78,8 +81,29 @@ def stem_wazn_of(tok, cache):
     want = endless(tok["pattern"])
     last = max(m.start() for m in re.finditer(r"\d", tok["pattern"]))
     fem = "ة" in tok["pattern"][last + 1:] or "ات" in tok["pattern"][last + 1:]
+    if TRADITIONAL and re.search("ت[ً-ْ]*([اي][ً-ْ]*[نه]?[ً-ْ]*)?$", tok["pattern"][last + 1:]) \
+            and tok.get("pos", "").startswith(("noun", "adj")):
+        fem = True      # ثَنِيَّتاهُ, مُصِيبَتِي: the ة written ت before a suffix
 
     def wazn(a):
+        if TRADITIONAL:
+            from layer2.wazn import weigh_reading
+            # the token's own lemma first: CAMeL lists some readings under a wrong lemma
+            # (رَأَى under راوَنْد)
+            sp = None
+            tries = [(a.get("lex", ""), a.get("root", ""))]
+            if dotted(a.get("root", "")) == dotted(tok.get("root", "")):
+                tries.insert(0, (tok["lemma"], tok.get("root", "")))    # same root, maybe a wrong lemma
+            for lex, root in tries:
+                sp = weigh_reading(a.get("stem", ""), lex, a.get("pos", ""), dotted(root),
+                                   asp=a.get("asp", ""), vox=a.get("vox", ""), stem=True)
+                if sp:
+                    break
+            if not sp or sp == "-":
+                return None
+            if fem and a.get("pos", "").startswith(("noun", "adj")):
+                sp += "ة"
+            return sp
         sp = stem_pattern(a.get("stem", ""), dotted(a.get("root", "")) or dotted(tok.get("root", "")))
         if not sp or sp == "-":
             return None
@@ -92,6 +116,8 @@ def stem_wazn_of(tok, cache):
         if not word:
             continue
         same = [a for a in analyzer().analyze(word) if endless(a.get("pattern", "")) == want]
+        if TRADITIONAL:   # the longest stem first: تَغْلِي is 3FS (stem غْلِي) more often than 2FS (غْل + ِي)
+            same.sort(key=lambda a: -len(a.get("stem", "")))
         exact = [w for w in (wazn(a) for a in same
                              if re.sub(r"_\d+$", "", MARKS.sub("", a.get("lex", ""))) == lem) if w]
         if exact:
@@ -182,7 +208,12 @@ def main():
     ap.add_argument("--cmp", required=True)
     ap.add_argument("--out", default="reports/stem_wazn")
     ap.add_argument("--cache", default="/tmp/stem_wazn_cache.json")
+    ap.add_argument("--traditional", action="store_true", help="the grammarians' wazn (layer2.wazn)")
     a = ap.parse_args()
+    global TRADITIONAL
+    TRADITIONAL = a.traditional
+    if a.traditional and a.cache == "/tmp/stem_wazn_cache.json":
+        a.cache = "/tmp/stem_wazn_trad_cache.json"
     cache = {}
     if Path(a.cache).exists():
         cache = {tuple(json.loads(k)): v for k, v in json.load(open(a.cache)).items()}
