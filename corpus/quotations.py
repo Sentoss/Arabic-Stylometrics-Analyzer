@@ -5,7 +5,13 @@ Three kinds of borrowed text are found:
   H  hadith        - word 5-grams shared with nine hadith collections
                      (isnad and formula words are not indexed, only matn)
   M  proverb       - whole proverbs from three proverb books
-  I  isnad         - chains of transmission (حدثنا فلان عن فلان ...)
+  I  isnad         - chains of transmission (حدثنا فلان عن فلان ...), by a
+                     hand-written rule; OFF by default since 23 Dec 2026
+                     (user): checked against 100 hand-marked passages it found
+                     ~3/4 of chains with loose boundaries, and keeping isnads
+                     changed the results little (claude/quotation-ablation.md).
+                     `--isnads` turns the rule back on; a trained isnad/matn
+                     detector may replace it.
 
 Each Q/H/M span is then classified:
   block     reproduction: the author hands the floor to the source
@@ -19,7 +25,8 @@ placeholders (<Q-BLOCK>, <H-BLOCK>, <M-BLOCK>, <ISNAD>) and embedded quotations
 by <Q>, <H>, <M>: their words no longer count as the author's, but the fact of
 quoting stays visible as a countable feature.
 
-usage: python -m corpus.quotations DATA_DIR REFS_DIR [--chunk 2500]
+usage: python -m corpus.quotations DATA_DIR REFS_DIR [--chunk 2000] [--isnads]
+  (the corpus is built with --chunk 2000)
 """
 import argparse
 import json
@@ -33,6 +40,7 @@ from corpus.openiti import parse_markdown
 MARKS = re.compile(r"[ً-ْٰـ]")
 TOKEN = re.compile(r"[ء-يً-ْٰـ]+|[.؟?!:؛;\n«»﴿﴾]")
 BOUNDARY = set(".؟?!:؛;\n«»﴿﴾")
+ISNADS = False          # isnad rule off by default (23 Dec 2026); --isnads turns it on
 
 
 def norm_word(w):
@@ -190,7 +198,7 @@ def mark_spans(toks, quran, hadith, proverbs, hadith_df_ok):
     """Return list of (kind, i, j) over word positions, and the word list."""
     ws = [t[0] for t in toks if t[3]]
     lab = [None] * len(ws)
-    for a, b in find_isnads(ws):
+    for a, b in (find_isnads(ws) if ISNADS else ()):
         for k in range(a, b):
             lab[k] = "I"
     for i, g in shingles(ws, Q_N):
@@ -279,12 +287,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("data_dir")
     ap.add_argument("refs_dir")
-    ap.add_argument("--chunk", type=int, default=2500)
+    ap.add_argument("--chunk", type=int, default=2000)
+    ap.add_argument("--isnads", action="store_true",
+                    help="also remove isnads with the hand-written rule (off by default)")
     ap.add_argument("--max-df", type=float, default=0.10,
                     help="hadith shingles found in more than this share of books are "
                          "treated as common phrasing, not quotation")
     a = ap.parse_args()
     root, refs = Path(a.data_dir), Path(a.refs_dir)
+    global ISNADS
+    ISNADS = a.isnads
 
     print("indexing references ...")
     quran = build_quran(refs)

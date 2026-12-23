@@ -1,8 +1,9 @@
 """Build three versions of the same authorial chunks, for measuring what
 quotation removal does to the stylometric results.
 
-  V0  Qur'an, hadith, proverbs and isnads removed (as corpus.quotations)
-  V1  Qur'an, hadith and proverbs removed, isnads kept
+  V0  Qur'an, hadith, proverbs and isnads removed (corpus.quotations --isnads,
+      the corpus before 23 Dec 2026)
+  V1  Qur'an, hadith and proverbs removed, isnads kept (the default since then)
   V2  nothing removed
 
 Long paragraphs are split first, on the raw text (as build.split_long), so the
@@ -24,20 +25,17 @@ from corpus import quotations as Qm
 from corpus.build import split_long, AR_WORD
 
 
-def no_isnads(ws):
-    return []
-
-
 def versions(text, refs, stats):
     """V0, V1, V2 texts of one prose piece."""
     quran, hadith, proverbs, ok = refs
-    v0 = Qm.process_paragraph(text, quran, hadith, proverbs, ok, stats["V0"])
-    keep = Qm.find_isnads
-    Qm.find_isnads = no_isnads
+    keep = Qm.ISNADS
     try:
+        Qm.ISNADS = True          # V0: the isnad rule on (the corpus before 23 Dec 2026)
+        v0 = Qm.process_paragraph(text, quran, hadith, proverbs, ok, stats["V0"])
+        Qm.ISNADS = False         # V1: isnads kept
         v1 = Qm.process_paragraph(text, quran, hadith, proverbs, ok, stats["V1"])
     finally:
-        Qm.find_isnads = keep
+        Qm.ISNADS = keep
     return v0, v1, text
 
 

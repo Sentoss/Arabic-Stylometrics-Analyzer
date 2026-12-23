@@ -165,22 +165,28 @@ borrowed text is found and then classified by how the author uses it:
 | word 4-grams shared with the Qur'an (OpenITI *Muṣḥaf*, basmala excluded) | Q |
 | word 5-grams shared with nine ḥadīth collections (Bukhārī, Muslim, the four Sunan, Muwaṭṭaʾ, Musnad Aḥmad, Dārimī); isnād words and shared formulas (dates, piety, letter openings) are not indexed, phrases found in more than 10% of benchmark books are treated as common phrasing, and a match needs 6+ words | H |
 | 5,345 proverb headwords from al-Maydānī, Abū ʿUbayd and al-Zamakhsharī (explanations not indexed) | M |
-| transmission chains: a transmission verb (حدثنا, أخبرني, سمعت…) linked by عن and name links (بن, أبي…) up to the reporter's قال / أنّ; a lone "سمعت أعرابيا" is not a chain | isnād |
+| *off by default since 23 Dec 2026* (`--isnads` turns it on): transmission chains by a hand-written rule, a transmission verb (حدثنا, أخبرني, سمعت…) linked by عن and name links (بن, أبي…) up to the reporter's قال / أنّ; a lone "سمعت أعرابيا" is not a chain | isnād |
 
 Each Q/H/M span is then either **reproduction** (12+ words, or its whole
 sentence apart from framing such as قال تعالى, وفي الحديث, وفي المثل) or
 **embedded** (woven into the author's sentence: اقتباس, a proverb in passing).
-Reproduced blocks and isnāds are replaced by placeholders (`<Q-BLOCK>`,
-`<H-BLOCK>`, `<M-BLOCK>`, `<ISNAD>`); embedded quotations by `<Q>`, `<H>`, `<M>`.
+Reproduced blocks are replaced by placeholders (`<Q-BLOCK>`, `<H-BLOCK>`,
+`<M-BLOCK>`, and `<ISNAD>` when the isnād rule is on); embedded quotations by
+`<Q>`, `<H>`, `<M>`.
 Their words stop counting as the author's, while the act of quoting stays
 countable as a feature. Chunks are then rebuilt from the author's own words
-(`corpus/manifest_authorial.tsv`: 4,378 chunks).
+(`python -m corpus.quotations DATA_DIR REFS_DIR --chunk 2000`: 4,566 chunks;
+`corpus/manifest_authorial.tsv` in the repo still lists the 4,378 chunks built
+with the isnād rule on, until the rebuilt corpus is uploaded; samples drawn with
+`corpus/samples.py`: up to 40 evenly spaced chunks per book, every chunk of a
+disputed book, and every chunk of the 12 comparison books).
 
-Result: 94.3% of prose words remain the authors' own. Removed or masked: isnāds
-391k words, Qur'an 90k (67k reproduced, 23k embedded), ḥadīth 46k, proverbs 12k.
-Extremes: Ibn Abī l-Dunyā's zuhd works 52–69% own words; *Taʾwīl mushkil
-al-Qurʾān* 80%; *al-Aghānī* 89% (122k words of isnāds); al-Jāḥiẓ 97–99%;
-Miskawayh 99.6%. A random sample of detected spans read in context showed
+Result (since 23 Dec 2026, isnāds kept): 98.4% of prose words remain the
+authors' own. Removed or masked: Qur'an 90k (67k reproduced, 23k embedded),
+ḥadīth 46k, proverbs 12k. Extremes: *Taʾwīl mushkil al-Qurʾān* 81% own words;
+Ibn Abī l-Dunyā's zuhd works 93–97%; al-Jāḥiẓ 97–99%; Miskawayh 99.6–99.9%.
+(With the isnād rule on, as before 23 Dec: 94.3%, isnāds 391k words, Ibn Abī
+l-Dunyā 52–69%, *al-Aghānī* 89%.) A random sample of detected spans read in context showed
 correct matches throughout; one embedded proverb was classified as a block.
 
 Known limits: reported speech and quotations from sources not in the
@@ -194,12 +200,16 @@ in prose (unmarked editions) is not yet handled.
   less than 1% detected poetry. In adab and history works this usually means the
   edition's verses run on as ordinary lines, so some poetry remains in their
   chunks. Detecting verses by metre (layer 5) would fix this.
-- **Isnād detection is a hand-written rule and only partly right.** Checked
+- **Isnāds are kept in the author's text (user, 23 Dec 2026).** The hand-written
+  rule was only partly right. Checked
   against 100 passages marked by hand (Dec 2026): 36 of 45 detected chains are
   real, only 21 of 35 have exactly the right boundaries, and roughly a quarter of
   all chains are missed (those that do not open with حدثنا/أخبرنا: «روى عبد الرزاق
-  عن معمر…», «أبو الحسن عن…»). Whether isnād removal changes the stylometric
-  results at all is being measured before the rule is fixed or replaced.
+  عن معمر…», «أبو الحسن عن…»). Keeping isnāds changed the results little: with
+  surface features, attribution rose by about 3 points, carried by transmission
+  verbs and informants' names, and the two-way comparisons moved by at most 2
+  points (`reports/quotation_ablation/report.md`). So the rule is switched off
+  until a trained isnād/matn detector exists.
 - **Scope: separating narration and poetry, not detecting text reuse.** The
   program separates the author's own words from what can be recognised in the
   text itself: Qur'an, ḥadīth and proverbs through the reference lists above, and
