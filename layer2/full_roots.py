@@ -240,7 +240,7 @@ def main(qac_path, arramooz_path, out_path):
         r.update(full_root=s["full_root"], status=s["status"], reference=s["reference"] + (" | " + s["note"] if s["note"] else ""))
         st[s["status"]] += 1
     with open(out_path, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, list(rows[0]), delimiter="\t")
+        w = csv.DictWriter(f, list(rows[0]), delimiter="\t", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     print(len(rows), "lemmas", dict(st))
