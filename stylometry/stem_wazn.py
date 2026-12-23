@@ -1,0 +1,241 @@
+"""The wazn of a word's stem, without its inflection, and a test of it.
+
+`pattern` (features.core_pattern) is the wazn of the whole word without clitics,
+so it keeps person, number and gender affixes: كَتَبْتُ, كَتَبُوا and كَتَبَ are three
+awzan, يَكْتُبُ and نَكْتُبُ two. Here each analysed word is matched back to its CAMeL
+reading (same pattern and lemma), and the wazn is taken from that reading's stem
+(layer2.stem_pattern): كَتَبَ / كَتَبْتُ / كَتَبُوا → 1َ2َ3, يَكْتُبُ / نَكْتُبُ → 1ْ2ُ3,
+قُلْتُ → 1ُ3 (hollow verbs keep CAMeL's surface form until 2a's full-root table).
+For nouns the feminine ending is kept as a mark (مُكاتَبَة, مُكاتَبات → مُ1ا2َ3ة), the
+dual and sound plural endings go; broken plurals keep their own wazn (رِجال).
+
+Left out of every wazn family here: proper nouns, the word الله, and (for the
+counts over lemmas) awzan with fewer than MIN_LEMMAS distinct lemmas in the sample.
+
+Families compared (same test as wazn_types: 19 authors, leave-one-book-out):
+  pattern   current wazn per word
+  stem      stem wazn per word
+  stype     stem wazn over distinct lemmas (each wazn's share of the chunk's
+            distinct lemma-wazn pairs; the fairer version of ptype)
+  ptype     the 7 Dec version, for reference
+
+usage: python -m stylometry.stem_wazn --bench DIR:SAMPLE:ANALYZED --cmp DIR:SAMPLE:ANALYZED --out DIR
+"""
+import argparse
+import csv
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+
+from layer2.stem_pattern import stem_pattern
+from stylometry import compare
+from stylometry.features import read_tokens, chunk_features, core_pattern, bare, CLOSED_POS, UNWEIGHED
+from stylometry.methods import Families
+from stylometry.wazn_types import mcnemar, COMPARISONS, attribution as _unused  # noqa: F401
+from stylometry import wazn_types as WT
+
+MIN_LEMMAS = 5
+MARKS = re.compile(r"[ً-ْٰـ]")
+_an = None
+
+
+def analyzer():
+    global _an
+    if _an is None:
+        from camel_tools.morphology.database import MorphologyDB
+        from camel_tools.morphology.analyzer import Analyzer
+        _an = Analyzer(MorphologyDB.builtin_db("calima-msa-r13"), backoff="NONE")
+    return _an
+
+
+def endless(p):
+    """A pattern without its final short vowel or tanwin (chosen apart from the reading)."""
+    return re.sub("[ًٌٍَُِْ]+$", "", p or "")
+
+
+def dotted(root):
+    """CAMeL writes some roots without dots (بعض for ب.ع.ض): add them for 3-4 letters."""
+    if "." in (root or ""):
+        return root
+    if root and 3 <= len(root) <= 4 and re.fullmatch("[ء-ي]+", root):
+        return ".".join(root)
+    return ""
+
+
+def stem_wazn_of(tok, cache):
+    """Stem wazn for one analysed token, or None if no CAMeL reading matches.
+    A reading matches on the pattern (without the final vowel) and the lemma; if
+    none does, readings that match on the pattern alone are used when they all
+    give the same stem wazn (CAMeL lists some readings under a wrong lemma, e.g.
+    رَأَيْتُ under راوَنْد)."""
+    key = (tok["diac"], tok["lemma"], tok["pattern"], tok.get("root", ""))
+    if key in cache:
+        return cache[key]
+    lem = MARKS.sub("", tok["lemma"] or "")
+    want = endless(tok["pattern"])
+    last = max(m.start() for m in re.finditer(r"\d", tok["pattern"]))
+    fem = "ة" in tok["pattern"][last + 1:] or "ات" in tok["pattern"][last + 1:]
+
+    def wazn(a):
+        sp = stem_pattern(a.get("stem", ""), dotted(a.get("root", "")) or dotted(tok.get("root", "")))
+        if not sp or sp == "-":
+            return None
+        if fem and a.get("pos", "").startswith(("noun", "adj")):
+            sp += "ة"
+        return sp
+
+    out = None
+    for word in (tok["diac"], tok["raw"]):
+        if not word:
+            continue
+        same = [a for a in analyzer().analyze(word) if endless(a.get("pattern", "")) == want]
+        exact = [w for w in (wazn(a) for a in same
+                             if re.sub(r"_\d+$", "", MARKS.sub("", a.get("lex", ""))) == lem) if w]
+        if exact:
+            out = exact[0]
+            break
+        loose = {w for w in (wazn(a) for a in same) if w}
+        if len(loose) == 1:
+            out = loose.pop()
+            break
+    cache[key] = out
+    return out
+
+
+def features(tokens, text, cache, stats):
+    f = chunk_features(tokens, text)
+    f["stem"] = Counter()
+    pairs = set()
+    for t in tokens:
+        surf = bare(t["restored"])
+        lem = bare(t["lemma"]) if t["lemma"] else surf
+        pos = t["pos"] or "UNK"
+        if not core_pattern(t["pattern"], t.get("root", "")) or pos in CLOSED_POS or lem in UNWEIGHED:
+            continue
+        if pos == "noun_prop" or lem == "الله":
+            continue
+        sw = stem_wazn_of(t, cache)
+        stats["words"] += 1
+        if sw is None:
+            stats["no_reading"] += 1
+            continue
+        k = pos[:4] + ":" + sw
+        f["stem"][k] += 1
+        pairs.add((k, lem))
+    f["stype_pairs"] = pairs
+    return f
+
+
+def load(data_dir, sample, analyzed, cache, stats):
+    root = Path(data_dir)
+    rows = list(csv.DictReader(open(root / sample, encoding="utf-8"), delimiter="\t"))
+    metas, feats = [], []
+    for r in rows:
+        p = root / analyzed / f"{r['chunk_id']}.tsv"
+        if not p.exists():
+            continue
+        text = (root / r["path"]).read_text(encoding="utf-8") if r.get("path") else ""
+        metas.append(r)
+        feats.append(features(read_tokens(p), text, cache, stats))
+    # stype: only awzan with at least MIN_LEMMAS distinct lemmas in the sample (no labels used)
+    lem_per = defaultdict(set)
+    for f in feats:
+        for k, l in f["stype_pairs"]:
+            lem_per[k].add(l)
+    keep = {k for k, s in lem_per.items() if len(s) >= MIN_LEMMAS}
+    for f in feats:
+        f["stype"] = Counter(k for k, _ in f.pop("stype_pairs") if k in keep)
+    return metas, feats, len(keep), len(lem_per)
+
+
+CONFIGS = {
+    "lemmas (300)": [("lemma", 300)],
+    "pattern per word (200)": [("pattern", 200)],
+    "stem wazn per word (200)": [("stem", 200)],
+    "stem wazn over lemmas (200)": [("stype", 200)],
+    "old awzan over lemmas (200)": [("ptype", 200)],
+    "lemmas + pattern": [("lemma", 300), ("pattern", 200)],
+    "lemmas + stem wazn": [("lemma", 300), ("stem", 200)],
+    "lemmas + stem wazn over lemmas": [("lemma", 300), ("stype", 200)],
+    "combined, pattern": [("lemma", 300), ("function", 150), ("pos", 300), ("pattern", 200)],
+    "combined, stem wazn": [("lemma", 300), ("function", 150), ("pos", 300), ("stem", 200)],
+    "combined, stem wazn over lemmas": [("lemma", 300), ("function", 150), ("pos", 300), ("stype", 200)],
+}
+PAIRS = [("pattern per word (200)", "stem wazn per word (200)"),
+         ("pattern per word (200)", "stem wazn over lemmas (200)"),
+         ("old awzan over lemmas (200)", "stem wazn over lemmas (200)"),
+         ("lemmas (300)", "lemmas + stem wazn"),
+         ("lemmas (300)", "lemmas + stem wazn over lemmas"),
+         ("lemmas + pattern", "lemmas + stem wazn"),
+         ("lemmas + pattern", "lemmas + stem wazn over lemmas"),
+         ("combined, pattern", "combined, stem wazn"),
+         ("combined, pattern", "combined, stem wazn over lemmas")]
+FAMS = ("lemma", "function", "pos", "pattern", "ptype", "stem", "stype")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bench", required=True)
+    ap.add_argument("--cmp", required=True)
+    ap.add_argument("--out", default="reports/stem_wazn")
+    ap.add_argument("--cache", default="/tmp/stem_wazn_cache.json")
+    a = ap.parse_args()
+    cache = {}
+    if Path(a.cache).exists():
+        cache = {tuple(json.loads(k)): v for k, v in json.load(open(a.cache)).items()}
+    R, stats = {}, Counter()
+    bd, bs, ban = a.bench.split(":")
+    metas, feats, kept, allw = load(bd, bs, ban, cache, stats)
+    json.dump({json.dumps(k, ensure_ascii=False): v for k, v in cache.items()}, open(a.cache, "w"), ensure_ascii=False)
+    R["coverage"] = {"words with a wazn": stats["words"], "no matching CAMeL reading": stats["no_reading"],
+                     "stem awzan": allw, f"stem awzan with ≥{MIN_LEMMAS} lemmas": kept}
+    print(R["coverage"], flush=True)
+    WT.CONFIGS.clear(); WT.CONFIGS.update(CONFIGS)
+    WT.PAIRS[:] = PAIRS
+    fams = Families(feats, families=FAMS)
+    R["attribution"] = WT.attribution(metas, fams)
+    cd, cs, can = a.cmp.split(":")
+    cm, cf, _, _ = load(cd, cs, can, cache, Counter())
+    compare.FAMILIES.update({"pattern": 200, "stem": 200, "stype": 200, "ptype": 200, "lemma": 300})
+    R["comparisons"] = {}
+    for title, (ba, bb) in COMPARISONS.items():
+        keep = [i for i, m in enumerate(cm) if m["book"] in ba + bb]
+        metas2, feats2 = [cm[i] for i in keep], [cf[i] for i in keep]
+        idx = list(range(len(metas2)))
+        y = {i: "A" if metas2[i]["book"] in ba else "B" for i in idx}
+        unit, fold = compare.units_of(metas2, idx, len(ba) >= 2 and len(bb) >= 2)
+        fm = Families(feats2, families=("lemma", "pattern", "stem", "stype"))
+        R["comparisons"][title] = {}
+        for name, fs in (("pattern", ["pattern"]), ("stem wazn", ["stem"]), ("stem wazn over lemmas", ["stype"]),
+                         ("lemmas + pattern", ["lemma", "pattern"]), ("lemmas + stem wazn", ["lemma", "stem"]),
+                         ("lemmas + stem wazn over lemmas", ["lemma", "stype"])):
+            (lr, _), (cdv, _) = compare.separability(fm, metas2, idx, y, fold, fs)
+            R["comparisons"][title][name] = {"logreg": lr, "cosine": cdv}
+            print(f"B {title:40} {name:32} logreg {lr:.1%} cosine {cdv:.1%}", flush=True)
+    # which stem awzan separate al-Jahiz and al-Tawhidi (over lemmas)
+    ba, bb = COMPARISONS["al-Jāḥiẓ vs al-Tawḥīdī"]
+    keep = [i for i, m in enumerate(cm) if m["book"] in ba + bb]
+    fm = Families([cf[i] for i in keep], families=("stype",))
+    M = fm.mats["stype"].toarray()
+    ya = np.array([cm[i]["book"] in ba for i in keep])
+    from stylometry.profile import readable
+    top = np.argsort(-M.mean(0))[:150]
+    ds = []
+    for j in top:
+        x, z = M[ya, j], M[~ya, j]
+        sd = np.sqrt((x.var(ddof=1) + z.var(ddof=1)) / 2) or 1
+        ds.append((float((x.mean() - z.mean()) / sd), readable("pattern", fm.names["stype"][j]), float(x.mean()) * 1000, float(z.mean()) * 1000))
+    ds.sort()
+    R["distinctive_jahiz_tawhidi_stype"] = [{"wazn": w, "d": round(d, 2), "A ‰": round(p, 1), "B ‰": round(q, 1)}
+                                            for d, w, p, q in ds[:8] + ds[-8:][::-1]]
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    json.dump(R, open(out / "results.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("wrote", out / "results.json")
+
+
+if __name__ == "__main__":
+    main()
