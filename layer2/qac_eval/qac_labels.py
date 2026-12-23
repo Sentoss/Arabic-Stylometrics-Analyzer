@@ -109,7 +109,7 @@ def main(aligned, labels_json, out_dir, max_words=100):
             stats[how] += 1
             allowed = defaultdict(set)
             for opt in kept:
-                lex, pos, feats = opt.split("~", 2)
+                lex, pos, feats = opt.split("~")[:3]   # options may carry a 4th field, the stem pattern
                 d = {"pos": pos}
                 for kv in feats.split("|"):
                     k, v = kv.split(":", 1)
