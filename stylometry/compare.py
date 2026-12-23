@@ -35,13 +35,24 @@ import numpy as np
 from stylometry.genre_norm import load
 from stylometry.methods import Families, zscore, cosine_delta, centroids, pca
 from stylometry.profile import readable
+from stylometry.irab_features import irab_readable
 from stylometry.richness import chunk_richness
 
 FAMILIES = {"function": 150, "lemma": 300, "pos": 300, "pattern": 200,
             "nfunc": 200, "nlink": 150, "nrole": 150}
 LABEL = {"function": "Function words and clitics", "lemma": "Lemmas",
          "pos": "Part-of-speech sequences (أقسام الكلم)", "pattern": "Patterns (awzān)",
-         "nfunc": "iʿrāb functions", "nlink": "iʿrāb links", "nrole": "iʿrāb roles"}
+         "nfunc": "Constructions: iʿrāb functions (one word, or two neighbouring words)",
+         "nlink": "Constructions: links (what attaches to what)", "nrole": "iʿrāb roles"}
+# families shown in section 3 of the report. With iʿrāb (user, 23 Dec 2026) the
+# constructions take the place of the part-of-speech sequences, which are sliding
+# windows that often cross phrase boundaries; those stay in the analysis (section 1)
+# and in results.json.
+SHOWN_IRAB = ["function", "lemma", "nfunc", "nlink", "pattern"]
+SHOWN_PLAIN = ["function", "lemma", "pos", "pattern"]
+IRAB_NOTE = ("> **Note on the constructions:** they come from layer 2b (irab_v7), which has been "
+             "measured only on Qur'an test verses (function 92.4%, link 86.4%) and not yet on prose. "
+             "Check each one against its examples.")
 SETS = {
     "function words + clitics": ["function"],
     "lemmas": ["lemma"],
@@ -166,13 +177,75 @@ def distinctive(fams, idx, y, unit, sides, k=10):
             other_mean = (B if d[j] > 0 else A)[:, j].mean()
             mine = [u for u, rr in us.items() if y[idx[rr[0]]] == lead]
             agree = np.mean([(X[rr, j].mean() > other_mean) for u, rr in us.items() if u in mine])
-            rows.append({"feature": readable(fam, nm) if fam in ("function", "pattern", "pos") else nm,
+            rows.append({"key": nm,
+                         "feature": readable(fam, nm) if fam in ("function", "pattern", "pos")
+                         else irab_readable(fam, nm) if fam.startswith("n") else nm,
                          "d": round(float(d[j]), 2), "lead": lead,
                          "rate_a": round(1000 * float(A[:, j].mean()), 2),
                          "rate_b": round(1000 * float(B[:, j].mean()), 2),
                          "units_agree": round(float(agree), 2)})
         rows.sort(key=lambda r: -abs(r["d"]))
         out[fam] = {s: [r for r in rows if r["lead"] == s][:k] for s in sides}
+    return out
+
+
+def _snippet(seg, pos):
+    """The words around an occurrence, its own words in bold; two windows if far apart."""
+    words = [w.get("word", "") for w in seg]
+    lo, hi = min(pos), max(pos)
+
+    def window(a, b):
+        return " ".join(f"**{words[k]}**" if k in pos else words[k]
+                        for k in range(max(0, a), min(len(words), b)))
+    if hi - lo > 8:
+        return "… " + window(lo - 2, lo + 3) + " … " + window(hi - 2, hi + 3) + " …"
+    return "… " + window(lo - 3, hi + 4) + " …"
+
+
+def examples(metas, idx, y, sides, data_dir, analyzed, irab, wanted, per_side=2, lemmas=4):
+    """Examples from the texts for the features shown in section 3:
+    awzan: the commonest lemmas of each side in the wazn (by number of chunks);
+    iʿrāb constructions: short passages, from different chunks, with the words in bold."""
+    import random
+    from stylometry.features import read_tokens, core_pattern, bare, CLOSED_POS, UNWEIGHED
+    out = {f: {n: {s: [] for s in sides} for n in names} for f, names in wanted.items()}
+    order = list(idx)
+    random.Random(0).shuffle(order)                  # spread the examples over the books
+    if "pattern" in wanted:
+        lem = defaultdict(Counter)
+        for i in idx:
+            seen = set()
+            for t in read_tokens(Path(data_dir) / analyzed / f"{metas[i]['chunk_id']}.tsv"):
+                surf = bare(t["restored"])
+                l = bare(t["lemma"]) if t["lemma"] else surf
+                pos = t["pos"] or "UNK"
+                cp = core_pattern(t["pattern"], t.get("root", ""))
+                if cp and pos not in CLOSED_POS and l not in UNWEIGHED:
+                    k = pos[:4] + ":" + cp
+                    if k in wanted["pattern"]:
+                        seen.add((k, l))
+            for k, l in seen:
+                lem[(y[i], k)][l] += 1
+        for (side, k), c in lem.items():
+            out["pattern"][k][side] = [w for w, _ in c.most_common(lemmas)]
+    fams = [f for f in wanted if f.startswith("n")]
+    if fams and irab:
+        from stylometry.irab_features import occurrences, read_tagged
+        need = {(f, n, s) for f in fams for n in wanted[f] for s in sides}
+        for i in order:
+            if not need:
+                break
+            p = Path(data_dir) / irab / f"{metas[i]['chunk_id']}.jsonl"
+            if not p.exists():
+                continue
+            side, done = y[i], set()
+            for fam, name, seg, pos in occurrences(read_tagged(p)):
+                key = (fam, name, side)
+                if key in need and key not in done:
+                    out[fam][name][side].append(_snippet(seg, pos))
+                    done.add(key)                    # one example per chunk
+                    if len(out[fam][name][side]) >= per_side:
+                        need.discard(key)
     return out
 
 
@@ -250,12 +323,31 @@ def report(R, sides):
     L += ["", "## 3. What separates them?", "",
           "d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rates per 1,000 "
           "words or tokens of the family; agree: share of the leading side's units that lean the same way.", ""]
-    for fam, by in R["distinctive"].items():
+    irab = any(f.startswith("n") for f in R["distinctive"])
+    if irab:
+        L += [IRAB_NOTE, ""]
+    EX = R.get("examples", {})
+    for fam in (SHOWN_IRAB if irab else SHOWN_PLAIN):
+        if fam not in R["distinctive"]:
+            continue
+        by = R["distinctive"][fam]
+        ex = EX.get(fam)
         L += [f"### {LABEL[fam]}", ""]
+        if fam == "pattern" and ex:
+            L += ["Examples: the commonest lemmas of each side in the wazn.", ""]
         for s in sides:
-            L += [f"**Used more by {s}**", "", f"| feature | d | {a} | {b} | agree |", "|---|---|---|---|---|"]
-            L += [f"| {r['feature']} | {r['d']:+.2f} | {r['rate_a']} | {r['rate_b']} | {r['units_agree']:.0%} |"
-                  for r in by[s]]
+            head = f"| feature | d | {a} | {b} | agree |" + (" examples |" if ex else "")
+            L += [f"**Used more by {s}**", "", head, "|---|---|---|---|---|" + ("---|" if ex else "")]
+            for r in by[s]:
+                row = f"| {r['feature']} | {r['d']:+.2f} | {r['rate_a']} | {r['rate_b']} | {r['units_agree']:.0%} |"
+                if ex:
+                    e = ex.get(r["key"], {})
+                    if fam == "pattern":
+                        row += " " + "; ".join(f"{side}: {'، '.join(e.get(side, [])) or '–'}" for side in sides) + " |"
+                    else:
+                        other = b if s == a else a
+                        row += " " + (" / ".join(e.get(s) or e.get(other, [])[:1]) or "–") + " |"
+                L.append(row)
             L.append("")
     P = R["profiles"]
     L += ["## 4. Profiles", "", "### Vocabulary richness (per 1,500-word piece; mean ± 95% interval)", "",
@@ -306,6 +398,10 @@ def main():
             print(f"{name:34} logreg {lr[0]:.1%}  cosine {cd[0]:.1%}", flush=True)
     R["consistency"] = consistency(fams, idx, unit, y)
     R["distinctive"] = distinctive(fams, idx, y, unit, sides)
+    shown = SHOWN_IRAB if a.irab else SHOWN_PLAIN
+    wanted = {f: {r["key"] for s in sides for r in R["distinctive"][f][s]}
+              for f in shown if f in R["distinctive"] and (f == "pattern" or f.startswith("n"))}
+    R["examples"] = examples(metas, idx, y, sides, a.data_dir, a.analyzed, a.irab, wanted)
     R["profiles"] = profiles(metas, idx, y, a.data_dir, a.analyzed, feats, sides, unit)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

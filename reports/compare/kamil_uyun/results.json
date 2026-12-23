@@ -981,7 +981,7 @@
     0.0
    ]
   ],
-  "within": 0.5487520263328494,
+  "within": 0.5487520263328493,
   "between": 1.7214823755675877,
   "nearer_own_side": {
    "KamilFiLugha 1st half": true,
@@ -994,6 +994,7 @@
   "function": {
    "al-Kāmil (al-Mubarrad)": [
     {
+     "key": "W:هذا",
      "feature": "هذا",
      "d": 1.95,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1002,6 +1003,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:إنما",
      "feature": "إنما",
      "d": 1.81,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1010,6 +1012,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:كما",
      "feature": "كما",
      "d": 1.46,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1018,6 +1021,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:هو",
      "feature": "هو",
      "d": 1.38,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1026,6 +1030,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:أي",
      "feature": "أي",
      "d": 1.31,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1034,6 +1039,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:ذلك",
      "feature": "ذلك",
      "d": 1.09,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1042,6 +1048,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "PRC:ك",
      "feature": "كـ (proclitic)",
      "d": 1.01,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1050,6 +1057,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:أما",
      "feature": "أما",
      "d": 0.75,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1058,6 +1066,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:لكن",
      "feature": "لكن",
      "d": 0.67,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1066,6 +1075,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:أن",
      "feature": "أن",
      "d": 0.64,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1076,6 +1086,7 @@
    ],
    "ʿUyūn al-akhbār (Ibn Qutayba)": [
     {
+     "key": "W:لا",
      "feature": "لا",
      "d": -1.65,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1084,6 +1095,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:عن",
      "feature": "عن",
      "d": -1.3,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1092,6 +1104,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:إن",
      "feature": "إن",
      "d": -1.14,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1100,6 +1113,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "PRC:ب",
      "feature": "بـ (proclitic)",
      "d": -1.0,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1108,6 +1122,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:هل",
      "feature": "هل",
      "d": -0.89,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1116,6 +1131,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "ENC:ك",
      "feature": "ـك (suffix)",
      "d": -0.75,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1124,6 +1140,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:ما",
      "feature": "ما",
      "d": -0.65,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1132,6 +1149,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:إلا",
      "feature": "إلا",
      "d": -0.62,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1140,6 +1158,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:أنا",
      "feature": "أنا",
      "d": -0.58,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1148,6 +1167,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "W:إيا",
      "feature": "إيا",
      "d": -0.55,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1160,6 +1180,7 @@
   "lemma": {
    "al-Kāmil (al-Mubarrad)": [
     {
+     "key": "قول",
      "feature": "قول",
      "d": 2.15,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1168,6 +1189,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "هذا",
      "feature": "هذا",
      "d": 2.01,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1176,6 +1198,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "إنما",
      "feature": "إنما",
      "d": 1.79,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1184,6 +1207,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "جل",
      "feature": "جل",
      "d": 1.63,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1192,6 +1216,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "هو",
      "feature": "هو",
      "d": 1.44,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1200,6 +1225,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "كما",
      "feature": "كما",
      "d": 1.44,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1208,6 +1234,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "عز",
      "feature": "عز",
      "d": 1.41,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1216,6 +1243,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "معنى",
      "feature": "معنى",
      "d": 1.36,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1224,6 +1252,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "أي",
      "feature": "أي",
      "d": 1.31,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1232,6 +1261,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "روى",
      "feature": "روى",
      "d": 1.31,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1242,6 +1272,7 @@
    ],
    "ʿUyūn al-akhbār (Ibn Qutayba)": [
     {
+     "key": "لا",
      "feature": "لا",
      "d": -1.57,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1250,6 +1281,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "عن",
      "feature": "عن",
      "d": -1.36,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1258,6 +1290,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "وجد",
      "feature": "وجد",
      "d": -1.18,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1266,6 +1299,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "إن",
      "feature": "إن",
      "d": -1.05,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1274,6 +1308,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "بعض",
      "feature": "بعض",
      "d": -1.01,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1282,6 +1317,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "قدر",
      "feature": "قدر",
      "d": -0.92,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1290,6 +1326,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "أعرابي",
      "feature": "أعرابي",
      "d": -0.89,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1298,6 +1335,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "بلغ",
      "feature": "بلغ",
      "d": -0.88,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1306,6 +1344,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "نفس",
      "feature": "نفس",
      "d": -0.87,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1314,6 +1353,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "حين",
      "feature": "حين",
      "d": -0.85,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1326,6 +1366,7 @@
   "pos": {
    "al-Kāmil (al-Mubarrad)": [
     {
+     "key": "pron_dem",
      "feature": "اسم إشارة",
      "d": 2.07,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1334,6 +1375,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "pron_dem noun",
      "feature": "اسم إشارة + اسم",
      "d": 1.86,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1342,6 +1384,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun pron_dem",
      "feature": "اسم + اسم إشارة",
      "d": 1.8,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1350,6 +1393,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "pron_dem noun verb",
      "feature": "اسم إشارة + اسم + فعل",
      "d": 1.46,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1358,6 +1402,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun pron_dem noun",
      "feature": "اسم + اسم إشارة + اسم",
      "d": 1.36,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1366,6 +1411,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun noun pron_dem",
      "feature": "اسم + اسم + اسم إشارة",
      "d": 1.31,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1374,6 +1420,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "conj_sub noun",
      "feature": "أداة مصدرية أو شرطية + اسم",
      "d": 1.23,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1382,6 +1429,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun_prop noun noun_prop",
      "feature": "علم + اسم + علم",
      "d": 1.21,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1390,6 +1438,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun pron",
      "feature": "اسم + ضمير",
      "d": 1.2,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1398,6 +1447,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "verb pron_dem",
      "feature": "فعل + اسم إشارة",
      "d": 1.19,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1408,6 +1458,7 @@
    ],
    "ʿUyūn al-akhbār (Ibn Qutayba)": [
     {
+     "key": "part_neg",
      "feature": "حرف نفي",
      "d": -1.34,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1416,6 +1467,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "part_neg verb",
      "feature": "حرف نفي + فعل",
      "d": -1.22,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1424,6 +1476,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun part_neg",
      "feature": "اسم + حرف نفي",
      "d": -1.11,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1432,6 +1485,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "part_neg verb noun",
      "feature": "حرف نفي + فعل + اسم",
      "d": -1.1,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1440,6 +1494,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "verb noun part_neg",
      "feature": "فعل + اسم + حرف نفي",
      "d": -1.01,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1448,6 +1503,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun prep noun",
      "feature": "اسم + حرف جر + اسم",
      "d": -0.97,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1456,6 +1512,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun noun prep",
      "feature": "اسم + اسم + حرف جر",
      "d": -0.97,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1464,6 +1521,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun verb adj",
      "feature": "اسم + فعل + صفة",
      "d": -0.97,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1472,6 +1530,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun prep",
      "feature": "اسم + حرف جر",
      "d": -0.95,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1480,6 +1539,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "prep noun verb",
      "feature": "حرف جر + اسم + فعل",
      "d": -0.95,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1492,6 +1552,7 @@
   "pattern": {
    "al-Kāmil (al-Mubarrad)": [
     {
+     "key": "noun:1َوْ3",
      "feature": "فَوْل (اسم)",
      "d": 1.91,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1500,6 +1561,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "verb:يَ1ْوِي",
      "feature": "يَفْوِي (فعل)",
      "d": 1.65,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1508,6 +1570,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "verb:يُ1ا3",
      "feature": "يُفال (فعل)",
      "d": 1.45,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1516,6 +1579,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "verb:1َ2ّ",
      "feature": "فَعّ (فعل)",
      "d": 1.32,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1524,6 +1588,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun:مَ1ْ2َى",
      "feature": "مَفْعَى (اسم)",
      "d": 1.3,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1532,6 +1597,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "verb:يُ1ِي3",
      "feature": "يُفِيل (فعل)",
      "d": 1.2,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1540,6 +1606,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "verb:يَ1ُو3",
      "feature": "يَفُول (فعل)",
      "d": 1.15,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1548,6 +1615,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun:1َ2ِي",
      "feature": "فَعِي (اسم)",
      "d": 1.12,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1556,6 +1624,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun:1َ2ّا3",
      "feature": "فَعّال (اسم)",
      "d": 0.99,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1564,6 +1633,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun:تَ1ْ2ِي3",
      "feature": "تَفْعِيل (اسم)",
      "d": 0.85,
      "lead": "al-Kāmil (al-Mubarrad)",
@@ -1574,6 +1644,7 @@
    ],
    "ʿUyūn al-akhbār (Ibn Qutayba)": [
     {
+     "key": "adj:1َ2ْ3",
      "feature": "فَعْل (صفة)",
      "d": -0.95,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1582,6 +1653,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun:1ُ2َ3اء",
      "feature": "فُعَلاء (اسم)",
      "d": -0.88,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1590,6 +1662,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "adj:أَ1ْ2ا3ِيّ",
      "feature": "أَفْعالِيّ (صفة)",
      "d": -0.84,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1598,6 +1671,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun:آ2ِ3",
      "feature": "آعِل (اسم)",
      "d": -0.74,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1606,6 +1680,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun:1ُ2ُو3",
      "feature": "فُعُول (اسم)",
      "d": -0.7,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1614,6 +1689,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun:1َ2ّ",
      "feature": "فَعّ (اسم)",
      "d": -0.66,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1622,6 +1698,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "verb:1َ2َ3َنِي",
      "feature": "فَعَلَنِي (فعل)",
      "d": -0.64,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1630,6 +1707,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "verb:أَ1ُو3",
      "feature": "أَفُول (فعل)",
      "d": -0.63,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1638,6 +1716,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun:1َ2اء",
      "feature": "فَعاء (اسم)",
      "d": -0.59,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1646,6 +1725,7 @@
      "units_agree": 1.0
     },
     {
+     "key": "noun:1ُ2ْ3",
      "feature": "فُعْل (اسم)",
      "d": -0.57,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
@@ -1658,7 +1738,8 @@
   "nfunc": {
    "al-Kāmil (al-Mubarrad)": [
     {
-     "feature": "مبتدأ>خبر",
+     "key": "مبتدأ>خبر",
+     "feature": "مبتدأ + خبر",
      "d": 1.48,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 9.17,
@@ -1666,7 +1747,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "F:بدل",
+     "key": "F:بدل",
+     "feature": "بدل",
      "d": 1.43,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 8.55,
@@ -1674,7 +1756,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "مضاف إليه>بدل",
+     "key": "مضاف إليه>بدل",
+     "feature": "مضاف إليه + بدل",
      "d": 1.39,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 3.12,
@@ -1682,7 +1765,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "مضاف إليه>مضاف إليه",
+     "key": "مضاف إليه>مضاف إليه",
+     "feature": "مضاف إليه + مضاف إليه",
      "d": 1.29,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 10.85,
@@ -1690,7 +1774,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "خبر>صفة",
+     "key": "خبر>صفة",
+     "feature": "خبر + صفة",
      "d": 1.26,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 1.26,
@@ -1698,7 +1783,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "F:خبر",
+     "key": "F:خبر",
+     "feature": "خبر",
      "d": 1.17,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 16.84,
@@ -1706,7 +1792,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "مضاف إليه>مبتدأ",
+     "key": "مضاف إليه>مبتدأ",
+     "feature": "مضاف إليه + مبتدأ",
      "d": 1.15,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 3.03,
@@ -1714,7 +1801,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "خبر>فعل ماض",
+     "key": "خبر>فعل ماض",
+     "feature": "خبر + فعل ماض",
      "d": 1.14,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 1.38,
@@ -1722,7 +1810,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "توكيد>اسم حرف ناسخ",
+     "key": "توكيد>اسم حرف ناسخ",
+     "feature": "توكيد + اسم حرف ناسخ",
      "d": 1.12,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 1.08,
@@ -1730,7 +1819,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "F:مبتدأ",
+     "key": "F:مبتدأ",
+     "feature": "مبتدأ",
      "d": 1.11,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 28.53,
@@ -1740,7 +1830,8 @@
    ],
    "ʿUyūn al-akhbār (Ibn Qutayba)": [
     {
-     "feature": "حرف لا محل له>حرف لا محل له",
+     "key": "حرف لا محل له>حرف لا محل له",
+     "feature": "حرف لا محل له + حرف لا محل له",
      "d": -1.0,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 9.82,
@@ -1748,7 +1839,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "F:حرف لا محل له",
+     "key": "F:حرف لا محل له",
+     "feature": "حرف لا محل له",
      "d": -0.99,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 81.76,
@@ -1756,7 +1848,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "مفعول به>حرف لا محل له",
+     "key": "مفعول به>حرف لا محل له",
+     "feature": "مفعول به + حرف لا محل له",
      "d": -0.99,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 3.29,
@@ -1764,7 +1857,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "F:مفعول به",
+     "key": "F:مفعول به",
+     "feature": "مفعول به",
      "d": -0.95,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 22.46,
@@ -1772,7 +1866,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "F:فعل أمر",
+     "key": "F:فعل أمر",
+     "feature": "فعل أمر",
      "d": -0.89,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 4.21,
@@ -1780,7 +1875,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "فعل أمر>مفعول به",
+     "key": "فعل أمر>مفعول به",
+     "feature": "فعل أمر + مفعول به",
      "d": -0.86,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 0.8,
@@ -1788,7 +1884,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "جار ومجرور>مفعول به",
+     "key": "جار ومجرور>مفعول به",
+     "feature": "جار ومجرور + مفعول به",
      "d": -0.83,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 2.23,
@@ -1796,7 +1893,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "ظرف مكان>مضاف إليه",
+     "key": "ظرف مكان>مضاف إليه",
+     "feature": "ظرف مكان + مضاف إليه",
      "d": -0.82,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 1.99,
@@ -1804,7 +1902,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "مضاف إليه>حرف لا محل له",
+     "key": "مضاف إليه>حرف لا محل له",
+     "feature": "مضاف إليه + حرف لا محل له",
      "d": -0.71,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 6.29,
@@ -1812,7 +1911,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "F:ظرف مكان",
+     "key": "F:ظرف مكان",
+     "feature": "ظرف مكان",
      "d": -0.71,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 4.25,
@@ -1824,7 +1924,8 @@
   "nlink": {
    "al-Kāmil (al-Mubarrad)": [
     {
-     "feature": "بدل→مضاف إليه",
+     "key": "بدل→مضاف إليه",
+     "feature": "بدل من «مضاف إليه»",
      "d": 1.61,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 10.91,
@@ -1832,7 +1933,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "بدل:-1",
+     "key": "بدل:-1",
+     "feature": "بدل, linked to the word right before",
      "d": 1.46,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 17.61,
@@ -1840,7 +1942,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "تعلق→محذوف خبر",
+     "key": "تعلق→محذوف خبر",
+     "feature": "تعلق بـ«محذوف خبر»",
      "d": 1.18,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 13.24,
@@ -1848,7 +1951,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "نعت→خبر",
+     "key": "نعت→خبر",
+     "feature": "نعت لـ«خبر»",
      "d": 1.15,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 4.26,
@@ -1856,7 +1960,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "بدل:+1",
+     "key": "بدل:+1",
+     "feature": "بدل, linked to the word right after",
      "d": 1.06,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 1.66,
@@ -1864,7 +1969,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "تعلق→محذوف صفة",
+     "key": "تعلق→محذوف صفة",
+     "feature": "تعلق بـ«محذوف صفة»",
      "d": 0.83,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 14.57,
@@ -1872,7 +1978,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "بدل:-2-3",
+     "key": "بدل:-2-3",
+     "feature": "بدل, linked to 2–3 words before",
      "d": 0.79,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 4.2,
@@ -1880,7 +1987,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "بدل→مبتدأ",
+     "key": "بدل→مبتدأ",
+     "feature": "بدل من «مبتدأ»",
      "d": 0.77,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 1.18,
@@ -1888,7 +1996,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "بدل:+4-7",
+     "key": "بدل:+4-7",
+     "feature": "بدل, linked to 4–7 words after",
      "d": 0.74,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 0.63,
@@ -1896,7 +2005,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "نعت:-2-3",
+     "key": "نعت:-2-3",
+     "feature": "نعت, linked to 2–3 words before",
      "d": 0.71,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 6.11,
@@ -1906,7 +2016,8 @@
    ],
    "ʿUyūn al-akhbār (Ibn Qutayba)": [
     {
-     "feature": "تعلق→حرف لا محل له",
+     "key": "تعلق→حرف لا محل له",
+     "feature": "تعلق بـ«حرف لا محل له»",
      "d": -1.1,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 8.06,
@@ -1914,7 +2025,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "تعلق:-4-7",
+     "key": "تعلق:-4-7",
+     "feature": "تعلق, linked to 4–7 words before",
      "d": -1.04,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 12.88,
@@ -1922,7 +2034,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "عطف جملة:-8+",
+     "key": "عطف جملة:-8+",
+     "feature": "عطف جملة, linked to 8 or more words before",
      "d": -1.03,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 0.35,
@@ -1930,7 +2043,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "عطف جملة:-2-3",
+     "key": "عطف جملة:-2-3",
+     "feature": "عطف جملة, linked to 2–3 words before",
      "d": -1.0,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 7.36,
@@ -1938,7 +2052,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "عطف جملة:-4-7",
+     "key": "عطف جملة:-4-7",
+     "feature": "عطف جملة, linked to 4–7 words before",
      "d": -0.99,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 2.35,
@@ -1946,7 +2061,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "عطف:-4-7",
+     "key": "عطف:-4-7",
+     "feature": "عطف, linked to 4–7 words before",
      "d": -0.98,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 4.56,
@@ -1954,7 +2070,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "عطف جملة→فعل مضارع",
+     "key": "عطف جملة→فعل مضارع",
+     "feature": "عطف جملة على «فعل مضارع»",
      "d": -0.95,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 4.51,
@@ -1962,7 +2079,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "تعلق→معطوف",
+     "key": "تعلق→معطوف",
+     "feature": "تعلق بـ«معطوف»",
      "d": -0.92,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 2.04,
@@ -1970,7 +2088,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "تعلق:-2-3",
+     "key": "تعلق:-2-3",
+     "feature": "تعلق, linked to 2–3 words before",
      "d": -0.9,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 39.77,
@@ -1978,7 +2097,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "عطف:-8+",
+     "key": "عطف:-8+",
+     "feature": "عطف, linked to 8 or more words before",
      "d": -0.84,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 1.04,
@@ -1990,7 +2110,8 @@
   "nrole": {
    "al-Kāmil (al-Mubarrad)": [
     {
-     "feature": "R:PART_PREV",
+     "key": "R:PART_PREV",
+     "feature": "PART_PREV",
      "d": 1.75,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 2.0,
@@ -1998,7 +2119,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "R:APPOS",
+     "key": "R:APPOS",
+     "feature": "APPOS",
      "d": 1.65,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 8.43,
@@ -2006,7 +2128,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "GEN_CONS>APPOS",
+     "key": "GEN_CONS>APPOS",
+     "feature": "GEN_CONS + APPOS",
      "d": 1.63,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 2.47,
@@ -2014,7 +2137,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "GEN_CONS>SUBJ",
+     "key": "GEN_CONS>SUBJ",
+     "feature": "GEN_CONS + SUBJ",
      "d": 1.54,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 3.0,
@@ -2022,7 +2146,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "R:SUBOR_ANN_CONJ",
+     "key": "R:SUBOR_ANN_CONJ",
+     "feature": "SUBOR_ANN_CONJ",
      "d": 1.42,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 5.52,
@@ -2030,7 +2155,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "SUBJ>PRED",
+     "key": "SUBJ>PRED",
+     "feature": "SUBJ + PRED",
      "d": 1.38,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 8.9,
@@ -2038,7 +2164,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "R:SUBJ",
+     "key": "R:SUBJ",
+     "feature": "SUBJ",
      "d": 1.35,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 28.86,
@@ -2046,7 +2173,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "R:COMPL",
+     "key": "R:COMPL",
+     "feature": "COMPL",
      "d": 1.26,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 1.83,
@@ -2054,7 +2182,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "GEN_CONS>GEN_CONS",
+     "key": "GEN_CONS>GEN_CONS",
+     "feature": "GEN_CONS + GEN_CONS",
      "d": 1.25,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 11.17,
@@ -2062,7 +2191,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "SUBOR_ANN_CONJ>SUBJ_COP_PART",
+     "key": "SUBOR_ANN_CONJ>SUBJ_COP_PART",
+     "feature": "SUBOR_ANN_CONJ + SUBJ_COP_PART",
      "d": 1.17,
      "lead": "al-Kāmil (al-Mubarrad)",
      "rate_a": 2.68,
@@ -2072,7 +2202,8 @@
    ],
    "ʿUyūn al-akhbār (Ibn Qutayba)": [
     {
-     "feature": "R:NON_INFLECT",
+     "key": "R:NON_INFLECT",
+     "feature": "NON_INFLECT",
      "d": -1.2,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 31.74,
@@ -2080,7 +2211,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "NON_INFLECT>IV",
+     "key": "NON_INFLECT>IV",
+     "feature": "NON_INFLECT + IV",
      "d": -1.06,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 3.85,
@@ -2088,7 +2220,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "R:PREP",
+     "key": "R:PREP",
+     "feature": "PREP",
      "d": -0.9,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 58.83,
@@ -2096,7 +2229,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "R:CV",
+     "key": "R:CV",
+     "feature": "CV",
      "d": -0.86,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 4.04,
@@ -2104,7 +2238,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "PREP_OBJ>NON_INFLECT",
+     "key": "PREP_OBJ>NON_INFLECT",
+     "feature": "PREP_OBJ + NON_INFLECT",
      "d": -0.79,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 2.43,
@@ -2112,7 +2247,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "CV>OBJ",
+     "key": "CV>OBJ",
+     "feature": "CV + OBJ",
      "d": -0.79,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 1.07,
@@ -2120,7 +2256,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "R:SUBOR_CONJ",
+     "key": "R:SUBOR_CONJ",
+     "feature": "SUBOR_CONJ",
      "d": -0.77,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 3.01,
@@ -2128,7 +2265,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "ADV_PLCE>GEN_CONS",
+     "key": "ADV_PLCE>GEN_CONS",
+     "feature": "ADV_PLCE + GEN_CONS",
      "d": -0.77,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 2.24,
@@ -2136,7 +2274,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "GEN_CONS>PREP",
+     "key": "GEN_CONS>PREP",
+     "feature": "GEN_CONS + PREP",
      "d": -0.76,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 4.14,
@@ -2144,7 +2283,8 @@
      "units_agree": 1.0
     },
     {
-     "feature": "OBJ>NON_INFLECT",
+     "key": "OBJ>NON_INFLECT",
+     "feature": "OBJ + NON_INFLECT",
      "d": -0.76,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 1.48,
@@ -2152,6 +2292,686 @@
      "units_agree": 1.0
     }
    ]
+  }
+ },
+ "examples": {
+  "nfunc": {
+   "مضاف إليه>مضاف إليه": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… نأتي عسكر **ابن** **مخنف** فإنه لا خندق …",
+     "… ذكرناه وهو قول **أبي** **الطمحان** القيني …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… سيرين عن هشام **بن** **حسان** قال …",
+     "… الحمد لله عدد **قطر** **المطر** وورق الشجر وتسبيح …"
+    ]
+   },
+   "F:خبر": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… ضد البليد وهو **المتيقظ** الذي لا كسل …",
+     "… قد ذكرناه وهو **قول** أبي الطمحان القيني …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… فأنظر فإذا هو **ثريد** لزيت …",
+     "… أيام حياتي وهو **ذخري** في آخرتي ولو …"
+    ]
+   },
+   "مفعول به>حرف لا محل له": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… جبنوا ولكنهم خالفا **أميرهم** **أفلا** تذكرون فراركم يوم …",
+     "… وإنما ذكر **خوفه** **من** النعمان وما يعتريه …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… لمروان فربما ركب **حمارا** **قد** شد عليه برذعة …",
+     "… آخرتي ولو رجوت **غيره** **لا** نقطع رجائي …"
+    ]
+   },
+   "F:مفعول به": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… وجدتم **وقرا** جمع وقر …",
+     "… الأصمعي أنه رأى **رجلا** يختال في أزير …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… عائشة أنها سابقت **رسول** الله صلى الله …",
+     "… علمه وبلغ فيه **لطفه** …"
+    ]
+   },
+   "F:بدل": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… وجدتم وقرا **جمع** وقر …",
+     "… لآخر في هذه **الحال** …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… حماد **بن** سلمة عن ثابت …",
+     "… الحمد لله **عدد** قطر المطر وورق …"
+    ]
+   },
+   "توكيد>اسم حرف ناسخ": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… وكان سبب اختلافهم **أن** **رجلا** حدادا من الأزارقة …",
+     "… وطوراص تراجع وذاك **أن** **المنهوش** إذا ألح الوجع …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… **فإن** **المتظلم** منه له بهم …",
+     "… الشبيه للصحيح قريب **وإن** **الصحيح** الشبيه بالمريض مستشعر …"
+    ]
+   },
+   "F:مبتدأ": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… ضد البليد **وهو** المتيقظ الذي لا …",
+     "… المتجاوز الجيد النظم **ما** قد ذكرناه وهو …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… **هذه** بتلك …",
+     "… **الحمد** لله عدد قطر …"
+    ]
+   },
+   "فعل أمر>مفعول به": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… **فاسأل** **الجراح** والسلام …",
+     "… القول قول عمر **شد** **الإسلام** بعمر …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… **دع** **العراق** للأمير فأنظر فإذا …",
+     "… لي فرجا ومخرجا **واقض** **حاجتي** …"
+    ]
+   },
+   "خبر>فعل ماض": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… فذاك **الذي** **نكره** منك ما كلنا …",
+     "… والمطلق هو **الذي** **ذكره** النابغة في قوله …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… فأنظر فإذا هو **ثريد** **لزيت** …",
+     "… أنا **الذي** **كفأت** الدنيا على وجهها …"
+    ]
+   },
+   "ظرف مكان>مضاف إليه": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… تعب فرسانهم اليوم **مع** **المهلب** وقد زعموا أنا …",
+     "… كأنه غصن **تحت** **بارح** …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… أنه كان **مع** **ابن** عباس وهو محرم …",
+     "… يا عدتي **عند** **كربتي** ويا صاحبي في …"
+    ]
+   },
+   "جار ومجرور>مفعول به": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… ووجه المهلب **إليهم** **ابنه** حبيبا فكشفهم ثم …",
+     "… لم يدفع ذلك **عنه** **ما** يريد الله به …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… حمارا قد شد **عليه** **برذعة** وفي رأسه حلية …",
+     "… فيه علمه وبلغ **فيه** **لطفه** …"
+    ]
+   },
+   "مضاف إليه>مبتدأ": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… ضد **البليد** **وهو** المتيقظ الذي لا …",
+     "… ومثل **ذلك** **قول** الآخر …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… عبد الملك بن **مروان** **وهو** مغموم وعنده رجل …",
+     "… الذي أرجوه أيام **حياتي** **وهو** ذخري في آخرتي …"
+    ]
+   },
+   "F:فعل أمر": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… **حركوهم** فخرج فرسان من …",
+     "… **ضعه** في كفة الميزان …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… **دع** العراق للأمير فأنظر …",
+     "… **اجعل** لي فرجا ومخرجا …"
+    ]
+   },
+   "مضاف إليه>حرف لا محل له": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… فرسانهم اليوم مع **المهلب** **وقد** زعموا أنا أهون …",
+     "… أزير في يوم **قر** **في** مشيته …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… حماد بن **سلمة** **عن** ثابت عن أبي …",
+     "… وطرفهم وظلالهم وعدد **ما** **عن** أيمانهم وشمائلهم وعدد …"
+    ]
+   },
+   "F:ظرف مكان": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… الذي لا كسل **عنده** ولا فتور …",
+     "… إثر لوعة والفترة **بينهما** والخائف لا ينام …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… إن كان **عندك** خيوط من ريح …",
+     "… أبواب الملوك مغلقة **دوني** وبابه مفتوح لكل …"
+    ]
+   },
+   "حرف لا محل له>حرف لا محل له": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… الذي **لا** **يستقر** على الدابة وقالوا …",
+     "… **أما** **يوجعك** البرد …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… توفي البارحة **أما** **شعرت** …",
+     "… الذنوب عن عقوبتي **حتى** **كأني** لا ذنب لي …"
+    ]
+   },
+   "F:حرف لا محل له": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… وهو المتيقظ الذي **لا** كسل عنده ولا …",
+     "… **ومن** تشبيههم المتجاوز الجيد …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… أخبرتني عائشة **أنها** سابقت رسول الله …",
+     "… وكان **من** تحميده …"
+    ]
+   },
+   "مضاف إليه>بدل": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… نفر من أصحاب **علي** **بن** أبي طالب صلوات …",
+     "… بن سليمان بن **يحيى** **بن** أبي حفصة قوما …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… الأخطل على عبد **الملك** **بن** مروان وهو مغموم …",
+     "… تميم عن عبد **الجبار** **بن** كليب قال …"
+    ]
+   },
+   "خبر>صفة": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… ضد البليد وهو **المتيقظ** **الذي** لا كسل عنده …",
+     "… جل وعز وهذا **البين** **الواضح** …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… **مشقية** **منصبة** مقيمة مقعدة لا …",
+     "… فيأيها **الذام** **الدنيا** المعلل نفسه متى …"
+    ]
+   },
+   "مبتدأ>خبر": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… ضد البليد **وهو** **المتيقظ** الذي لا كسل …",
+     "… ما قد ذكرناه **وهو** **قول** أبي الطمحان القيني …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… للأمير فأنظر فإذا **هو** **ثريد** لزيت …",
+     "… أرجوه أيام حياتي **وهو** **ذخري** في آخرتي ولو …"
+    ]
+   }
+  },
+  "nlink": {
+   "عطف جملة→فعل مضارع": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… يتولى ذلك بنفسه **ويستعين** بولده وبمن **يحل** محلهم في الثقة …",
+     "… وفشوا في الناس **يدعون** إلى محاربة السلطان **ويظهرون** ما هم عليه …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… على رجل عملين **ليختار** أحدهما **فيوليه** فقال …",
+     "… لله عدد ما **تجري** به الرياح **وتحمله** السحاب وعدد ما …"
+    ]
+   },
+   "بدل:-2-3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… المهلب وجعفر بن **عبد** الرحمن **بن** مخنف عند المهلب …",
+     "… وهجا مروان بن **سليمان** بن يحيى **بن** أبي حفصة قوما …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… دخل الأخطل على **عبد** الملك **بن** مروان وهو مغموم …",
+     "… دائم لا يبيد **حي** لا يموت **يقظان** لا ينام …"
+    ]
+   },
+   "عطف جملة:-4-7": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… عشرة من الخوارج **فاحتفر** كل واحد حفيرة **وأثبت** قدمه فيها …",
+     "… أن المنهوش إذا **ألح** الوجع به تارة **وأمسك** عنه تارة فقد …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… يخرج **إلى** الأنس من العبوس **وإلى** الاسترسال من القطوب …",
+     "… السحاب وعدد ما **يختلف** به الليل والنهار **وتسير** به الشمس والقمر …"
+    ]
+   },
+   "نعت:-2-3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… وقال **أبو** حرملة **العبدي** يهجو المهلب …",
+     "… ومن **التشبيه** القاصد **الصحيح** قول النابغة …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… دينه فبعث إلى **ابن** عياش **المنتوف** بألف دينار وكتب …",
+     "… وبديع مرتبة الكرامة **جديد** لا يبلى **حفيظ** لا ينسى …"
+    ]
+   },
+   "تعلق:-2-3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… ثم **قال** بعضهم **لبعض** …",
+     "… أنه رأى رجلا **يختال** في أزير **في** يوم قر في …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… سابقت رسول الله **صلى** الله **عليه** وسلم في سفر …",
+     "… والحمد لله الذي **حلم** في الذنوب **عن** عقوبتي حتى كأني …"
+    ]
+   },
+   "تعلق:-4-7": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… فأتوهم فلم **يشعر** ابن مخنف وأصحابه **بهم** إلا وقد خالطوهم …",
+     "… أنه رأى رجلا **يختال** في أزير في يوم قر **في** مشيته …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… **دخل** رجل على الشعبي ومعه **في** البيت امرأة فقال …",
+     "… عدد أنفاس الخلق **ولفظهم** وطرفهم وظلالهم وعدد ما **عن** أيمانهم وشمائلهم وعدد …"
+    ]
+   },
+   "عطف جملة:-2-3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… والله **ما** فروا **ولا** جبنوا ولكنهم خالفا …",
+     "… **فقرعوني** بالرماح **وقالوا** …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… عدي بن أرطاة **تزوج** بالكوفة **وشرط** لها دارها فأراد …",
+     "… وشمائلهم وعدد ما **قهره** ملكه **ووسعه** حفظه وأحاطت به …"
+    ]
+   },
+   "عطف جملة:-8+": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… الثريا موصوفة بالجمال **وتزوجها** سهيل بن عبد الرحمن بن عوف الزهري **فنقلها** إلىمصر فقال عمر …",
+     "… عزلتك **عن** هذا المنادي … لك عليه **وعن** طارق الليل …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… **أنظروا** قوما إذا … تكونوا منهم **وانظروا** قوما إذا …",
+     "… اللهم **احرسنا** بعينك التي … لا يرام **وارحمنا** بقدرتك علينا …"
+    ]
+   },
+   "بدل:+1": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… **الرقيق** **الممذوق** …",
+     "… **حذرات** **حذرات** ويقظ ويقظ …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… **ابن** **أخت** خالتك …",
+     "… **ابن** **من** …"
+    ]
+   },
+   "تعلق→محذوف خبر": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… سبعون من القراء **فيهم** نفر من أصحاب …",
+     "… **ومن** تشبيههم المتجاوز الجيد …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… **عندنا** حب مكسور تخيطه …",
+     "… كأني لا ذنب **لي** ولو يؤاخذني لم …"
+    ]
+   },
+   "بدل:-1": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… وجدتم **وقرا** **جمع** وقر …",
+     "… وقيل لآخر في **هذه** **الحال** …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… حدثني **بهذا** **الإسناد** قال …",
+     "… الحمد **لله** **عدد** قطر المطر وورق …"
+    ]
+   },
+   "بدل→مبتدأ": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… **فهذه** **الدراهم** …",
+     "… **وهذا** **الشعر** ينشد بالكسر …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… من سبحان الله **والحمد** لله ولا إله إلا **الله** والله أكبر …",
+     "… **ابن** من **أنت** …"
+    ]
+   },
+   "تعلق→معطوف": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… فراركم يوم دولاب **وفراركم** **بدارس** عن عثمان وفراركم …",
+     "… السيف والفم بالخاتم **والشعر** بالعناقيد والعنق بإبريق فضة والساق **بالجمار** …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… التي قصدها شفاء **ومجاوزة** القدر **فيها** السم المميت …",
+     "… عدد أنفاس الخلق **ولفظهم** وطرفهم وظلالهم وعدد ما **عن** أيمانهم وشمائلهم وعدد …"
+    ]
+   },
+   "تعلق→محذوف صفة": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… الذي لا درع **عليه** …",
+     "… **لحلي** النساء في يديه …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… وبين يديك صحف **كأمثال** الجبال فقال معاوية …",
+     "… حياتي وهو ذخري **في** آخرتي ولو رجوت …"
+    ]
+   },
+   "بدل→مضاف إليه": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… نفر من أصحاب **علي** **بن** أبي طالب صلوات …",
+     "… وهجا مروان بن **سليمان** بن يحيى **بن** أبي حفصة قوما …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… **ابن** **أخت** خالتك …",
+     "… ومن دعاء **عمرو** **بن** عبيد …"
+    ]
+   },
+   "بدل:+4-7": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… **رئيس** المسلمين من بني **غدانة** بن يربوع فاقتتلوا …",
+     "… أحد بني عقيل **بن** كعب بن ربيعة بن **عامر** بن صعصعة وهو …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… يا **حليم** يا حكيم يا علي **يا** عظيم …",
+     "… وعبيد الله **بن** زياد بن ظبيان **التميمي** حزب أهل البصرة …"
+    ]
+   },
+   "عطف:-4-7": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… فراركم يوم دولاب **وفراركم** بدارس عن عثمان **وفراركم** عني …",
+     "… **والأنف** بحد السيف والفم بالخاتم **والشعر** بالعناقيد والعنق بإبريق …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… على النبي صلى **الله** عليه وسلم أخبروه فضحك هو **وأصحابه** منهما حولا …",
+     "… والحمد لله **عدد** أنفاس الخلق ولفظهم وطرفهم وظلالهم **وعدد** ما عن أيمانهم …"
+    ]
+   },
+   "عطف:-8+": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… سعد فقتله **والتقى** الناس فصرع … وذبيان السختياني **وجماعة** من الفرسان …",
+     "… **والأنف** بحد السيف … بإبريق فضة **والساق** بالجمار …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… فجزع واسترجع **فلما** رأى ابن … دن خل **فلما** رآه وضع …",
+     "… والحمد لله **عدد** أنفاس الخلق … أيمانهم وشمائلهم **وعدد** ما قهره …"
+    ]
+   },
+   "تعلق→حرف لا محل له": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… الذي لا **يستقر** **على** الدابة وقالوا …",
+     "… في أنهم قد **تعاموا** **عنها** …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… حماد بن سلمة **عن** ثابت **عن** أبي رافع قال …",
+     "… اللهم لا **تؤدبني** **بعقوبتك** ولا تمكر بي …"
+    ]
+   },
+   "نعت→خبر": {
+    "al-Kāmil (al-Mubarrad)": [
+     "… ضد البليد وهو **المتيقظ** **الذي** لا كسل عنده …",
+     "… جل وعز وهذا **البين** **الواضح** …"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "… **مشقية** **منصبة** مقيمة مقعدة لا …",
+     "… وبديع مرتبة الكرامة **جديد** لا يبلى **حفيظ** لا ينسى …"
+    ]
+   }
+  },
+  "pattern": {
+   "noun:1ُ2ْ3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "بعد",
+     "عنق",
+     "حكم",
+     "حسن"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "حسن",
+     "بعد",
+     "شكر",
+     "عنق"
+    ]
+   },
+   "verb:1َ2َ3َنِي": {
+    "al-Kāmil (al-Mubarrad)": [
+     "حدث",
+     "بلغ",
+     "خبر",
+     "غلب"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "بلغ",
+     "حدث",
+     "جعل",
+     "خبر"
+    ]
+   },
+   "noun:آ2ِ3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "آخر",
+     "آمن",
+     "آجل",
+     "آخذ"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "آخر",
+     "آمن",
+     "آكل",
+     "آجل"
+    ]
+   },
+   "verb:يَ1ُو3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "قال",
+     "كان",
+     "جاز",
+     "قام"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "قال",
+     "كان",
+     "قام",
+     "مات"
+    ]
+   },
+   "noun:1َ2ّ": {
+    "al-Kāmil (al-Mubarrad)": [
+     "حق",
+     "عم",
+     "جد",
+     "شر"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "حق",
+     "شر",
+     "عم",
+     "حب"
+    ]
+   },
+   "verb:أَ1ُو3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "قال",
+     "كان",
+     "عاد",
+     "حاز"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "قال",
+     "كان",
+     "عاذ",
+     "عاد"
+    ]
+   },
+   "noun:1َوْ3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "قول",
+     "قوم",
+     "موت",
+     "صوت"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "قول",
+     "قوم",
+     "موت",
+     "فوق"
+    ]
+   },
+   "noun:1ُ2ُو3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "حرف",
+     "خروج",
+     "قلب",
+     "ملك"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "قلب",
+     "ملك",
+     "ذنب",
+     "عقل"
+    ]
+   },
+   "noun:1َ2اء": {
+    "al-Kāmil (al-Mubarrad)": [
+     "سماء",
+     "عطاء",
+     "زهاء",
+     "بلاء"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "سماء",
+     "قضاء",
+     "بلاء",
+     "رجاء"
+    ]
+   },
+   "noun:1َ2ّا3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "عباس",
+     "شماخ",
+     "عباد",
+     "همام"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "عباس",
+     "بشار",
+     "حماد",
+     "حمام"
+    ]
+   },
+   "verb:يُ1ِي3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "أراد",
+     "أجاب",
+     "أعار",
+     "أصاب"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "أراد",
+     "أصاب",
+     "أقام",
+     "أزال"
+    ]
+   },
+   "verb:يُ1ا3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "قال",
+     "أراد",
+     "أضاف",
+     "أقاد"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "قال",
+     "أراد",
+     "أعاد",
+     "أحال"
+    ]
+   },
+   "noun:تَ1ْ2ِي3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "تقدير",
+     "تفسير",
+     "تشبيه",
+     "تقديم"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "تقصير",
+     "تعظيم",
+     "تدبير",
+     "تعريض"
+    ]
+   },
+   "verb:يَ1ْوِي": {
+    "al-Kāmil (al-Mubarrad)": [
+     "روى",
+     "ثوى",
+     "لوى"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "روى",
+     "نوى",
+     "زوى",
+     "هوى"
+    ]
+   },
+   "adj:أَ1ْ2ا3ِيّ": {
+    "al-Kāmil (al-Mubarrad)": [
+     "أعرابي",
+     "أنصاري"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "أعرابي"
+    ]
+   },
+   "verb:1َ2ّ": {
+    "al-Kāmil (al-Mubarrad)": [
+     "عز",
+     "جل",
+     "مر",
+     "رد"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "مر",
+     "جل",
+     "عز",
+     "رد"
+    ]
+   },
+   "adj:1َ2ْ3": {
+    "al-Kāmil (al-Mubarrad)": [
+     "بعض",
+     "خمس",
+     "صعب",
+     "ضخم"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "بعض",
+     "خمس",
+     "صعب",
+     "ضخم"
+    ]
+   },
+   "noun:مَ1ْ2َى": {
+    "al-Kāmil (al-Mubarrad)": [
+     "معنى",
+     "مجرى",
+     "مرعى",
+     "ملهى"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "معنى",
+     "مجرى",
+     "مرعى",
+     "مشتى"
+    ]
+   },
+   "noun:1ُ2َ3اء": {
+    "al-Kāmil (al-Mubarrad)": [
+     "حكيم",
+     "شاعر",
+     "فقيه",
+     "عالم"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "شاعر",
+     "حكيم",
+     "عالم",
+     "خليفة"
+    ]
+   },
+   "noun:1َ2ِي": {
+    "al-Kāmil (al-Mubarrad)": [
+     "بني",
+     "فم",
+     "دم"
+    ],
+    "ʿUyūn al-akhbār (Ibn Qutayba)": [
+     "بني",
+     "فم",
+     "دم"
+    ]
+   }
   }
  },
  "profiles": {
