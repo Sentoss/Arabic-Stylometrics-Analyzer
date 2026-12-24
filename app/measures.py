@@ -151,6 +151,10 @@ def describe(lib, books, k=15):
     for f in feats:
         for fam in tot:
             tot[fam].update(f[fam])
+    plain = Counter()                                # ٱبن and ابن are one word for the reader
+    for w, n in tot["content"].items():
+        plain[w.replace("ٱ", "ا")] += n
+    tot["content"] = plain
     size = {fam: sum(c.values()) or 1 for fam, c in tot.items()}
     single = Counter({n: c for n, c in tot["nfunc"].items() if n.startswith("F:")})
     ns = sum(single.values()) or 1

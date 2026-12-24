@@ -25,6 +25,10 @@ MEASURE = {
 
 
 def feature(fam, name):
+    return _feature(fam, name).replace("ٱ", "ا")
+
+
+def _feature(fam, name):
     if fam == "function":
         if name.startswith("PRC:"):
             return f"«{name[4:]}» المتصلة بأول الكلمة"

@@ -92,7 +92,42 @@ def features_html(features, sides, irab_note=True, tested=True):
 
 RATES = ("الأرقام أمام كل اسم: عدد المرات في كل ألف من نوعه (ألف مفردة، أو ألف كلمة موزونة). والمقارنة بين متوسطات المقاطع؛ "
          "و«كبير» أن يزيد الفرق على 0.8 من مقدار التفاوت المعتاد بين المقاطع. "
-         "تعرض الصفحة أبرز الخصائص، وتجد كل ما قيس (ومنه أكثر 300 مفردة) في «احفظ الأرقام».")
+         "تعرض الصفحة أبرز الخصائص، وتجد كل ما قيس، ومنه أكثر 300 مفردة، في آخر التقرير.")
+
+
+def everything(c):
+    """Every feature that was measured, side by side, closed until the reader opens a kind."""
+    sides, tested = c["sides"], c.get("tested", True)
+    out = ["<section class='all'><h3>كل ما قيس</h3><p class='note'>افتح النوع الذي تريده. الترتيب بحسب حجم الفرق، من الأكبر إلى الأصغر"
+           + (": شريط ممتلئ يعني فرقًا كبيرًا جدًّا (ضعف التفاوت المعتاد بين المقاطع)." if tested else ".")
+           + " وما قارب الصفر في آخر القائمة لا يفرّق بين الطرفين. والأرقام في كل ألف من النوع نفسه.</p>"]
+    for fam in [*SHOWN, *(f for f in c["all"] if f not in SHOWN)]:
+        by = c["all"][fam]
+        n = sum(len(v) for v in by.values())
+        if not n:
+            continue
+        out.append(f"<details><summary>{FAMILY[fam]} <small>{n:,}</small></summary><div class='pair'>")
+        for k, s in enumerate(sides):
+            rows = "".join(
+                f'<tr><td>{i}</td><td><b>{e(feature(fam, x["key"]))}</b></td><td>{num(x["rate_a"], 2)}</td><td>{num(x["rate_b"], 2)}</td>'
+                + (f'<td>{bar(min(abs(x["d"]), 2), 2)}</td>' if tested else "") + "</tr>" for i, x in enumerate(by[s], 1))
+            out.append(f'<div class="side s{k}"><h4>أكثر عند: {e(s)}</h4><table class="tight"><thead><tr><th></th><th>الخاصة</th>'
+                       f'<th>{e(sides[0])}</th><th>{e(sides[1])}</th>{"<th>الفرق</th>" if tested else ""}</tr></thead><tbody>{rows}</tbody></table></div>')
+        out.append("</div></details>")
+    return "".join(out) + "</section>"
+
+
+def counts(r, top=300):
+    """The commonest words, awzan and constructions of a portrait, well past those on the page."""
+    out = ["<section class='all'><h3>القوائم الطويلة</h3><p class='note'>أكثر ما ورد في هذا الأسلوب، حتى 300 من كل نوع. أمام كل واحد عدد مراته في النص، "
+           "ثم عدده في كل ألف من نوعه. وملف «احفظ الأرقام» فيه كل ما ورد بلا حد.</p>"]
+    for fam, (size, rows) in r["counts"].items():
+        name = "المفردات: الأسماء والأفعال والصفات" if fam == "content" else FAMILY[fam]
+        items = "".join(f'<li><b>{e(n if fam == "content" else feature(fam, n))}</b><span>{x:,}</span><span>{num(1000 * x / size, 2)}</span></li>'
+                        for n, x in rows[:top])
+        more = f" من {len(rows):,}" if len(rows) > top else ""
+        out.append(f'<details><summary>{name} <small>{min(top, len(rows)):,}{more}</small></summary><ol class="long">{items}</ol></details>')
+    return "".join(out) + "</section>"
 
 
 # ------------------------------------------------------------------ portrait
@@ -140,6 +175,9 @@ def describe(r):
                      (pct(v[0], 1) if m in ("mattr", "hapax") else num(v[0])) + (
                          f" <small>± {pct(v[1], 1) if m in ('mattr', 'hapax') else num(v[1])}</small>" if v[1] else "")])
     out.append("<section><h3>مقاييس أخرى</h3>" + table(["المقياس", "القيمة"], more) + "</section>")
+    out.append(counts(r))
+    if c:
+        out.append(everything(c))
     return "".join(out)
 
 
@@ -170,6 +208,7 @@ def compare(r):
                    + (f"، وفي {ok} من {len(s['folds'])} كتب إذا حكم على الكتاب كله" if s["by_book"] else "") + ".</p>"
                    + ("" if s["by_book"] else "<p>هذا يقول إن الكتابين مختلفان، ولا يقول إن الكاتبين مختلفان: كتابان لمؤلف واحد يفترقان غالبًا بمثل هذه النسبة.</p>")
                    + "</section>")
+    out.append(everything(r))
     return "".join(out)
 
 

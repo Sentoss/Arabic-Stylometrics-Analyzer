@@ -223,8 +223,19 @@ def calculate(lib, q, progress=lambda d, t: None):
 
 
 def css():
-    """The report's own style, without the fonts of the program (the file must stand alone)."""
-    return (WEB / "report.css").read_text(encoding="utf-8")
+    """The report's own style, with the program's fonts inside: the saved file stands alone."""
+    import base64
+
+    def face(name, file, weight, chars):
+        data = base64.b64encode((WEB / "fonts" / file).read_bytes()).decode()
+        return (f'@font-face{{font-family:"{name}";font-weight:{weight};unicode-range:{chars};'
+                f'src:url(data:font/woff2;base64,{data}) format("woff2")}}')
+    ar, la = "U+0600-08FF,U+FB50-FEFF,U+200C-200E", "U+0000-00FF,U+2000-200B,U+2010-206F"
+    fonts = [face("Amiri", "amiri-arabic-400-normal.woff2", 400, ar), face("Amiri", "amiri-arabic-700-normal.woff2", 700, ar)]
+    for w in (400, 600):
+        fonts += [face("Plex Arabic", f"ibm-plex-sans-arabic-arabic-{w}-normal.woff2", w, ar),
+                  face("Plex Arabic", f"ibm-plex-sans-arabic-latin-{w}-normal.woff2", w, la)]
+    return "".join(fonts) + (WEB / "report.css").read_text(encoding="utf-8")
 
 
 def handler(prog):
