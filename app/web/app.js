@@ -189,7 +189,7 @@ async function run(screen, q) {
       const j = await api("job?job=" + job);
       if (j.done) {
         last[screen] = j.error ? `<div class="report"><p class="warn">${j.error.map(esc).join("<br>")}</p></div>`
-          : `<div class="row noprint"><a class="btn quiet small" href="/export?job=${job}&as=html">احفظ التقرير (صفحة)</a><a class="btn quiet small" href="/export?job=${job}&as=csv">احفظ الأرقام (جدول لإكسل)</a><button class="btn quiet small" id="pr">اطبع</button></div><article class="report">${j.html}</article>`;
+          : `<div class="row noprint"><a class="btn quiet small" href="/export?job=${job}&as=html">احفظ التقرير (صفحة)</a><a class="btn quiet small" href="/export?job=${job}&as=csv">احفظ الأرقام (جدول لإكسل)</a><button class="btn quiet small" id="pr">احفظ PDF أو اطبع</button></div><article class="report">${j.html}</article>`;
         break;
       }
       if (j.progress && route() === screen) $("#out").innerHTML = `<p role="status">يجرّب كتب مكتبتك: ${j.progress[0]} من ${j.progress[1]}</p><progress max="${j.progress[1]}" value="${j.progress[0]}"></progress>`;
@@ -198,7 +198,11 @@ async function run(screen, q) {
   } catch (e) { last[screen] = `<div class="report"><p class="warn">${esc(e.message)}</p></div>`; }
   if (route() === screen) { showLast(screen); if ($("#go")) $("#go").disabled = false; }
 }
-function showLast(s) { $("#out").innerHTML = last[s] || ""; const p = $("#pr"); if (p) p.onclick = () => print(); }
+function showLast(s) { $("#out").innerHTML = last[s] || ""; const p = $("#pr"); if (p) p.onclick = () => {
+  const was = document.title;                      // the browser names the PDF after the page's title
+  document.title = $(".report h2")?.textContent.replace(/[\\/:*?"<>|]/g, "") || was;
+  addEventListener("afterprint", () => document.title = was, {once: true}); print();
+}; }
 
 function describe() {
   view.innerHTML = `<div class="noprint"><h2>وصف الأسلوب</h2><p class="lede">اختر كتابًا، أو كتب مؤلف كلها، لترى مفرداته وأوزانه وتراكيبه وما يميزه عن بقية مكتبتك.</p><div id="p" style="max-width:640px"></div><div class="row"><button class="btn" id="go">صف الأسلوب</button></div></div><div id="out"></div>`;
