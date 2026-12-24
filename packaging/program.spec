@@ -35,7 +35,7 @@ hidden = ["app.engine", "app.readers", "corpus.build", "corpus.benchmark", "laye
           "stylometry.genre_norm", "stylometry.irab_features", "stylometry.stem_wazn", "stylometry.wazn_types"]
 sys.path.insert(0, ROOT)
 a = Analysis([at("packaging", "launch.py")], pathex=paths, datas=datas, hiddenimports=hidden,
-             excludes=["torch", "transformers", "pandas", "matplotlib", "tkinter", "IPython", "PIL", "pytest", "sympy", "onnx"])
+             excludes=["readline", "torch", "transformers", "pandas", "matplotlib", "tkinter", "IPython", "PIL", "pytest", "sympy", "onnx"])
 pyz = PYZ(a.pure)
 icon = at("packaging", "icon.ico") if sys.platform == "win32" else None
 gui = EXE(pyz, a.scripts, exclude_binaries=True, name="AlQaif", console=False, icon=icon)
