@@ -101,6 +101,11 @@ def bab_table():
     import sys
     from pathlib import Path
     here = Path(__file__).resolve().parent
+    ready = here / "resources" / "bab_vowels.tsv"
+    if ready.exists():                       # delete the file to build it anew from the dictionaries
+        marks = {"a": "\u064E", "u": "\u064F", "i": "\u0650"}
+        rows = (l.rstrip("\n").split("\t") for l in open(ready, encoding="utf-8") if not l.startswith("#"))
+        return {k: {marks[v] for v in vs} for k, vs in rows if k != "lemma"}
     sys.path[:0] = [str(here.parent), str(here)]
     from camel_tools.morphology.database import MorphologyDB
     from layer2.lane.lexicon_db import STEMS, lane_db

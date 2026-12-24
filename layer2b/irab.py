@@ -214,11 +214,11 @@ class IrabTagger:
         return res
 
 
-def segments_from_tokens(tokens, maxw=40, hints=False):
+def segments_from_tokens(tokens, maxw=40, hints=False, positions=False):
     """Cut a chunk's layer-1 tokens into model-sized segments (hints=True: also 2a's reading
-    of each word, in the same shape, for tag_many)."""
+    of each word, in the same shape, for tag_many; positions=True: and each word's place in tokens)."""
     segs, cur = [], []
-    for t in tokens:
+    for i, t in enumerate(tokens):
         if t["status"] == "not_word":
             if (t["raw"] in STOP or t["raw"] == "*" or (t["raw"] == "،" and len(cur) >= 20)) and cur:
                 segs.append(cur); cur = []
@@ -226,15 +226,15 @@ def segments_from_tokens(tokens, maxw=40, hints=False):
         w = VOWELS.sub("", t["restored"] or t["raw"])
         if not re.fullmatch(r"[ء-ي]+", w):
             continue
-        cur.append((w, {"pos": t.get("pos") or "", "morph": t.get("morph") or ""}))
+        cur.append((w, {"pos": t.get("pos") or "", "morph": t.get("morph") or ""}, i))
         if len(cur) >= maxw:
-            cut = max((i for i in range(maxw // 2, maxw) if CONN.match(cur[i][0]) and len(cur[i][0]) > 2), default=maxw)
+            cut = max((k for k in range(maxw // 2, maxw) if CONN.match(cur[k][0]) and len(cur[k][0]) > 2), default=maxw)
             segs.append(cur[:cut]); cur = cur[cut:]
     if cur:
         segs.append(cur)
     segs = [s for s in segs if len(s) >= 2]
-    words = [[w for w, _ in s] for s in segs]
-    return (words, [[h for _, h in s] for s in segs]) if hints else words
+    out = tuple([[x[k] for x in s] for s in segs] for k in (0, 1, 2)[:1 + hints + positions])
+    return out if hints else out[0]
 
 
 def main():

@@ -1,0 +1,371 @@
+"""The program's own small web server: the screens open in the user's browser, everything else
+happens here. It answers this computer only (127.0.0.1), and only the page it opened itself:
+the address carries a key that is new at every start, and other sites' requests are refused.
+"""
+import hmac
+import json
+import os
+import re
+import secrets
+import shutil
+import sys
+import threading
+import time
+import traceback
+import urllib.parse
+import urllib.request
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from app import __version__, measures, report, settings
+from app.library import GENRES, Library, SHORT, TooShort
+
+WEB = Path(__file__).resolve().parent / "web"
+MAX_UPLOAD = 200 * 2**20
+TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+         ".woff2": "font/woff2", ".svg": "image/svg+xml", ".ico": "image/x-icon"}
+CSP = ("default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; "
+       "base-uri 'none'; form-action 'self'")
+
+
+class Problem(Exception):
+    """Something to tell the user, in Arabic."""
+
+
+class Program:
+    def __init__(self, library=None):
+        from app.engine import Worker
+        self.lib = library or Library()
+        self.worker = Worker(self.lib)
+        self.key = secrets.token_urlsafe(24)
+        self.staged, self.jobs = {}, {}
+        self.stage = settings.data_dir() / "incoming"
+        shutil.rmtree(self.stage, ignore_errors=True)
+        self.stage.mkdir(parents=True, exist_ok=True)
+        self.server = None
+
+    # ------------------------------------------------------------- what the page asks for
+    def state(self, _):
+        w = dict(self.worker.state)
+        books = [{k: v for k, v in b.items() if k != "added"} for b in self.lib.books()]
+        return {"books": books, "worker": w, "waiting": sum(b["passages"] - b["done"] for b in books)}
+
+    def about(self, _):
+        import psutil
+        s = settings.load()
+        return {"version": __version__, "genres": GENRES, "memory_mb": s["memory_mb"],
+                "memory_limit": settings.memory_limit(), "memory_min": settings.MIN_MEMORY_MB,
+                "memory_total": int(psutil.virtual_memory().total / 2**20), "folder": str(settings.data_dir()),
+                "functions": measures.functions(), "short": SHORT}
+
+    def upload(self, name, data):
+        """One file from the page → its details, for the user to confirm. A book's text waits here
+        until then."""
+        from app import readers
+        name = Path(name.replace("\\", "/")).name or "file"
+        i = secrets.token_hex(8)
+        p = self.stage / i / re.sub(r'[<>:"|?*\x00-\x1f]', "_", name)
+        p.parent.mkdir()
+        p.write_bytes(data)
+        try:
+            b = readers.read(p)
+        except readers.Unreadable as e:
+            return {"name": name, "error": str(e)}
+        except Exception:
+            traceback.print_exc()
+            return {"name": name, "error": "تعذرت قراءة هذا الملف. قد يكون تالفًا أو محميًّا بكلمة سر."}
+        finally:
+            shutil.rmtree(p.parent, ignore_errors=True)
+        if b.words < SHORT:
+            return {"name": name, "error": f"فيه {b.words} كلمة عربية فقط، والبرنامج يحتاج إلى {SHORT} على الأقل."}
+        self.staged[i] = b
+        return {"id": i, "name": name, "title": b.title, "author": b.author, "death": b.death, "genre": b.genre,
+                "source": b.source, "words": b.words, "verses": sum(p["type"] == "poetry" for p in b.paras), "notes": b.notes}
+
+    def add(self, q):
+        out = []
+        for m in q["books"]:
+            b = self.staged.get(m["id"])
+            if b is None:
+                out.append({"id": m["id"], "error": "انتهت صلاحية هذا الملف. أضفه مرة أخرى."})
+                continue
+            try:
+                meta = self._meta(m)
+                n = self.lib.add(b, **meta, verses=m.get("verses", "auto"))
+                self.staged.pop(m["id"])
+                out.append({"id": m["id"], "book": n})
+            except (TooShort, ValueError, Problem) as e:
+                out.append({"id": m["id"], "error": str(e)})
+        if any("book" in x for x in out):
+            self.worker.start()
+        return {"added": out}
+
+    def discard(self, q):
+        for i in q["ids"]:
+            self.staged.pop(i, None)
+        return {}
+
+    @staticmethod
+    def _meta(m):
+        title = str(m.get("title") or "").strip()
+        if not title:
+            raise Problem("اكتب عنوان الكتاب.")
+        if m.get("genre") not in GENRES:
+            raise Problem("اختر الجنس الأدبي.")
+        d = str(m.get("death") or "").strip().translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
+        if d and not (d.isdigit() and 0 < int(d) < 1600):
+            raise Problem("سنة الوفاة رقم بالتقويم الهجري، مثل 255. اتركها فارغة إن كنت لا تعرفها.")
+        return {"title": title, "author": str(m.get("author") or "").strip(), "genre": m["genre"],
+                "death": int(d) if d else None, "disputed": int(bool(m.get("disputed"))),
+                "source": str(m.get("source") or "").strip()}
+
+    def update(self, q):
+        self.lib.update(int(q["book"]), **self._meta(q))
+        return {}
+
+    def remove(self, q):
+        self.lib.remove(int(q["book"]))
+        return {}
+
+    def work(self, q):
+        self.worker.start() if q["run"] else self.worker.stop()
+        return {}
+
+    def save_settings(self, q):
+        try:
+            settings.save(memory_mb=int(q["memory_mb"]))
+        except ValueError:
+            raise Problem(f"لا يستطيع البرنامج أن يعمل بأقل من {settings.MIN_MEMORY_MB} ميغابايت.")
+        return self.about(q)
+
+    def ready(self, q):
+        ok, checks, cands = measures.requirements(self.lib, int(q["book"]))
+        return {"ok": ok, "checks": checks, "candidates": cands}
+
+    # ------------------------------------------------------------- the four functions, in the background
+    def run(self, q):
+        kind = q["kind"]
+        if kind not in report.VIEWS:
+            raise Problem("طلب غير معروف.")
+        for i in [i for i, j in self.jobs.items() if j["done"]][:-20]:
+            self.jobs.pop(i, None)
+        i = secrets.token_hex(8)
+        job = self.jobs[i] = {"kind": kind, "done": False, "progress": None, "error": None, "html": None, "result": None, "title": ""}
+        threading.Thread(target=self._job, args=(job, q), daemon=True).start()
+        return {"job": i}
+
+    def _job(self, job, q):
+        try:
+            r, job["title"] = calculate(self.lib, q, lambda d, t: job.update(progress=[d, t]))
+            job["result"], job["html"], job["request"] = r, report.VIEWS[job["kind"]](r), q
+        except (measures.NotReady, Problem) as e:
+            a = e.args[0]
+            job["error"] = a if isinstance(a, list) else [a]
+        except Exception:
+            traceback.print_exc()
+            job["error"] = ["حدث خطأ في البرنامج. نص الخطأ محفوظ في الملف log.txt في مجلد البرنامج (انظر الإعدادات)."]
+        finally:
+            job["done"] = True
+
+    def job(self, q):
+        j = self.jobs.get(q["job"])
+        if not j:
+            raise Problem("هذه النتيجة لم تعد محفوظة. أعد الطلب.")
+        return {k: j[k] for k in ("kind", "done", "progress", "error", "html", "title")}
+
+    def export(self, i, form):
+        j = self.jobs.get(i)
+        if not j or not j["result"]:
+            raise Problem("هذه النتيجة لم تعد محفوظة. أعد الطلب.")
+        name = re.sub(r'[\\/<>:"|?*«»]', "", j["title"]).strip()[:80] or "نتيجة"
+        if form == "csv":
+            r = j["result"]
+            if j["kind"] == "search":                   # the page shows 200; the file has them all
+                r = calculate(self.lib, {**j["request"], "limit": 100000, "offset": 0})[0]
+            return name + ".csv", "text/csv; charset=utf-8", report.to_csv(j["kind"], r).encode()
+        return name + ".html", "text/html; charset=utf-8", report.page(j["title"], j["html"], css()).encode()
+
+    def quit(self, _):
+        def end():
+            time.sleep(0.4)                            # let the answer reach the page
+            self.worker.stop(wait=True)
+            self.server.shutdown()
+        threading.Thread(target=end, daemon=True).start()
+        return {}
+
+
+def calculate(lib, q, progress=lambda d, t: None):
+    """(result, title) of a request from the screens or the command line."""
+    k = q["kind"]
+    ids = lambda x: [int(b) for b in x]
+    if k == "describe":
+        r = measures.describe(lib, ids(q["books"]))
+        return r, "وصف أسلوب " + "، ".join(b["title"] for b in r["books"])
+    if k == "compare":
+        a, b = ids(q["a"]), ids(q["b"])
+        info = {x["id"]: x for x in lib.books()}
+
+        def name(side):
+            authors = {info[i]["author"] for i in side if i in info}
+            return authors.pop() if len(authors) == 1 and "" not in authors else "، ".join(info[i]["title"] for i in side[:3])
+        na, nb = (q.get("name_a") or name(a)).strip(), (q.get("name_b") or name(b)).strip()
+        if na == nb:                                   # two books of one author: call them by their titles
+            na, nb = ("، ".join(info[i]["title"] for i in s[:3]) for s in (a, b))
+        return measures.compare(lib, a, b, na, nb), f"{na} و{nb}"
+    if k == "search":
+        r = measures.search(lib, q["by"], q["query"], books=ids(q["books"]) if q.get("books") else None,
+                            also=(q["also_by"], q["also"]) if q.get("also") else None,
+                            limit=int(q.get("limit", 200)), offset=int(q.get("offset", 0)))
+        return r, f"بحث عن {q['query']}"
+    r = measures.who(lib, int(q["book"]), progress)
+    return r, f"من كاتب {r['book']['title']}؟"
+
+
+def css():
+    """The report's own style, without the fonts of the program (the file must stand alone)."""
+    return (WEB / "report.css").read_text(encoding="utf-8")
+
+
+def handler(prog):
+    get = {"state": prog.state, "about": prog.about, "job": prog.job, "ready": prog.ready}
+    post = {"add": prog.add, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "work": prog.work,
+            "settings": prog.save_settings, "run": prog.run, "quit": prog.quit}
+
+    class H(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        server_version, sys_version = "ArabicStylometrics", ""
+
+        def log_message(self, *a):
+            pass
+
+        def send(self, code, data=b"", kind="application/json; charset=utf-8", **head):
+            if not isinstance(data, bytes):
+                data = json.dumps(data, ensure_ascii=False, default=float).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(data)))
+            for k, v in {"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+                         "Cache-Control": "no-store", **{k.replace("_", "-"): v for k, v in head.items()}}.items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(data)
+
+        def allowed(self):
+            port = self.server.server_address[1]
+            if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+                return False                          # a site that pretends to be this address
+            origin = self.headers.get("Origin")
+            if origin and origin not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}"):
+                return False
+            m = re.search(r"(?:^|;\s*)stylo_key=([\w-]+)", self.headers.get("Cookie") or "")
+            return bool(m) and hmac.compare_digest(m[1], prog.key)
+
+        def answer(self, f, *a):
+            try:
+                self.send(200, f(*a))
+            except Problem as e:
+                self.send(400, {"error": str(e)})
+            except (KeyError, ValueError, TypeError):
+                traceback.print_exc()
+                self.send(400, {"error": "طلب غير صحيح."})
+            except (BrokenPipeError, ConnectionError):
+                pass
+            except Exception:
+                traceback.print_exc()
+                self.send(500, {"error": "حدث خطأ في البرنامج."})
+
+        def do_GET(self):
+            u = urllib.parse.urlsplit(self.path)
+            q = dict(urllib.parse.parse_qsl(u.query))
+            if u.path == "/" and "key" in q and hmac.compare_digest(q["key"].encode(), prog.key.encode()):
+                return self.send(303, Location="/", Set_Cookie=f"stylo_key={prog.key}; Path=/; HttpOnly; SameSite=Strict")
+            if u.path == "/alive":
+                return self.send(200, {"program": "arabic-stylometrics", "version": __version__})
+            if not self.allowed():
+                return self.send(403, "<!DOCTYPE html><html lang=ar dir=rtl><meta charset=utf-8><p style='font:20px sans-serif;margin:3em'>"
+                                 "افتح البرنامج من أيقونته. هذه الصفحة تعمل فقط إذا فتحها البرنامج نفسه.".encode(), TYPES[".html"])
+            if u.path == "/export":
+                try:
+                    name, kind, data = prog.export(q.get("job", ""), q.get("as", "html"))
+                except Problem as e:
+                    return self.send(404, {"error": str(e)})
+                return self.send(200, data, kind, Content_Disposition="attachment; filename*=UTF-8''" + urllib.parse.quote(name))
+            if u.path.startswith("/api/"):
+                f = get.get(u.path[5:])
+                return self.answer(f, q) if f else self.send(404, {"error": "?"})
+            p = (WEB / ("index.html" if u.path == "/" else u.path.lstrip("/"))).resolve()
+            if WEB.resolve() in p.parents and p.is_file() and p.suffix in TYPES:
+                return self.send(200, p.read_bytes(), TYPES[p.suffix])
+            self.send(404, {"error": "?"})
+
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length") or 0)
+            if not self.allowed() or n > MAX_UPLOAD:
+                self.close_connection = True
+                return self.send(403 if n <= MAX_UPLOAD else 413, {"error": "الملف أكبر من 200 ميغابايت." if n > MAX_UPLOAD else "?"})
+            data = self.rfile.read(n)
+            path = urllib.parse.urlsplit(self.path).path
+            if path == "/api/upload":
+                return self.answer(prog.upload, urllib.parse.unquote(self.headers.get("X-Name", "file")), data)
+            f = post.get(path[5:]) if path.startswith("/api/") else None
+            if not f:
+                return self.send(404, {"error": "?"})
+            self.answer(lambda: f(json.loads(data or b"{}")))
+
+    return H
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = os.name != "nt"
+
+
+def running():
+    """The address of a copy that already runs, or None."""
+    try:
+        r = json.loads((settings.data_dir() / "running.json").read_text())
+        with urllib.request.urlopen(f"http://127.0.0.1:{r['port']}/alive", timeout=2) as f:
+            if json.load(f)["program"] == "arabic-stylometrics":
+                return f"http://127.0.0.1:{r['port']}/?key={r['key']}"
+    except Exception:
+        return None
+
+
+def serve(port=0, browser=True):
+    url = running()
+    if url:                                            # opened twice: show the one that runs
+        print(url)
+        if browser:
+            webbrowser.open(url)
+        return
+    prog = Program()
+    for p in ([port] if port else [8737, 0]):
+        try:
+            prog.server = Server(("127.0.0.1", p), handler(prog))
+            break
+        except OSError:
+            if p == port or p == 0:
+                raise
+    port = prog.server.server_address[1]
+    mark = settings.data_dir() / "running.json"
+    fd = os.open(mark, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump({"port": port, "key": prog.key}, f)
+    url = f"http://127.0.0.1:{port}/?key={prog.key}"
+    print(f"Open in the browser: {url}", flush=True)
+    if browser:
+        threading.Timer(0.3, webbrowser.open, [url]).start()
+    if prog.lib.waiting():
+        prog.worker.start()                            # go on where the last session stopped
+    try:
+        prog.server.serve_forever()
+    except KeyboardInterrupt:
+        prog.worker.stop(wait=True)
+    finally:
+        mark.unlink(missing_ok=True)
+        prog.server.server_close()
+
+
+if __name__ == "__main__":
+    serve(browser="--no-browser" not in sys.argv)

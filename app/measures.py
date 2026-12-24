@@ -1,0 +1,422 @@
+"""The four functions: portrait, comparison, search, attribution. They return plain data
+(app/report.py writes it in Arabic). The statistics are those of stylometry/, unchanged."""
+import re
+from collections import Counter, defaultdict
+
+import numpy as np
+
+from app.arabic import bare, fold, n_books, n_passages
+from app.library import THIN
+from stylometry import compare as C
+from stylometry.methods import Families, impostors_score, zscore
+
+FAMS = ("lemma", "function", "pos", "pattern", "nfunc", "nlink", "nrole")
+SHOWN = ("function", "lemma", "nfunc", "nlink", "pattern")
+MIN_SIDE = 4                    # passages a side needs before a statistic is worth showing
+MAX_PER_BOOK = 40               # attribution: at most so many passages of one book, spread evenly
+
+
+class NotReady(ValueError):
+    """What is missing, in Arabic; `args[0]` is a list of sentences."""
+
+
+def load(lib, books):
+    """(metas, feats) of the books' analysed passages; refuses unfinished books."""
+    info = {b["id"]: b for b in lib.books()}
+    wait = [info[b]["title"] for b in books if b in info and info[b]["done"] < info[b]["passages"]]
+    if wait:
+        raise NotReady([f"لم يكتمل تحليل: {'، '.join('«' + w + '»' for w in wait)}. انتظر حتى ينتهي ثم أعد المحاولة."])
+    metas, feats = [], []
+    for b in books:
+        for n, f in lib.feats(b):
+            metas.append({"book": b, "n": n, "chunk_id": f"{b:06d}.{n:05d}", "title": info[b]["title"],
+                          "author": info[b]["author"], "genre": info[b]["genre"]})
+            feats.append(f)
+    return metas, feats, info
+
+
+def warnings(infos):
+    out = []
+    thin = [b for b in infos if b["words"] < THIN]
+    if thin:
+        out.append("نصوص قصيرة لا تكفي للحكم على أسلوب صاحبها (أقل من "
+                   f"{THIN:,} كلمة): {'، '.join('«' + b['title'] + '»' for b in thin)}. خذ نتائجها على أنها إشارات فقط.")
+    dis = [b for b in infos if b["disputed"]]
+    if dis:
+        out.append(f"كتب نسبتها موضع خلاف: {'، '.join('«' + b['title'] + '»' for b in dis)}.")
+    return out
+
+
+# ------------------------------------------------------------------ examples from the texts
+def snippet(words, pos, before=3, after=4):
+    lo, hi = min(pos), max(pos)
+    if hi - lo > 8:
+        a = _marked(words, pos, lo - 2, lo + 3)
+        return a + [("…", False)] + _marked(words, pos, hi - 2, hi + 3)
+    return _marked(words, pos, lo - before, hi + after)
+
+
+def _marked(words, pos, a, b):
+    return [(words[k], k in pos) for k in range(max(0, a), min(len(words), b))]
+
+
+def find_examples(lib, metas, y, sides, wanted, per_side=2, max_passages=60):
+    """{(family, feature, side): [snippet, …]} for iʿrāb features, from different passages."""
+    from stylometry.irab_features import occurrences
+    import random
+    out, need = defaultdict(list), {(f, n, s) for f, ns in wanted.items() for n in ns for s in sides}
+    order = list(range(len(metas)))
+    random.Random(0).shuffle(order)
+    for i in order[:max_passages * len(sides)]:
+        if not need:
+            break
+        _, segs, _, _ = lib.analysed(metas[i]["book"], metas[i]["n"])
+        done = set()
+        for fam, name, seg, pos in occurrences(segs):
+            k = (fam, name, y[i])
+            if k in need and k not in done:
+                out[k].append({"words": snippet([w["word"] for w in seg], pos), "title": metas[i]["title"]})
+                done.add(k)
+                if len(out[k]) >= per_side:
+                    need.discard(k)
+    return out
+
+
+def wazn_words(feats, idx, keys, k=4):
+    """The commonest written words of each wazn, over the passages idx."""
+    c = defaultdict(Counter)
+    for i in idx:
+        for (w, word), n in feats[i]["wazn_words"].items():
+            if w in keys:
+                c[w][word] += 1                  # by passages, so that one text's topic does not lead
+    return {w: [x for x, _ in v.most_common(k)] for w, v in c.items()}
+
+
+def contrast(lib, metas, feats, y, unit, sides, k=10, examples=True):
+    """What separates two sides, per family, with examples."""
+    fams = Families(feats, families=FAMS)
+    idx = list(range(len(feats)))
+    d = C.distinctive(fams, idx, y, unit, sides, k=k)
+    out = {}
+    wanted = {f: {r["key"] for s in sides for r in d[f][s]} for f in ("nfunc", "nlink")}
+    ex = find_examples(lib, metas, y, sides, wanted) if examples else {}
+    ww = {s: wazn_words(feats, [i for i in idx if y[i] == s], {r["key"] for t in sides for r in d["pattern"][t]})
+          for s in sides}
+    for f in SHOWN:
+        out[f] = {}
+        for s in sides:
+            rows = []
+            for r in d[f][s]:
+                if abs(r["d"]) < 0.2:
+                    continue
+                r = dict(r, family=f)
+                if f == "pattern":
+                    r["words"] = {t: ww[t].get(r["key"], []) for t in sides}
+                elif f in ("nfunc", "nlink"):
+                    r["examples"] = ex.get((f, r["key"], s)) or ex.get((f, r["key"], next(t for t in sides if t != s)), [])[:1]
+                rows.append(r)
+            out[f][s] = rows
+    return out, fams
+
+
+def richness(feats, idx):
+    """{unit/measure: [values]} over the passages long enough to be measured."""
+    rows = [feats[i]["rich"] for i in idx if feats[i]["rich"]]
+    return {m: np.array([r["lemma_nn"][m] for r in rows]) for m in ("mattr", "mtld", "yule_k", "hapax")} if rows else {}
+
+
+def interval(v):
+    return (float(v.mean()), float(1.96 * v.std(ddof=1) / np.sqrt(len(v))) if len(v) > 1 else None)
+
+
+# ------------------------------------------------------------------ 1. portrait
+def describe(lib, books, k=15):
+    """The style of one book or of several books together."""
+    metas, feats, info = load(lib, books)
+    if not feats:
+        raise NotReady(["اختر كتابًا واحدًا على الأقل."])
+    words = sum(f["words"] for f in feats)
+    idx = list(range(len(feats)))
+    sent = [n for f in feats for n in f["sentences"]]
+    out = {"books": [info[b] for b in books], "words": words, "passages": len(feats),
+           "warnings": warnings([info[b] for b in books]),
+           "richness": {m: interval(v) for m, v in richness(feats, idx).items()},
+           "sentences": None}
+    if len(sent) >= max(10, words / 150):          # the text is punctuated enough to speak of sentences
+        s = np.array(sent)
+        out["sentences"] = {"n": len(s), "median": float(np.median(s)), "short": float((s <= 5).mean()),
+                            "long": float((s >= 30).mean())}
+    tot = {f: Counter() for f in ("content", "pattern", "nfunc", "nlink", "function")}
+    for f in feats:
+        for fam in tot:
+            tot[fam].update(f[fam])
+    size = {fam: sum(c.values()) or 1 for fam, c in tot.items()}
+    single = Counter({n: c for n, c in tot["nfunc"].items() if n.startswith("F:")})
+    ns = sum(single.values()) or 1
+    verbs = {t: single["F:" + t] for t in ("فعل ماض", "فعل مضارع", "فعل أمر")}
+    out["tenses"] = {t: n / (sum(verbs.values()) or 1) for t, n in verbs.items()}
+    out["verbs"] = sum(verbs.values()) / ns
+    hid = tot["nlink"]["hidden:yes"] + tot["nlink"]["hidden:no"]
+    out["hidden"] = tot["nlink"]["hidden:yes"] / hid if hid else None
+    out["lemmas"] = [(w, 1000 * n / words) for w, n in tot["content"].most_common(k * 2)]
+    ww = wazn_words(feats, idx, {w for w, _ in tot["pattern"].most_common(200)}, 5)
+    out["awzan"] = {}
+    for pos in ("verb", "noun", "adj"):
+        rows = [(w, n) for w, n in tot["pattern"].most_common() if w.startswith(pos)]
+        t = sum(n for _, n in rows) or 1
+        out["awzan"][pos] = [(w.split(":", 1)[1], n / t, ww.get(w, [])) for w, n in rows[:k]]
+    pairs = [(n, c) for n, c in tot["nfunc"].most_common() if ">" in n][:k]
+    ex = find_examples(lib, metas, {i: "x" for i in idx}, ["x"], {"nfunc": {n for n, _ in pairs}}, per_side=2)
+    out["pairs"] = [(n, 1000 * c / words, ex.get(("nfunc", n, "x"), [])) for n, c in pairs]
+    # what sets it apart from the rest of the library
+    rest = [b["id"] for b in lib.books() if b["id"] not in books and b["done"] == b["passages"]]
+    out["contrast"] = None
+    if rest:
+        m2, f2, info2 = load(lib, rest)
+        if len(feats) >= MIN_SIDE and len(f2) >= MIN_SIDE * 2:
+            sides = ["هذا الأسلوب", "بقية المكتبة"]
+            m, f = metas + m2, feats + f2
+            y = {i: sides[0] if i < len(metas) else sides[1] for i in range(len(m))}
+            c, _ = contrast(lib, m, f, y, {i: m[i]["book"] for i in range(len(m))}, sides, k=8, examples=False)
+            own = {info[b]["genre"] for b in books}
+            out["contrast"] = {"sides": sides, "features": c, "books": len(rest),
+                               "same_genre": sum(info2[b]["genre"] in own for b in rest)}
+    return out
+
+
+# ------------------------------------------------------------------ 2. comparison
+def compare(lib, a, b, name_a, name_b):
+    if set(a) & set(b):
+        raise NotReady(["الكتاب الواحد لا يكون في الطرفين معًا."])
+    if name_a == name_b:
+        name_a, name_b = name_a + " (1)", name_b + " (2)"
+    metas, feats, info = load(lib, list(a) + list(b))
+    sides = [name_a, name_b]
+    idx = list(range(len(feats)))
+    y = {i: name_a if metas[i]["book"] in a else name_b for i in idx}
+    n = {s: sum(y[i] == s for i in idx) for s in sides}
+    if min(n.values(), default=0) < 1:
+        raise NotReady(["ضع كتابًا واحدًا على الأقل في كل طرف."])
+    out = {"sides": sides, "books": {name_a: [info[x] for x in a], name_b: [info[x] for x in b]}, "passages": n,
+           "words": {s: sum(feats[i]["words"] for i in idx if y[i] == s) for s in sides},
+           "warnings": warnings([info[x] for x in list(a) + list(b)]), "separability": None}
+    ga, gb = {info[x]["genre"] for x in a}, {info[x]["genre"] for x in b}
+    if ga != gb:
+        out["warnings"].append("جنس الكتب مختلف في الطرفين، فبعض الفروق يرجع إلى الجنس الأدبي لا إلى الكاتبين.")
+    if len(a) == 1 and len(b) == 1:
+        out["warnings"].append("هذه مقارنة بين كتابين، والفرق بين كتابين قد يكون كبيرًا وإن كانا لمؤلف واحد. "
+                               "إن أردت المقارنة بين كاتبين فضع لكل منهما كتابين أو أكثر.")
+    if min(n.values()) < MIN_SIDE:
+        out["warnings"].append(f"أحد الطرفين صغير جدًّا ({n_passages(min(n.values()))}). الفروق أدناه وصف لهذين النصين فقط، "
+                               "ولم نختبر قوتها.")
+    by_book = len(a) >= 2 and len(b) >= 2
+    unit, fold_ = C.units_of([{**m} for m in metas], idx, True)
+    c, fams = contrast(lib, metas, feats, y, {i: metas[i]["book"] for i in idx} if by_book else
+                       {i: (metas[i]["book"], metas[i]["n"] * 2 // max(1, n[y[i]])) for i in idx}, sides)
+    out["features"] = c
+    if min(n.values()) >= (MIN_SIDE if by_book else 10):
+        if not by_book:                            # consecutive blocks of each side
+            fold_ = {}
+            for s in sides:
+                rows = [i for i in idx if y[i] == s]
+                for k, i in enumerate(rows):
+                    fold_[i] = k * C.BLOCKS // len(rows)
+        (bal, verdicts), _ = C.separability(fams, metas, idx, y, fold_, list(FAMS))
+        out["separability"] = {"accuracy": bal, "by_book": by_book, "folds": [
+            {**v, "title": info[k]["title"] if by_book else None} for k, v in verdicts.items()]}
+    rich = {s: richness(feats, [i for i in idx if y[i] == s]) for s in sides}
+    if all(rich.values()):
+        from scipy.stats import mannwhitneyu
+        out["richness"] = {}
+        for m in rich[name_a]:
+            u, v = rich[name_a][m], rich[name_b][m]
+            out["richness"][m] = {name_a: interval(u), name_b: interval(v),
+                                  "p": float(mannwhitneyu(u, v).pvalue) if min(len(u), len(v)) >= 5 else None}
+    return out
+
+
+# ------------------------------------------------------------------ 3. search
+KINDS = ("word", "lemma", "root", "wazn", "function")
+
+
+def functions(lib=None):
+    import json
+    from app.engine import model_dirs
+    L = json.load(open(model_dirs()[1] / "config.json", encoding="utf-8"))["labels"]
+    return sorted(set(L["funcs"]) | {"اسم مجرور"})
+
+
+def matcher(kind, q):
+    q = q.strip()
+    if not q:
+        raise NotReady(["اكتب ما تبحث عنه."])
+    if kind == "word":
+        w = fold(q)
+        return lambda t, g: fold(t["restored"]) == w or fold(t["raw"]) == w
+    if kind == "lemma":
+        w, voc = fold(q), re.sub("[ـ]", "", q)
+        exact = bare(q) != q                       # the user wrote vowels: they must agree
+        return lambda t, g: fold(re.sub(r"_\d+$", "", t["lemma"])) == w and (not exact or _vowels(voc, t["lemma"]))
+    if kind == "root":
+        r = re.sub(r"[\s.\-ـ،,]+", "", q)
+        r = re.sub("[أإؤئآ]", "ء", bare(r))
+        return lambda t, g: t.get("full_root", "").replace(".", "") == r or bare(t["root"]).replace(".", "") == r
+    if kind == "wazn":
+        w, exact = fold(q), bare(q) != q
+        return lambda t, g: bool(t.get("wazn")) and fold(t["wazn"]) == w and (not exact or _vowels(q, t["wazn"]))
+    if kind == "function":
+        return lambda t, g: g is not None and g.get("func") == q
+    raise NotReady(["نوع البحث غير معروف."])
+
+
+def _vowels(q, x):
+    """Every vowel the user wrote stands in x too; what he left out is free, and so are the last
+    letter's vowel (iʿrāb or the verb's ending) and the fatḥa before an alif."""
+    def units(s):
+        s = re.sub("\u064e(?=[\u0651]?[اآى])", "", s)
+        return [(m[0][0], set(m[0][1:]) - {"\u0652"}) for m in re.finditer("[^ً-ْٰ][ً-ْٰ]*", s)]
+    a, b = units(q), units(x)
+    return len(a) == len(b) and all(u <= v for (_, u), (_, v) in zip(a[:-1], b))
+
+
+def search(lib, kind, query, books=None, also=None, limit=200, offset=0):
+    """also: a second condition on the same word, (kind, query)."""
+    tests = [matcher(kind, query)] + ([matcher(*also)] if also and also[1].strip() else [])
+    info = {b["id"]: b for b in lib.books() if b["done"] and (not books or b["id"] in books)}
+    hits, per, total = [], {}, 0
+    for b in info.values():
+        n_book = words = 0
+        for r in lib.q("select n from passages where book=? and feats is not null order by n", b["id"]):
+            tokens, segs, _, _ = lib.analysed(b["id"], r["n"])
+            tag = {w["i"]: w for s in segs for w in s}
+            for i, t in enumerate(tokens):
+                if t["status"] == "not_word":
+                    continue
+                words += 1
+                g = tag.get(i)
+                if all(f(t, g) for f in tests):
+                    n_book += 1
+                    if offset <= total < offset + limit:
+                        hits.append({"book": b["id"], "page": t.get("page", ""), "passage": r["n"] + 1,
+                                     "before": text_of(tokens[max(0, i - 9):i]).lstrip("،؛:.؟!)»] "), "word": t["raw"],
+                                     "after": text_of(tokens[i + 1:i + 10]), "diac": t["diac"], "lemma": t["lemma"],
+                                     "root": t.get("full_root", ""), "wazn": t.get("wazn", ""),
+                                     "function": (g or {}).get("func", "")})
+                    total += 1
+        if n_book:
+            per[b["id"]] = {"title": b["title"], "author": b["author"], "n": n_book, "rate": 1000 * n_book / max(1, words)}
+    return {"kind": kind, "query": query, "total": total, "hits": hits, "offset": offset, "searched": len(info),
+            "books": sorted(per.values(), key=lambda x: -x["rate"]), "titles": {k: v["title"] for k, v in info.items()}}
+
+
+def text_of(tokens):
+    out = ""
+    for t in tokens:
+        out += t["raw"] if t["raw"] in "،؛:.؟!)»]" and out else (" " if out else "") + t["raw"]
+    return out
+
+
+# ------------------------------------------------------------------ 4. who wrote it?
+SPEC = [("lemma", 300), ("function", 150), ("pos", 300), ("pattern", 200), ("nfunc", 200), ("nlink", 150), ("nrole", 150)]
+
+
+def requirements(lib, book):
+    """(ok, [(met, sentence)], candidates) for asking who wrote `book`."""
+    books = [b for b in lib.books() if b["id"] != book]
+    target = lib.book(book)
+    ready = [b for b in books if b["done"] == b["passages"] and b["passages"] and not b["disputed"] and b["author"]
+             and b["words"] >= THIN]
+    by = defaultdict(list)
+    for b in ready:
+        by[b["author"]].append(b)
+    cands = sorted(a for a, bs in by.items() if len(bs) >= 2)
+    others = [b for b in ready if b["genre"] == target["genre"] and b["author"] not in cands]
+    checks = [
+        (target["done"] == target["passages"], "اكتمل تحليل النص المسؤول عنه."),
+        (target["words"] >= THIN, f"النص المسؤول عنه لا يقل عن {THIN:,} كلمة (فيه {target['words']:,})."),
+        (len(cands) >= 2, "في المكتبة كاتبان أو أكثر لكل منهما كتابان على الأقل، لا يقل كل كتاب عن "
+                          f"{THIN:,} كلمة (عندك الآن: {'، '.join(cands) or 'لا أحد'})."),
+        (len({b["author"] for b in others}) >= 2, f"في المكتبة كتب من جنس النص نفسه ({target['genre'] or 'لم تحدد جنسه'}) لكاتبين "
+         f"آخرين على الأقل غير المرشحين (عندك الآن: {n_books(len(others)) if others else 'لا شيء'}). "
+         "بها يعرف البرنامج ما يرجع إلى الجنس الأدبي لا إلى الكاتب."),
+        (len(by) >= 6, f"في المكتبة ستة كتّاب على الأقل (عندك {len(by)}). بهم يعرف البرنامج متى يقول: ليس واحدًا من هؤلاء."),
+    ]
+    return all(ok for ok, _ in checks), checks, cands
+
+
+def who(lib, book, progress=lambda done, total: None, seed=0):
+    ok, checks, cands = requirements(lib, book)
+    if not ok:
+        raise NotReady([s for met, s in checks if not met])
+    info = {b["id"]: b for b in lib.books()}
+    use = [b["id"] for b in info.values() if b["id"] != book and b["done"] == b["passages"] and not b["disputed"]
+           and b["author"] and b["words"] >= THIN]
+    metas, feats, _ = load(lib, [book] + use)
+    keep = []                                       # at most MAX_PER_BOOK passages a book
+    rows = defaultdict(list)
+    for i, m in enumerate(metas):
+        rows[m["book"]].append(i)
+    for b, r in rows.items():
+        keep += r if len(r) <= MAX_PER_BOOK else [r[int(k * len(r) / MAX_PER_BOOK)] for k in range(MAX_PER_BOOK)]
+    metas, feats = [metas[i] for i in keep], [feats[i] for i in keep]
+    fams = Families(feats, families=FAMS)
+    known = [b for b in use if info[b]["author"] in cands]
+    folds = known if len(known) <= 40 else [known[int(k * len(known) / 40)] for k in range(40)]
+    rng = np.random.default_rng(seed)
+    right, genuine, strangers, total = [], [], [], len(folds) + 1
+
+    def judge(test_book, exclude_author=None):
+        """Scores of one book against the candidates, learnt from the other books."""
+        te = [i for i, m in enumerate(metas) if m["book"] == test_book]
+        out = [i for i, m in enumerate(metas) if m["book"] != test_book and m["book"] != book
+               and m["author"] != exclude_author]
+        cs = [c for c in cands if c != exclude_author]
+        tr = [i for i in out if metas[i]["author"] in cs]
+        cs = [c for c in cs if any(metas[i]["author"] == c for i in tr)]
+        X, _ = fams.select(SPEC, tr)
+        Z = zscore(X, out)
+        votes = Counter()
+        if len(cs) >= 2:
+            from sklearn.linear_model import LogisticRegression
+            ytr = [metas[i]["author"] for i in tr]
+            m = LogisticRegression(C=0.1, max_iter=2000, class_weight="balanced").fit(Z[tr], ytr)
+            dec = lambda R: (lambda s: np.stack([-s, s], 1) if s.ndim == 1 else s)(m.decision_function(R))
+            s = dec(Z[te])
+            same = [i for i in out if metas[i]["author"] not in cs and metas[i]["genre"] == info[test_book]["genre"]]
+            if len({metas[i]["author"] for i in same}) >= 2:   # how these candidates score strangers of the genre
+                ref = dec(Z[same])
+                s = (s - ref.mean(0)) / (ref.std(0) + 1e-9)
+            for j in s.argmax(1):
+                votes[m.classes_[j]] += 1
+        prof = {a: Z[[i for i in out if metas[i]["author"] == a]].mean(0) for a in {metas[i]["author"] for i in out}}
+        like = {c: impostors_score(Z[te], prof[c], {a: p for a, p in prof.items() if a != c}, iters=100, rng=rng)
+                for c in cs}
+        return votes, like, len(te)
+
+    def best(votes, like, n):
+        """The candidate with most of the passages; the likeness breaks a tie."""
+        return max(like, key=lambda c: (votes[c] / n + like[c], like[c]))
+
+    for k, b in enumerate(folds):
+        progress(k, total)
+        a = info[b]["author"]
+        v, l, n = judge(b)
+        w = best(v, l, n)
+        right.append({"title": info[b]["title"], "truth": a, "answer": w, "ok": w == a})
+        genuine.append(l.get(a, 0))
+        if len(cands) > 2:
+            v, l, n = judge(b, exclude_author=a)       # the same book when its author is not in the library
+            strangers.append(l[best(v, l, n)])
+    progress(total - 1, total)
+    # accept a name only if strangers' books reach that likeness in at most one case in ten
+    limit = max(0.5, float(np.quantile(strangers, 0.9)) + 1e-9) if len(strangers) >= 4 else 0.9
+    v, l, n = judge(book)
+    w = best(v, l, n)
+    accepted = l[w] >= limit
+    return {"book": info[book], "warnings": warnings([info[book]]), "candidates": sorted(
+                [{"author": c, "books": sum(info[b]["author"] == c for b in use), "share": v[c] / n, "likeness": l[c]}
+                 for c in l], key=lambda r: (-r["share"] - r["likeness"])),
+            "answer": w if accepted else None, "nearest": w, "limit": limit, "tests": right,
+            "right": sum(r["ok"] for r in right), "accepted_genuine": float(np.mean([g >= limit for g in genuine])),
+            "accepted_strangers": float(np.mean([s >= limit for s in strangers])) if strangers else None,
+            "same_genre": all(any(info[b]["genre"] == info[book]["genre"] for b in use if info[b]["author"] == c) for c in l)}

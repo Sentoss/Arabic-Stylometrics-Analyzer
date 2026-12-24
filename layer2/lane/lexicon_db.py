@@ -25,7 +25,13 @@ RARE_TRIAL = RES / "lane_rare_trial.tsv"                         # trial: rare c
 CACHE = Path.home() / ".cache" / "arabic_stylometrics"
 
 
+# the released program ships the merged database ready-made (GPL v2, like CAMeL's own)
+SHIPPED = RES.parents[1] / "models" / "dictionary.db"
+
+
 def merged_path(stems=STEMS):
+    if stems == STEMS and SHIPPED.exists():
+        return SHIPPED
     stems = [Path(x) for x in ([stems] if isinstance(stems, (str, Path)) else stems) if Path(x).exists()]
     h = hashlib.sha1(VERSION + b"".join(x.read_bytes() for x in stems)).hexdigest()[:10]
     out = CACHE / f"calima-msa-r13+lane-{h}.db"

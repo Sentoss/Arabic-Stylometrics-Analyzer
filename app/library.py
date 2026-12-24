@@ -1,0 +1,185 @@
+"""مكتبتي: the user's books, cut into passages, with their analysis. One SQLite file.
+
+books      what the user sees: title, author, genre, death date, attribution, source
+passages   about 2,000 words each: the text, layers 1–2a's words and 2b's iʿrāb (packed),
+           and the counts the statistics need (`feats`), so that a comparison reads no text
+Analysis is saved passage by passage: it can stop at any moment and go on later.
+"""
+import json
+import pickle
+import re
+import sqlite3
+import threading
+import time
+import zlib
+
+from app.settings import data_dir
+from corpus.build import split_long
+from corpus.editorial import clean_editorial
+
+AR = re.compile("[ء-ي]+")
+PASSAGE = 2000                # words in a passage
+SHORT = 200                   # a text below this is refused
+THIN = 2000                   # below this the program warns: measures are unsteady
+GENRES = ["رواية", "قصة قصيرة", "شعر", "مسرحية", "مقالة أدبية", "خطبة", "رسائل", "مقامات",
+          "أدب قديم (أخبار ونوادر)", "سيرة ذاتية", "رحلات", "تاريخ وتراجم", "نقد", "نوع آخر"]
+VERSE_GENRES = {"شعر", "مسرحية"}
+SCHEMA = """
+create table if not exists books(
+  id integer primary key, title text not null, author text not null default '', genre text not null default '',
+  death integer, disputed integer not null default 0, source text not null default '', added real,
+  words integer, verses text not null default 'auto', left_out text not null default '{}', fingerprint text);
+create table if not exists passages(
+  book integer not null references books(id) on delete cascade, n integer not null,
+  page_from text, page_to text, words integer, text blob, tokens blob, irab blob, feats blob, version integer,
+  primary key(book, n));
+"""
+
+
+def pack(x):
+    return zlib.compress(pickle.dumps(x, 5), 3)
+
+
+def unpack(b):
+    return pickle.loads(zlib.decompress(b)) if b is not None else None
+
+
+class TooShort(ValueError):
+    pass
+
+
+def passages_of(paras, size=PASSAGE, verses=False):
+    """Yield (page_from, page_to, words, [(page, text), …]). verses: count the lines of verse too
+    (poetry is treated like prose in 0.1; each line then ends like a sentence)."""
+    keep = []
+    for p in paras:
+        if p["type"] == "heading" or p["type"] == "poetry" and not verses:
+            continue
+        t = p["text"]
+        if p["type"] == "poetry":
+            t = re.sub(r"\s*(?:\.\.\.|…)\s*", " ", t).strip()
+            if t[-1:] not in ".؟!":
+                t += " ."
+        keep.append({"type": "prose", "page": p["page"], "text": t})
+    out, cur, n = [], [], 0
+    for p in split_long(keep, size // 4):
+        w = len(AR.findall(p["text"]))
+        if w:
+            cur.append((p["page"], p["text"]))
+            n += w
+            if n >= size:
+                out.append((cur, n))
+                cur, n = [], 0
+    if cur:
+        if out and n < size // 2:              # a short tail joins the passage before it
+            out[-1] = (out[-1][0] + cur, out[-1][1] + n)
+        else:
+            out.append((cur, n))
+    for parts, n in out:
+        yield parts[0][0], parts[-1][0], n, parts
+
+
+class Library:
+    def __init__(self, path=None):
+        self.path = path or data_dir() / "library.db"
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.lock = threading.RLock()
+        self.db = sqlite3.connect(self.path, check_same_thread=False, timeout=30)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("pragma foreign_keys=on")
+        self.db.execute("pragma journal_mode=wal")
+        with self.lock, self.db:
+            self.db.executescript(SCHEMA)
+
+    def q(self, sql, *args):
+        with self.lock:
+            return self.db.execute(sql, args).fetchall()
+
+    def run(self, sql, *args):
+        with self.lock, self.db:
+            return self.db.execute(sql, args)
+
+    # -------------------------------------------------------------- books
+    def add(self, book, **meta):
+        """book: readers.Book; meta overrides its details. Returns the new book's id."""
+        m = {**{k: getattr(book, k) for k in ("title", "author", "genre", "death", "source")},
+             **{k: v for k, v in meta.items() if v is not None}}
+        verses = m.get("verses", "auto")
+        stats, paras = {}, []
+        from collections import Counter
+        c = Counter()
+        for p in book.paras:
+            t = p["text"] if p["type"] == "heading" else clean_editorial(p["text"], c)[0]
+            if AR.search(t):
+                paras.append({**p, "text": t})
+        stats = {"footnotes": book.notes, "verses": sum(p["type"] == "poetry" for p in paras),
+                 "headings": sum(p["type"] == "heading" for p in paras)}
+        rows = list(passages_of(paras, verses=self.count_verses(m.get("genre"), verses)))
+        words = sum(r[2] for r in rows)
+        if words < SHORT:
+            raise TooShort(f"النص قصير جدًّا: {words} كلمة. يحتاج البرنامج إلى {SHORT} كلمة على الأقل.")
+        print_ = zlib.crc32(" ".join(t for r in rows for _, t in r[3]).encode())
+        same = self.q("select id, title from books where fingerprint=?", str(print_))
+        if same:
+            raise ValueError(f"هذا النص موجود في مكتبتك بعنوان «{same[0]['title']}».")
+        with self.lock, self.db:
+            cur = self.db.execute(
+                "insert into books(title,author,genre,death,disputed,source,added,words,verses,left_out,fingerprint)"
+                " values(?,?,?,?,?,?,?,?,?,?,?)",
+                (m["title"].strip(), (m["author"] or "").strip(), m["genre"] or "", m["death"],
+                 int(bool(m.get("disputed"))), m["source"] or "", time.time(), words, verses,
+                 json.dumps(stats), str(print_)))
+            self.db.executemany(
+                "insert into passages(book,n,page_from,page_to,words,text) values(?,?,?,?,?,?)",
+                [(cur.lastrowid, i, r[0], r[1], r[2], pack(r[3])) for i, r in enumerate(rows)])
+        return cur.lastrowid
+
+    @staticmethod
+    def count_verses(genre, choice):
+        return genre in VERSE_GENRES if choice == "auto" else choice == "yes"
+
+    def update(self, book, **changes):
+        ok = {"title", "author", "genre", "death", "disputed", "source"}
+        for k, v in changes.items():
+            if k in ok:
+                self.run(f"update books set {k}=? where id=?", v, book)
+
+    def remove(self, book):
+        self.run("delete from books where id=?", book)
+
+    def books(self):
+        rows = self.q("select b.*, count(p.n) as passages, sum(p.feats is not null and p.version=?) as done "
+                      "from books b left join passages p on p.book=b.id group by b.id order by b.author, b.title",
+                      FEATS_VERSION)
+        return [{**{k: r[k] for k in r.keys() if k not in ("fingerprint",)}, "done": r["done"] or 0,
+                 "left_out": json.loads(r["left_out"]), "thin": r["words"] < THIN} for r in rows]
+
+    def book(self, i):
+        return next((b for b in self.books() if b["id"] == i), None)
+
+    # -------------------------------------------------------------- analysis
+    def waiting(self, books=None):
+        """(book, n) of the passages still to analyse, shortest books first."""
+        rows = self.q("select p.book, p.n from passages p join books b on b.id=p.book "
+                      "where p.feats is null or p.version<>? order by b.words, p.book, p.n", FEATS_VERSION)
+        return [(r["book"], r["n"]) for r in rows if books is None or r["book"] in books]
+
+    def text(self, book, n):
+        r = self.q("select text from passages where book=? and n=?", book, n)
+        return unpack(r[0]["text"]) if r else None
+
+    def save(self, book, n, tokens, irab, feats):
+        self.run("update passages set tokens=?, irab=?, feats=?, version=? where book=? and n=?",
+                 pack(tokens), pack(irab), pack(feats), FEATS_VERSION, book, n)
+
+    def feats(self, book):
+        """[(n, feats)] of a book's analysed passages."""
+        return [(r["n"], unpack(r["feats"])) for r in
+                self.q("select n, feats from passages where book=? and feats is not null order by n", book)]
+
+    def analysed(self, book, n):
+        r = self.q("select tokens, irab, page_from, page_to from passages where book=? and n=?", book, n)
+        return (unpack(r[0]["tokens"]), unpack(r[0]["irab"]), r[0]["page_from"], r[0]["page_to"]) if r else None
+
+
+FEATS_VERSION = 1             # raise it when the analysis or the counts change: books are analysed anew

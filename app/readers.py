@@ -1,0 +1,316 @@
+"""Reading a user's files: plain text, Word, EPUB and OpenITI.
+
+read(path) -> Book(title, author, death, genre, source, paras), where each paragraph is
+{"type": "prose" | "poetry" | "heading", "page": "", "text": ""}. The author's words are kept;
+page numbers go to "page", and the editor's footnotes are left out where the file marks them
+(their number is reported in `notes`).
+"""
+import html
+import posixpath
+import re
+import zipfile
+from dataclasses import dataclass, field
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote
+from xml.etree import ElementTree as ET
+
+from corpus.openiti import FOOTNOTE, is_verse, parse_markdown
+
+AR = re.compile("[ء-ي]+")
+KINDS = {".txt", ".text", ".md", ".docx", ".epub", ".markdown", ".completed", ".inprogress"}
+OPENITI_NAME = re.compile(r"^(\d{4})([A-Za-z]+)\.([A-Za-z0-9]+)(?:\.|$)")
+DIG = "0-9٠-٩"
+# lines that only carry a page number, as Shamela's and Hindawi's exports write them
+PAGE_LINE = re.compile(
+    rf"^[\s\[\(<]*(?:(?:الجزء|ج)\s*[:.]?\s*([{DIG}]+)\s*[¦|،,\-/ ]*\s*)?(?:رقم\s+)?(?:الصفحة|صفحة|ص)\s*[:.]?\s*([{DIG}]+)[\s\]\)>]*$")
+BARE_NUMBER = re.compile(rf"^\s*[\[\(\-–]?\s*[{DIG}]{{1,4}}\s*[\]\)\-–]?\s*$")
+NOTE_LINE = re.compile(rf"^\s*[\(\[]\s*[{DIG}*]{{1,3}}\s*[\)\]]")
+TO_ASCII = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+
+
+class Unreadable(Exception):
+    """The file cannot be read; the message is for the user, in Arabic."""
+
+
+@dataclass
+class Book:
+    title: str = ""
+    author: str = ""
+    death: int | None = None
+    genre: str = ""
+    source: str = ""
+    paras: list = field(default_factory=list)
+    notes: int = 0            # footnotes left out
+
+    @property
+    def words(self):
+        return sum(len(AR.findall(p["text"])) for p in self.paras if p["type"] != "heading")
+
+
+def read(path):
+    path = Path(path)
+    suffix = path.suffix.lower()
+    try:
+        if suffix == ".docx":
+            b = read_docx(path)
+        elif suffix == ".epub":
+            b = read_epub(path)
+        elif suffix in (".doc", ".pdf", ".rtf", ".odt"):
+            raise Unreadable(f"صيغة {suffix[1:]} غير مدعومة. احفظ الملف بصيغة Word الحديثة ‏(docx) أو نصًّا عاديًّا ثم أضفه.")
+        else:
+            b = read_text(path)
+    except (zipfile.BadZipFile, ET.ParseError, KeyError) as e:
+        raise Unreadable("الملف تالف أو ليس بالصيغة التي يدل عليها اسمه.") from e
+    except OSError as e:
+        raise Unreadable("تعذّر فتح الملف.") from e
+    b.title = b.title or re.sub(r"[_]+", " ", path.stem).strip()
+    if not b.words:
+        raise Unreadable("لم نجد في الملف نصًّا عربيًّا.")
+    return b
+
+
+# ------------------------------------------------------------------ plain text and OpenITI
+def decode(data):
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return data.decode("utf-16", "replace")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1256", "replace")        # old Windows Arabic files
+
+
+def read_text(path):
+    raw = decode(path.read_bytes()).replace("\r\n", "\n").replace("\r", "\n")
+    if raw.lstrip().startswith("######OpenITI#") or "#META#Header#End#" in raw:
+        return read_openiti(path, raw)
+    b = Book(source="")
+    lines = [l.strip() for l in raw.split("\n")]
+    full = [l for l in lines if l]
+    blanks = len(lines) - len(full)
+    lens = sorted(len(l) for l in full) or [0]
+    # a file wrapped at a fixed width: lines of one paragraph are joined, blank lines part paragraphs
+    wrapped = blanks >= 0.03 * len(lines) and 45 <= lens[len(lens) // 2] <= 120 and lens[int(len(lens) * .95)] <= 160
+    page, cur = "", []
+
+    def flush():
+        if cur:
+            add(b, " ".join(cur), page)
+            cur.clear()
+
+    for l in lines:
+        m = page_of(l)
+        if m:
+            page = m
+            continue
+        if not l:
+            flush()
+            continue
+        if wrapped and not is_verse(l):
+            cur.append(l)
+        else:
+            flush()
+            add(b, l, page)
+    flush()
+    return b
+
+
+def page_of(line):
+    m = PAGE_LINE.match(line)
+    if not m:
+        return ""
+    vol, p = (x.translate(TO_ASCII) if x else "" for x in m.groups())
+    return f"{vol}/{p}" if vol else p
+
+
+def add(b, text, page="", kind=None):
+    text = re.sub(r"\s+", " ", FOOTNOTE.sub(" ", text)).strip()
+    if not AR.search(text) or BARE_NUMBER.match(text):
+        return
+    if kind is None:
+        kind = "poetry" if is_verse(text) else "prose"
+    b.paras.append({"type": kind, "page": page, "text": text.replace("%~%", " ... ")})
+
+
+def split_name(uri):
+    """0255JahizSomething -> 'Jahiz Something'"""
+    return " ".join(re.findall(r"[A-Z][a-z]*|[a-z]+", uri))
+
+
+def read_openiti(path, raw):
+    head = raw.split("#META#Header#End#", 1)[0]
+    b = Book(source="OpenITI: " + path.name)
+
+    meta = {}
+    for line in head.split("\n"):
+        m = re.match(r"#META#\s*(?:\d+\.)?([^:]{1,40}?)\s*::?\s*(.+)", line)
+        if m and AR.search(m.group(2)):
+            meta.setdefault(m.group(1).strip().lower(), re.sub(r"\s+", " ", m.group(2).split("¶")[0]).strip())
+
+    def first(*keys):
+        return next((meta[k] for k in keys if k in meta), "")
+
+    b.title = first("title", "booktitle", "الكتاب", "bk")
+    b.author = re.sub(r"\s*[\(\[][^)\]]*[\)\]]\s*$", "", first("author", "authorname", "auth", "المؤلف", "authoraka"))
+    m = OPENITI_NAME.match(path.name)
+    if m:
+        b.death = int(m.group(1))
+        b.author = b.author or split_name(m.group(2))
+        b.title = b.title or split_name(m.group(3))
+    for p in parse_markdown(raw):
+        g = re.match(r"V0*(\d+)P0*(\d+)$", p["page"] or "")
+        if g:
+            p["page"] = g.group(2) if g.group(1) in ("0", "") else f"{g.group(1)}/{g.group(2)}"
+        b.paras.append(p)
+    return b
+
+
+# ------------------------------------------------------------------ Word
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def read_docx(path):
+    b = Book()
+    with zipfile.ZipFile(path) as z:
+        root = ET.fromstring(z.read("word/document.xml"))
+        names = set(z.namelist())
+        if "docProps/core.xml" in names:
+            core = ET.fromstring(z.read("docProps/core.xml"))
+            for el in core.iter():
+                tag = el.tag.rsplit("}", 1)[-1]
+                if tag == "title" and el.text and AR.search(el.text):
+                    b.title = el.text.strip()
+                if tag == "creator" and el.text and AR.search(el.text):
+                    b.author = el.text.strip()
+        if "word/footnotes.xml" in names:              # footnotes sit in a file of their own: left out
+            notes = ET.fromstring(z.read("word/footnotes.xml"))
+            b.notes = sum(1 for n in notes.iter(W + "footnote") if n.get(W + "type") is None)
+    page = ""
+    for p in root.iter(W + "p"):
+        text = []
+        for el in p.iter():
+            if el.tag == W + "t":
+                text.append(el.text or "")
+            elif el.tag in (W + "tab", W + "br", W + "cr"):
+                text.append("\n" if el.tag != W + "tab" else "\t")
+        style = p.find(f"{W}pPr/{W}pStyle")
+        heading = style is not None and re.match(r"(?i)heading|title|عنوان", style.get(W + "val") or "")
+        for line in "".join(text).split("\n"):
+            m = page_of(line.strip())
+            if m:
+                page = m
+            else:
+                add(b, line.replace("\t", " ... ") if line.count("\t") == 1 else line, page,
+                    "heading" if heading else None)
+    return b
+
+
+# ------------------------------------------------------------------ EPUB
+class _Page(HTMLParser):
+    """The paragraphs of one EPUB page; the editor's footnotes set apart."""
+    BLOCK = {"p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "blockquote", "section", "article", "td"}
+    SKIP = {"script", "style", "head", "nav", "svg", "sup"}
+    NOTE = re.compile(r"(?i)foot-?note|\bnote|hamesh|hamish|حاشية|هامش")
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out, self.buf, self.stack, self.after_rule = [], [], [], False
+
+    def flush(self):
+        t = "".join(self.buf).strip()
+        self.buf = []
+        if t:
+            kinds = [k for _, k in self.stack]
+            kind = "skip" if "skip" in kinds else "note" if "note" in kinds else "heading" if "heading" in kinds else None
+            if kind is None and self.after_rule and NOTE_LINE.match(t):
+                kind = "note"                          # Shamela: a line, then (١) …
+            self.out.append((kind, t))
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("br",):
+            self.buf.append("\n")
+            return
+        if tag == "hr":
+            self.flush()
+            self.after_rule = True
+            return
+        if tag in ("img", "input", "meta", "link", "col"):
+            return
+        a = dict(attrs)
+        kind = None
+        if tag in self.SKIP:
+            kind = "skip"
+        elif self.NOTE.search(" ".join(str(a.get(k) or "") for k in ("epub:type", "class", "role"))):
+            kind = "skip" if tag in ("a", "sup", "span") else "note"
+        elif re.match(r"h[1-6]$", tag):
+            kind = "heading"
+        if tag in self.BLOCK or kind:
+            self.flush()
+        self.stack.append((tag, kind))
+
+    def handle_endtag(self, tag):
+        if not any(t == tag for t, _ in self.stack):
+            return
+        if tag in self.BLOCK or any(k for t, k in self.stack[-1:]):
+            self.flush()
+        while self.stack:
+            t, _ = self.stack.pop()
+            if t == tag:
+                break
+
+    def handle_data(self, data):
+        self.buf.append(re.sub(r"[ \t\r\n]+", " ", data))
+
+
+def read_epub(path):
+    b = Book()
+    with zipfile.ZipFile(path) as z:
+        cont = ET.fromstring(z.read("META-INF/container.xml"))
+        opf = next(e.get("full-path") for e in cont.iter() if e.tag.endswith("rootfile"))
+        pkg = ET.fromstring(z.read(opf))
+        for el in pkg.iter():
+            tag, t = el.tag.rsplit("}", 1)[-1], (el.text or "").strip()
+            if tag == "title" and not b.title and AR.search(t):
+                b.title = t
+            if tag == "creator" and not b.author and AR.search(t):
+                b.author = t
+        items = {e.get("id"): e for e in pkg.iter() if e.tag.endswith("}item")}
+        page, names = "", set(z.namelist())
+        for ref in (e for e in pkg.iter() if e.tag.endswith("}itemref")):
+            it = items.get(ref.get("idref"))
+            if it is None or "nav" in (it.get("properties") or ""):
+                continue
+            name = posixpath.normpath(posixpath.join(posixpath.dirname(opf), unquote(it.get("href") or "")))
+            if name not in names:
+                continue
+            h = _Page()
+            h.feed(z.read(name).decode("utf-8", "replace"))
+            h.flush()
+            for kind, text in h.out:
+                if kind == "skip":
+                    continue
+                if kind == "note":
+                    b.notes += 1
+                    continue
+                for line in text.split("\n"):
+                    m = page_of(html.unescape(line).strip())
+                    if m:
+                        page = m
+                    else:
+                        add(b, line, page, kind)
+    m = re.search(rf"(?:ت|المتوفى|المتوفى:|ت:)\s*:?\s*([{DIG}]{{2,4}})\s*ه", b.author)
+    if m:
+        b.death = int(m.group(1).translate(TO_ASCII))
+        b.author = re.sub(r"\s*[\(\[][^)\]]*[\)\]]\s*$", "", b.author)
+    return b
+
+
+# ------------------------------------------------------------------ folders
+def files_in(folder):
+    """The readable files of a folder and its sub-folders."""
+    out = []
+    for p in sorted(Path(folder).rglob("*")):
+        if p.is_file() and not p.name.startswith((".", "~$")) and p.name.lower() != "readme.md" and (
+                p.suffix.lower() in KINDS or OPENITI_NAME.match(p.name) and p.suffix.lower() not in (".yml", ".json")):
+            out.append(p)
+    return out
