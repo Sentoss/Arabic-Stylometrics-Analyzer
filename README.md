@@ -1,4 +1,6 @@
-# Arabic Stylometrics
+<img src="app/web/logo.svg" alt="القائف: المحلل الأسلوبي الإحصائي" width="380">
+
+# Al-Qaif (القائف): Arabic stylometrics
 
 A program for stylistic and stylometric analysis of Arabic texts, with a focus on
 **Classical Arabic** (prose, poetry, and the Qur'an). It aims to go beyond
@@ -12,13 +14,13 @@ the Arabic tradition (بلاغة) and to metre and rhyme in poetry.
 
 ## The program
 
-محلّل الأسلوب العربي runs on your own computer, offline, with its screens in the browser. It keeps a library of
+القائف runs on your own computer, offline, with its screens in the browser. It keeps a library of
 your books and offers four functions: a portrait of a style, a comparison of two writers, a search (word, lemma,
 root, wazn, syntactic function), and an estimate of who wrote a text.
 
 - **Download:** the [Releases page](https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/releases).
-- **Manual:** [Arabic](docs/manual/ArabicStylometrics-0.1.0-Manual-Arabic.pdf) and
-  [English](docs/manual/ArabicStylometrics-0.1.0-Manual-English.pdf), with an explanation of the statistical methods.
+- **Manual:** [Arabic](docs/manual/AlQaif-0.1.0-Manual-Arabic.pdf) and
+  [English](docs/manual/AlQaif-0.1.0-Manual-English.pdf), with an explanation of the statistical methods.
 - **Licence:** the code is GPL-2.0-or-later. **The models are for non-commercial use only** (CC BY-NC-SA 4.0). The
   dictionary is GPL-2.0.
 - **From the source:** install `packaging/requirements.txt` and then `pip install --no-deps camel-tools==1.6.0`; put the files of the

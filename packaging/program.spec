@@ -1,5 +1,5 @@
-# PyInstaller: one folder, two programs. ArabicStylometrics opens the screens (no console window);
-# arabic-stylometrics is the command line. Run from the repository's root:
+# PyInstaller: one folder, two programs. AlQaif opens the screens (no console window);
+# alqaif is the command line. Run from the repository's root:
 #   pyinstaller packaging/program.spec
 # models/ must hold morph_model/, irab_model/ and dictionary.db (packaging/get_models.py).
 import os
@@ -38,6 +38,6 @@ a = Analysis([at("packaging", "launch.py")], pathex=paths, datas=datas, hiddenim
              excludes=["torch", "transformers", "pandas", "matplotlib", "tkinter", "IPython", "PIL", "pytest", "sympy", "onnx"])
 pyz = PYZ(a.pure)
 icon = at("packaging", "icon.ico") if sys.platform == "win32" else None
-gui = EXE(pyz, a.scripts, exclude_binaries=True, name="ArabicStylometrics", console=False, icon=icon)
-cli = EXE(pyz, a.scripts, exclude_binaries=True, name="arabic-stylometrics-cli", console=True, icon=icon)
-COLLECT(gui, cli, a.binaries, a.datas, name="ArabicStylometrics")
+gui = EXE(pyz, a.scripts, exclude_binaries=True, name="AlQaif", console=False, icon=icon)
+cli = EXE(pyz, a.scripts, exclude_binaries=True, name="alqaif-cli", console=True, icon=icon)
+COLLECT(gui, cli, a.binaries, a.datas, name="AlQaif")

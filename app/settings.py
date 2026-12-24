@@ -21,8 +21,8 @@ def data_dir():
     if os.environ.get("STYLOMETRY_HOME"):
         return Path(os.environ["STYLOMETRY_HOME"])
     if sys.platform == "win32":
-        return Path(os.environ.get("LOCALAPPDATA", Path.home())) / "ArabicStylometrics"
-    return Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "arabic-stylometrics"
+        return Path(os.environ.get("LOCALAPPDATA", Path.home())) / "AlQaif"
+    return Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "alqaif"
 
 
 def path():

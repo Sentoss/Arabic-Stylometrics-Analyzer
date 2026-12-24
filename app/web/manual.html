@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>محلّل الأسلوب العربي</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="report.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="manual.css"></head><body class="manual"><main><h1>محلّل الأسلوب العربي</h1>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>القائف: دليل الاستعمال</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="report.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="manual.css"></head><body class="manual"><main><h1><img class="logo" src="logo.svg" alt="القائف: المحلل الأسلوبي الإحصائي"></h1>
 <p class="sub">دليل الاستعمال، الإصدار 0.1.0. <a href="manual-en.html" class="other">English manual</a></p>
 <nav><a href="#install">التثبيت</a><a href="#library">مكتبتي</a><a href="#describe">وصف الأسلوب</a><a href="#compare">المقارنة</a><a href="#search">البحث</a><a href="#who">من الكاتب؟</a><a href="#stats">الطرق الإحصائية</a><a href="#limits">الدقة والحدود</a><a href="#cli">سطر الأوامر</a><a href="#licence">الرخص</a></nav>
-<p>برنامج يقرأ كتبك العربية، ويردّ كل كلمة إلى مدخلها المعجمي وجذرها ووزنها، ويعرب الجمل، ثم يعدّ. ومن العدّ يصف أسلوب الكاتب، ويقارن بين كاتبين، ويبحث في كتبك، ويقدّر أقرب الكتّاب إلى نص مجهول. يعمل على جهازك وحده، بلا اتصال بالشبكة، ولا يرسل نصوصك إلى أي مكان.</p>
+<p>القائف في كتب اللغة من يعرف الآثار ويتبعها، ويعرف شبه الرجل بأخيه وأبيه. وهذا القائف يتتبع آثار الكتّاب: يقرأ كتبك العربية، ويردّ كل كلمة إلى مدخلها المعجمي وجذرها ووزنها، ويعرب الجمل، ثم يعدّ. ومن العدّ يصف أسلوب الكاتب، ويقارن بين كاتبين، ويبحث في كتبك، ويقدّر أقرب الكتّاب إلى نص مجهول. يعمل على جهازك وحده، بلا اتصال بالشبكة، ولا يرسل نصوصك إلى أي مكان.</p>
 
 <h2 id="install">التثبيت والتشغيل</h2>
 <h3>ويندوز</h3>
-<ol><li>نزّل ملف التثبيت <span dir="ltr">ArabicStylometrics-0.1.0-Windows-Setup.exe</span> من صفحة الإصدارات على GitHub، ثم افتحه.</li>
+<ol><li>نزّل ملف التثبيت <span dir="ltr">AlQaif-0.1.0-Windows-Setup.exe</span> من صفحة الإصدارات على GitHub، ثم افتحه.</li>
 <li>قد يعرض ويندوز رسالة زرقاء عنوانها «Windows protected your PC» لأن البرنامج جديد وغير موقّع بشهادة تجارية. اضغط «More info» ثم «Run anyway». افعل ذلك فقط إن كنت نزّلته من الصفحة المذكورة.</li>
-<li>بعد التثبيت افتح «محلّل الأسلوب العربي» من قائمة ابدأ أو من سطح المكتب.</li></ol>
+<li>بعد التثبيت افتح «القائف» من قائمة ابدأ أو من سطح المكتب.</li></ol>
 <p>يفتح البرنامج صفحة في متصفحك. المتصفح شاشة العرض فقط، والعمل كله على جهازك. إذا أغلقت الصفحة بقي البرنامج يعمل، فافتحه من أيقونته لترجع إليها. ولإيقافه كله اضغط «إغلاق البرنامج».</p>
 <h3>لينكس</h3>
-<p>فكّ الملف <span dir="ltr">ArabicStylometrics-0.1.0-Linux-x86_64.tar.gz</span> ثم شغّل <code>./install.sh</code>. يظهر البرنامج في قائمة البرامج، ويُضاف الأمر <code>arabic-stylometrics</code>.</p>
+<p>فكّ الملف <span dir="ltr">AlQaif-0.1.0-Linux-x86_64.tar.gz</span> ثم شغّل <code>./install.sh</code>. يظهر البرنامج في قائمة البرامج، ويُضاف الأمر <code>alqaif</code>.</p>
 <h3>ما يحتاج إليه الجهاز</h3>
 <p>نظام 64 بت، ونحو نصف غيغابايت من القرص، وذاكرة لا تقل عن 4 غيغابايت (يستعمل البرنامج نفسه نحو غيغابايت إلى غيغابايت ونصف). على جهاز بنواتين يحلّل البرنامج نحو 400 كلمة في الثانية، فرواية من ستين ألف كلمة تحتاج إلى دقيقتين أو ثلاث.</p>
 
@@ -114,18 +114,18 @@
 <li><b>ظهر خطأ:</b> أرسل الملف log.txt من المجلد نفسه مع وصف ما فعلت، في <a href="https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/issues">صفحة المشكلات على GitHub</a>. الملف قد يحتوي على أسماء مجلداتك، فراجعه قبل إرساله.</li></ul>
 
 <h2 id="cli">سطر الأوامر</h2>
-<p>لمن يفضّله: كل ما سبق متاح من الطرفية. في لينكس الأمر <code>arabic-stylometrics</code>، وفي ويندوز <code>arabic-stylometrics-cli.exe</code> في مجلد البرنامج.</p>
-<pre dir="ltr">  arabic-stylometrics                              open the program
-  arabic-stylometrics serve [--no-browser] [--port N]
-  arabic-stylometrics import FILE_OR_FOLDER… --genre G [--author A] [--title T] [--death AH] [--disputed]
-  arabic-stylometrics books                        the library, with each book&#x27;s number
-  arabic-stylometrics analyse                      analyse what is waiting (Ctrl-C stops; run again to go on)
-  arabic-stylometrics describe BOOK…               one style, from one book or several
-  arabic-stylometrics compare --a BOOK… --b BOOK…
-  arabic-stylometrics search (word|lemma|root|wazn|function) QUERY [--books BOOK…]
-  arabic-stylometrics who BOOK                     which of the library&#x27;s authors wrote it?
-  arabic-stylometrics remove BOOK…
-  arabic-stylometrics memory [MB|auto]             show or set the memory limit
+<p>لمن يفضّله: كل ما سبق متاح من الطرفية. في لينكس الأمر <code>alqaif</code>، وفي ويندوز <code>alqaif-cli.exe</code> في مجلد البرنامج.</p>
+<pre dir="ltr">  alqaif                              open the program
+  alqaif serve [--no-browser] [--port N]
+  alqaif import FILE_OR_FOLDER… --genre G [--author A] [--title T] [--death AH] [--disputed]
+  alqaif books                        the library, with each book&#x27;s number
+  alqaif analyse                      analyse what is waiting (Ctrl-C stops; run again to go on)
+  alqaif describe BOOK…               one style, from one book or several
+  alqaif compare --a BOOK… --b BOOK…
+  alqaif search (word|lemma|root|wazn|function) QUERY [--books BOOK…]
+  alqaif who BOOK                     which of the library&#x27;s authors wrote it?
+  alqaif remove BOOK…
+  alqaif memory [MB|auto]             show or set the memory limit
 
 describe, compare, search and who write a report: -o report.html (default) or -o figures.csv</pre>
 

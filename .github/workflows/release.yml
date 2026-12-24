@@ -37,7 +37,7 @@ jobs:
         run: pyinstaller -y packaging/program.spec
       - name: Try the built program
         shell: bash
-        run: python packaging/try_build.py dist/ArabicStylometrics
+        run: python packaging/try_build.py dist/AlQaif
       - name: Windows installer
         if: runner.os == 'Windows'
         shell: pwsh
@@ -52,15 +52,15 @@ jobs:
         run: |
           $p = Start-Process -Wait -PassThru (Get-ChildItem out\*Setup.exe).FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"
           if ($p.ExitCode) { exit 1 }
-          python packaging/try_build.py "$env:LOCALAPPDATA\Programs\ArabicStylometrics"
+          python packaging/try_build.py "$env:LOCALAPPDATA\Programs\AlQaif"
       - name: Linux package
         if: runner.os == 'Linux'
         run: |
-          D=ArabicStylometrics-$APP_VERSION-Linux-x86_64
-          mkdir -p out/$D && mv dist/ArabicStylometrics out/$D/
-          cp packaging/icon.png out/$D/ArabicStylometrics/ && cp packaging/install.sh LICENSE out/$D/
+          D=AlQaif-$APP_VERSION-Linux-x86_64
+          mkdir -p out/$D && mv dist/AlQaif out/$D/
+          cp packaging/icon.png out/$D/AlQaif/ && cp packaging/install.sh LICENSE out/$D/
           tar -C out -czf out/$D.tar.gz $D && rm -r out/$D
-          tar -xzf out/$D.tar.gz -C /tmp && HOME=/tmp/h sh -c "mkdir -p /tmp/h && /tmp/$D/install.sh && /tmp/h/.local/bin/arabic-stylometrics --version"
+          tar -xzf out/$D.tar.gz -C /tmp && HOME=/tmp/h sh -c "mkdir -p /tmp/h && /tmp/$D/install.sh && /tmp/h/.local/bin/alqaif --version"
       - uses: actions/upload-artifact@v5
         with: {name: "${{ runner.os }}", path: out/*, retention-days: 7, compression-level: 0}
   release:
@@ -79,4 +79,4 @@ jobs:
           V=$(python3 -c 'import app; print(app.__version__)')
           cp docs/manual/*.pdf out/
           (cd out && sha256sum * > SHA256SUMS.txt)
-          gh release create "v$V" out/* --draft --target "$GITHUB_SHA" --title "محلّل الأسلوب العربي $V" --notes-file docs/release-notes.md
+          gh release create "v$V" out/* --draft --target "$GITHUB_SHA" --title "القائف $V" --notes-file docs/release-notes.md

@@ -23,7 +23,7 @@ for lang, out in (("ar", "manual.html"), ("en", "manual-en.html")):
     for i in (1, 2):
         s = s.replace("{IMG%d}" % i, f'<img src="manual/{i}.png" alt="{ALT[lang][i - 1]}">'
                       + (f'<p class="cap">{CAP[lang]}</p>' if i == 1 else ""))
-    title = re.search("<h1>(.*?)</h1>", s)[1]
+    title = {"ar": "القائف: دليل الاستعمال", "en": "Al-Qaif: manual"}[lang]
     (WEB / out).write_text(
         f'<!DOCTYPE html>\n<html lang="{lang}" dir="{"rtl" if lang == "ar" else "ltr"}"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><link rel="icon" href="icon.svg">'
@@ -38,5 +38,5 @@ if "--pdf" in sys.argv:
         for lang, out, name in (("ar", "manual.html", "Manual-Arabic"), ("en", "manual-en.html", "Manual-English")):
             g.goto((WEB / out).as_uri())
             g.wait_for_timeout(500)
-            g.pdf(path=str(D / f"ArabicStylometrics-{__version__}-{name}.pdf"), prefer_css_page_size=True, print_background=True)
+            g.pdf(path=str(D / f"AlQaif-{__version__}-{name}.pdf"), prefer_css_page_size=True, print_background=True)
         b.close()

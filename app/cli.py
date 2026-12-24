@@ -1,16 +1,16 @@
 """Command line. Without a command the program opens in the browser.
 
-  arabic-stylometrics                              open the program
-  arabic-stylometrics serve [--no-browser] [--port N]
-  arabic-stylometrics import FILE_OR_FOLDER… --genre G [--author A] [--title T] [--death AH] [--disputed]
-  arabic-stylometrics books                        the library, with each book's number
-  arabic-stylometrics analyse                      analyse what is waiting (Ctrl-C stops; run again to go on)
-  arabic-stylometrics describe BOOK…               one style, from one book or several
-  arabic-stylometrics compare --a BOOK… --b BOOK…
-  arabic-stylometrics search (word|lemma|root|wazn|function) QUERY [--books BOOK…]
-  arabic-stylometrics who BOOK                     which of the library's authors wrote it?
-  arabic-stylometrics remove BOOK…
-  arabic-stylometrics memory [MB|auto]             show or set the memory limit
+  alqaif                              open the program
+  alqaif serve [--no-browser] [--port N]
+  alqaif import FILE_OR_FOLDER… --genre G [--author A] [--title T] [--death AH] [--disputed]
+  alqaif books                        the library, with each book's number
+  alqaif analyse                      analyse what is waiting (Ctrl-C stops; run again to go on)
+  alqaif describe BOOK…               one style, from one book or several
+  alqaif compare --a BOOK… --b BOOK…
+  alqaif search (word|lemma|root|wazn|function) QUERY [--books BOOK…]
+  alqaif who BOOK                     which of the library's authors wrote it?
+  alqaif remove BOOK…
+  alqaif memory [MB|auto]             show or set the memory limit
 
 describe, compare, search and who write a report: -o report.html (default) or -o figures.csv
 """
@@ -26,7 +26,7 @@ def main(argv=None):
     for s in (sys.stdout, sys.stderr):
         if s and hasattr(s, "reconfigure"):
             s.reconfigure(encoding="utf-8", errors="replace")
-    P = argparse.ArgumentParser(prog="arabic-stylometrics", usage=__doc__, add_help=False)
+    P = argparse.ArgumentParser(prog="alqaif", usage=__doc__, add_help=False)
     P.add_argument("-h", "--help", action="store_true")
     P.add_argument("--version", action="store_true")
     S = P.add_subparsers(dest="cmd")

@@ -228,7 +228,7 @@ VIEWS = {"describe": describe, "compare": compare, "search": search, "who": who}
 def page(title, body, css):
     return (f'<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f"<title>{e(title)}</title><style>{css}</style></head><body class='export'><main><article class='report'>{body}</article>"
-            "<footer>أعدّه برنامج التحليل الأسلوبي للنصوص العربية، الإصدار "
+            "<footer>أعدّه القائف، المحلل الأسلوبي الإحصائي، الإصدار "
             f"{version()}. النماذج للاستعمال غير التجاري.</footer></main></body></html>")
 
 

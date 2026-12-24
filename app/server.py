@@ -234,7 +234,7 @@ def handler(prog):
 
     class H(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
-        server_version, sys_version = "ArabicStylometrics", ""
+        server_version, sys_version = "AlQaif", ""
 
         def log_message(self, *a):
             pass
@@ -281,7 +281,7 @@ def handler(prog):
             if u.path == "/" and "key" in q and hmac.compare_digest(q["key"].encode(), prog.key.encode()):
                 return self.send(303, Location="/", Set_Cookie=f"stylo_key={prog.key}; Path=/; HttpOnly; SameSite=Strict")
             if u.path == "/alive":
-                return self.send(200, {"program": "arabic-stylometrics", "version": __version__})
+                return self.send(200, {"program": "alqaif", "version": __version__})
             if not self.allowed():
                 return self.send(403, "<!DOCTYPE html><html lang=ar dir=rtl><meta charset=utf-8><p style='font:20px sans-serif;margin:3em'>"
                                  "افتح البرنامج من أيقونته. هذه الصفحة تعمل فقط إذا فتحها البرنامج نفسه.".encode(), TYPES[".html"])
@@ -326,7 +326,7 @@ def running():
     try:
         r = json.loads((settings.data_dir() / "running.json").read_text())
         with urllib.request.urlopen(f"http://127.0.0.1:{r['port']}/alive", timeout=2) as f:
-            if json.load(f)["program"] == "arabic-stylometrics":
+            if json.load(f)["program"] == "alqaif":
                 return f"http://127.0.0.1:{r['port']}/?key={r['key']}"
     except Exception:
         return None

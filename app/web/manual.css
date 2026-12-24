@@ -13,3 +13,4 @@ html[lang=en] .manual{font-size:16px;line-height:1.65}
 @media print{.manual{font-size:11.5pt;background:#fff}.manual main{padding:0;max-width:none}.manual .other,.manual nav{display:none}.manual h2,.manual h3{break-after:avoid}.manual img,.manual tr{break-inside:avoid}}
 .manual code,.manual [dir=ltr]{unicode-bidi:isolate}.manual code{direction:ltr}.manual [lang=ar]{unicode-bidi:isolate}.manual .cap{color:var(--soft);font-size:14px;margin-top:-6px}
 @media print{.manual table{break-inside:avoid}.manual pre{font-size:7.6pt}}
+.manual h1 .logo{width:360px;max-width:100%;border:0;margin:0}

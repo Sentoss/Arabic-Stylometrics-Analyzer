@@ -1,16 +1,16 @@
-<h1>Arabic Stylometrics</h1>
-<p class="sub">Manual, version {V}. <a href="manual.html" class="other" lang="ar">الدليل بالعربية</a></p>
+<h1><img class="logo" src="logo.svg" alt="القائف: المحلل الأسلوبي الإحصائي"></h1>
+<p class="sub">Al-Qaif: Arabic stylometrics. Manual, version {V}. <a href="manual.html" class="other" lang="ar">الدليل بالعربية</a></p>
 <nav><a href="#install">Installing</a><a href="#library">Library</a><a href="#describe">Style portrait</a><a href="#compare">Comparison</a><a href="#search">Search</a><a href="#who">Who wrote it?</a><a href="#stats">Statistical methods</a><a href="#limits">Accuracy and limits</a><a href="#cli">Command line</a><a href="#licence">Licences</a></nav>
-<p>This program reads your Arabic books, traces every word to its dictionary entry, root and wazn, parses the sentences (iʿrāb), and counts. From the counts it describes a writer's style, compares two writers, searches your books, and estimates which of your writers is closest to an unattributed text. It runs entirely on your computer, needs no internet connection, and sends your texts nowhere. Its screens are in Arabic; this manual gives the Arabic name of each button.</p>
+<p>In the old dictionaries the <i>qāʾif</i> is a tracker: he reads footprints, and knows a man by his likeness to his father and brother. Al-Qaif tracks writers by their style. It reads your Arabic books, traces every word to its dictionary entry, root and wazn, parses the sentences (iʿrāb), and counts. From the counts it describes a writer's style, compares two writers, searches your books, and estimates which of your writers is closest to an unattributed text. It runs entirely on your computer, needs no internet connection, and sends your texts nowhere. Its screens are in Arabic; this manual gives the Arabic name of each button.</p>
 
 <h2 id="install">Installing and starting</h2>
 <h3>Windows</h3>
-<ol><li>Download <code>ArabicStylometrics-{V}-Windows-Setup.exe</code> from the Releases page on GitHub and open it.</li>
+<ol><li>Download <code>AlQaif-{V}-Windows-Setup.exe</code> from the Releases page on GitHub and open it.</li>
 <li>Windows may show a blue message, “Windows protected your PC”, because the program is new and has no commercial signature. Choose “More info”, then “Run anyway”. Do this only if you downloaded it from the page above.</li>
-<li>Open «محلّل الأسلوب العربي» from the Start menu or the desktop.</li></ol>
+<li>Open «القائف» from the Start menu or the desktop.</li></ol>
 <p>The program opens a page in your browser. The browser is only the display; all the work happens on your computer. If you close the page the program keeps running, and opening its icon again brings the page back. To stop it completely, click «إغلاق البرنامج».</p>
 <h3>Linux</h3>
-<p>Unpack <code>ArabicStylometrics-{V}-Linux-x86_64.tar.gz</code> and run <code>./install.sh</code>. The program appears in your applications menu, and the command <code>arabic-stylometrics</code> is added.</p>
+<p>Unpack <code>AlQaif-{V}-Linux-x86_64.tar.gz</code> and run <code>./install.sh</code>. The program appears in your applications menu, and the command <code>alqaif</code> is added.</p>
 <h3>What the computer needs</h3>
 <p>A 64-bit system, about half a gigabyte of disk space, and at least 4 GB of memory (the program itself uses about {MEM}). A two-core machine analyses about 400 words a second, so a novel of 60,000 words takes two to three minutes.</p>
 
@@ -113,7 +113,7 @@
 <li><b>If an error appears:</b> send the file log.txt from that folder, with what you were doing, to the <a href="https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/issues">issues page on GitHub</a>. The file may contain names of your folders, so check it first.</li></ul>
 
 <h2 id="cli">Command line</h2>
-<p>Everything above is also available from a terminal. On Linux the command is <code>arabic-stylometrics</code>; on Windows it is <code>arabic-stylometrics-cli.exe</code> in the program's folder.</p>
+<p>Everything above is also available from a terminal. On Linux the command is <code>alqaif</code>; on Windows it is <code>alqaif-cli.exe</code> in the program's folder.</p>
 <pre>{CLI}</pre>
 
 <h2 id="licence">Licences</h2>

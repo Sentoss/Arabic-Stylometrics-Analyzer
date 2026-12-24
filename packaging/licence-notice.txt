@@ -1,11 +1,11 @@
-﻿محلّل الأسلوب العربي
+﻿القائف
 
 شيفرة البرنامج حرة برخصة GPL، الإصدار 2 أو ما بعده.
 نماذج الصرف والإعراب المرفقة للاستعمال غير التجاري وحده (CC BY-NC-SA 4.0).
 المعجم المرفق (calima-msa-r13 وما أضيف إليه) برخصة GPL، الإصدار 2.
 لا يُضمن خلوّ النتائج من الخطأ.
 
-Arabic Stylometrics
+Al-Qaif
 
 The program's code is free software under the GNU GPL, version 2 or later.
 The morphology and syntax models inside it are for NON-COMMERCIAL use only (CC BY-NC-SA 4.0).

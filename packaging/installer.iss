@@ -2,21 +2,21 @@
 #define AppVersion GetEnv("APP_VERSION")
 [Setup]
 AppId={{7B0C9A54-2C1E-4B0B-9D0E-6B6E1A5C2F31}
-AppName=Arabic Stylometrics
-AppVerName=Arabic Stylometrics {#AppVersion}
+AppName=Al-Qaif
+AppVerName=Al-Qaif {#AppVersion}
 AppVersion={#AppVersion}
 AppPublisher=Sentoss
 AppPublisherURL=https://github.com/Sentoss/Arabic-Stylometrics-Analyzer
-DefaultDirName={localappdata}\Programs\ArabicStylometrics
-DefaultGroupName=Arabic Stylometrics
+DefaultDirName={localappdata}\Programs\AlQaif
+DefaultGroupName=Al-Qaif
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\out
-OutputBaseFilename=ArabicStylometrics-{#AppVersion}-Windows-Setup
+OutputBaseFilename=AlQaif-{#AppVersion}-Windows-Setup
 SetupIconFile=icon.ico
-UninstallDisplayIcon={app}\ArabicStylometrics.exe
+UninstallDisplayIcon={app}\AlQaif.exe
 LicenseFile=licence-notice.txt
 Compression=lzma2/max
 SolidCompression=yes
@@ -32,9 +32,9 @@ Name: desktopicon; Description: "{cm:CreateDesktopIcon}"
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\_internal"
 [Files]
-Source: "..\dist\ArabicStylometrics\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "..\dist\AlQaif\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 [Icons]
-Name: "{autoprograms}\محلّل الأسلوب العربي"; Filename: "{app}\ArabicStylometrics.exe"
-Name: "{autodesktop}\محلّل الأسلوب العربي"; Filename: "{app}\ArabicStylometrics.exe"; Tasks: desktopicon
+Name: "{autoprograms}\القائف"; Filename: "{app}\AlQaif.exe"
+Name: "{autodesktop}\القائف"; Filename: "{app}\AlQaif.exe"; Tasks: desktopicon
 [Run]
-Filename: "{app}\ArabicStylometrics.exe"; Description: "{cm:LaunchProgram,Arabic Stylometrics}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\AlQaif.exe"; Description: "{cm:LaunchProgram,Al-Qaif}"; Flags: nowait postinstall skipifsilent

@@ -23,7 +23,7 @@ def say(kind, text):
 
 def cli(*args):
     t = time.time()
-    r = subprocess.run([str(folder / ("arabic-stylometrics-cli" + exe)), *map(str, args)], env=env, capture_output=True,
+    r = subprocess.run([str(folder / ("alqaif-cli" + exe)), *map(str, args)], env=env, capture_output=True,
                        text=True, encoding="utf-8", errors="replace", cwd=home, timeout=900)
     if r.returncode:
         say("error", f"{args}: exit {r.returncode}\n{(r.stdout + r.stderr)[-3000:]}")
@@ -45,7 +45,7 @@ if hits < 1 or (home / "وصف.html").stat().st_size < 5000:
     say("error", f"reports look empty: {hits} hits")
     sys.exit(1)
 # the window-less program: its screens must answer, and it must close when told
-p = subprocess.Popen([str(folder / ("ArabicStylometrics" + exe)), "serve", "--no-browser"], env=env)
+p = subprocess.Popen([str(folder / ("AlQaif" + exe)), "serve", "--no-browser"], env=env)
 mark = home / "بيانات" / "running.json"
 for _ in range(120):
     if mark.exists() or p.poll() is not None:
