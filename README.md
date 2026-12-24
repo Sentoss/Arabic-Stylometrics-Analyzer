@@ -6,15 +6,26 @@ counting surface words: features are computed over morphology (lemmas, roots,
 patterns, part of speech), and the analysis extends to the rhetorical devices of
 the Arabic tradition (بلاغة) and to metre and rhyme in poetry.
 
-> **Status (end of November 2026):** Layer 1 (spelling restoration) and layer 3
-> (stylometry: attribution, verification, clustering, PCA, on a cleaned
-> 26-author benchmark) work and are evaluated; see
-> [`reports/layer3/`](reports/layer3/README.md). Layer 2 works end to end: 2a
-> (Classical morphology, with words from Lane's Lexicon and Arramooz) picks each
-> word, and 2b (the iʿrāb model) gives its grammatical analysis and its final
-> vowel. 2b's iʿrāb is measured on the Qur'an only so far; prose test data is
-> being annotated. Layers 4–7 are planned. Scope is Classical Arabic and MSA;
-> dialects are deliberately out of scope.
+> **Status (24 December 2026):** the program for users is built (version 0.1.0): Arabic screens, a Windows
+> installer and a Linux package. Layers 1 to 3 work and are evaluated; layers 4 to 7 are planned. Scope is
+> Classical Arabic and MSA; dialects are deliberately out of scope.
+
+## The program
+
+محلّل الأسلوب العربي runs on your own computer, offline, with its screens in the browser. It keeps a library of
+your books and offers four functions: a portrait of a style, a comparison of two writers, a search (word, lemma,
+root, wazn, syntactic function), and an estimate of who wrote a text.
+
+- **Download:** the [Releases page](https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/releases).
+- **Manual:** [Arabic](docs/manual/ArabicStylometrics-0.1.0-Manual-Arabic.pdf) and
+  [English](docs/manual/ArabicStylometrics-0.1.0-Manual-English.pdf), with an explanation of the statistical methods.
+- **Licence:** the code is GPL-2.0-or-later. **The models are for non-commercial use only** (CC BY-NC-SA 4.0). The
+  dictionary is GPL-2.0.
+- **From the source:** install `packaging/requirements.txt` and then `pip install --no-deps camel-tools==1.6.0`; put the files of the
+  branch `models` in a folder and run `python packaging/get_models.py FOLDER`; then `python -m app` opens the program and
+  `python -m app --help` lists the commands.
+- **Code:** `app/` (library, analysis, four functions, reports, server, screens), `packaging/` (installers),
+  `docs/manual/` (the manual's text; `build.py` makes the pages and PDFs).
 
 ## Why this project
 

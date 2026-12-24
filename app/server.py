@@ -24,7 +24,7 @@ from app.library import GENRES, Library, SHORT, TooShort
 WEB = Path(__file__).resolve().parent / "web"
 MAX_UPLOAD = 200 * 2**20
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-         ".woff2": "font/woff2", ".svg": "image/svg+xml", ".ico": "image/x-icon"}
+         ".woff2": "font/woff2", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".png": "image/png", ".txt": "text/plain; charset=utf-8"}
 CSP = ("default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; "
        "base-uri 'none'; form-action 'self'")
 

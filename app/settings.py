@@ -12,9 +12,9 @@ import sys
 from pathlib import Path
 
 DEFAULTS = {"memory_mb": 0}
-# below this the program cannot work: libraries, dictionary and both models take about 1.4 GB,
-# and with the word cache kept empty the peak is 1.52 GB (measured 24 Dec 2026, small models)
-MIN_MEMORY_MB = 1600
+# below this the program cannot work: libraries, dictionary and both models take about 0.9 GB,
+# and a passage with an empty word cache some 0.2 GB more (measured 24 Dec 2026, without PyTorch)
+MIN_MEMORY_MB = 1300
 
 
 def data_dir():

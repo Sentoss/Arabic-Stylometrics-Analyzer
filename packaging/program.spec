@@ -12,6 +12,19 @@ datas = [(at("app", "web"), "app/web"), (at("resources", "form_freq_tashkeela.ts
          (at("resources", "camel"), "resources/camel"),
          (at("models"), "models"), (at("LICENSE"), ".")]
 import glob
+import importlib.metadata as M
+import pathlib
+import shutil
+notes = pathlib.Path(at("build", "licences"))            # the licence texts of the libraries inside
+shutil.rmtree(notes, ignore_errors=True)
+for dist in M.distributions():
+    for f in dist.files or []:
+        if any(x in f.name.upper() for x in ("LICENSE", "LICENCE", "COPYING", "NOTICE", "THIRDPARTY")) and f.suffix in ("", ".txt", ".md", ".rst"):
+            if dist.locate_file(f).is_file():
+                to = notes / dist.metadata["Name"]
+                to.mkdir(parents=True, exist_ok=True)
+                shutil.copy(dist.locate_file(f), to / f.name)
+datas += [(str(notes), "licences")]
 datas += [(f, "layer2/resources") for f in glob.glob(at("layer2", "resources", "*.tsv"))]
 datas += collect_data_files("camel_tools", includes=["VERSION", "**/*.json", "**/*.txt"])
 # the layers import some of their files by bare name (small_model, morph_rules, …)

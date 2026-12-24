@@ -8,7 +8,7 @@ import numpy as np
 from app.arabic import bare, fold, n_books, n_passages
 from app.library import THIN
 from stylometry import compare as C
-from stylometry.methods import Families, impostors_score, zscore
+from stylometry.methods import Families, cosine_delta, impostors_score, zscore
 
 FAMS = ("lemma", "function", "pos", "pattern", "nfunc", "nlink", "nrole")
 SHOWN = ("function", "lemma", "nfunc", "nlink", "pattern")
@@ -197,9 +197,13 @@ def compare(lib, a, b, name_a, name_b):
     n = {s: sum(y[i] == s for i in idx) for s in sides}
     if min(n.values(), default=0) < 1:
         raise NotReady(["ضع كتابًا واحدًا على الأقل في كل طرف."])
+    if len(idx) < 3:
+        raise NotReady(["النصان قصيران: كل منهما مقطع واحد، فلا يُعرف أيرجع الفرق إلى الكاتبين أم إلى المصادفة. "
+                        "أضف نصوصًا أخرى إلى أحد الطرفين."])
     out = {"sides": sides, "books": {name_a: [info[x] for x in a], name_b: [info[x] for x in b]}, "passages": n,
            "words": {s: sum(feats[i]["words"] for i in idx if y[i] == s) for s in sides},
-           "warnings": warnings([info[x] for x in list(a) + list(b)]), "separability": None}
+           "warnings": warnings([info[x] for x in list(a) + list(b)]), "separability": None,
+           "tested": min(n.values()) >= MIN_SIDE}
     ga, gb = {info[x]["genre"] for x in a}, {info[x]["genre"] for x in b}
     if ga != gb:
         out["warnings"].append("جنس الكتب مختلف في الطرفين، فبعض الفروق يرجع إلى الجنس الأدبي لا إلى الكاتبين.")
@@ -391,32 +395,39 @@ def who(lib, book, progress=lambda done, total: None, seed=0):
         prof = {a: Z[[i for i in out if metas[i]["author"] == a]].mean(0) for a in {metas[i]["author"] for i in out}}
         like = {c: impostors_score(Z[te], prof[c], {a: p for a, p in prof.items() if a != c}, iters=100, rng=rng)
                 for c in cs}
-        return votes, like, len(te)
+        # how much closer the text is to each candidate than to the other writers on average
+        names = list(prof)
+        d = cosine_delta(Z[te].mean(0, keepdims=True), np.vstack([prof[a] for a in names]))[0]
+        near = {c: float(np.delete(d, names.index(c)).mean() - d[names.index(c)]) for c in cs}
+        return votes, like, near, len(te)
 
-    def best(votes, like, n):
-        """The candidate with most of the passages; the likeness breaks a tie."""
-        return max(like, key=lambda c: (votes[c] / n + like[c], like[c]))
+    def best(votes, like, near, n):
+        """The candidate with most passages and rounds; the nearness breaks a tie."""
+        return max(like, key=lambda c: (votes[c] / n + like[c], near[c]))
 
     for k, b in enumerate(folds):
         progress(k, total)
         a = info[b]["author"]
-        v, l, n = judge(b)
-        w = best(v, l, n)
+        r = judge(b)
+        w = best(*r)
         right.append({"title": info[b]["title"], "truth": a, "answer": w, "ok": w == a})
-        genuine.append(l.get(a, 0))
-        if len(cands) > 2:
-            v, l, n = judge(b, exclude_author=a)       # the same book when its author is not in the library
-            strangers.append(l[best(v, l, n)])
+        genuine.append(r[2][w] if w == a else -9.0)
+        r = judge(b, exclude_author=a)                 # the same book when its author is not in the library
+        strangers.append(r[2][best(*r)])
     progress(total - 1, total)
-    # accept a name only if strangers' books reach that likeness in at most one case in ten
-    limit = max(0.5, float(np.quantile(strangers, 0.9)) + 1e-9) if len(strangers) >= 4 else 0.9
-    v, l, n = judge(book)
-    w = best(v, l, n)
-    accepted = l[w] >= limit
+
+    def limit_of(xs):
+        """The nearness that nine strangers' books in ten do not pass (all of them, when they are few)."""
+        return float(np.quantile(xs, 0.9)) if len(xs) >= 10 else max(xs)
+    limit = limit_of(strangers)
+    wrong = np.mean([x > limit_of(strangers[:i] + strangers[i + 1:]) for i, x in enumerate(strangers)])
+    v, l, near, n = judge(book)
+    w = best(v, l, near, n)
+    accepted = near[w] > limit
     return {"book": info[book], "warnings": warnings([info[book]]), "candidates": sorted(
-                [{"author": c, "books": sum(info[b]["author"] == c for b in use), "share": v[c] / n, "likeness": l[c]}
-                 for c in l], key=lambda r: (-r["share"] - r["likeness"])),
+                [{"author": c, "books": sum(info[b]["author"] == c for b in use), "share": v[c] / n, "likeness": float(l[c]),
+                  "near": near[c]} for c in l], key=lambda r: (-r["share"] - r["likeness"], -r["near"])),
             "answer": w if accepted else None, "nearest": w, "limit": limit, "tests": right,
-            "right": sum(r["ok"] for r in right), "accepted_genuine": float(np.mean([g >= limit for g in genuine])),
-            "accepted_strangers": float(np.mean([s >= limit for s in strangers])) if strangers else None,
+            "right": sum(r["ok"] for r in right), "accepted_genuine": float(np.mean([g > limit for g in genuine])),
+            "accepted_strangers": float(wrong),
             "same_genre": all(any(info[b]["genre"] == info[book]["genre"] for b in use if info[b]["author"] == c) for c in l)}

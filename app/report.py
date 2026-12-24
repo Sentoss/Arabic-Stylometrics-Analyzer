@@ -20,6 +20,11 @@ def pct(x, d=0):
     return "–" if x is None else f"{100 * x:.{d}f}٪"
 
 
+def score(x):
+    """Nearness, in hundredths: easier to read than 0.47."""
+    return f"<bdi>{100 * x:.0f}</bdi>"
+
+
 def warn(ws):
     return "".join(f'<p class="warn">{e(w)}</p>' for w in ws)
 
@@ -50,7 +55,7 @@ def strength(d):
     return "كبير" if d >= 0.8 else "متوسط" if d >= 0.5 else "صغير"
 
 
-def features_html(features, sides, irab_note=True):
+def features_html(features, sides, irab_note=True, tested=True):
     out = []
     a, b = sides
     for fam in SHOWN:
@@ -70,7 +75,7 @@ def features_html(features, sides, irab_note=True):
             top = max(max(r["rate_a"], r["rate_b"]) for r in rows)
             for r in rows:
                 line = (f'<div class="f"><div class="n"><b>{e(feature(fam, r["key"]))}</b>'
-                        f'<small>الفرق {strength(r["d"])}</small></div>'
+                        + (f'<small>الفرق {strength(r["d"])}</small></div>' if tested else "</div>") +
                         f'<div class="r"><span>{e(a)}</span>{bar(r["rate_a"], top)}<em>{num(r["rate_a"])}</em></div>'
                         f'<div class="r"><span>{e(b)}</span>{bar(r["rate_b"], top)}<em>{num(r["rate_b"])}</em></div>')
                 if r.get("words"):
@@ -85,7 +90,7 @@ def features_html(features, sides, irab_note=True):
     return "".join(out)
 
 
-RATES = ("الأرقام أمام كل اسم: عدد المرات في كل ألف. والمقارنة بين متوسطات المقاطع؛ "
+RATES = ("الأرقام أمام كل اسم: عدد المرات في كل ألف من نوعه (ألف مفردة، أو ألف كلمة موزونة). والمقارنة بين متوسطات المقاطع؛ "
          "و«كبير» أن يزيد الفرق على 0.8 من مقدار التفاوت المعتاد بين المقاطع.")
 
 
@@ -144,7 +149,7 @@ def compare(r):
         f'<div class="side s{k}"><h4>{e(s)}</h4><ul class="books">{"".join(meta_line(x) for x in r["books"][s])}</ul></div>'
         for k, s in enumerate(r["sides"])) + "</div>", warn(r["warnings"])]
     out.append(f'<p class="note">{RATES}</p>')
-    out.append(features_html(r["features"], r["sides"]))
+    out.append(features_html(r["features"], r["sides"], tested=r["tested"]))
     if r.get("richness"):
         rows = []
         for m, v in r["richness"].items():
@@ -198,19 +203,18 @@ def who(r):
     near = next(c for c in r["candidates"] if c["author"] == r["nearest"])
     head = (f"<h2>أقرب الكتّاب إلى «{e(r['book']['title'])}»: {e(r['answer'])}</h2>" if r["answer"] else
             f"<h2>«{e(r['book']['title'])}»: لا نستطيع أن ننسبه إلى أحد من هؤلاء</h2>")
-    why = (f"شبهه بأسلوب {e(r['nearest'])} {pct(near['likeness'])}، والحد الذي لا نقبل دونه {pct(r['limit'])}. "
+    why = (f"أقربهم {e(r['nearest'])}، ودرجة قربه من النص {score(near['near'])}، والحد الذي لا نقبل دونه {score(r['limit'])}. "
            + ("" if r["answer"] else "قد يكون لكاتب ليس في مكتبتك، أو يكون النص أقصر من أن يُحكم عليه."))
     out = [head, f"<p>{why}</p>", warn(r["warnings"])]
     if not r["same_genre"]:
         out.append(warn(["بعض المرشحين ليس له في مكتبتك كتاب من جنس هذا النص. النسبة بين الأجناس المختلفة أضعف كثيرًا."]))
     out.append(f"<section class='short'><h3>كم يصيب البرنامج في مكتبتك؟</h3><p>جرّبناه على {n_books(n)} من مكتبتك نعرف أصحابها، نخفي كل كتاب ثم نسأله عنه: "
                f"أصاب في <b>{r['right']} من {n}</b>. "
-               + (f"ولو كان صاحب الكتاب غائبًا عن المكتبة لنسبه خطأ إلى غيره في {pct(r['accepted_strangers'])} من الحالات. " if r["accepted_strangers"] is not None else
-                  "ولم نستطع أن نقيس كم يخطئ إذا كان صاحب الكتاب غائبًا، لقلة المرشحين. ")
-               + f"وامتنع عن الجواب، وصاحب الكتاب موجود، في {pct(1 - r['accepted_genuine'])}.</p></section>")
-    out.append("<section><h3>المرشحون</h3>" + table(["الكاتب", "كتبه عندك", "مقاطع النص الأقرب إليه", "الشبه"],
-               [[f"<b>{e(c['author'])}</b>", c["books"], pct(c["share"]), bar(c["likeness"], 1) + " " + pct(c["likeness"])] for c in r["candidates"]])
-               + "<p class='note'>الشبه: نقارن النص بالمرشح وبعشرة كتّاب آخرين مئة مرة، كل مرة بنصف الخصائص، ونحسب كم مرة كان المرشح أقربهم.</p></section>")
+               + f"ولو كان صاحب الكتاب غائبًا عن المكتبة لنسبه خطأ إلى غيره في {pct(r['accepted_strangers'])} من الحالات. "
+               + f"وحين كان صاحب الكتاب في المكتبة سمّاه واطمأن إلى جوابه في {pct(r['accepted_genuine'])} من الحالات.</p></section>")
+    out.append("<section><h3>المرشحون</h3>" + table(["الكاتب", "كتبه عندك", "مقاطع النص الأقرب إليه", "الشبه", "درجة القرب"],
+               [[f"<b>{e(c['author'])}</b>", c["books"], pct(c["share"]), bar(c["likeness"], 1) + " " + pct(c["likeness"]), score(c["near"])] for c in r["candidates"]])
+               + "<p class='note'>الشبه: نقارن النص بالمرشح وبعشرة كتّاب آخرين مئة مرة، كل مرة بنصف الخصائص، ونحسب كم مرة كان المرشح أقربهم. ودرجة القرب: كم يزيد قرب النص من المرشح على قربه من بقية الكتّاب في المتوسط، وبها نقبل الجواب أو نمتنع.</p></section>")
     out.append("<section><h3>التجربة على كتب مكتبتك</h3>" + table(["الكتاب", "صاحبه", "جواب البرنامج"],
                [[e(t["title"]), e(t["truth"]), ("✓ " if t["ok"] else "✗ ") + e(t["answer"])] for t in r["tests"]]) + "</section>")
     out.append('<p class="warn">هذا قرينة من الأسلوب وليس دليلًا قاطعًا. لا تُبنى عليه نسبة كتاب وحده، بل يُضم إلى أدلة المخطوطات والأخبار.</p>')
@@ -243,9 +247,9 @@ def to_csv(kind, r):
             w.writerow([safe(x) for x in (r["titles"][h["book"]], h["page"] or f"المقطع {h['passage']}", h["before"], h["word"], h["after"],
                                           h["lemma"], h["root"], h["wazn"], h["function"])])
     elif kind == "who":
-        w.writerow(["الكاتب", "كتبه", "نسبة المقاطع", "الشبه"])
+        w.writerow(["الكاتب", "كتبه", "نسبة المقاطع", "الشبه", "درجة القرب"])
         for c in r["candidates"]:
-            w.writerow([safe(c["author"]), c["books"], round(c["share"], 3), round(c["likeness"], 3)])
+            w.writerow([safe(c["author"]), c["books"], round(c["share"], 3), round(c["likeness"], 3), round(100 * c["near"], 1)])
         w.writerow([])
         w.writerow(["الكتاب", "صاحبه", "جواب البرنامج"])
         for t in r["tests"]:
