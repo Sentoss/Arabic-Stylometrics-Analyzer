@@ -43,6 +43,9 @@ MIN_LEMMAS = 5
 # the ة written ت before a dual ending or a pronoun suffix: مَسْأَلَتِكَ، رِسالَتِهِ، ثَنِيَّتاهُ، اللُّغَتَيْنِ
 FEM_T = re.compile("ت(ا|ي)?ن?(ي|ك|كما|كم|كن|ه|ها|هما|هم|هن|نا)?$")
 TRADITIONAL = False
+# with TRADITIONAL: write the imperfect with its prefix, always ي (يَقُول, نَقُول, أَقُول → يَفْعُل;
+# يُكْرِم → يُفْعِل), as the grammarians do; without it يَفْعِل and يُفْعِل share the stem فْعِل
+IMPERFECT_PREFIX = False
 MARKS = re.compile(r"[ً-ْٰـ]")
 _an = None
 
@@ -96,6 +99,24 @@ def own_stem(a):
     return segs[k][0] if segs[k][0] != "(null)" else a.get("stem")
 
 
+def imperfect_prefix(a):
+    """يَ or يُ for an imperfect reading, by the vowel before its stem; "" for anything else."""
+    if a.get("asp") != "i" or not a.get("pos", "").startswith("verb"):
+        return ""
+    segs = [s.rsplit("/", 1) for s in (a.get("bw") or "").split("+") if "/" in s]
+    k = next((i for i, (_, tag) in enumerate(segs) if tag.split("_")[0] in STEM_TAGS), None)
+    if k is None:
+        return ""
+    pre = "".join(x for x, _ in segs[:k] if x != "(null)")
+    d = a.get("diac", "")
+    # the reading's own vowel (a passive made by the supplement keeps its base's segmentation)
+    src = d if MARKS.sub("", d).startswith(MARKS.sub("", pre)) else pre
+    n = len(MARKS.sub("", pre))
+    m = re.match("(?:[^\u064b-\u0652][\u064b-\u0652\u0670]*){%d}" % n, src) if n else None
+    v = re.search("[\u064e\u064f\u0650]$", m.group()) if m else None
+    return "ي" + v.group() if v else ""
+
+
 def endless(p):
     """A pattern without its final short vowel or tanwin (chosen apart from the reading)."""
     return re.sub("[ًٌٍَُِْ]+$", "", p or "")
@@ -145,7 +166,7 @@ def stem_wazn_of(tok, cache):
                 return None
             if fem and a.get("pos", "").startswith(("noun", "adj")):
                 sp += "ة"
-            return sp
+            return (imperfect_prefix(a) + sp) if IMPERFECT_PREFIX else sp
         sp = stem_pattern(a.get("stem", ""), dotted(a.get("root", "")) or dotted(tok.get("root", "")))
         if not sp or sp == "-":
             return None

@@ -27,6 +27,7 @@ principal components).
 """
 import argparse
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -38,10 +39,14 @@ from stylometry.profile import readable
 from stylometry.irab_features import irab_readable
 from stylometry.richness import chunk_richness
 
+# How the awzan are written (user, 23-24 Dec 2026): "traditional" = the grammarians' wazn of the
+# word itself, weighed on its full root (layer2/resources/full_roots.tsv), without person, number
+# and gender endings, proper names and الله; "word" = the older CAMeL notation of the whole word.
+AWZAN = "traditional"
 FAMILIES = {"function": 150, "lemma": 300, "pos": 300, "pattern": 200,
             "nfunc": 200, "nlink": 150, "nrole": 150}
 LABEL = {"function": "Function words and clitics", "lemma": "Lemmas",
-         "pos": "Part-of-speech sequences (أقسام الكلم)", "pattern": "Patterns (awzān)",
+         "pos": "Part-of-speech sequences (أقسام الكلم)", "pattern": "Awzān",
          "nfunc": "Constructions: iʿrāb functions (one word, or two neighbouring words)",
          "nlink": "Constructions: links (what attaches to what)", "nrole": "iʿrāb roles"}
 # families shown in section 3 of the report. With iʿrāb (user, 23 Dec 2026) the
@@ -57,9 +62,9 @@ SETS = {
     "function words + clitics": ["function"],
     "lemmas": ["lemma"],
     "POS 1-3-grams": ["pos"],
-    "patterns": ["pattern"],
+    "awzān": ["pattern"],
     "iʿrāb (functions, links, roles)": ["nfunc", "nlink", "nrole"],
-    "lemma + function + POS + pattern": ["lemma", "function", "pos", "pattern"],
+    "lemma + function + POS + awzān": ["lemma", "function", "pos", "pattern"],
     "all of the above + iʿrāb": ["lemma", "function", "pos", "pattern", "nfunc", "nlink", "nrole"],
 }
 BLOCKS = 5
@@ -72,6 +77,35 @@ SLOTS = ["#2a78d6", "#eb6834"]           # the project's validated categorical p
 def parse_side(s):
     name, books = s.split("=", 1)
     return name.strip(), [b.strip() for b in books.split(",") if b.strip()]
+
+
+def traditional_awzan(metas, feats, data_dir, analyzed):
+    """Replace each chunk's `pattern` counts by traditional stem awzan. Returns, per chunk,
+    the set of (wazn, lemma) pairs for the examples, and how many words got a wazn."""
+    from stylometry import stem_wazn as sw
+    from stylometry.features import read_tokens, core_pattern, bare, CLOSED_POS, UNWEIGHED
+    sw.TRADITIONAL = sw.IMPERFECT_PREFIX = True
+    cache, pairs, n, none = {}, [], 0, 0
+    for m, f in zip(metas, feats):
+        c, seen = Counter(), set()
+        for t in read_tokens(Path(data_dir) / analyzed / f"{m['chunk_id']}.tsv"):
+            lem = bare(t["lemma"]) if t["lemma"] else bare(t["restored"])
+            pos = t["pos"] or "UNK"
+            if (not core_pattern(t["pattern"], t.get("root", "")) or pos in CLOSED_POS or lem in UNWEIGHED
+                    or pos == "noun_prop" or lem == "الله"):
+                continue
+            n += 1
+            w = sw.stem_wazn_of(t, cache)
+            if w is None:
+                none += 1
+                continue
+            k = pos[:4] + ":" + re.sub("ل[\u064e]?[اى]$", "لَى", re.sub("\u0652$", "", w))
+            # (كَتَبْتُ goes with كَتَبَ; دُنْيا and عُقْباه, written with ا, go with أُنْثَى: فُعْلَى)
+            c[k] += 1
+            seen.add((k, lem))
+        f["pattern"] = c
+        pairs.append(seen)
+    return pairs, {"words": n, "no_wazn": none}
 
 
 def units_of(metas, idx, by_book):
@@ -202,7 +236,8 @@ def _snippet(seg, pos):
     return "… " + window(lo - 3, hi + 4) + " …"
 
 
-def examples(metas, idx, y, sides, data_dir, analyzed, irab, wanted, per_side=2, lemmas=4):
+def examples(metas, idx, y, sides, data_dir, analyzed, irab, wanted, per_side=2, lemmas=4,
+             pairs=None):
     """Examples from the texts for the features shown in section 3:
     awzan: the commonest lemmas of each side in the wazn (by number of chunks);
     iʿrāb constructions: short passages, from different chunks, with the words in bold."""
@@ -214,8 +249,8 @@ def examples(metas, idx, y, sides, data_dir, analyzed, irab, wanted, per_side=2,
     if "pattern" in wanted:
         lem = defaultdict(Counter)
         for i in idx:
-            seen = set()
-            for t in read_tokens(Path(data_dir) / analyzed / f"{metas[i]['chunk_id']}.tsv"):
+            seen = {p for p in pairs[i] if p[0] in wanted["pattern"]} if pairs else set()
+            for t in () if pairs else read_tokens(Path(data_dir) / analyzed / f"{metas[i]['chunk_id']}.tsv"):
                 surf = bare(t["restored"])
                 l = bare(t["lemma"]) if t["lemma"] else surf
                 pos = t["pos"] or "UNK"
@@ -334,7 +369,14 @@ def report(R, sides):
         ex = EX.get(fam)
         L += [f"### {LABEL[fam]}", ""]
         if fam == "pattern" and ex:
-            L += ["Examples: the commonest lemmas of each side in the wazn.", ""]
+            z = R.get("awzan", {})
+            if z.get("kind") == "traditional":
+                L += ["The grammarians' awzān, from each word's full root: قال → فَعَل, يقول → يَفْعُل, شَدَّ → فَعَل, "
+                      "قُلْتُ → فُل. Person, number and gender endings and the final vowel are left off, and the "
+                      "imperfect is always written with ي. Proper names and الله are not counted; "
+                      f"{1 - z['no_wazn'] / z['words']:.1%} of the other content words have a wazn.", ""]
+            L += ["Examples: the commonest lemmas of each side in the wazn (a plural is shown by its singular: "
+                  "صاحب for أَصْحاب).", ""]
         for s in sides:
             head = f"| feature | d | {a} | {b} | agree |" + (" examples |" if ex else "")
             L += [f"**Used more by {s}**", "", head, "|---|---|---|---|---|" + ("---|" if ex else "")]
@@ -371,6 +413,7 @@ def main():
     ap.add_argument("--sample", default="sample_cmp.tsv")
     ap.add_argument("--analyzed", default="analyzed_cmp")
     ap.add_argument("--irab", default=None)
+    ap.add_argument("--awzan", choices=("traditional", "word"), default=AWZAN)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     (na, ba), (nb, bb) = parse_side(a.a), parse_side(a.b)
@@ -386,6 +429,10 @@ def main():
     for f in list(FAMILIES):
         if f not in fam_names:
             FAMILIES.pop(f)
+    pairs = cover = None
+    if a.awzan == "traditional":
+        pairs, cover = traditional_awzan(metas, feats, a.data_dir, a.analyzed)
+        print("awzan:", cover, flush=True)
     fams = Families(feats, families=fam_names)
     R = {"sides": sides, "books": {na: ba, nb: bb},
          "chunks": {s: sum(1 for i in idx if y[i] == s) for s in sides},
@@ -401,7 +448,8 @@ def main():
     shown = SHOWN_IRAB if a.irab else SHOWN_PLAIN
     wanted = {f: {r["key"] for s in sides for r in R["distinctive"][f][s]}
               for f in shown if f in R["distinctive"] and (f == "pattern" or f.startswith("n"))}
-    R["examples"] = examples(metas, idx, y, sides, a.data_dir, a.analyzed, a.irab, wanted)
+    R["examples"] = examples(metas, idx, y, sides, a.data_dir, a.analyzed, a.irab, wanted, pairs=pairs)
+    R["awzan"] = {"kind": a.awzan, **(cover or {})}
     R["profiles"] = profiles(metas, idx, y, a.data_dir, a.analyzed, feats, sides, unit)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

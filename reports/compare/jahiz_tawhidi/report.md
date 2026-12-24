@@ -1,6 +1,8 @@
 # al-Jāḥiẓ vs al-Tawḥīdī
 
-> **Pipeline note (8 Dec 2026):** the analyses behind this report were made between 2 and 7 Dec, when 2a used الحالة الإعرابية and mood in choosing a reading, against the decision of 30 Nov (fixed in commit 3960e17). Measured on 50 of the comparison chunks: lemma, POS or pattern differ for 0.27% of words; about half of that is أنا, which commit 28665ea returns to the reading these analyses already had, so the remaining difference is about 0.1–0.15% of words (mostly names now read as names). Not rerun for so small a change; everything is rerun once after the next 2a model (morph_v10).
+> **Pipeline note (8 Dec 2026):** the analyses behind this report were made between 2 and 7 Dec, when 2a used الحالة الإعرابية and mood in choosing a reading, against the decision of 30 Nov (fixed in commit 3960e17). Measured on 50 of the comparison chunks: lemma, POS or pattern differ for 0.27% of words; about half of that is أنا, which commit 28665ea returns to the reading these analyses already had, so the remaining difference is about 0.1–0.15% of words (mostly names now read as names). Not rerun for so small a change; everything is rerun once for release 0.1.
+>
+> **Awzān rewritten (24 Dec 2026):** the awzān are now the grammarians' own, weighed on each word's full root (`layer2/resources/full_roots.tsv`), in place of CAMeL's notation of the whole word (فالُوا، فَيْع، أَفُعّ). They no longer carry person, number and gender endings, so rows such as فالُوا (قالوا) and فَعَلُوا are gone. By themselves the awzān now tell the two authors apart less well (67.8% of chunks, 76.4% before). Dropping the endings and names alone costs little (75.6%, `reports/stem_wazn/`); most of the drop comes with the full roots: weak verbs such as قال and كان used to have a "wazn" of their own, so the old awzān partly counted those words, and now they are counted under فَعَل and يَفْعُل with every other verb of that wazn. All features together: 85.3% (86.0% before). Everything outside the awzān is unchanged.
 
 296 chunks of al-Jāḥiẓ (0255Jahiz.BayanWaTabyin, 0255Jahiz.Bukhala, 0255Jahiz.BursanWaCurjan, 0255Jahiz.Cuthmaniyya, 0255Jahiz.Hayawan, 0255Jahiz.Rasail, 0255Jahiz.TarbicWaTadwir), 219 chunks of al-Tawḥīdī (0414AbuHayyanTawhidi.AkhlaqWazirayn, 0414AbuHayyanTawhidi.Basair, 0414AbuHayyanTawhidi.Imtac); about 2,000 of the authors' own words each (quotations and isnads removed). Default pipeline: layer 1, 2a morph_v9, 2b irab_v7.
 
@@ -13,29 +15,29 @@ Held out in turn: each book. Balanced accuracy over chunks (chance 50%).
 | function words + clitics | 79.5% | 88.6% |
 | lemmas | 81.6% | 87.3% |
 | POS 1-3-grams | 77.5% | 62.6% |
-| patterns | 76.4% | 80.6% |
+| awzān | 67.8% | 64.9% |
 | iʿrāb (functions, links, roles) | 80.2% | 77.7% |
-| lemma + function + POS + pattern | 84.3% | 84.8% |
-| all of the above + iʿrāb | 86.0% | 84.5% |
+| lemma + function + POS + awzān | 83.1% | 81.8% |
+| all of the above + iʿrāb | 85.3% | 82.4% |
 
 Verdicts per held-out unit (all of the above + iʿrāb, logistic regression):
 
 | held out | truth | chunks right | verdict |
 |---|---|---|---|
-| 0255Jahiz.BayanWaTabyin | al-Jāḥiẓ | 34/61 | al-Jāḥiẓ |
+| 0255Jahiz.BayanWaTabyin | al-Jāḥiẓ | 33/61 | al-Jāḥiẓ |
 | 0255Jahiz.Bukhala | al-Jāḥiẓ | 22/22 | al-Jāḥiẓ |
 | 0255Jahiz.BursanWaCurjan | al-Jāḥiẓ | 13/13 | al-Jāḥiẓ |
 | 0255Jahiz.Cuthmaniyya | al-Jāḥiẓ | 24/24 | al-Jāḥiẓ |
-| 0255Jahiz.Hayawan | al-Jāḥiẓ | 125/127 | al-Jāḥiẓ |
+| 0255Jahiz.Hayawan | al-Jāḥiẓ | 126/127 | al-Jāḥiẓ |
 | 0255Jahiz.Rasail | al-Jāḥiẓ | 38/42 | al-Jāḥiẓ |
 | 0255Jahiz.TarbicWaTadwir | al-Jāḥiẓ | 7/7 | al-Jāḥiẓ |
 | 0414AbuHayyanTawhidi.AkhlaqWazirayn | al-Tawḥīdī | 26/26 | al-Tawḥīdī |
-| 0414AbuHayyanTawhidi.Basair | al-Tawḥīdī | 109/141 | al-Tawḥīdī |
+| 0414AbuHayyanTawhidi.Basair | al-Tawḥīdī | 106/141 | al-Tawḥīdī |
 | 0414AbuHayyanTawhidi.Imtac | al-Tawḥīdī | 47/52 | al-Tawḥīdī |
 
 ## 2. Is each side consistent?
 
-Mean cosine distance between unit profiles (all feature families): within a side 0.973, between the sides 1.187.
+Mean cosine distance between unit profiles (all feature families): within a side 0.977, between the sides 1.183.
 
 | unit | side | nearer its own side? |
 |---|---|---|
@@ -184,39 +186,41 @@ d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rate
 | نعت, linked to 2–3 words after | -0.50 | 0.58 | 1.01 | 100% | … موقوفة على الإضافات **الحاصلة** لها بأصحابها **والأنصباء** المذخورة لها باكتسابها … / … **الطويل** رمى ضرع **ناب** فاستمر بطعنة … |
 | تعلق بـ«فاعل» | -0.48 | 6.87 | 9.27 | 67% | … من زوجتك فما **رأيت** **فيها** … / … قد **رضيت** بل أتمنى … في حياتي **إذا** فقدتهما فكيف … |
 
-### Patterns (awzān)
+### Awzān
 
-Examples: the commonest lemmas of each side in the wazn.
+The grammarians' awzān, from each word's full root: قال → فَعَل, يقول → يَفْعُل, شَدَّ → فَعَل, قُلْتُ → فُل. Person, number and gender endings and the final vowel are left off, and the imperfect is always written with ي. Proper names and الله are not counted; 97.7% of the other content words have a wazn.
+
+Examples: the commonest lemmas of each side in the wazn (a plural is shown by its singular: صاحب for أَصْحاب).
 
 **Used more by al-Jāḥiẓ**
 
 | feature | d | al-Jāḥiẓ | al-Tawḥīdī | agree | examples |
 |---|---|---|---|---|---|
-| فالُوا (فعل) | +1.10 | 4.75 | 1.45 | 100% | al-Jāḥiẓ: قال، كان، صار، قام; al-Tawḥīdī: قال، كان، صار، نال |
-| فَيْع (فعل) | +0.74 | 4.65 | 2.86 | 86% | al-Jāḥiẓ: ليس; al-Tawḥīdī: ليس |
-| أَفْعَل (صفة) | +0.72 | 3.15 | 1.8 | 100% | al-Jāḥiẓ: أكثر، أبعد، أفضل، أكبر; al-Tawḥīdī: أكثر، أفضل، أبعد، أربع |
-| فِعال (اسم) | +0.69 | 16.1 | 11.97 | 71% | al-Jāḥiẓ: كتاب، لسان، رجل، خلاف; al-Tawḥīdī: كتاب، لسان، رجل، خطاب |
-| فَعَلُوا (فعل) | +0.68 | 2.15 | 1.06 | 100% | al-Jāḥiẓ: زعم، ذكر، جعل، ترك; al-Tawḥīdī: زعم، ذكر، جعل، دخل |
-| مَوْعِل (اسم) | +0.68 | 1.82 | 0.94 | 100% | al-Jāḥiẓ: موضع، موقع، موقف، مولد; al-Tawḥīdī: موضع، موقع، مورد، مولد |
-| أَفُعّ (اسم) | +0.66 | 1.14 | 0.5 | 100% | al-Jāḥiẓ: أشد، كف، جنين; al-Tawḥīdī: أشد، كف |
-| فُعَيْل (اسم) | +0.63 | 3.27 | 1.55 | 71% | al-Jāḥiẓ: عبيد، قريش، زبير، زهير; al-Tawḥīdī: عبيد، حسين، زبير، قريش |
-| أَفْعال (اسم) | +0.62 | 10.44 | 7.61 | 100% | al-Jāḥiẓ: صاحب، عرب، شبه، سبب; al-Tawḥīdī: صاحب، خلق، سبب، مثل |
-| يَفُول (فعل) | +0.62 | 9.95 | 7.41 | 100% | al-Jāḥiẓ: كان، قال، جاز، قام; al-Tawḥīdī: قال، كان، جاز، قام |
+| أَفْعَل (اسم) | +0.84 | 19.24 | 13.39 | 100% | al-Jāḥiẓ: آخر، أشد، أعظم، أحسن; al-Tawḥīdī: آخر، أحسن، أشد، أولى |
+| يَفْعُل (فعل) | +0.72 | 33.54 | 27.71 | 100% | al-Jāḥiẓ: كان، قال، ذكر، زعم; al-Tawḥīdī: قال، كان، نظر، أخذ |
+| أَفْعَل (صفة) | +0.65 | 3.84 | 2.29 | 100% | al-Jāḥiẓ: أكثر، أبعد، أفضل، أربع; al-Tawḥīdī: أكثر، أفضل، أعلى، أبعد |
+| فِعال (اسم) | +0.62 | 23.39 | 18.68 | 86% | al-Jāḥiẓ: كتاب، لسان، رجل، نساء; al-Tawḥīdī: كتاب، لسان، نساء، رجل |
+| أَفْعال (اسم) | +0.55 | 17.3 | 13.55 | 100% | al-Jāḥiẓ: صاحب، عرب، شبه، ولد; al-Tawḥīdī: صاحب، خلق، حال، سبب |
+| أَفاعِيل (اسم) | +0.54 | 0.64 | 0.23 | 100% | al-Jāḥiẓ: حديث، أعجوبة، قول، إسناد; al-Tawḥīdī: حديث، أعجوبة، إرجاف، أكذوبة |
+| يَفُل (فعل) | +0.51 | 2.71 | 1.78 | 100% | al-Jāḥiẓ: كان، قال، قام، حاك; al-Tawḥīdī: كان، قال، حاك، قام |
+| فاعِلِيّة (صفة) | +0.50 | 0.49 | 0.16 | 71% | al-Jāḥiẓ: جاهلي، فارسي، هاشمي، خارجي; al-Tawḥīdī: جاهلي، فارسي، عامي، رافضي |
+| مِفْعال (اسم) | +0.49 | 1.63 | 0.83 | 86% | al-Jāḥiẓ: مقدار، مرداس، منقار، ميزان; al-Tawḥīdī: مقدار، ميراث، ميزان، مفتاح |
+| فَعْلِيّ (صفة) | +0.46 | 1.51 | 0.85 | 57% | al-Jāḥiẓ: وحشي، شعبي، كلبي، نحوي; al-Tawḥīdī: شعبي، نحوي، ثوري، كلبي |
 
 **Used more by al-Tawḥīdī**
 
 | feature | d | al-Jāḥiẓ | al-Tawḥīdī | agree | examples |
 |---|---|---|---|---|---|
-| فَعْلِي (اسم) | -1.01 | 0.64 | 1.95 | 100% | al-Jāḥiẓ: نفس، قلب، بعد، صدر; al-Tawḥīdī: نفس، قلب، صدر، بعد |
-| فَعِلْت (فعل) | -0.89 | 1.23 | 2.48 | 100% | al-Jāḥiẓ: سمع، علم، شهد، عجب; al-Tawḥīdī: سمع، علم، حفظ، شرب |
-| فاعِل (صفة) | -0.87 | 2.74 | 4.67 | 100% | al-Jāḥiẓ: ثابت، جاهل، عاقل، ثالث; al-Tawḥīdī: كامل، جاهل، عاقل، صالح |
-| فَعَلْت (فعل) | -0.78 | 3.23 | 5.63 | 100% | al-Jāḥiẓ: جعل، ترك، ذكر، دخل; al-Tawḥīdī: جعل، عرف، فعل، دخل |
-| فِيل (فعل) | -0.78 | 1.62 | 3.47 | 67% | al-Jāḥiẓ: قال، ناح; al-Tawḥīdī: قال |
-| فُلْت (فعل) | -0.75 | 3.14 | 5.98 | 100% | al-Jāḥiẓ: قال، كان، قام، عاد; al-Tawḥīdī: قال، كان، قام، عاد |
-| فاعِيَة (اسم) | -0.74 | 1.11 | 2.13 | 100% | al-Jāḥiẓ: جارية، ناحية، بادية، عافية; al-Tawḥīdī: جارية، عافية، ناحية، بادية |
-| مَفْعُول (صفة) | -0.72 | 1.97 | 3.4 | 100% | al-Jāḥiẓ: معروف، مكروه، مشهور، معلوم; al-Tawḥīdī: معروف، مكروه، مشهور، مسموع |
-| فَعاء (اسم) | -0.71 | 1.88 | 3.22 | 100% | al-Jāḥiẓ: سماء، بلاء، قضاء، بقاء; al-Tawḥīdī: سماء، قضاء، رجاء، عطاء |
-| فَعِيل (صفة) | -0.67 | 5.96 | 8.25 | 100% | al-Jāḥiẓ: قليل، شديد، عظيم، شبيه; al-Tawḥīdī: قليل، شديد، صحيح، كريم |
+| فاعِل (صفة) | -0.91 | 7.72 | 11.36 | 100% | al-Jāḥiẓ: واحد، سائر، ثابت، جاهل; al-Tawḥīdī: كامل، ثاني، وافر، جاهل |
+| فَيْعَلُول (اسم) | -0.85 | 0.01 | 0.8 | 100% | al-Jāḥiẓ: فيلسوف; al-Tawḥīdī: فيلسوف، خيتعور |
+| مَفْعُول (صفة) | -0.75 | 3.49 | 5.54 | 100% | al-Jāḥiẓ: معروف، مكروه، مشهور، مذكور; al-Tawḥīdī: معروف، مكروه، مشهور، مظلوم |
+| فاعِلة (اسم) | -0.72 | 5.92 | 8.12 | 100% | al-Jāḥiẓ: واحد، جارية، عامة، عائش; al-Tawḥīdī: جارية، آخرة، فائدة، واحد |
+| فَعال (اسم) | -0.66 | 17.93 | 22.35 | 100% | al-Jāḥiẓ: كلام، سلام، طعام، زمان; al-Tawḥīdī: كلام، سلام، زمان، جواب |
+| فُل (فعل) | -0.61 | 5.17 | 7.86 | 100% | al-Jāḥiẓ: قال، كان، قام، عاد; al-Tawḥīdī: قال، كان، قام، عاد |
+| فاعِل (اسم) | -0.59 | 21.24 | 25.21 | 100% | al-Jāḥiẓ: صاحب، شاعر، واحد، ظاهر; al-Tawḥīdī: صاحب، شاعر، واحد، كاتب |
+| فُعِل (فعل) | -0.57 | 5.49 | 7.52 | 67% | al-Jāḥiẓ: قال، قتل، سأل، ذكر; al-Tawḥīdī: قال، سأل، قتل، أتى |
+| تَفَعَّل (فعل) | -0.57 | 3.39 | 4.59 | 100% | al-Jāḥiẓ: تكلم، تقدم، تزوج، تأمل; al-Tawḥīdī: تقدم، تكلم، تزوج، تولى |
+| أَفْعالِيّ (صفة) | -0.57 | 1.24 | 2.75 | 33% | al-Jāḥiẓ: أعرابي، أنصاري; al-Tawḥīdī: أعرابي، أنصاري |
 
 ## 4. Profiles
 
