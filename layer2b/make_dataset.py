@@ -538,6 +538,11 @@ def qac_labels(x, nw, v, order=None, words=None):
         w = int(x['loc'].split(':')[2])
         stem = next((i for i, sg in enumerate(x['segments']) if sg['kind'] == 'stem'), 0)
         func = order.get((v, (w, stem)), func)
+    # A verb's function is its tense, whatever the treebank ties it to: QAC hangs the verb on its
+    # particle (لم ← يكن, relation نفي), and that relation is the particle's business. Until 24 Dec
+    # 2026 such verbs came out as «حرف لا محل له» (through PARTICLE_AS_FUNC).
+    if next((sg['tag'] for sg in x['segments'] if sg['kind'] == 'stem'), None) == 'V':
+        func = tense(x) or func
     rel, target = 'none', None
     is_verb = func in VERBS
     hidden = (1 if x.get('hidden') else 0) if is_verb else None
@@ -618,7 +623,7 @@ def alfiyya_rows(path):
                 func[first], rel[first], hidden[first] = pos, 'عطف جملة', 1 if e['hidden'] else 0
                 target[first] = None if e['head_external'] else h
                 continue
-            if pos in VERBS and (f is None or f in ALF_DROP):
+            if pos in VERBS:                        # «فعل وفاعل»: the verb keeps its tense, the ت is `subj`
                 f = pos
             if pos in VERBS:
                 hidden[first] = 1 if e['hidden'] else 0

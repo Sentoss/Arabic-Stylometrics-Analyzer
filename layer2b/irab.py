@@ -38,6 +38,8 @@ except ImportError:
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "layer2"))
 import small_model  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import morph_rules  # noqa: E402
 
 N_SLOTS = 5
 CLITICS = ("conj", "part", "subj", "enc", "cm", "ptype", "mn", "p2", "clause", "end")
@@ -122,8 +124,10 @@ class IrabTagger:
         return enc_cfg
 
     @torch.no_grad()
-    def tag_many(self, segments):
-        """segments: list of word lists -> list of lists of per-word dicts."""
+    def tag_many(self, segments, hints=None):
+        """segments: list of word lists -> list of lists of per-word dicts.
+        hints: the same shape, layer 2a's reading of each word (segments_from_tokens(…, hints=True));
+        with them, 2b may not contradict what 2a is sure of (morph_rules.py)."""
         out = [None] * len(segments)
         order = sorted(range(len(segments)), key=lambda i: len(segments[i]))
         for b in range(0, len(order), self.batch):
@@ -141,7 +145,8 @@ class IrabTagger:
             probs = {k: v.float().softmax(-1).cpu() for k, v in o.items()}
             for k, i in enumerate(idx):
                 # models up to irab_v7 call both words of في الأرض «جار ومجرور»: rename
-                out[i] = relabel_tagged(self._decode(segments[i], enc[k][1], probs, k, W))
+                out[i] = relabel_tagged(self._decode(segments[i], enc[k][1], probs, k, W,
+                                                     hints[i] if hints else None))
         return out
 
     def tag(self, words):
@@ -154,7 +159,7 @@ class IrabTagger:
         first = [i for i, w in enumerate(wid) if w is not None and (i == 0 or wid[i - 1] != w)]
         return e["input_ids"], first
 
-    def _decode(self, words, first, P, k, W):
+    def _decode(self, words, first, P, k, W, hints=None):
         L = self.labels
         n = len(first)
         res = []
@@ -181,12 +186,15 @@ class IrabTagger:
                 lab = L[c][int(P[c][k, i].argmax())]
                 if lab != "none":
                     r[c] = lab
+            if hints:
+                morph_rules.apply(r, hints[i], bool(P["hidden"][k, i].argmax()))
             res.append(r)
         return res
 
 
-def segments_from_tokens(tokens, maxw=40):
-    """Cut a chunk's layer-1 tokens into model-sized segments."""
+def segments_from_tokens(tokens, maxw=40, hints=False):
+    """Cut a chunk's layer-1 tokens into model-sized segments (hints=True: also 2a's reading
+    of each word, in the same shape, for tag_many)."""
     segs, cur = [], []
     for t in tokens:
         if t["status"] == "not_word":
@@ -196,13 +204,15 @@ def segments_from_tokens(tokens, maxw=40):
         w = VOWELS.sub("", t["restored"] or t["raw"])
         if not re.fullmatch(r"[ء-ي]+", w):
             continue
-        cur.append(w)
+        cur.append((w, {"pos": t.get("pos") or "", "morph": t.get("morph") or ""}))
         if len(cur) >= maxw:
-            cut = max((i for i in range(maxw // 2, maxw) if CONN.match(cur[i]) and len(cur[i]) > 2), default=maxw)
+            cut = max((i for i in range(maxw // 2, maxw) if CONN.match(cur[i][0]) and len(cur[i][0]) > 2), default=maxw)
             segs.append(cur[:cut]); cur = cur[cut:]
     if cur:
         segs.append(cur)
-    return [s for s in segs if len(s) >= 2]
+    segs = [s for s in segs if len(s) >= 2]
+    words = [[w for w, _ in s] for s in segs]
+    return (words, [[h for _, h in s] for s in segs]) if hints else words
 
 
 def main():
@@ -226,8 +236,8 @@ def main():
     t0, words = time.time(), 0
     for i, r in enumerate(todo, 1):
         toks = list(csv.DictReader(open(root / a.analyzed / f"{r['chunk_id']}.tsv", encoding="utf-8"), delimiter="\t"))
-        segs = segments_from_tokens(toks)
-        tagged = tagger.tag_many(segs)
+        segs, hints = segments_from_tokens(toks, hints=True)
+        tagged = tagger.tag_many(segs, hints)
         tmp = out / f"{r['chunk_id']}.jsonl.part"
         with open(tmp, "w", encoding="utf-8") as f:
             for s in tagged:

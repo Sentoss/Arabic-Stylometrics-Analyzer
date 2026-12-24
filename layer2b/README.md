@@ -73,6 +73,31 @@ training books + Qur'an/Alfiyya): role 94.3, func 92.4, rel 95.0, target 86.4, c
 ptype 99.2, clause 97.2, end 97.5; p2 43/43 on the Qur'an test. Endings on the held-out
 books 96.4% (v5 96.8%); in the full pipeline with morph_v6, 94.4% vs 93.8% for the old pair.
 
+### A fault in the verb labels, and the verb rule (24 Dec 2026)
+Until 24 Dec `make_dataset.py` gave a verb after a negation or another governing particle the
+particle's function (لم يكن، ما كان → «حرف لا محل له»): the treebank ties the verb to its particle
+by the relation نفي, which the label scheme of 30 Nov turned into «حرف لا محل له». «فعل وفاعل» in
+the Alfiyya notes likewise became «فاعل». About one labelled verb in seven was affected (991 of 6,774
+in train, 186 of 1,211 in validation, 155 of 1,090 in test), in the answers of the test set
+too. **Fixed in `make_dataset.py`: a verb's function is always its tense.** All models up to irab_v7, and the
+`irab-dataset-2` built on 23 Dec for irab_v8, have the fault.
+
+For models trained with it, `morph_rules.py` corrects the output with what layer 2a is sure of: a word 2a
+reads as a verb (p ≥ 0.9) gets a verb function; a verb whose ending is its subject hides
+none; no attached pronoun on a word that does not end like one. irab_v7 on verses it never trained on,
+scored against the corrected answers:
+
+| | validation | | test | |
+|---|---|---|---|---|
+| | before | with the rule | before | with the rule |
+| function | 89.6% | 93.4% | 88.7% | 91.6% |
+| verbs | 82.6% | 98.1% | 84.4% | 97.0% |
+| hidden subject | 97.0% | 97.0% | 96.9% | 96.6% |
+
+(The 92.4% above was measured against the faulty answers.) On the five modern passages marked by the
+user (374 words) every change it made to a marked word was a correction. In a corpus run it is on
+whenever the analysed files have the `morph` column (`stylometry/analyze_chunks.py`, since 24 Dec).
+
 **irab_v5** (1M Tashkeela words + Qur'an/Alfiyya), test set:
 role 94.1, func 92.2, rel 95.1, target 88.1, hidden 96.9, cm 97.5, ptype 99.3,
 mn 99.8, clause 97.1, end 98.0.

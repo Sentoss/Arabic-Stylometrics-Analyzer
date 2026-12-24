@@ -17,6 +17,7 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -192,6 +193,9 @@ class ClassicalDisambiguator:
         # the model's own reading of each word, from context alone (no dictionary):
         # used for words the dictionary has no reading for (restorer: status oov)
         self.last_predictions = [self.top_features(lp) for lp in preds]
+        # how sure the model is, from context, that each word is a verb (layer 2b's verb rule)
+        v = self.values["pos"].index("verb")
+        self.last_verb_p = [float(np.exp(lp["pos"][v])) for lp in preds]
         out = []
         for word, lp in zip(sentence, preds):
             analyses = self._analyzer.analyze(word)

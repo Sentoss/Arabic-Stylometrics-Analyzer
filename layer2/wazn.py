@@ -248,6 +248,14 @@ def traditional_wazn(form, full_root, pos="", lemma="", asp="", vox="", stem=Fal
         return None
     if full_root == "ش.ي.ء" and re.sub(f"[{MARKS}]", "", form or "") == "أشياء" and disputes["ashyaa"] == "sibawayh":
         return "لَفْعاء"
+    # أَوَّل is أَفْعَل with a و for both ف and ع (Sibawayh and the Basrans: أوّل من كذا, feminine أُولَى;
+    # لسان العرب 11/717, https://shamela.ws/book/1687/5894; المقتضب 1/126); the dictionaries list it under ء.و.ل
+    if full_root in ("ء.و.ل", "و.و.ل") and pos != "verb":
+        b = re.sub(f"[{MARKS}]", "", form or "")
+        if b == "أول" and "\u0651" in form:
+            return "أَفْعَل"
+        if b in ("أوائل", "أوايل"):
+            return "أَفاعِل"
     if full_root in MAQLUB and re.sub(f"[{MARKS}]", "", form or "") in MAQLUB[full_root][0]:
         return MAQLUB[full_root][1]
     radicals = full_root.split(".")
@@ -567,7 +575,7 @@ if __name__ == "__main__":
              ("مِائَة", "م.ء.ي", "noun", "", ""), ("إِقامَة", "ق.و.م", "noun", "", ""),
              ("اِسْتِجابَة", "ج.و.ب", "noun", "", ""), ("مَقامَة", "ق.و.م", "noun", "", ""),
              ("عامّة", "ع.م.م", "adj", "", ""), ("قُوَّة", "ق.و.ي", "noun", "", ""),
-             ("آل", "ء.ه.ل", "noun", "", ""), ("أَشْياء", "ش.ي.ء", "noun", "", ""),
+             ("آل", "ء.ه.ل", "noun", "", ""), ("أَوَّل", "ء.و.ل", "adj", "", ""), ("أَوائِل", "ء.و.ل", "noun", "", ""), ("أَشْياء", "ش.ي.ء", "noun", "", ""),
              ("اِدَّعَى", "د.ع.و", "verb", "", "p"), ("طالَ", "ط.و.ل", "verb", "طال", "p"),
              ("مُنْقَضّ", "ق.ض.ض", "noun", "", ""), ("اِنْقَضَّ", "ق.ض.ض", "verb", "", "p"),
              ("مائِدَة", "م.ي.د", "noun", "", ""), ("نَبِيّ", "ن.ب.ء", "adj", "", ""),

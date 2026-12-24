@@ -55,11 +55,10 @@ LABEL = {"function": "Function words and clitics", "lemma": "Lemmas",
 # and in results.json.
 SHOWN_IRAB = ["function", "lemma", "nfunc", "nlink", "pattern"]
 SHOWN_PLAIN = ["function", "lemma", "pos", "pattern"]
-IRAB_NOTE = ("> **Note on the constructions:** they come from layer 2b (irab_v7), which has been "
-             "measured on Qur'an test verses (function 92.4%, link 86.4%) and, in a small check of 374 "
-             "words of modern literature, at about 92% for the function; not yet on Classical prose. "
-             "It calls some verbs a particle or a فاعل. "
-             "Check each one against its examples.")
+IRAB_NOTE = ("> **Note on the constructions:** they come from layer 2b (irab_v7). On Qur'an verses it was not "
+             "trained on, 92% of the functions are right (97% of the verbs); on 374 words of modern "
+             "literature, about 93%. It has not been measured on Classical prose. Check each one against "
+             "its examples.")
 SETS = {
     "function words + clitics": ["function"],
     "lemmas": ["lemma"],
@@ -83,13 +82,13 @@ def parse_side(s):
 
 def traditional_awzan(metas, feats, data_dir, analyzed):
     """Replace each chunk's `pattern` counts by traditional stem awzan. Returns, per chunk,
-    the set of (wazn, lemma) pairs for the examples, and how many words got a wazn."""
+    the counts of (wazn, lemma, word as written) for the examples, and how many words got a wazn."""
     from stylometry import stem_wazn as sw
     from stylometry.features import read_tokens, core_pattern, bare, CLOSED_POS, UNWEIGHED
     sw.TRADITIONAL = sw.IMPERFECT_PREFIX = True
     cache, pairs, n, none = {}, [], 0, 0
     for m, f in zip(metas, feats):
-        c, seen = Counter(), set()
+        c, seen = Counter(), Counter()
         for t in read_tokens(Path(data_dir) / analyzed / f"{m['chunk_id']}.tsv"):
             lem = bare(t["lemma"]) if t["lemma"] else bare(t["restored"])
             pos = t["pos"] or "UNK"
@@ -104,10 +103,21 @@ def traditional_awzan(metas, feats, data_dir, analyzed):
             k = pos[:4] + ":" + re.sub("ل[\u064e]?[اى]$", "لَى", re.sub("\u0652$", "", w))
             # (كَتَبْتُ goes with كَتَبَ; دُنْيا and عُقْباه, written with ا, go with أُنْثَى: فُعْلَى)
             c[k] += 1
-            seen.add((k, lem))
+            seen[k, lem, example_word(t)] += 1
         f["pattern"] = c
         pairs.append(seen)
     return pairs, {"words": n, "no_wazn": none}
+
+
+def example_word(t):
+    """The word as it stands in the text (قيل، أصحاب، أحسنهم), without و / ف and ال before it."""
+    from stylometry.features import bare
+    w, d = bare(t["restored"]), t["diac"] or ""
+    if len(w) > 3 and w[0] in "وف" and d[:2] in ("وَ", "فَ") and not re.match("[وف]", bare(t["lemma"] or "")):
+        w = w[1:]
+    if re.match("[بك]ال|لل", w) and len(w) > 4 and not bare(t["lemma"] or "").startswith(w[0]):
+        w = "ال" + (w[2:] if w.startswith("لل") else w[3:])         # بالفارسية، للناس
+    return w[2:] if len(w) > 4 and w.startswith("ال") and not (t["lemma"] or "").startswith("ال") else w
 
 
 def units_of(metas, idx, by_book):
@@ -251,7 +261,7 @@ def examples(metas, idx, y, sides, data_dir, analyzed, irab, wanted, per_side=2,
     if "pattern" in wanted:
         lem = defaultdict(Counter)
         for i in idx:
-            seen = {p for p in pairs[i] if p[0] in wanted["pattern"]} if pairs else set()
+            seen = {p[:2] for p in pairs[i] if p[0] in wanted["pattern"]} if pairs else set()
             for t in () if pairs else read_tokens(Path(data_dir) / analyzed / f"{metas[i]['chunk_id']}.tsv"):
                 surf = bare(t["restored"])
                 l = bare(t["lemma"]) if t["lemma"] else surf
@@ -263,8 +273,14 @@ def examples(metas, idx, y, sides, data_dir, analyzed, irab, wanted, per_side=2,
                         seen.add((k, l))
             for k, l in seen:
                 lem[(y[i], k)][l] += 1
+        words = defaultdict(Counter)                 # the commonest written word of each lemma
+        for i in idx if pairs else ():
+            for (k, l, w), n in pairs[i].items():
+                if k in wanted["pattern"]:
+                    words[y[i], k, l][w] += n
         for (side, k), c in lem.items():
-            out["pattern"][k][side] = [w for w, _ in c.most_common(lemmas)]
+            top = [words[side, k, l].most_common(1)[0][0] if pairs else l for l, _ in c.most_common(lemmas)]
+            out["pattern"][k][side] = list(dict.fromkeys(top))
     fams = [f for f in wanted if f.startswith("n")]
     if fams and irab:
         from stylometry.irab_features import occurrences, read_tagged
@@ -339,7 +355,8 @@ def report(R, sides):
     L = [f"# {a} vs {b}", "",
          f"{R['chunks'][a]} chunks of {a} ({', '.join(R['books'][a])}), "
          f"{R['chunks'][b]} chunks of {b} ({', '.join(R['books'][b])}); about 2,000 of the authors' own "
-         "words each (quotations and isnads removed). Default pipeline: layer 1, 2a morph_v9, 2b irab_v7.", "",
+         "words each (quotations and isnads removed). Pipeline of release 0.1: layer 1, 2a morph_v9, 2b irab_v7 "
+         "with 2a's verb rule (`layer2b/morph_rules.py`), in their small copies.", "",
          "## 1. Can the system tell them apart?", "",
          f"Held out in turn: {R['held_out']}. Balanced accuracy over chunks (chance 50%).", "",
          "| features | logistic regression | Cosine Delta |", "|---|---|---|"]
@@ -359,7 +376,12 @@ def report(R, sides):
         L.append(f"| {u} | {C['side'][u]} | {'yes' if C['nearer_own_side'].get(u) else 'no'} |")
     L += ["", "## 3. What separates them?", "",
           "d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rates per 1,000 "
-          "words or tokens of the family; agree: share of the leading side's units that lean the same way.", ""]
+          "words or tokens of the family; agree: share of the leading side's units that lean the same way.", "",
+          "The tables show the ten features of each kind that separate the sides most. The test uses many more: the "
+          + ", ".join(f"{n} commonest {w}" for f, n, w in (("lemma", FAMILIES["lemma"], "lemmas"),
+                                                          ("pattern", FAMILIES["pattern"], "awzān"),
+                                                          ("function", FAMILIES["function"], "function words")))
+          + " and so on.", ""]
     irab = any(f.startswith("n") for f in R["distinctive"])
     if irab:
         L += [IRAB_NOTE, ""]
@@ -377,8 +399,9 @@ def report(R, sides):
                       "قُلْتُ → فُل. Person, number and gender endings and the final vowel are left off, and the "
                       "imperfect is always written with ي. Proper names and الله are not counted; "
                       f"{1 - z['no_wazn'] / z['words']:.1%} of the other content words have a wazn.", ""]
-            L += ["Examples: the commonest lemmas of each side in the wazn (a plural is shown by its singular: "
-                  "صاحب for أَصْحاب).", ""]
+            L += ["Examples: the commonest words of each side in the wazn, as they stand in the texts "
+                  "(قيل is فُعِل: the passive of قال, from قُوِلَ)." if z.get("kind") == "traditional" else
+                  "Examples: the commonest lemmas of each side in the wazn.", ""]
         for s in sides:
             head = f"| feature | d | {a} | {b} | agree |" + (" examples |" if ex else "")
             L += [f"**Used more by {s}**", "", head, "|---|---|---|---|---|" + ("---|" if ex else "")]

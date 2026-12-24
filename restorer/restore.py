@@ -111,6 +111,9 @@ class Result:
     end: int = 0
     sent: int = 0
     predicted: dict = field(default_factory=dict)   # 2a's own features, for words with no dictionary reading
+    # aspect, person, gender, number, attached pronoun of the chosen reading, and how sure 2a is
+    # that the word is a verb: "p,3,m,s,0,0.99" (layer2b/morph_rules.py)
+    morph: str = ""
 
     def to_dict(self):
         return asdict(self)
@@ -131,6 +134,10 @@ DEFAULT_MORPH = Path(os.environ.get("MORPH_MODEL", Path(__file__).resolve().pare
 DEFAULT_IRAB = Path(os.environ.get("IRAB_MODEL", Path(__file__).resolve().parent.parent / "models" / "irab_model"))
 
 
+def morph_of(a):
+    return ",".join(str(a.get(k, "")) for k in ("asp", "per", "gen", "num", "enc0"))
+
+
 class Restorer:
     """window: forms whose context score is within `window` of the best are
     treated as a tie and decided by Classical frequency (if a prior is given)."""
@@ -147,9 +154,9 @@ class Restorer:
         lane: layer 2a uses the dictionary with Lane's and Arramooz's words
         (layer2/lane/lexicon_db.py)."""
         if morph_model == "default":
-            morph_model = DEFAULT_MORPH if (DEFAULT_MORPH / "model.pt").exists() else None
+            morph_model = DEFAULT_MORPH if (DEFAULT_MORPH / "config.json").exists() else None
         if irab_model == "default":
-            irab_model = DEFAULT_IRAB if (DEFAULT_IRAB / "model.pt").exists() else None
+            irab_model = DEFAULT_IRAB if (DEFAULT_IRAB / "config.json").exists() else None
         if disambiguator is None and morph_model and classical:
             # layer 2a: the Classical tagger (fine-tuned CAMeLBERT-CA)
             from layer2.disambiguator import ClassicalDisambiguator
@@ -239,14 +246,17 @@ class Restorer:
         order = sorted(sents)
         inputs = [[for_analysis(t.text.replace("ـ", "")) for t in sents[k]] for k in order]
         # one call per sentence: camel-tools 1.6 batching breaks on mixed lengths
-        disamb, preds = [], []
+        disamb, preds, verb_p = [], [], []
         for s in inputs:
             disamb.append(self.dis.disambiguate(s))
             preds.append(getattr(self.dis, "last_predictions", None) or [None] * len(s))
+            verb_p.append(getattr(self.dis, "last_verb_p", None) or [None] * len(s))
         results = []
-        for k, dws, ps in zip(order, disamb, preds):
-            for tok, dw, p in zip(sents[k], dws, ps):
+        for k, dws, ps, vs in zip(order, disamb, preds, verb_p):
+            for tok, dw, p, v in zip(sents[k], dws, ps, vs):
                 r = self._decide(tok, dw, profile)
+                if r.morph and v is not None:
+                    r.morph += f",{v:.3f}"
                 if p and r.status in ("oov", "no_compatible") and not r.pos:
                     # no dictionary reading: keep what 2a predicts from context
                     # (part of speech, prefixes, attached pronoun, gender, number…)
@@ -330,7 +340,7 @@ class Restorer:
                       conventions=sorted(convs),
                       alternatives=[f for f in forms if f != chosen][:3],
                       lemma=a.get("lex", ""), pos=a.get("pos", ""), diac=a.get("diac", ""),
-                      root=a.get("root", ""), pattern=a.get("pattern", ""), **base)
+                      root=a.get("root", ""), pattern=a.get("pattern", ""), morph=morph_of(a), **base)
 
     def _no_compatible(self, tok, written, profile, lexical, base):
         """The analyzer knows the word only in a form this source's conventions

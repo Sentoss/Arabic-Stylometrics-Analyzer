@@ -4,7 +4,7 @@ usage: python -m stylometry.analyze_chunks DATA_DIR [--per-book 12] [--worker k/
 
 Picks up to N chunks per book, evenly spaced through the book (all chunks of
 disputed works), and writes DATA_DIR/analyzed/<chunk_id>.tsv with one row per
-token: raw, restored, status, lemma, pos, root, pattern, diac.
+token: raw, restored, status, lemma, pos, root, pattern, diac, morph.
 Already-analyzed chunks are skipped, so the run can be resumed.
 """
 import argparse
@@ -14,7 +14,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-COLS = ["raw", "restored", "status", "lemma", "pos", "root", "pattern", "diac"]
+COLS = ["raw", "restored", "status", "lemma", "pos", "root", "pattern", "diac", "morph"]
 
 
 def sample_chunks(manifest, per_book):

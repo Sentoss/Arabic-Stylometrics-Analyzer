@@ -263,7 +263,7 @@ class ClassicalAnalyzer:
     """CAMeL's analyzer plus Classical passives and harvested variants."""
 
     def __init__(self, analyzer=None, variants=VARIANTS, passives=True, keep_backoff=False,
-                 cache_size=200000, mode="labels", imperatives=None, questions=None,
+                 cache_size=30000, mode="labels", imperatives=None, questions=None,
                  attested="default"):
         """keep_backoff: also return the analyzer's backoff guesses (proper
         nouns), as layer 1 needs; the label builder leaves them out.
