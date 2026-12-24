@@ -47,6 +47,8 @@ def main():
     # layer2b/IRAB_TOOL.md); not used by stylometry.
     # ap.add_argument("--endings", action="store_true",
     #                 help="also predict final vowels with layer 2b (off by default; not used by stylometry)")
+    ap.add_argument("--memory", type=int, default=None,
+                    help="most memory to use, in MB (0: automatic; default: the program's settings)")
     ap.add_argument("--worker", default="0/1",
                     help="k/n: process every n-th chunk starting at k (parallel runs)")
     a = ap.parse_args()
@@ -81,6 +83,8 @@ def main():
     from restorer import Restorer
     # R = Restorer(classical=not a.msa_only, irab_model="default" if a.endings else None)
     R = Restorer(classical=not a.msa_only, irab_model=None)
+    from app.memory import MemoryGuard
+    guard = MemoryGuard(a.memory, [R.clear_caches])
     t0, words = time.time(), 0
     for i, r in enumerate(todo, 1):
         text = (root / r["path"]).read_text(encoding="utf-8")
@@ -93,10 +97,11 @@ def main():
                 f.write("\t".join(str(d[c]).replace("\t", " ") for c in COLS) + "\n")
         tmp.rename(outdir / f"{r['chunk_id']}.tsv")
         words += sum(1 for t in res if t.status != "not_word")
+        guard.check()
         if i % 10 == 0:
             rate = words / (time.time() - t0)
             print(f"{i}/{len(todo)} chunks, {rate:.0f} words/s, "
-                  f"eta {(len(todo) - i) * 2000 / rate / 60:.0f} min", flush=True)
+                  f"eta {(len(todo) - i) * 2000 / rate / 60:.0f} min, {guard.used():.0f} of {guard.limit} MB", flush=True)
 
 
 if __name__ == "__main__":

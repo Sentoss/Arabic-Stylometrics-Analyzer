@@ -193,6 +193,10 @@ class Restorer:
         self.prior = prior
         self.window = window
 
+    def clear_caches(self):
+        """Forget the words analysed so far (app/memory.py); only speed is lost."""
+        getattr(self.dis._analyzer, "clear_cache", lambda: None)()
+
     def run(self, raw_text: str, overrides=None):
         text = clean(raw_text)
         tokens = self._split_glued(tokenize(text))

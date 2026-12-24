@@ -320,6 +320,7 @@ resources/           Classical form frequencies (from Tashkeela)
 layer2/              layer 2a: analyzer supplement, training labels from Tashkeela, the disambiguator,
                      endings from 2b (ending_from_irab.py; relegated to the مُعرِب, 7 Dec); lane/ (Lane and Arramooz words);
                      qac_eval/ (gold tests against QAC)
+app/                 the program (release 0.1, being built): settings and the memory limit
 layer2b/             layer 2b: QAC/MASAQ/Alfiyya conversion, the training set (make_dataset.py),
                      the tagger (irab.py), hand annotations (annotations.py)
 training/            training scripts and Kaggle notebooks for both models (TRAINING.md)

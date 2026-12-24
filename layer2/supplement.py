@@ -31,7 +31,9 @@ Supplemented readings carry source="classical_passive", "classical_variant",
 "classical_imperative", "classical_question" or "classical_manual".
 """
 import csv
+import pickle
 import re
+import zlib
 from pathlib import Path
 
 from camel_tools.morphology.analyzer import Analyzer
@@ -263,7 +265,7 @@ class ClassicalAnalyzer:
     """CAMeL's analyzer plus Classical passives and harvested variants."""
 
     def __init__(self, analyzer=None, variants=VARIANTS, passives=True, keep_backoff=False,
-                 cache_size=30000, mode="labels", imperatives=None, questions=None,
+                 cache_size=100000, mode="labels", imperatives=None, questions=None,
                  attested="default"):
         """keep_backoff: also return the analyzer's backoff guesses (proper
         nouns), as layer 1 needs; the label builder leaves them out.
@@ -404,8 +406,13 @@ class ClassicalAnalyzer:
                 hit = hit + [a for a in self.an.analyze(word) if a.get("source") == "backoff"]
             if len(self._cache) >= self._cache_size:
                 self._cache.clear()
-            self._cache[word] = hit
-        return [dict(a) for a in hit]
+            # packed: about 1.5 KB a word instead of 25 KB, unpacked in 0.03 ms (analysing: 5 ms)
+            self._cache[word] = zlib.compress(pickle.dumps(hit, 5), 1)
+            return [dict(a) for a in hit]
+        return pickle.loads(zlib.decompress(hit))
+
+    def clear_cache(self):
+        self._cache.clear()
 
     @staticmethod
     def _bare_alif_unexplained(word, readings):
