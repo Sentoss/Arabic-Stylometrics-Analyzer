@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from app.arabic import bare, fold, n_books, n_passages
-from app.library import THIN
+from app.library import THIN, kin
 from stylometry import compare as C
 from stylometry.methods import Families, cosine_delta, impostors_score, zscore
 
@@ -178,9 +178,9 @@ def describe(lib, books, k=15):
             m, f = metas + m2, feats + f2
             y = {i: sides[0] if i < len(metas) else sides[1] for i in range(len(m))}
             c, _ = contrast(lib, m, f, y, {i: m[i]["book"] for i in range(len(m))}, sides, k=8, examples=False)
-            own = {info[b]["genre"] for b in books}
+            own = {kin(info[b]["genre"]) for b in books}
             out["contrast"] = {"sides": sides, "features": c, "books": len(rest),
-                               "same_genre": sum(info2[b]["genre"] in own for b in rest)}
+                               "same_genre": sum(kin(info2[b]["genre"]) in own for b in rest)}
     return out
 
 
@@ -204,7 +204,7 @@ def compare(lib, a, b, name_a, name_b):
            "words": {s: sum(feats[i]["words"] for i in idx if y[i] == s) for s in sides},
            "warnings": warnings([info[x] for x in list(a) + list(b)]), "separability": None,
            "tested": min(n.values()) >= MIN_SIDE}
-    ga, gb = {info[x]["genre"] for x in a}, {info[x]["genre"] for x in b}
+    ga, gb = {kin(info[x]["genre"]) for x in a}, {kin(info[x]["genre"]) for x in b}
     if ga != gb:
         out["warnings"].append("جنس الكتب مختلف في الطرفين، فبعض الفروق يرجع إلى الجنس الأدبي لا إلى الكاتبين.")
     if len(a) == 1 and len(b) == 1:
@@ -334,7 +334,7 @@ def requirements(lib, book):
     for b in ready:
         by[b["author"]].append(b)
     cands = sorted(a for a, bs in by.items() if len(bs) >= 2)
-    others = [b for b in ready if b["genre"] == target["genre"] and b["author"] not in cands]
+    others = [b for b in ready if kin(b["genre"]) == kin(target["genre"]) and b["author"] not in cands]
     checks = [
         (target["done"] == target["passages"], "اكتمل تحليل النص المسؤول عنه."),
         (target["words"] >= THIN, f"النص المسؤول عنه لا يقل عن {THIN:,} كلمة (فيه {target['words']:,})."),
@@ -386,7 +386,7 @@ def who(lib, book, progress=lambda done, total: None, seed=0):
             m = LogisticRegression(C=0.1, max_iter=2000, class_weight="balanced").fit(Z[tr], ytr)
             dec = lambda R: (lambda s: np.stack([-s, s], 1) if s.ndim == 1 else s)(m.decision_function(R))
             s = dec(Z[te])
-            same = [i for i in out if metas[i]["author"] not in cs and metas[i]["genre"] == info[test_book]["genre"]]
+            same = [i for i in out if metas[i]["author"] not in cs and kin(metas[i]["genre"]) == kin(info[test_book]["genre"])]
             if len({metas[i]["author"] for i in same}) >= 2:   # how these candidates score strangers of the genre
                 ref = dec(Z[same])
                 s = (s - ref.mean(0)) / (ref.std(0) + 1e-9)
@@ -430,4 +430,4 @@ def who(lib, book, progress=lambda done, total: None, seed=0):
             "answer": w if accepted else None, "nearest": w, "limit": limit, "tests": right,
             "right": sum(r["ok"] for r in right), "accepted_genuine": float(np.mean([g > limit for g in genuine])),
             "accepted_strangers": float(wrong),
-            "same_genre": all(any(info[b]["genre"] == info[book]["genre"] for b in use if info[b]["author"] == c) for c in l)}
+            "same_genre": all(any(kin(info[b]["genre"]) == kin(info[book]["genre"]) for b in use if info[b]["author"] == c) for c in l)}

@@ -21,9 +21,16 @@ AR = re.compile("[ء-ي]+")
 PASSAGE = 2000                # words in a passage
 SHORT = 200                   # a text below this is refused
 THIN = 2000                   # below this the program warns: measures are unsteady
-GENRES = ["رواية", "قصة قصيرة", "شعر", "مسرحية", "مقالة أدبية", "خطبة", "رسائل", "مقامات",
+GENRES = ["رواية", "قصة قصيرة", "شعر", "مسرحية", "مقالة أدبية", "مجموع مقالات", "خطبة", "رسائل", "مقامات",
           "أدب قديم (أخبار ونوادر)", "سيرة ذاتية", "رحلات", "تاريخ وتراجم", "نقد", "نوع آخر"]
 VERSE_GENRES = {"شعر", "مسرحية"}
+SAME_GENRE = {"مجموع مقالات": "مقالة أدبية"}      # a book of essays is compared with essays
+
+
+def kin(genre):
+    return SAME_GENRE.get(genre, genre)
+
+
 SCHEMA = """
 create table if not exists books(
   id integer primary key, title text not null, author text not null default '', genre text not null default '',

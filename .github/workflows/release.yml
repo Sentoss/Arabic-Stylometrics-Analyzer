@@ -79,4 +79,6 @@ jobs:
           V=$(python3 -c 'import app; print(app.__version__)')
           cp docs/manual/*.pdf out/
           (cd out && sha256sum * > SHA256SUMS.txt)
+          # an unpublished draft of the same version is replaced; a published release is never touched
+          if [ "$(gh release view "v$V" --json isDraft --jq .isDraft 2>/dev/null)" = "true" ]; then gh release delete "v$V" --yes; fi
           gh release create "v$V" out/* --draft --target "$GITHUB_SHA" --title "القائف $V" --notes-file docs/release-notes.md
