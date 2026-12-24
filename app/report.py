@@ -91,7 +91,8 @@ def features_html(features, sides, irab_note=True, tested=True):
 
 
 RATES = ("الأرقام أمام كل اسم: عدد المرات في كل ألف من نوعه (ألف مفردة، أو ألف كلمة موزونة). والمقارنة بين متوسطات المقاطع؛ "
-         "و«كبير» أن يزيد الفرق على 0.8 من مقدار التفاوت المعتاد بين المقاطع.")
+         "و«كبير» أن يزيد الفرق على 0.8 من مقدار التفاوت المعتاد بين المقاطع. "
+         "تعرض الصفحة أبرز الخصائص، وتجد كل ما قيس (ومنه أكثر 300 مفردة) في «احفظ الأرقام».")
 
 
 # ------------------------------------------------------------------ portrait
@@ -255,23 +256,30 @@ def to_csv(kind, r):
         for t in r["tests"]:
             w.writerow([safe(t["title"]), safe(t["truth"]), safe(t["answer"])])
     else:
-        feats, sides = (r["features"], r["sides"]) if kind == "compare" else (
-            (r["contrast"]["features"], r["contrast"]["sides"]) if r["contrast"] else ({}, ["", ""]))
-        w.writerow(["النوع", "الخاصة", "أكثر عند", "حجم الفرق (d)", f"في الألف: {sides[0]}", f"في الألف: {sides[1]}", "أمثلة"])
-        for fam in SHOWN:
-            for s in sides:
-                for x in feats.get(fam, {}).get(s, []):
-                    eg = "، ".join(x["words"].get(s, [])) if x.get("words") else " / ".join(
-                        " ".join(t for t, _ in g["words"]) for g in x.get("examples") or [])
-                    w.writerow([safe(v) for v in (FAMILY[fam], feature(fam, x["key"]), s, abs(x["d"]), x["rate_a"], x["rate_b"], eg)])
+        c = r if kind == "compare" else r["contrast"]
+        if c:                                       # every feature measured, not only those on the page
+            sides, tested = c["sides"], c.get("tested", True)
+            w.writerow(["النوع", "الخاصة", "أكثر عند", "حجم الفرق (d)", f"في الألف: {safe(sides[0])}", f"في الألف: {safe(sides[1])}",
+                        "في التقرير", "أمثلة"])
+            for fam in [*SHOWN, *(f for f in c["all"] if f not in SHOWN)]:
+                shown = {x["key"]: x for s in sides for x in c["features"].get(fam, {}).get(s, [])}
+                for s in sides:
+                    for x in c["all"][fam][s]:
+                        y = shown.get(x["key"], {})
+                        eg = "، ".join(y["words"].get(s, [])) if y.get("words") else " / ".join(
+                            " ".join(t for t, _ in g["words"]) for g in y.get("examples") or [])
+                        w.writerow([safe(v) for v in (FAMILY[fam], feature(fam, x["key"]), s, abs(x["d"]) if tested else "",
+                                                      x["rate_a"], x["rate_b"], "نعم" if y else "", eg)])
         if kind == "describe":
             w.writerow([])
-            w.writerow(["المفردة", "في الألف"])
-            for l, n in r["lemmas"]:
-                w.writerow([safe(l), round(n, 2)])
+            w.writerow(["كل ما ورد في هذا الأسلوب", "الخاصة", "العدد", "في الألف من نوعه"])
+            for fam, (size, rows) in r["counts"].items():
+                for n, x in rows:
+                    w.writerow([safe(v) for v in ("المفردات: الأسماء والأفعال والصفات" if fam == "content" else FAMILY[fam],
+                                                  n if fam == "content" else feature(fam, n), x, round(1000 * x / size, 3))])
     return "\ufeff" + f.getvalue()
 
 
 def safe(x):
     """A text cell that starts like a formula is not one."""
-    return "'" + x if isinstance(x, str) and x[:1] in "=+-@" else x
+    return "'" + x if isinstance(x, str) and x and x[0] in "=+-@" else x

@@ -96,7 +96,8 @@ def contrast(lib, metas, feats, y, unit, sides, k=10, examples=True):
     """What separates two sides, per family, with examples."""
     fams = Families(feats, families=FAMS)
     idx = list(range(len(feats)))
-    d = C.distinctive(fams, idx, y, unit, sides, k=k)
+    whole = C.distinctive(fams, idx, y, unit, sides, k=10**6)      # every feature that was measured
+    d = {f: {s: rows[:k] for s, rows in by.items()} for f, by in whole.items()}      # those on the page
     out = {}
     wanted = {f: {r["key"] for s in sides for r in d[f][s]} for f in ("nfunc", "nlink")}
     ex = find_examples(lib, metas, y, sides, wanted) if examples else {}
@@ -116,7 +117,7 @@ def contrast(lib, metas, feats, y, unit, sides, k=10, examples=True):
                     r["examples"] = ex.get((f, r["key"], s)) or ex.get((f, r["key"], next(t for t in sides if t != s)), [])[:1]
                 rows.append(r)
             out[f][s] = rows
-    return out, fams
+    return out, fams, whole
 
 
 def richness(feats, idx):
@@ -159,6 +160,7 @@ def describe(lib, books, k=15):
     hid = tot["nlink"]["hidden:yes"] + tot["nlink"]["hidden:no"]
     out["hidden"] = tot["nlink"]["hidden:yes"] / hid if hid else None
     out["lemmas"] = [(w, 1000 * n / words) for w, n in tot["content"].most_common(k * 2)]
+    out["counts"] = {f: (size[f], tot[f].most_common()) for f in ("content", "function", "pattern", "nfunc", "nlink")}
     ww = wazn_words(feats, idx, {w for w, _ in tot["pattern"].most_common(200)}, 5)
     out["awzan"] = {}
     for pos in ("verb", "noun", "adj"):
@@ -177,9 +179,9 @@ def describe(lib, books, k=15):
             sides = ["هذا الأسلوب", "بقية المكتبة"]
             m, f = metas + m2, feats + f2
             y = {i: sides[0] if i < len(metas) else sides[1] for i in range(len(m))}
-            c, _ = contrast(lib, m, f, y, {i: m[i]["book"] for i in range(len(m))}, sides, k=8, examples=False)
+            c, _, whole = contrast(lib, m, f, y, {i: m[i]["book"] for i in range(len(m))}, sides, k=8, examples=False)
             own = {kin(info[b]["genre"]) for b in books}
-            out["contrast"] = {"sides": sides, "features": c, "books": len(rest),
+            out["contrast"] = {"sides": sides, "features": c, "all": whole, "books": len(rest),
                                "same_genre": sum(kin(info2[b]["genre"]) in own for b in rest)}
     return out
 
@@ -215,7 +217,7 @@ def compare(lib, a, b, name_a, name_b):
                                "ولم نختبر قوتها.")
     by_book = len(a) >= 2 and len(b) >= 2
     unit, fold_ = C.units_of([{**m} for m in metas], idx, True)
-    c, fams = contrast(lib, metas, feats, y, {i: metas[i]["book"] for i in idx} if by_book else
+    c, fams, out["all"] = contrast(lib, metas, feats, y, {i: metas[i]["book"] for i in idx} if by_book else
                        {i: (metas[i]["book"], metas[i]["n"] * 2 // max(1, n[y[i]])) for i in idx}, sides)
     out["features"] = c
     if min(n.values()) >= (MIN_SIDE if by_book else 10):
