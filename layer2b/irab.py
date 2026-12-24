@@ -27,9 +27,7 @@ import sys
 import time
 from pathlib import Path
 
-import torch
-import torch.nn as nn
-from transformers import AutoConfig, AutoModel, AutoTokenizer
+import numpy as np
 
 try:
     from layer2b.prep_labels import relabel, relabel_tagged  # noqa: E402
@@ -48,40 +46,49 @@ STOP = set(".!?؟:;؛")
 CONN = re.compile(r"^(ف|ثم$|و)")
 
 
-class _Model(nn.Module):
-    """Same layout as IrabModel in training/train_irab.py, built from a config
-    so that no download is needed at run time."""
+def _torch_model(*args, **kw):
+    """The full model (model.pt). PyTorch is imported only here: the released program runs
+    the small copy without it (layer2/small_model.py)."""
+    import torch
+    import torch.nn as nn
+    from transformers import AutoModel
 
-    def __init__(self, enc_config, n_roles, n_funcs, n_rels, arc_dim=256, clitics=None, enc=None):
-        super().__init__()
-        self.enc = enc if enc is not None else AutoModel.from_config(enc_config)
-        h = self.enc.config.hidden_size
-        self.drop = nn.Dropout(0.0)
-        self.role = nn.Linear(h, n_roles)
-        self.func = nn.Linear(h, n_funcs)
-        self.rel = nn.Linear(h, n_rels)
-        self.hidden = nn.Linear(h, 2)
-        self.dep = nn.Sequential(nn.Linear(h, arc_dim), nn.GELU())
-        self.head = nn.Sequential(nn.Linear(h, arc_dim), nn.GELU())
-        self.slots = nn.Parameter(torch.zeros(N_SLOTS, arc_dim))
-        self.bil = nn.Parameter(torch.eye(arc_dim))
-        self.clitic = nn.ModuleDict({k: nn.Linear(h, n) for k, n in (clitics or {}).items() if n})
+    class _Model(nn.Module):
+        """Same layout as IrabModel in training/train_irab.py, built from a config
+        so that no download is needed at run time."""
 
-    def forward(self, ids, att, first, wmask):
-        hid = self.enc(input_ids=ids, attention_mask=att).last_hidden_state
-        x = torch.gather(hid, 1, first.unsqueeze(-1).expand(-1, -1, hid.size(-1)))
-        d, h = self.dep(x), self.head(x)
-        cand = torch.cat([h, self.slots.unsqueeze(0).expand(h.size(0), -1, -1)], 1)
-        arc = d @ self.bil @ cand.transpose(1, 2)
-        cmask = torch.cat([wmask, torch.ones(wmask.size(0), N_SLOTS, dtype=torch.bool, device=wmask.device)], 1)
-        W = wmask.size(1)
-        self_mask = torch.eye(W, W + N_SLOTS, dtype=torch.bool, device=arc.device).unsqueeze(0)
-        arc = arc.masked_fill(~cmask.unsqueeze(1) | self_mask, -1e4)
-        out = {"role": self.role(x), "func": self.func(x), "rel": self.rel(x),
-               "hidden": self.hidden(x), "target": arc}
-        for k, layer in self.clitic.items():
-            out[k] = layer(x)
-        return out
+        def __init__(self, enc_config, n_roles, n_funcs, n_rels, arc_dim=256, clitics=None):
+            super().__init__()
+            self.enc = AutoModel.from_config(enc_config)
+            h = self.enc.config.hidden_size
+            self.drop = nn.Dropout(0.0)
+            self.role = nn.Linear(h, n_roles)
+            self.func = nn.Linear(h, n_funcs)
+            self.rel = nn.Linear(h, n_rels)
+            self.hidden = nn.Linear(h, 2)
+            self.dep = nn.Sequential(nn.Linear(h, arc_dim), nn.GELU())
+            self.head = nn.Sequential(nn.Linear(h, arc_dim), nn.GELU())
+            self.slots = nn.Parameter(torch.zeros(N_SLOTS, arc_dim))
+            self.bil = nn.Parameter(torch.eye(arc_dim))
+            self.clitic = nn.ModuleDict({k: nn.Linear(h, n) for k, n in (clitics or {}).items() if n})
+
+        def forward(self, ids, att, first, wmask):
+            hid = self.enc(input_ids=ids, attention_mask=att).last_hidden_state
+            x = torch.gather(hid, 1, first.unsqueeze(-1).expand(-1, -1, hid.size(-1)))
+            d, h = self.dep(x), self.head(x)
+            cand = torch.cat([h, self.slots.unsqueeze(0).expand(h.size(0), -1, -1)], 1)
+            arc = d @ self.bil @ cand.transpose(1, 2)
+            cmask = torch.cat([wmask, torch.ones(wmask.size(0), N_SLOTS, dtype=torch.bool, device=wmask.device)], 1)
+            W = wmask.size(1)
+            self_mask = torch.eye(W, W + N_SLOTS, dtype=torch.bool, device=arc.device).unsqueeze(0)
+            arc = arc.masked_fill(~cmask.unsqueeze(1) | self_mask, -1e4)
+            out = {"role": self.role(x), "func": self.func(x), "rel": self.rel(x),
+                   "hidden": self.hidden(x), "target": arc}
+            for k, layer in self.clitic.items():
+                out[k] = layer(x)
+            return out
+
+    return _Model(*args, **kw)
 
 
 class IrabTagger:
@@ -91,27 +98,30 @@ class IrabTagger:
             d = d / "irab_model"            # the folder inside irab_model.zip
         cfg = json.load(open(d / "config.json", encoding="utf-8"))
         self.labels = cfg["labels"]
-        self.tok = AutoTokenizer.from_pretrained(d / "tokenizer")
-        small = small_model.is_small(d)
-        enc_cfg = None if small else self._encoder_config(d, cfg["base"])
         L = self.labels
         self.clitics = [k for k in CLITICS if k in L]
-        self.model = _Model(enc_cfg, len(L["roles"]), len(L["funcs"]), len(L["rels"]),
-                            clitics={k: len(L[k]) for k in self.clitics},
-                            enc=small_model.OnnxEncoder(d) if small else None)
-        if small:
-            device = "cpu"
-        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        state = small_model.heads(d) if small else torch.load(d / "model.pt", map_location="cpu")
-        missing, unexpected = self.model.load_state_dict(state, strict=False)
-        if [k for k in missing if not k.startswith("enc.pooler")] or unexpected:
-            raise RuntimeError(f"model.pt does not fit: missing {missing[:5]}, unexpected {unexpected[:5]}")
-        self.model.to(self.device).eval()
+        self.small = small_model.is_small(d)
+        if self.small:
+            self.tok = small_model.Tokenizer(d)
+            self.model = small_model.SmallIrab(d, self.clitics)
+        else:
+            import torch
+            from transformers import AutoTokenizer
+            self.tok = AutoTokenizer.from_pretrained(d / "tokenizer")
+            self.model = _torch_model(self._encoder_config(d, cfg["base"]), len(L["roles"]), len(L["funcs"]),
+                                      len(L["rels"]), clitics={k: len(L[k]) for k in self.clitics})
+            self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+            missing, unexpected = self.model.load_state_dict(torch.load(d / "model.pt", map_location="cpu"),
+                                                             strict=False)
+            if [k for k in missing if not k.startswith("enc.pooler")] or unexpected:
+                raise RuntimeError(f"model.pt does not fit: missing {missing[:5]}, unexpected {unexpected[:5]}")
+            self.model.to(self.device).eval()
         self.max_len, self.batch = max_len, batch
         self.slots = L.get("slots", ["محذوف"] * N_SLOTS)
 
     @staticmethod
     def _encoder_config(d, base):
+        from transformers import AutoConfig
         enc_cfg_path = d / "encoder_config"
         if enc_cfg_path.exists():
             enc_cfg = AutoConfig.from_pretrained(enc_cfg_path)
@@ -123,7 +133,15 @@ class IrabTagger:
                 pass
         return enc_cfg
 
-    @torch.no_grad()
+    def _probs(self, ids, att, first, wmask):
+        """{head: probabilities} as numpy arrays, for one padded batch."""
+        if self.small:
+            return self.model(ids, att, first, wmask)
+        import torch
+        with torch.no_grad():
+            o = self.model(*(torch.from_numpy(a).to(self.device) for a in (ids, att, first, wmask)))
+        return {k: v.float().softmax(-1).cpu().numpy() for k, v in o.items()}
+
     def tag_many(self, segments, hints=None):
         """segments: list of word lists -> list of lists of per-word dicts.
         hints: the same shape, layer 2a's reading of each word (segments_from_tokens(…, hints=True));
@@ -134,15 +152,16 @@ class IrabTagger:
             idx = order[b:b + self.batch]
             enc = [self._encode(segments[i]) for i in idx]
             L = max(len(e[0]) for e in enc); W = max(max(len(e[1]) for e in enc), 1)
-            ids = torch.full((len(enc), L), self.tok.pad_token_id, dtype=torch.long)
-            att = torch.zeros((len(enc), L), dtype=torch.long)
-            first = torch.zeros((len(enc), W), dtype=torch.long)
-            wmask = torch.zeros((len(enc), W), dtype=torch.bool)
+            ids = np.full((len(enc), L), self.tok.pad_token_id, dtype=np.int64)
+            att = np.zeros((len(enc), L), dtype=np.int64)
+            first = np.zeros((len(enc), W), dtype=np.int64)
+            wmask = np.zeros((len(enc), W), dtype=bool)
             for k, (x, f) in enumerate(enc):
-                ids[k, :len(x)] = torch.tensor(x); att[k, :len(x)] = 1
-                first[k, :len(f)] = torch.tensor(f); wmask[k, :len(f)] = True
-            o = self.model(ids.to(self.device), att.to(self.device), first.to(self.device), wmask.to(self.device))
-            probs = {k: v.float().softmax(-1).cpu() for k, v in o.items()}
+                ids[k, :len(x)] = x
+                att[k, :len(x)] = 1
+                first[k, :len(f)] = f
+                wmask[k, :len(f)] = True
+            probs = self._probs(ids, att, first, wmask)
             for k, i in enumerate(idx):
                 # models up to irab_v7 call both words of في الأرض «جار ومجرور»: rename
                 out[i] = relabel_tagged(self._decode(segments[i], enc[k][1], probs, k, W,
@@ -154,6 +173,8 @@ class IrabTagger:
 
     def _encode(self, words):
         clean = [VOWELS.sub("", w) or w for w in words]
+        if self.small:
+            return self.tok.encode(clean, self.max_len)
         e = self.tok(clean, is_split_into_words=True, truncation=True, max_length=self.max_len)
         wid = e.word_ids()
         first = [i for i, w in enumerate(wid) if w is not None and (i == 0 or wid[i - 1] != w)]
@@ -167,13 +188,14 @@ class IrabTagger:
             if i >= n:                       # cut off by max_len
                 res.append({"word": w})
                 continue
-            fp, fi = P["func"][k, i].max(-1)
+            fi = P["func"][k, i].argmax()
+            fp = P["func"][k, i][fi]
             rel = L["rels"][int(P["rel"][k, i].argmax())]
             r = {"word": w, "role": L["roles"][int(P["role"][k, i].argmax())],
                  "func": L["funcs"][int(fi)], "p_func": round(float(fp), 3), "rel": rel,
                  "target": None, "target_word": None, "hidden": None}
             if rel != "none":
-                arc = P["target"][k, i].clone()
+                arc = P["target"][k, i].copy()
                 arc[n:W] = 0                 # padding columns
                 t = int(arc.argmax())
                 if t < n:
@@ -222,7 +244,6 @@ def main():
     ap.add_argument("--worker", default="0/1")
     ap.add_argument("--max-chunks", type=int, default=0)
     a = ap.parse_args()
-    torch.set_num_threads(max(1, torch.get_num_threads()))
     tagger = IrabTagger(a.model)
     root, out = Path(a.corpus), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -232,7 +253,7 @@ def main():
             and (root / a.analyzed / f"{r['chunk_id']}.tsv").exists()]
     if a.max_chunks:
         todo = todo[:a.max_chunks]
-    print(f"{len(todo)} chunks to tag on {tagger.device}", flush=True)
+    print(f"{len(todo)} chunks to tag", flush=True)
     t0, words = time.time(), 0
     for i, r in enumerate(todo, 1):
         toks = list(csv.DictReader(open(root / a.analyzed / f"{r['chunk_id']}.tsv", encoding="utf-8"), delimiter="\t"))

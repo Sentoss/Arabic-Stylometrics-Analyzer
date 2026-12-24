@@ -18,7 +18,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import torch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "training"))
@@ -50,8 +49,6 @@ def encoder_config(model_dir, base):
 
 class ClassicalDisambiguator:
     def __init__(self, model_dir, analyzer=None, device=None, max_len=256, top=1000):
-        from transformers import AutoTokenizer
-        from train_morph import Tagger
         model_dir = Path(model_dir)
         if (model_dir / "morph_model").is_dir():
             model_dir = model_dir / "morph_model"
@@ -59,18 +56,21 @@ class ClassicalDisambiguator:
         self.feats = cfg["labels"]["features"]
         self.values = cfg["labels"]["values"]
         self.index = {f: {v: i for i, v in enumerate(self.values[f])} for f in self.feats}
-        self.tok = AutoTokenizer.from_pretrained(str(model_dir / "tokenizer"))
-        sizes = [len(self.values[f]) for f in self.feats]
-        if small_model.is_small(model_dir):
-            self.model = Tagger(cfg["base"], sizes, enc=small_model.OnnxEncoder(model_dir))
-            self.model.load_state_dict(small_model.heads(model_dir))
-            device = "cpu"
+        self.small = small_model.is_small(model_dir)
+        if self.small:                       # no PyTorch needed
+            self.tok = small_model.Tokenizer(model_dir)
+            self.model = small_model.SmallMorph(model_dir, len(self.feats))
         else:
-            self.model = Tagger(cfg["base"], sizes, config=encoder_config(model_dir, cfg["base"]))
+            import torch
+            from transformers import AutoTokenizer
+            from train_morph import Tagger
+            self.tok = AutoTokenizer.from_pretrained(str(model_dir / "tokenizer"))
+            self.model = Tagger(cfg["base"], [len(self.values[f]) for f in self.feats],
+                                config=encoder_config(model_dir, cfg["base"]))
             state = torch.load(model_dir / "model.pt", map_location="cpu")
             self.model.load_state_dict(state.get("model", state) if isinstance(state, dict) else state)
-        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        self.model.to(self.device).eval()
+            self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+            self.model.to(self.device).eval()
         self.max_len, self.top = max_len, top
         if analyzer is None:
             from camel_tools.morphology.database import MorphologyDB
@@ -103,20 +103,26 @@ class ClassicalDisambiguator:
             out.append(cur)
         return out
 
-    @torch.no_grad()
+    def _log_probs(self, piece):
+        """One array (words × values) of log-probabilities per feature."""
+        if self.small:
+            return self.model(*self.tok.encode(piece, self.max_len))
+        import torch
+        enc = self.tok(piece, is_split_into_words=True, truncation=True,
+                       max_length=self.max_len, return_tensors="pt")
+        wid = enc.word_ids()
+        first = [i for i, w in enumerate(wid) if w is not None and (i == 0 or wid[i - 1] != w)]
+        with torch.no_grad():
+            logits = self.model(enc["input_ids"].to(self.device), enc["attention_mask"].to(self.device),
+                                torch.tensor([[0, i] for i in first]).to(self.device))
+        return [lg.log_softmax(-1).cpu().numpy() for lg in logits]
+
     def predict(self, words):
         """Per word: {feature: log-probability vector}."""
         res = []
         for piece in self._pieces([MARK.sub("", w) or w for w in words]):
-            enc = self.tok(piece, is_split_into_words=True, truncation=True,
-                           max_length=self.max_len, return_tensors="pt")
-            wid = enc.word_ids()
-            first = [i for i, w in enumerate(wid) if w is not None and (i == 0 or wid[i - 1] != w)]
-            pos = torch.tensor([[0, i] for i in first])
-            logits = self.model(enc["input_ids"].to(self.device), enc["attention_mask"].to(self.device),
-                                pos.to(self.device))
-            lps = [lg.log_softmax(-1).cpu().numpy() for lg in logits]
-            res += [{f: lps[k][j] for k, f in enumerate(self.feats)} for j in range(len(first))]
+            lps = self._log_probs(piece)
+            res += [{f: lps[k][j] for k, f in enumerate(self.feats)} for j in range(len(lps[0]))]
         return res
 
     # features left out when choosing a reading: set to ("cas", "mod") when case and
