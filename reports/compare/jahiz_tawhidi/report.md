@@ -56,7 +56,7 @@ Mean cosine distance between unit profiles (all feature families): within a side
 
 d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rates per 1,000 words or tokens of the family; agree: share of the leading side's units that lean the same way.
 
-> **Note on the constructions:** they come from layer 2b (irab_v7), which has been measured only on Qur'an test verses (function 92.4%, link 86.4%) and not yet on prose. Check each one against its examples.
+> **Note on the constructions:** they come from layer 2b (irab_v7), which has been measured on Qur'an test verses (function 92.4%, link 86.4%) and, in a small check of 374 words of modern literature, at about 92% for the function; not yet on Classical prose. It calls some verbs a particle or a فاعل. Check each one against its examples.
 
 ### Function words and clitics
 

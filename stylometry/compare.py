@@ -56,7 +56,9 @@ LABEL = {"function": "Function words and clitics", "lemma": "Lemmas",
 SHOWN_IRAB = ["function", "lemma", "nfunc", "nlink", "pattern"]
 SHOWN_PLAIN = ["function", "lemma", "pos", "pattern"]
 IRAB_NOTE = ("> **Note on the constructions:** they come from layer 2b (irab_v7), which has been "
-             "measured only on Qur'an test verses (function 92.4%, link 86.4%) and not yet on prose. "
+             "measured on Qur'an test verses (function 92.4%, link 86.4%) and, in a small check of 374 "
+             "words of modern literature, at about 92% for the function; not yet on Classical prose. "
+             "It calls some verbs a particle or a فاعل. "
              "Check each one against its examples.")
 SETS = {
     "function words + clitics": ["function"],
