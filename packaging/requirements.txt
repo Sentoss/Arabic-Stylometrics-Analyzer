@@ -1,0 +1,17 @@
+# What the finished program needs, and nothing else (camel-tools itself is installed with --no-deps:
+# it would bring PyTorch and transformers, which the program does not use).
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.9.1
+onnxruntime==1.29.0
+tokenizers==0.23.3
+psutil==7.2.2
+cachetools==8.0.5
+pyrsistent==0.20.0
+emoji
+docopt==0.6.2
+muddler
+requests
+tqdm
+rich
+six

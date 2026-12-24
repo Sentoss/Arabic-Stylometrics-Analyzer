@@ -3,6 +3,7 @@
 Per passage: layer 1 (spelling) → 2a (morphology) → 2b (iʿrāb, with 2a's verb rule) → the counts
 of layer 3. Tokens keep the page they stand on, for the search and the examples.
 """
+import os
 import threading
 import time
 from collections import Counter
@@ -16,7 +17,6 @@ COLS = ("raw", "restored", "status", "lemma", "pos", "root", "pattern", "diac", 
 
 
 def model_dirs():
-    import os
     return (Path(os.environ.get("MORPH_MODEL", ROOT / "models" / "morph_model")),
             Path(os.environ.get("IRAB_MODEL", ROOT / "models" / "irab_model")))
 
@@ -29,6 +29,10 @@ class Pipeline:
         for d in (morph, irab):
             if not (d / "config.json").exists():
                 raise FileNotFoundError(f"model not found: {d}")
+        # camel-tools downloads a list of its data packages when it is first loaded; the program
+        # brings its own dictionary, so an empty list spares the download (it works offline)
+        if (ROOT / "models" / "dictionary.db").exists():
+            os.environ.setdefault("CAMELTOOLS_DATA", str(ROOT / "resources" / "camel"))
         from restorer import Restorer
         from layer2b.irab import IrabTagger
         from stylometry import stem_wazn as sw

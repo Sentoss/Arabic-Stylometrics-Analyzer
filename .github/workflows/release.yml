@@ -1,0 +1,81 @@
+# Builds the Windows installer and the Linux package, and tries both.
+# On a push that touches the packaging it only builds and tests.
+# Run by hand (Actions → Release → Run workflow) it also prepares the release page as a draft.
+name: Release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["packaging/**", ".github/workflows/release.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: models, path: parts}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Install what the program needs
+        shell: bash
+        run: |
+          pip install -r packaging/requirements.txt pyinstaller==6.*
+          pip install --no-deps camel-tools==1.6.0
+          python packaging/get_models.py parts
+          echo "APP_VERSION=$(python -c 'import app; print(app.__version__)')" >> $GITHUB_ENV
+      - name: Build
+        run: pyinstaller -y packaging/program.spec
+      - name: Try the built program
+        shell: bash
+        run: python packaging/try_build.py dist/ArabicStylometrics
+      - name: Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc packaging\installer.iss
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Install it and try the installed program
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -Wait -PassThru (Get-ChildItem out\*Setup.exe).FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"
+          if ($p.ExitCode) { exit 1 }
+          python packaging/try_build.py "$env:LOCALAPPDATA\Programs\ArabicStylometrics"
+      - name: Linux package
+        if: runner.os == 'Linux'
+        run: |
+          D=ArabicStylometrics-$APP_VERSION-Linux-x86_64
+          mkdir -p out/$D && mv dist/ArabicStylometrics out/$D/
+          cp packaging/icon.png out/$D/ArabicStylometrics/ && cp packaging/install.sh LICENSE out/$D/
+          tar -C out -czf out/$D.tar.gz $D && rm -r out/$D
+          tar -xzf out/$D.tar.gz -C /tmp && HOME=/tmp/h sh -c "mkdir -p /tmp/h && /tmp/$D/install.sh && /tmp/h/.local/bin/arabic-stylometrics --version"
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ runner.os }}", path: out/*, retention-days: 7, compression-level: 0}
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: out, merge-multiple: true}
+      - name: Draft release
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          V=$(python3 -c 'import app; print(app.__version__)')
+          cp docs/manual/*.pdf out/
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          gh release create "v$V" out/* --draft --target "$GITHUB_SHA" --title "محلّل الأسلوب العربي $V" --notes-file docs/release-notes.md

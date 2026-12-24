@@ -332,7 +332,31 @@ def running():
         return None
 
 
+class Log:
+    """What goes wrong is written to log.txt in the program's folder (and to the terminal, if any)."""
+
+    def __init__(self, terminal):
+        path = settings.data_dir() / "log.txt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        big = path.exists() and path.stat().st_size > 2**20
+        self.file, self.terminal = open(path, "w" if big else "a", encoding="utf-8", errors="replace"), terminal
+
+    def write(self, s):
+        self.file.write(s)
+        self.file.flush()
+        return self.terminal.write(s) if self.terminal else len(s)
+
+    def flush(self):
+        if self.terminal:
+            self.terminal.flush()
+
+    def isatty(self):
+        return False
+
+
 def serve(port=0, browser=True):
+    sys.stderr = Log(sys.stderr)
+    sys.stdout = sys.stdout or sys.stderr              # a program without a console has neither
     url = running()
     if url:                                            # opened twice: show the one that runs
         print(url)
