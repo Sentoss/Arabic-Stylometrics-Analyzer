@@ -230,8 +230,11 @@ def search(r):
     if not r["total"]:
         return f'<h2>لم نجد «{e(r["query"])}»</h2><p class="note">بحثنا في {n_books(r["searched"])}. جرّب البحث بالجذر، أو اكتب الكلمة بلا حركات.</p>'
     top = max(b["rate"] for b in r["books"])
+    n = len(r["hits"])
+    part = "" if n >= r["total"] else (f" تعرض الصفحة أول {n:,} موضع. «احفظ التقرير» يحفظ حتى 5,000، و«احفظ الأرقام» يحفظها كلها." if n < 5000
+                                       else f" في هذا الملف أول {n:,} موضع، و«احفظ الأرقام» يحفظها كلها.")
     return (f'<h2>{KIND[r["kind"]]} «{e(r["query"])}»: {r["total"]:,}</h2><p class="note">في {n_books(len(r["books"]))} من {r["searched"]}. '
-            "العدد في كل ألف كلمة يصلح للمقارنة بين كتب مختلفة الطول.</p><div class='cols'>"
+            f"العدد في كل ألف كلمة يصلح للمقارنة بين كتب مختلفة الطول.{part}</p><div class='cols'>"
             + "".join(f'<div class="r"><span>{e(b["title"])} <small>{b["n"]:,}</small></span>{bar(b["rate"], top)}<em>{num(b["rate"], 2)}</em></div>'
                       for b in r["books"][:30])
             + f'</div><ol class="hits" start="{r["offset"] + 1}">{hits(r)}</ol>')

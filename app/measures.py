@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-from app.arabic import bare, fold, n_books, n_passages
+from app.arabic import bare, fold, spell, n_books, n_passages
 from app.library import THIN, kin
 from stylometry import compare as C
 from stylometry.methods import Families, cosine_delta, impostors_score, zscore
@@ -98,6 +98,8 @@ def contrast(lib, metas, feats, y, unit, sides, k=10, examples=True):
     idx = list(range(len(feats)))
     whole = C.distinctive(fams, idx, y, unit, sides, k=10**6)      # every feature that was measured
     d = {f: {s: rows[:k] for s, rows in by.items()} for f, by in whole.items()}      # those on the page
+    tools = set(fams.names["function"])             # the particles have a table of their own
+    d["lemma"] = {s: [r for r in rows if "W:" + r["key"] not in tools][:k] for s, rows in whole["lemma"].items()}
     out = {}
     wanted = {f: {r["key"] for s in sides for r in d[f][s]} for f in ("nfunc", "nlink")}
     ex = find_examples(lib, metas, y, sides, wanted) if examples else {}
@@ -183,7 +185,7 @@ def describe(lib, books, k=15):
             sides = ["هذا الأسلوب", "بقية المكتبة"]
             m, f = metas + m2, feats + f2
             y = {i: sides[0] if i < len(metas) else sides[1] for i in range(len(m))}
-            c, _, whole = contrast(lib, m, f, y, {i: m[i]["book"] for i in range(len(m))}, sides, k=8, examples=False)
+            c, _, whole = contrast(lib, m, f, y, {i: m[i]["book"] for i in range(len(m))}, sides, k=8)
             own = {kin(info[b]["genre"]) for b in books}
             out["contrast"] = {"sides": sides, "features": c, "all": whole, "books": len(rest),
                                "same_genre": sum(kin(info2[b]["genre"]) in own for b in rest)}
@@ -253,7 +255,7 @@ def functions(lib=None):
     import json
     from app.engine import model_dirs
     L = json.load(open(model_dirs()[1] / "config.json", encoding="utf-8"))["labels"]
-    return sorted(set(L["funcs"]) | {"اسم مجرور"})
+    return sorted({spell(f) for f in L["funcs"]} | {"اسم مجرور"})
 
 
 def matcher(kind, q):
@@ -275,7 +277,7 @@ def matcher(kind, q):
         w, exact = fold(q), bare(q) != q
         return lambda t, g: bool(t.get("wazn")) and fold(t["wazn"]) == w and (not exact or _vowels(q, t["wazn"]))
     if kind == "function":
-        return lambda t, g: g is not None and g.get("func") == q
+        return lambda t, g: g is not None and spell(g.get("func")) == spell(q)
     raise NotReady(["نوع البحث غير معروف."])
 
 
@@ -311,7 +313,7 @@ def search(lib, kind, query, books=None, also=None, limit=200, offset=0):
                                      "before": text_of(tokens[max(0, i - 9):i]).lstrip("،؛:.؟!)»] "), "word": t["raw"],
                                      "after": text_of(tokens[i + 1:i + 10]), "diac": t["diac"], "lemma": t["lemma"],
                                      "root": t.get("full_root", ""), "wazn": t.get("wazn", ""),
-                                     "function": (g or {}).get("func", "")})
+                                     "function": spell((g or {}).get("func", ""))})
                     total += 1
         if n_book:
             per[b["id"]] = {"title": b["title"], "author": b["author"], "n": n_book, "rate": 1000 * n_book / max(1, words)}

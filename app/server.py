@@ -184,7 +184,10 @@ class Program:
             if j["kind"] == "search":                   # the page shows 200; the file has them all
                 r = calculate(self.lib, {**j["request"], "limit": 100000, "offset": 0})[0]
             return name + ".csv", "text/csv; charset=utf-8", report.to_csv(j["kind"], r).encode()
-        return name + ".html", "text/html; charset=utf-8", report.page(j["title"], j["html"], css()).encode()
+        html = j["html"]
+        if j["kind"] == "search" and j["result"]["total"] > len(j["result"]["hits"]):      # up to 5,000 in a page
+            html = report.search(calculate(self.lib, {**j["request"], "limit": 5000, "offset": 0})[0])
+        return name + ".html", "text/html; charset=utf-8", report.page(j["title"], html, css()).encode()
 
     def quit(self, _):
         def end():

@@ -8,7 +8,7 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 ROOT = os.path.dirname(SPECPATH)
 at = lambda *p: os.path.join(ROOT, *p)
-datas = [(at("app", "web"), "app/web"), (at("resources", "form_freq_tashkeela.tsv"), "resources"),
+datas = [(at("app", "web"), "app/web"), (at("app", "function_words.txt"), "app"), (at("resources", "form_freq_tashkeela.tsv"), "resources"),
          (at("resources", "camel"), "resources/camel"),
          (at("models"), "models"), (at("LICENSE"), ".")]
 import glob

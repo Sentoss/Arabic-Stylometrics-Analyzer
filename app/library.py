@@ -189,4 +189,4 @@ class Library:
         return (unpack(r[0]["tokens"]), unpack(r[0]["irab"]), r[0]["page_from"], r[0]["page_to"]) if r else None
 
 
-FEATS_VERSION = 1             # raise it when the analysis or the counts change: books are analysed anew
+FEATS_VERSION = 2             # raise it when the analysis or the counts change: books are analysed anew

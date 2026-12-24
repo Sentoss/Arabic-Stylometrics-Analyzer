@@ -24,8 +24,38 @@ MEASURE = {
     "hapax": ("ما ورد مرة واحدة", "نسبة الكلمات التي لم ترد إلا مرة في كل 1500 كلمة.")}
 
 
+ROLE = {
+    "PREP": "حرف جر", "PREP_OBJ": "اسم مجرور", "GEN_CONS": "مضاف إليه", "OBJ": "مفعول به", "AGNT": "فاعل",
+    "NON_INFLECT": "فعل ماض أو حرف لا محل له", "IV": "فعل مضارع", "CV": "فعل أمر", "CONJ": "معطوف أو مستأنف بحرف عطف",
+    "SUBJ": "مبتدأ", "CONJ_N": "اسم معطوف", "ADJ": "نعت", "PRED": "خبر", "ADV_TIME": "ظرف زمان", "ADV_PLCE": "ظرف مكان",
+    "APPOS": "بدل", "SUBJ_COP_V": "اسم فعل ناسخ", "V_COP_PRED": "خبر فعل ناسخ", "ANNUL_PART": "حرف ناسخ",
+    "SUBOR_ANN_CONJ": "أنّ المصدرية", "SUBJ_COP_PART": "اسم حرف ناسخ", "PART_COP_PRED": "خبر حرف ناسخ",
+    "PART_CONDITION": "حرف شرط أو تفصيل", "PASS_SUBJ": "نائب فاعل", "CERT_PART": "حرف تحقيق (قد)", "PART_JUSSIVE": "حرف جزم",
+    "SUBOR_CONJ": "أنْ المصدرية", "SUBJ_DELA": "مبتدأ مؤخر", "CIRCUM": "حال", "VOC_PART": "حرف نداء", "VOC": "منادى",
+    "COGN": "مفعول مطلق", "IV_PASS": "فعل مضارع مبني للمجهول", "IV_COP": "فعل مضارع ناسخ", "ACC_SPECIF": "تمييز",
+    "COMPL": "كما وما أشبهها", "SUBJ_NEG_CAT": "اسم لا النافية للجنس", "NEG_CAT": "لا النافية للجنس",
+    "PART_PREV": "إنما وكأنما (كافة ومكفوفة)", "PART_INTERROG": "حرف استفهام", "INTENCIF": "توكيد", "PURP": "مفعول لأجله",
+    "PART_EXCEPT": "أداة استثناء", "EXPLET": "ضمير فصل", "EXCP": "مستثنى", "SUBJUNC_PART": "حرف نصب", "NEG_MAA": "ما النافية",
+    "CV_COP": "فعل أمر ناسخ", "ACRON": "حروف مفردة", "INTERJ_CV": "اسم فعل أمر", "INTERJ_IV": "اسم فعل مضارع",
+    "INTERJ_PV": "اسم فعل ماض", "SUBS_COG_ACC": "نائب عن المفعول المطلق", "COMIT": "مفعول معه", "NEG": "حرف نفي",
+    "NOUN_CONS": "مضاف", "PART_INHIB": "حرف كاف", "NEG_PROH": "لا الناهية", "NUM_COMP": "عدد مركب"}
+SPELL = {"منادي": "منادى", "مستثني": "مستثنى"}         # as the grammarians write them
+
+
+def spell(f):
+    return re.sub("|".join(SPELL), lambda m: SPELL[m[0]], f or "")
+
+
 def feature(fam, name):
-    return _feature(fam, name).replace("ٱ", "ا")
+    return spell(_feature(fam, name).replace("ٱ", "ا"))
+
+
+def link(rel, to):
+    """متعلق بالكلمة…، نعت للكلمة…، متعلق بـ«فاعل»"""
+    r = LINK.get(rel, rel + " ")
+    if to[0] == "«" or r[-1] != "ـ":
+        return r + to
+    return r[:-1] + (to[1:] if r.endswith("لـ") and to.startswith("ال") else to)
 
 
 def _feature(fam, name):
@@ -34,7 +64,12 @@ def _feature(fam, name):
             return f"«{name[4:]}» المتصلة بأول الكلمة"
         if name.startswith("ENC:"):
             return f"الضمير المتصل «ـ{name[4:]}»"
-        return name[2:]
+        w = name[2:]
+        return {"ب": "الباء مع ضمير (به، بها)", "ل": "اللام مع ضمير (له، لها)", "ك": "الكاف منفصلة", "و": "الواو منفصلة",
+                "ف": "الفاء منفصلة"}.get(w, w)
+    if fam == "nrole":
+        parts = [ROLE.get(x, x) for x in name.removeprefix("R:").split(">")]
+        return " + ".join(parts)
     if fam == "pattern" and ":" in name:
         pos, w = name.split(":", 1)
         return f"{w} ({CLASS.get(pos, re.sub(' .*', '', POS_AR.get(pos, pos)))})"
@@ -46,10 +81,10 @@ def _feature(fam, name):
         return "فعل فاعله ضمير مستتر" if name.endswith("yes") else "فعل فاعله ظاهر"
     if "→" in name:
         rel, t = name.split("→", 1)
-        return f"{LINK.get(rel, rel + ' ')}«{t}»"
+        return link(rel, f"«{t}»")
     if fam == "nlink" and ":" in name:
         rel, d = name.split(":", 1)
-        return LINK.get(rel, rel + " ") + WHERE.get(d, d)
+        return link(rel, WHERE.get(d, d))
     return name.replace(">", " + ")
 
 

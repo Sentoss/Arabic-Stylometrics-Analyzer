@@ -4,6 +4,7 @@ Per passage: layer 1 (spelling) → 2a (morphology) → 2b (iʿrāb, with 2a's v
 of layer 3. Tokens keep the page they stand on, for the search and the examples.
 """
 import os
+import re
 import threading
 import time
 from collections import Counter
@@ -13,6 +14,7 @@ from app.memory import MemoryGuard
 
 ROOT = Path(__file__).resolve().parent.parent
 FAMILIES = ("lemma", "function", "pos", "pattern", "nfunc", "nlink", "nrole")
+VOCATIVE = {"يا", "أيا", "هيا", "وا"}
 COLS = ("raw", "restored", "status", "lemma", "pos", "root", "pattern", "diac", "morph")
 
 
@@ -52,6 +54,7 @@ class Pipeline:
 
     def analyse(self, parts):
         """parts: [(page, text)] → (tokens, segments, feats)."""
+        from app.arabic import bare
         from layer2b.irab import segments_from_tokens
         text = "\n".join(t for _, t in parts)
         _, _, res = self.R.run(text)
@@ -62,6 +65,9 @@ class Pipeline:
         for s, w in zip(segs, where):
             for x, i in zip(s, w):
                 x["i"] = i                        # its token
+                # the vocative particle is a particle; 2b gives it the function of the word it calls
+                if x.get("role") == "VOC_PART" and bare(tokens[i]["lemma"] or "") in VOCATIVE:
+                    x["func"] = "حرف لا محل له"
         return tokens, segs, self.features(tokens, segs)
 
     @staticmethod
@@ -86,7 +92,7 @@ class Pipeline:
         from stylometry.irab_features import irab_features
         from stylometry.richness import MEASURES, PIECE, units
         words = [t for t in tokens if t["status"] != "not_word"]
-        f = chunk_features(words)
+        f = chunk_features([known(t) for t in words])
         out = {k: dict(f[k]) for k in ("lemma", "function", "pos")}
         awzan, seen = Counter(), Counter()
         if len(self.wazn) > 60000:
@@ -130,6 +136,46 @@ def tidy_wazn(w):
     """فَعَلْ (كَتَبْتُ) with فَعَل; فُعْلا (دُنْيا) with فُعْلَى."""
     import re
     return re.sub("ل[\u064e]?[اى]$", "لَى", re.sub("\u0652$", "", w))
+
+
+def function_words():
+    if not FW:
+        from app.arabic import fold
+        for w in (Path(__file__).parent / "function_words.txt").read_text(encoding="utf-8").split("\n")[1:]:
+            if w:
+                FW.setdefault(fold(w), set()).add(w)
+        FW["لان"] = {"أن"}                          # لأن
+        FW.pop("اني", None)                         # أنّي، إنّي، أنّى: cannot be told apart
+    return FW
+
+
+FW = {}
+
+
+def known(t):
+    """The word as the counts see it. A function word that the dictionary did not find is mostly
+    an edition's spelling (الى، فى، التى) or a slip of the print, and must not pass for the author's
+    style: it counts as the word it stands for when only one fits, and otherwise not as a function
+    word at all. Letters standing alone (ق، ط، هـ) are signs, not words."""
+    from app.arabic import bare, fold
+    from stylometry.features import CLOSED_POS
+    lem = bare(t["lemma"] or "").replace("ٱ", "ا")
+    if t["pos"] == "abbrev":
+        return {**t, "restored": ""}
+    if lem:
+        lem = "ابن" if lem == "بن" and t["pos"] not in ("noun_prop",) else lem
+        return {**t, "lemma": lem} if lem != t["lemma"] else t
+    if t["pos"] not in CLOSED_POS:
+        return t
+    w, table = fold(t["restored"]), function_words()
+    tries = [w, re.sub("^[وف]", "", w)]
+    tries += [re.sub("^[بكل](?=ال|ذ|كذ)", "", x) for x in tries]
+    tries += [re.sub("(ه|ها|هم|هما|نا|ك|كم)$", "", x) for x in tries if len(x) > 3]
+    for x in tries:
+        hit = table.get(x) or (table.get("الذي") if x in ("التي", "الذين") else None)
+        if hit and len(hit) == 1:
+            return {**t, "lemma": next(iter(hit))}
+    return {**t, "pos": "UNK"}
 
 
 class Worker:
