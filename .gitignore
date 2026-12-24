@@ -7,3 +7,4 @@ annotation_site/dist/
 annotation_site/test/*.png
 build/
 dist/
+parts/

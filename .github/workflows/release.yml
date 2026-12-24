@@ -1,3 +1,4 @@
+# Needs the branch `models` (the two models and the dictionary, in parts): do not delete it.
 # Builds the Windows installer and the Linux package, and tries both.
 # On a push that touches the program or the packaging it only builds and tests.
 # Run by hand (Actions → Release → Run workflow) it also prepares the release page as a draft.
