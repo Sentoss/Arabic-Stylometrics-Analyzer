@@ -1,12 +1,12 @@
 # Builds the Windows installer and the Linux package, and tries both.
-# On a push that touches the packaging it only builds and tests.
+# On a push that touches the program or the packaging it only builds and tests.
 # Run by hand (Actions → Release → Run workflow) it also prepares the release page as a draft.
 name: Release
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["packaging/**", ".github/workflows/release.yml"]
+    paths: ["app/**", "packaging/**", ".github/workflows/release.yml"]
 permissions:
   contents: read
 jobs:
