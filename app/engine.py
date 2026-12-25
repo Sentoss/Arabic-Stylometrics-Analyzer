@@ -12,6 +12,7 @@ from collections import Counter, deque
 from pathlib import Path
 
 from app.memory import MemoryGuard
+from app.power import full_speed
 
 ROOT = Path(__file__).resolve().parent.parent
 FAMILIES = ("lemma", "function", "pos", "pattern", "nfunc", "nlink", "nrole")
@@ -204,6 +205,7 @@ class Worker:
             self.thread.join()
 
     def _run(self, books):
+        full = full_speed(True)
         try:
             if self.pipe is None:
                 self.state["loading"] = True
@@ -235,11 +237,12 @@ class Worker:
             if words:
                 s = time.time() - t0
                 print(f"analysed {words:,} words in {s / 60:.1f} minutes ({words / s:.0f} a second); "
-                      f"memory emptied {guard.freed} times", file=sys.stderr, flush=True)
+                      f"memory emptied {guard.freed} times; full speed asked: {full}", file=sys.stderr, flush=True)
         except Exception as e:                      # shown to the user; the rest of the program lives on
             import traceback
             traceback.print_exc()
             self.state["error"] = f"{type(e).__name__}: {e}"
         finally:
+            full_speed(False)
             self.state.update(running=False, loading=False, book=None)
             self.on_change()

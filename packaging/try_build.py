@@ -73,6 +73,13 @@ except Exception as e:
     log = home / "بيانات" / "log.txt"
     say("error", f"the screens did not work: {type(e).__name__}: {e}\n" + (log.read_text(encoding="utf-8")[-3000:] if log.exists() else "no log"))
     sys.exit(1)
+if os.name == "nt":                                  # Windows must accept the request for full speed
+    sys.path.insert(0, str(root))
+    from app.power import full_speed
+    if not (full_speed(True) and full_speed(False)):
+        say("error", "Windows refused the request not to slow the program")
+        sys.exit(1)
+    say("notice", "Windows accepts the request for full speed")
 # a library that cannot be read: the user must be told, by a window on Windows and by the terminal elsewhere
 broken = home / "تالف"
 broken.mkdir()
