@@ -11,6 +11,7 @@ import time
 from collections import Counter, deque
 from pathlib import Path
 
+from app import settings
 from app.memory import MemoryGuard
 from app.power import full_speed
 
@@ -189,13 +190,13 @@ class Worker:
         self.lock = threading.Lock()              # the models serve one passage at a time
         self.thread, self.stop_flag = None, threading.Event()
         self.state = {"running": False, "loading": False, "book": None, "done": 0, "total": 0,
-                      "words_per_second": 0, "error": ""}
+                      "words_per_second": 0, "error": "", "started": 0, "finished": None}
 
     def start(self, books=None):
         if self.thread and self.thread.is_alive():
             return
         self.stop_flag.clear()
-        self.state.update(running=True, error="")
+        self.state.update(running=True, error="", started=time.time(), finished=None, words_per_second=settings.load()["speed"])
         self.thread = threading.Thread(target=self._run, args=(books,), daemon=True)
         self.thread.start()
 
@@ -212,12 +213,13 @@ class Worker:
                 self.pipe = Pipeline()
                 self.state["loading"] = False
             guard = MemoryGuard(caches=[self.pipe.clear])
-            self.state["done"], t0, words = 0, time.time(), 0
+            self.state["done"], t0, words, left = 0, time.time(), 0, True
             last = deque(maxlen=10)             # (words, seconds): the speed shown is that of the latest passages
             while not self.stop_flag.is_set():
                 todo = self.lib.waiting(books)      # asked anew each time: books come and go
                 self.state["total"] = self.state["done"] + len(todo)
                 if not todo:
+                    left = False
                     break
                 book, n = todo[0]
                 self.state["book"] = book
@@ -236,6 +238,10 @@ class Worker:
                 self.on_change()
             if words:
                 s = time.time() - t0
+                if self.state["done"] >= 5:
+                    settings.save(speed=round(words / s, 1))
+                if not left:
+                    self.state["finished"] = {"words": words, "seconds": s}
                 print(f"analysed {words:,} words in {s / 60:.1f} minutes ({words / s:.0f} a second); "
                       f"memory emptied {guard.freed} times; full speed asked: {full}", file=sys.stderr, flush=True)
         except Exception as e:                      # shown to the user; the rest of the program lives on

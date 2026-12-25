@@ -3,6 +3,8 @@
   memory_mb   the most memory the program may use, in megabytes; 0 = automatic
               (half of the computer's memory, never less than the program needs)
 
+  speed       words a second in the last long analysis on this computer: the first estimate of the next
+
 usage: python -m app.settings                      show the settings
        python -m app.settings memory 3000          set the limit (or: memory auto)
 """
@@ -11,7 +13,7 @@ import os
 import sys
 from pathlib import Path
 
-DEFAULTS = {"memory_mb": 0}
+DEFAULTS = {"memory_mb": 0, "speed": 0}
 # below this the program cannot work: libraries, dictionary and both models take about 0.9 GB,
 # and a passage with an empty word cache some 0.2 GB more (measured 24 Dec 2026, without PyTorch)
 MIN_MEMORY_MB = 1300

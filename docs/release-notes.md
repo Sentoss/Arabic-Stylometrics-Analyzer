@@ -1,6 +1,6 @@
 الإصدار الثاني من **القائف: المحلل الأسلوبي الإحصائي**. إن كان عندك الإصدار الأول فثبّت هذا فوقه: مكتبتك وتحليلها يبقيان كما هما.
 
-**ما أصلحه 0.2.1:** صارت سنة وفاة المؤلف تُكتب بالهجري أو الميلادي. وكانت في 0.2.0 لا تقبل إلا الهجري. وصار البرنامج يطلب من ويندوز ألا يبطئه أثناء التحليل، وصار تقدير الوقت الباقي أدق.
+**ما أصلحه 0.2.1:** صارت سنة وفاة المؤلف تُكتب بالهجري أو الميلادي. وكانت في 0.2.0 لا تقبل إلا الهجري. وصار البرنامج يطلب من ويندوز ألا يبطئه أثناء التحليل، وصار يعرض مدة التحليل، وصار تقديره للوقت الباقي أدق.
 
 **الجديد في 0.2**
 
@@ -25,7 +25,7 @@
 
 The second release of **Al-Qaif** (القائف, “the tracker”), a program for Arabic stylometrics that runs on your own computer. If you have the first version, install this one over it: your library and its analysis stay as they are.
 
-**Fixed in 0.2.1:** the author's year of death can be given in AH or CE. In 0.2.0 only AH was accepted. The program now asks Windows not to slow it down during an analysis, and the estimate of the time left is more accurate.
+**Fixed in 0.2.1:** the author's year of death can be given in AH or CE. In 0.2.0 only AH was accepted. The program now asks Windows not to slow it down during an analysis, shows how long an analysis takes, and estimates the time left more accurately.
 
 **New in 0.2**
 

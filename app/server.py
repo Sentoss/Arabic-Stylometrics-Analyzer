@@ -48,8 +48,10 @@ class Program:
     # ------------------------------------------------------------- what the page asks for
     def state(self, _):
         w = dict(self.worker.state)
+        w["elapsed"] = time.time() - w["started"] if w["running"] else 0
+        speed = settings.load()["speed"]
         books = [{k: v for k, v in b.items() if k != "added"} for b in self.lib.books()]
-        return {"books": books, "worker": w, "waiting": sum(b["passages"] - b["done"] for b in books)}
+        return {"books": books, "worker": w, "speed": speed, "waiting": sum(b["passages"] - b["done"] for b in books)}
 
     def about(self, _):
         import psutil

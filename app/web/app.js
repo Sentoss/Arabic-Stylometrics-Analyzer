@@ -29,15 +29,27 @@ function ask(title, text, yes, danger) {
 }
 
 // ---------------------------------------------------------------- the running analysis
+let seen = 0;
+function took(s) {                                        // «4 دقائق و20 ثانية»، «ساعة و5 دقائق»
+  const S = n => plural(n, "ثانية واحدة", "ثانيتين", "ثوانٍ", "ثانية"), M = n => plural(n, "دقيقة", "دقيقتين", "دقائق", "دقيقة"), H = n => plural(n, "ساعة", "ساعتين", "ساعات", "ساعة");
+  s = Math.max(1, Math.round(s)); const m = Math.floor(s / 60), h = Math.floor(m / 60);
+  return h ? H(h) + (m % 60 ? " و" + M(m % 60) : "") : m ? M(m) + (m < 10 && s % 60 ? " و" + S(s % 60) : "") : S(s);
+}
 function drawWork() {
   const w = state.worker, box = $("#work");
-  box.hidden = !(w.running || state.waiting || w.error);
+  const f = !w.running && !state.waiting && !w.error && w.finished && w.finished.seconds !== seen ? w.finished : null;
+  box.hidden = !(w.running || state.waiting || w.error || f);
   if (box.hidden) return;
+  if (f) {
+    box.innerHTML = `<div><span>اكتمل التحليل: ${num(f.words)} كلمة في ${took(f.seconds)} (${num(Math.round(f.words / f.seconds))} كلمة في الثانية).</span></div><button class="btn quiet small">إخفاء</button>`;
+    $("button", box).onclick = () => { seen = f.seconds; drawWork(); };
+    return;
+  }
   const left = state.books.reduce((n, b) => n + b.words * (1 - b.done / b.passages), 0);
   const min = w.words_per_second ? Math.ceil(left / w.words_per_second / 60) : 0;
   const b = state.books.find(x => x.id === w.book);
   let t = w.error ? "توقف التحليل بسبب خطأ: " + w.error : w.loading ? "يستعد البرنامج للتحليل…"
-    : w.running ? `يحلّل ${b ? "«" + b.title + "»" : "النصوص"}${min ? `، والباقي نحو ${min < 60 ? plural(min, "دقيقة", "دقيقتين", "دقائق", "دقيقة") : plural(Math.round(min / 60), "ساعة", "ساعتين", "ساعات", "ساعة")}` : ""}. يمكنك أن تغلق هذه الصفحة ويستمر التحليل.`
+    : w.running ? `يحلّل ${b ? "«" + b.title + "»" : "النصوص"}${` منذ ${took(w.elapsed)}`}${min ? `، والباقي نحو ${took(min * 60)}` : ""}. يمكنك أن تغلق هذه الصفحة ويستمر التحليل.`
     : "التحليل متوقف. ما اكتمل منه محفوظ.";
   const total = state.books.reduce((n, b) => n + b.passages, 0);
   box.innerHTML = `<div><span>${esc(t)}</span><progress max="${total}" value="${total - state.waiting}"></progress></div>
@@ -116,6 +128,7 @@ function drawStaged() {
     <td style="width:14%"><input type="text" name="author" aria-label="المؤلف" value="${esc(s.author)}"></td><td style="width:12%"><select name="genre" aria-label="الجنس الأدبي">${genres(s.genre)}</select></td>
     <td class="when" style="width:13%"><span><input type="text" name="death" aria-label="سنة الوفاة" value="${esc(s.death ?? "")}">${era("death_era", s.death_era || (s.death ? "هـ" : ""))}</span></td><td class="when" style="width:13%"><span><input type="text" name="written" aria-label="سنة التأليف" value="${esc(s.written ?? "")}">${era("era", s.era)}</span><label><input type="checkbox" name="about" ${s.about ? "checked" : ""}> تقريبًا</label></td><td style="width:13%"><input type="text" name="source" aria-label="المصدر" value="${esc(s.source)}"></td>
     <td><label><input type="checkbox" name="disputed" ${s.disputed ? "checked" : ""}> مختلف فيها</label></td><td><button class="btn quiet small" data-x="${s.id}">استبعد</button></td></tr>`).join("")}</tbody></table></div>` : "")
+    + (good.length && state.speed ? `<p>تحليلها يحتاج إلى نحو ${took(Math.ceil(good.reduce((n, s) => n + s.words, 0) / state.speed / 60) * 60)} على جهازك، بحسب سرعته في آخر تحليل.</p>` : "")
     + `<div class="row">${good.length ? `<button class="btn" id="go">أضف إلى المكتبة</button>` : ""}<button class="btn quiet" id="no">${good.length ? "إلغاء" : "إخفاء"}</button></div>`;
   $$("[data-id]", box).forEach(tr => { eras(tr); tr.oninput = () => read(tr); });
   $("#ap")?.addEventListener("click", () => { good.forEach(s => { if ($("#ag").value) s.genre = $("#ag").value; if ($("#aa").value.trim()) s.author = $("#aa").value.trim(); }); drawStaged(); });
