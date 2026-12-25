@@ -374,9 +374,6 @@ version**. It is distributed in the hope that it will be useful, but WITHOUT ANY
 WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 PARTICULAR PURPOSE. See [`LICENSE`](LICENSE) (the GPL v2 text) for details.
 
-"Or later" keeps the code compatible with Tashkeela (GPL v2) today and allows a
-move to GPL v3 if a future data source requires it.
-
 ## Data and licensing notes
 
 | source | used for | license | consequence |
