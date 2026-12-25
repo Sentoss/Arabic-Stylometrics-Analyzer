@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Al-Qaif: manual</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="report.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="manual.css"></head><body class="manual"><main><h1><img class="logo" src="logo.svg" alt="القائف: المحلل الأسلوبي الإحصائي"></h1>
-<p class="sub">Al-Qaif: Arabic stylometrics. Manual, version 0.2.0. <a href="manual.html" class="other" lang="ar">الدليل بالعربية</a></p>
+<p class="sub">Al-Qaif: Arabic stylometrics. Manual, version 0.2.1. <a href="manual.html" class="other" lang="ar">الدليل بالعربية</a></p>
 <nav><a href="#install">Installing</a><a href="#library">Library</a><a href="#describe">Style portrait</a><a href="#compare">Comparison</a><a href="#search">Search</a><a href="#who">Who wrote it?</a><a href="#review">Reviewing</a><a href="#stats">Statistical methods</a><a href="#limits">Accuracy and limits</a><a href="#cli">Command line</a><a href="#licence">Licences</a></nav>
 <p>In the old dictionaries the <i>qāʾif</i> is a tracker: he reads footprints, and knows a man by his likeness to his father and brother. Al-Qaif tracks writers by their style. It reads your Arabic books, traces every word to its dictionary entry, root and wazn, parses the sentences (iʿrāb), and counts. From the counts it describes a writer's style, compares two writers, searches your books, and estimates which of your writers is closest to an unattributed text. It runs entirely on your computer, needs no internet connection, and sends your texts nowhere. Its screens are in Arabic; this manual gives the Arabic name of each button.</p>
 
 <h2 id="install">Installing and starting</h2>
 <h3>Windows</h3>
-<ol><li>Download <code>AlQaif-0.2.0-Windows-Setup.exe</code> from the Releases page on GitHub and open it.</li>
+<ol><li>Download <code>AlQaif-0.2.1-Windows-Setup.exe</code> from the Releases page on GitHub and open it.</li>
 <li>Windows may show a blue message, “Windows protected your PC”, because the program is new and has no commercial signature. Choose “More info”, then “Run anyway”. Do this only if you downloaded it from the page above.</li>
 <li>Open «القائف» from the Start menu or the desktop.</li></ol>
 <p>The program opens a page in your browser. The browser is only the display; all the work happens on your computer. If you close the page the program keeps running, and opening its icon again brings the page back. To stop it completely, click «إغلاق البرنامج».</p>
 <h3>Linux</h3>
-<p>Unpack <code>AlQaif-0.2.0-Linux-x86_64.tar.gz</code> and run <code>./install.sh</code>. The program appears in your applications menu, and the command <code>alqaif</code> is added.</p>
+<p>Unpack <code>AlQaif-0.2.1-Linux-x86_64.tar.gz</code> and run <code>./install.sh</code>. The program appears in your applications menu, and the command <code>alqaif</code> is added.</p>
 <h3>What the computer needs</h3>
 <p>A 64-bit system, about half a gigabyte of disk space, and at least 4 GB of memory (the program itself uses about 1 to 1.5 GB). A two-core machine analyses about 400 words a second, so a novel of 60,000 words takes two to three minutes.</p>
 
@@ -24,7 +24,8 @@
 <p><b>Genre matters.</b> A novel and an essay by the same writer differ a great deal, so a fair comparison uses books of one genre. The program warns you when they differ. For a single essay choose «مقالة أدبية», and for a book of collected essays «مجموع مقالات». The program treats the two as one genre when it compares.</p>
 <p><b>Spell an author's name the same way</b> on all his books, because the program groups books by that name.</p>
 <p>Not counted: chapter headings, page numbers, and the editor's footnotes when a Word or EPUB file keeps them separate. Verse quoted inside a prose book is left out, since it is usually not the author's own. In books whose genre is poetry (شعر) or drama (مسرحية), verse is counted.</p>
-<p><b>The year of writing</b> is optional: one year (1926) or a span (1920-1935), AH or CE, with «تقريبًا» if it is approximate. It appears in the reports and in the review file, and enters no calculation in this version. It prepares for comparing periods and following a writer's development in a later one. To give each essay of a collection its own year, add the essays as separate files.</p>
+<p><b>The author's year of death</b> is optional, in AH or CE (255 AH or 2006 CE). The program picks the calendar from the number: above 1500 is CE, below it AH. Change it if it guesses wrong.</p>
+<p><b>The year of writing</b> is also optional: one year (1926) or a span (1920-1935), AH or CE, with «تقريبًا» if it is approximate. It appears in the reports and in the review file, and enters no calculation in this version. It prepares for comparing periods and following a writer's development in a later one. To give each essay of a collection its own year, add the essays as separate files.</p>
 <h3>If you see «كلمات كثيرة غير معروفة» (many unknown words)</h3>
 <p>The program counts the words it does not know in each book. In sound texts they are usually under 5%, and it warns you above 8%. There are two causes:</p>
 <ul><li><b>Dialogue in dialect.</b> It raises the figure considerably even when the text is sound: a short dialogue we wrote in Egyptian dialect reached 19%. The program analyses only fuṣḥā, so do not rely on its morphology and iʿrāb in such dialogue. Some dialect words are also misread as fuṣḥā, and these do not show in the figure.</li>
@@ -141,7 +142,7 @@
 <p>Everything above is also available from a terminal. On Linux the command is <code>alqaif</code>; on Windows it is <code>alqaif-cli.exe</code> in the program's folder.</p>
 <pre>  alqaif                              open the program
   alqaif serve [--no-browser] [--port N]
-  alqaif import FILE_OR_FOLDER… --genre G [--author A] [--title T] [--death AH] [--disputed] [--written 1926CE]
+  alqaif import FILE_OR_FOLDER… --genre G [--author A] [--title T] [--death 255AH] [--disputed] [--written 1926CE]
   alqaif books                        the library, with each book&#x27;s number
   alqaif analyse                      analyse what is waiting (Ctrl-C stops; run again to go on)
   alqaif describe BOOK…               one style, from one book or several

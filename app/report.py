@@ -6,7 +6,7 @@ import re
 from html import escape as e
 
 from app.arabic import FAMILY, MEASURE, feature, n_books, n_passages, n_words
-from app.library import period
+from app.library import died, period
 from app.measures import SHOWN
 
 NOTE_IRAB = ("الإعراب هنا من عمل البرنامج، لا من عمل نحوي: يصيب في وظيفة الكلمة في نحو 9 من كل 10 كلمات. "
@@ -48,7 +48,7 @@ def bar(x, top):
 
 def meta_line(b):
     from app.review import line
-    bits = [b["author"] or "مؤلف غير مذكور", b["genre"], f"ت {b['death']}هـ" if b["death"] else "", period(b), n_words(b["words"])]
+    bits = [b["author"] or "مؤلف غير مذكور", b["genre"], died(b), period(b), n_words(b["words"])]
     seen = line(b.get("review"))
     return (f"<li><b>{e(b['title'])}</b> <span>{e('، '.join(x for x in bits if x))}</span>"
             + (f"<br><span>{e(seen)}</span>" if seen else "") + "</li>")

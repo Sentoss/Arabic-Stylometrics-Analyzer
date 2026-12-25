@@ -2,7 +2,7 @@
 
   alqaif                              open the program
   alqaif serve [--no-browser] [--port N]
-  alqaif import FILE_OR_FOLDER… --genre G [--author A] [--title T] [--death AH] [--disputed] [--written 1926CE]
+  alqaif import FILE_OR_FOLDER… --genre G [--author A] [--title T] [--death 255AH] [--disputed] [--written 1926CE]
   alqaif books                        the library, with each book's number
   alqaif analyse                      analyse what is waiting (Ctrl-C stops; run again to go on)
   alqaif describe BOOK…               one style, from one book or several
@@ -34,7 +34,7 @@ def main(argv=None):
     p = S.add_parser("import"); p.add_argument("paths", nargs="+")
     for x in ("genre", "author", "title", "source"):
         p.add_argument("--" + x)
-    p.add_argument("--death", type=int); p.add_argument("--disputed", action="store_true"); p.add_argument("--written")
+    p.add_argument("--death"); p.add_argument("--disputed", action="store_true"); p.add_argument("--written")
     S.add_parser("books"); S.add_parser("analyse")
     p = S.add_parser("describe"); p.add_argument("books", nargs="+", type=int); p.add_argument("-o")
     p = S.add_parser("compare"); p.add_argument("--a", nargs="+", type=int, required=True)
@@ -94,7 +94,7 @@ def main(argv=None):
 
 def import_(lib, a, genres):
     from app import readers
-    from app.library import year
+    from app.library import death, year
     if a.genre not in genres:
         print("--genre must be one of:", *genres, sep="\n  ", file=sys.stderr)
         return 1
@@ -103,12 +103,17 @@ def import_(lib, a, genres):
     except ValueError:
         print("--written: a year or a span with its calendar: 1926CE, 255AH, 1920-1935CE, 'about 255AH'", file=sys.stderr)
         return 1
+    try:
+        died = death(a.death, "هـ")
+    except ValueError:
+        print("--death: a year with its calendar: 255AH or 2006CE (a bare number is AH)", file=sys.stderr)
+        return 1
     files = [f for p in map(Path, a.paths) for f in (readers.files_in(p) if p.is_dir() else [p])]
     bad = 0
     for f in files:
         try:
             b = readers.read(f)
-            i = lib.add(b, genre=a.genre, author=a.author, death=a.death, disputed=a.disputed, source=a.source, **when,
+            i = lib.add(b, genre=a.genre, author=a.author, disputed=a.disputed, source=a.source, **when, **{k: v for k, v in died.items() if a.death},
                         title=a.title if len(files) == 1 else None)
             print(f"{i:4}  {b.title}  ({lib.book(i)['words']:,} words)")
         except (readers.Unreadable, ValueError) as e:

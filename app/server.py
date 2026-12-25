@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from app import __version__, measures, report, review, settings
-from app.library import DIGITS, GENRES, Library, SHORT, TooShort, year
+from app.library import GENRES, Library, SHORT, TooShort, before_death, death, year
 
 WEB = Path(__file__).resolve().parent / "web"
 MAX_UPLOAD = 200 * 2**20
@@ -113,17 +113,14 @@ class Program:
             raise Problem("اكتب عنوان الكتاب.")
         if m.get("genre") not in GENRES:
             raise Problem("اختر الجنس الأدبي.")
-        d = str(m.get("death") or "").strip().translate(DIGITS)
-        if d and not (d.isdigit() and 0 < int(d) < 1600):
-            raise Problem("سنة الوفاة رقم بالتقويم الهجري، مثل 255. اتركها فارغة إن كنت لا تعرفها.")
         try:
-            when = year(m.get("written"), m.get("era"), m.get("about"))
+            when = year(m.get("written"), m.get("era"), m.get("about")) | death(m.get("death"), m.get("death_era") or "هـ")
         except ValueError as e:
             raise Problem(str(e))
-        if d and when["era"] == "هـ" and when["written"] > int(d):
-            raise Problem(f"سنة التأليف ({when['written']}هـ) بعد سنة وفاة المؤلف ({d}هـ). راجع السنتين.")
+        if not before_death(when):
+            raise Problem(f"سنة التأليف ({when['written']}{when['era']}) بعد سنة وفاة المؤلف ({when['death']}{when['death_era']}). راجع السنتين.")
         return {**when, "title": title, "author": str(m.get("author") or "").strip(), "genre": m["genre"],
-                "death": int(d) if d else None, "disputed": int(bool(m.get("disputed"))),
+                "disputed": int(bool(m.get("disputed"))),
                 "source": str(m.get("source") or "").strip()}
 
     def update(self, q):

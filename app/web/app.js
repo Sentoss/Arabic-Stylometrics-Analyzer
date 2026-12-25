@@ -95,6 +95,15 @@ async function upload(files) {
   }
   uploads = null; drawDrop(); drawStaged();
 }
+const era = (n, v) => `<select name="${n}" aria-label="هجري أو ميلادي">${["م", "هـ"].map(x => `<option ${x === (v || "م") ? "selected" : ""}>${x}</option>`).join("")}</select>`;
+// a year above 1500 is CE and one below it hijri, until the user chooses by hand
+function eras(box) {
+  for (const [y, e] of [["death", "death_era"], ["written", "era"]]) {
+    const i = $(`[name=${y}]`, box), o = $(`[name=${e}]`, box);
+    o.addEventListener("change", () => o.dataset.chosen = 1);
+    i.addEventListener("input", () => { const n = i.value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/\d+/); if (n && !o.dataset.chosen) o.value = n[0] > 1500 ? "م" : "هـ"; });
+  }
+}
 const genres = v => `<option value="">اختر…</option>` + about.genres.map(g => `<option ${g === v ? "selected" : ""}>${esc(g)}</option>`).join("");
 function drawStaged() {
   const box = $("#staged"); if (!box) return;
@@ -102,13 +111,13 @@ function drawStaged() {
   if (!staged.length) { box.innerHTML = ""; return; }
   box.innerHTML = `<h3 class="t">راجع بيانات الكتب ثم أضفها</h3>` + (bad.length ? `<p class="warnbox">لم نستطع إضافة: ${bad.map(b => `«${esc(b.name)}»: ${esc(b.error)}`).join("<br>")}</p>` : "")
     + (good.length ? `${good.length > 1 ? `<div class="row">اجعل للكتب كلها: <select id="ag" style="width:200px" aria-label="الجنس الأدبي للكتب كلها">${genres("")}</select><input type="text" id="aa" style="width:200px" placeholder="المؤلف" aria-label="مؤلف الكتب كلها"><button class="btn quiet small" id="ap">طبّق</button></div>` : ""}
-    <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>الجنس الأدبي</th><th>وفاته (هـ)</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th></th></tr></thead><tbody>${good.map(s => `<tr data-id="${s.id}">
-    <td style="width:21%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div></td>
-    <td style="width:16%"><input type="text" name="author" aria-label="المؤلف" value="${esc(s.author)}"></td><td style="width:14%"><select name="genre" aria-label="الجنس الأدبي">${genres(s.genre)}</select></td>
-    <td style="width:9%"><input type="text" name="death" aria-label="سنة الوفاة" inputmode="numeric" value="${esc(s.death ?? "")}"></td><td class="when" style="width:15%"><span><input type="text" name="written" aria-label="سنة التأليف" value="${esc(s.written ?? "")}"><select name="era" aria-label="هجري أو ميلادي">${["م", "هـ"].map(x => `<option ${x === (s.era || "م") ? "selected" : ""}>${x}</option>`).join("")}</select></span><label><input type="checkbox" name="about" ${s.about ? "checked" : ""}> تقريبًا</label></td><td><input type="text" name="source" aria-label="المصدر" value="${esc(s.source)}"></td>
+    <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>الجنس الأدبي</th><th>وفاة المؤلف</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th></th></tr></thead><tbody>${good.map(s => `<tr data-id="${s.id}">
+    <td style="width:17%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div></td>
+    <td style="width:14%"><input type="text" name="author" aria-label="المؤلف" value="${esc(s.author)}"></td><td style="width:12%"><select name="genre" aria-label="الجنس الأدبي">${genres(s.genre)}</select></td>
+    <td class="when" style="width:13%"><span><input type="text" name="death" aria-label="سنة الوفاة" value="${esc(s.death ?? "")}">${era("death_era", s.death_era || (s.death ? "هـ" : ""))}</span></td><td class="when" style="width:13%"><span><input type="text" name="written" aria-label="سنة التأليف" value="${esc(s.written ?? "")}">${era("era", s.era)}</span><label><input type="checkbox" name="about" ${s.about ? "checked" : ""}> تقريبًا</label></td><td style="width:13%"><input type="text" name="source" aria-label="المصدر" value="${esc(s.source)}"></td>
     <td><label><input type="checkbox" name="disputed" ${s.disputed ? "checked" : ""}> مختلف فيها</label></td><td><button class="btn quiet small" data-x="${s.id}">استبعد</button></td></tr>`).join("")}</tbody></table></div>` : "")
     + `<div class="row">${good.length ? `<button class="btn" id="go">أضف إلى المكتبة</button>` : ""}<button class="btn quiet" id="no">${good.length ? "إلغاء" : "إخفاء"}</button></div>`;
-  $$("[data-id]", box).forEach(tr => tr.oninput = () => read(tr));
+  $$("[data-id]", box).forEach(tr => { eras(tr); tr.oninput = () => read(tr); });
   $("#ap")?.addEventListener("click", () => { good.forEach(s => { if ($("#ag").value) s.genre = $("#ag").value; if ($("#aa").value.trim()) s.author = $("#aa").value.trim(); }); drawStaged(); });
   $$("[data-x]", box).forEach(b => b.onclick = () => { api("discard", {ids: [b.dataset.x]}); staged = staged.filter(s => s.id !== b.dataset.x); drawStaged(); drawDrop(); });
   $("#no").onclick = () => { api("discard", {ids: good.map(s => s.id)}); staged = []; drawStaged(); drawDrop(); };
@@ -128,7 +137,7 @@ function drawBooks() {
   if (!state.books.length) { box.innerHTML = ""; return; }
   const top = Math.max(...state.books.map(b => b.words)), words = state.books.reduce((n, b) => n + b.words, 0);
   box.innerHTML = `<p class="lede">${nBooks(state.books.length)}، ${num(words)} كلمة</p><div class="scroll"><table class="lib"><thead><tr><th>الكتاب</th><th>الجنس الأدبي</th><th>الطول</th><th>التحليل</th><th></th></tr></thead><tbody>`
-    + state.books.map(b => `<tr><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}هـ)` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
+    + state.books.map(b => `<tr><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
     <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}${b.doubtful ? `<button class="tag" data-q="${b.id}">كلمات كثيرة غير معروفة (${Math.round(100 * b.unknown)}٪)</button>` : ""}</td>
     <td>${b.done === b.passages ? "اكتمل" : Math.floor(100 * b.done / b.passages) + "٪"}</td>
     <td class="acts">${b.done === b.passages ? `<button class="btn quiet small" data-s="${b.id}">راجع عيّنة</button> ` : ""}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + "</tbody></table></div>";
@@ -144,7 +153,7 @@ function drawBooks() {
 function edit(b) {
   const f = (n, l, v) => `<label class="field"><span>${l}</span><input type="text" name="${n}" value="${esc(v ?? "")}"></label>`;
   dlg.innerHTML = `<h3>بيانات الكتاب</h3><form>${f("title", "العنوان", b.title)}${f("author", "المؤلف", b.author)}<label class="field"><span>الجنس الأدبي</span><select name="genre">${genres(b.genre)}</select></label>
-    ${f("death", "سنة وفاة المؤلف (هـ)", b.death)}<label class="field when"><span>سنة التأليف، أو مدته مثل 1920-1935</span><span><input type="text" name="written" value="${b.written ?? ""}${b.written_to ? "-" + b.written_to : ""}"><select name="era" aria-label="هجري أو ميلادي">${["م", "هـ"].map(x => `<option ${x === (b.era || "م") ? "selected" : ""}>${x}</option>`).join("")}</select></span></label><label class="field"><span></span><span><input type="checkbox" name="about" ${b.about ? "checked" : ""}> السنة تقريبية</span></label>${f("source", "المصدر أو الطبعة", b.source)}<label><input type="checkbox" name="disputed" ${b.disputed ? "checked" : ""}> نسبته إلى المؤلف مختلف فيها</label>
+    <label class="field when"><span>سنة وفاة المؤلف</span><span><input type="text" name="death" value="${b.death ?? ""}">${era("death_era", b.death ? b.death_era : "")}</span></label><label class="field when"><span>سنة التأليف، أو مدته مثل 1920-1935</span><span><input type="text" name="written" value="${b.written ?? ""}${b.written_to ? "-" + b.written_to : ""}">${era("era", b.era)}</span></label><label class="field"><span></span><span><input type="checkbox" name="about" ${b.about ? "checked" : ""}> السنة تقريبية</span></label>${f("source", "المصدر أو الطبعة", b.source)}<label><input type="checkbox" name="disputed" ${b.disputed ? "checked" : ""}> نسبته إلى المؤلف مختلف فيها</label>
     <p class="tag" id="ep"></p><div class="row"><button class="btn">احفظ</button><button type="button" class="btn quiet">إلغاء</button></div></form>`;
   $("[type=button]", dlg).onclick = () => dlg.close();
   $("form", dlg).onsubmit = async e => {
@@ -152,7 +161,7 @@ function edit(b) {
     $$("[name]", dlg).forEach(i => q[i.name] = i.type === "checkbox" ? i.checked : i.value);
     try { await api("update", q); dlg.close(); refresh(); } catch (err) { $("#ep").textContent = err.message; }
   };
-  dlg.showModal();
+  eras(dlg); dlg.showModal();
 }
 
 // ---------------------------------------------------------------- choosing books

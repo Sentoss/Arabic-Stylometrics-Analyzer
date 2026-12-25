@@ -46,7 +46,8 @@ create table if not exists reviews(
 """
 # columns added after 0.1.0: a library made by an older version gets them when it is opened
 ADDED = {"books": {"written": "integer", "written_to": "integer", "era": "text not null default ''",
-                   "about": "integer not null default 0"},
+                   "about": "integer not null default 0",
+                   "death_era": "text not null default 'هـ'"},          # 0.2.0 and before: always hijri
          "passages": {"unknown": "integer"}}
 DOUBTFUL = 0.08               # share of unknown words above which the text itself is in doubt
 DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
@@ -67,6 +68,33 @@ def year(text, era="", about=False):
     if not lo <= a <= hi or b is not None and not a <= b <= hi:
         raise ValueError(f"راجع سنة التأليف: «{text}» لا تصلح سنة بالتقويم {'الهجري' if e == 'هـ' else 'الميلادي'}.")
     return {"written": a, "written_to": b if b != a else None, "era": e, "about": int(bool(about or m[1]))}
+
+
+def death(text, era=""):
+    """«255», «911هـ», «2006م» → the columns death, death_era."""
+    if not str(text or "").strip():
+        return {"death": None, "death_era": "هـ"}
+    try:
+        y = year(text, era)
+        if y["written_to"] or y["about"]:
+            raise ValueError
+    except ValueError:
+        raise ValueError("سنة الوفاة سنة واحدة، ومعها هـ أو م، مثل 255هـ أو 2006م. اتركها فارغة إن كنت لا تعرفها.")
+    return {"death": y["written"], "death_era": y["era"]}
+
+
+def before_death(b):
+    """False when the book is dated after its author's death (hijri years turned to CE, give or take one)."""
+    ce = lambda n, era: n if era == "م" else 622 + 0.97 * (n - 1)
+    if not b["written"] or not b["death"]:
+        return True
+    slack = 0 if b["era"] == b["death_era"] else 1.5
+    return ce(b["written"], b["era"]) <= ce(b["death"], b["death_era"]) + slack
+
+
+def died(b):
+    """«ت 255هـ»"""
+    return f"ت {b['death']}{b['death_era']}" if b["death"] else ""
 
 
 def period(b):

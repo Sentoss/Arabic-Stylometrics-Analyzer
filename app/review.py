@@ -13,7 +13,7 @@ from html import escape as e
 from math import sqrt
 
 from app.arabic import n_words, spell
-from app.library import FEATS_VERSION, pack, period, unpack
+from app.library import FEATS_VERSION, died, pack, period, unpack
 from stylometry.profile import POS_AR
 
 PIECES, WORDS, LONGEST = 8, 12, 18       # pieces in a sample; words judged in each: at least, at most
@@ -225,7 +225,7 @@ def view(lib, i, sentences=True):
     judged = [w for p in ps for w in p["words"] if w.get("judge")]
     wrong = {k: [w for w in judged if verdict(w, k) == 0] for k in kinds}
     data = {"program": "alqaif", "version": __version__, "analysis": r["version"], "date": time.strftime("%Y-%m-%d", time.localtime(r["created"])),
-            "book": {k: b[k] for k in ("title", "author", "genre", "death", "written", "written_to", "era", "about", "source", "words", "unknown")},
+            "book": {k: b[k] for k in ("title", "author", "genre", "death", "death_era", "written", "written_to", "era", "about", "source", "words", "unknown")},
             "what": list(kinds), "with_sentences": sentences,
             "score": {k: {x: y for x, y in s.items() if x != "pieces"} for k, s in sc.items()},
             "irab_errors": [[*k, n] for k, n in Counter((w["func"], w.get("irab_right", "")) for w in wrong.get("irab", [])).most_common()],
@@ -235,7 +235,7 @@ def view(lib, i, sentences=True):
         data["pieces"] = ps
     title = ("مراجعة عيّنة من " if sentences else "دقة القائف في ") + b["title"]
     out = [f"<h2>{'مراجعة عيّنة من' if sentences else 'دقة القائف في'} «{e(b['title'])}»</h2><p class='note'>"
-           + e("، ".join(x for x in (b["author"], b["genre"], f"ت {b['death']}هـ" if b["death"] else "", period(b), b["source"]) if x))
+           + e("، ".join(x for x in (b["author"], b["genre"], died(b), period(b), b["source"]) if x))
            + f". راجعها إنسان في {data['date']}، والتحليل من القائف، الإصدار {__version__}.</p>", facts(sc)]
     if sentences:
         out.append(f"<p class='warn'>في هذا الملف جمل من الكتاب. {USE}</p>")
