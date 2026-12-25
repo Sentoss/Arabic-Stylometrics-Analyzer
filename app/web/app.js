@@ -102,10 +102,10 @@ function drawStaged() {
   if (!staged.length) { box.innerHTML = ""; return; }
   box.innerHTML = `<h3 class="t">راجع بيانات الكتب ثم أضفها</h3>` + (bad.length ? `<p class="warnbox">لم نستطع إضافة: ${bad.map(b => `«${esc(b.name)}»: ${esc(b.error)}`).join("<br>")}</p>` : "")
     + (good.length ? `${good.length > 1 ? `<div class="row">اجعل للكتب كلها: <select id="ag" style="width:200px" aria-label="الجنس الأدبي للكتب كلها">${genres("")}</select><input type="text" id="aa" style="width:200px" placeholder="المؤلف" aria-label="مؤلف الكتب كلها"><button class="btn quiet small" id="ap">طبّق</button></div>` : ""}
-    <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>الجنس الأدبي</th><th>وفاته (هـ)</th><th>المصدر أو الطبعة</th><th>النسبة</th><th></th></tr></thead><tbody>${good.map(s => `<tr data-id="${s.id}">
-    <td style="width:24%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div></td>
-    <td style="width:18%"><input type="text" name="author" aria-label="المؤلف" value="${esc(s.author)}"></td><td style="width:17%"><select name="genre" aria-label="الجنس الأدبي">${genres(s.genre)}</select></td>
-    <td style="width:9%"><input type="text" name="death" aria-label="سنة الوفاة" inputmode="numeric" value="${esc(s.death ?? "")}"></td><td><input type="text" name="source" aria-label="المصدر" value="${esc(s.source)}"></td>
+    <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>الجنس الأدبي</th><th>وفاته (هـ)</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th></th></tr></thead><tbody>${good.map(s => `<tr data-id="${s.id}">
+    <td style="width:21%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div></td>
+    <td style="width:16%"><input type="text" name="author" aria-label="المؤلف" value="${esc(s.author)}"></td><td style="width:14%"><select name="genre" aria-label="الجنس الأدبي">${genres(s.genre)}</select></td>
+    <td style="width:9%"><input type="text" name="death" aria-label="سنة الوفاة" inputmode="numeric" value="${esc(s.death ?? "")}"></td><td class="when" style="width:15%"><span><input type="text" name="written" aria-label="سنة التأليف" value="${esc(s.written ?? "")}"><select name="era" aria-label="هجري أو ميلادي">${["م", "هـ"].map(x => `<option ${x === (s.era || "م") ? "selected" : ""}>${x}</option>`).join("")}</select></span><label><input type="checkbox" name="about" ${s.about ? "checked" : ""}> تقريبًا</label></td><td><input type="text" name="source" aria-label="المصدر" value="${esc(s.source)}"></td>
     <td><label><input type="checkbox" name="disputed" ${s.disputed ? "checked" : ""}> مختلف فيها</label></td><td><button class="btn quiet small" data-x="${s.id}">استبعد</button></td></tr>`).join("")}</tbody></table></div>` : "")
     + `<div class="row">${good.length ? `<button class="btn" id="go">أضف إلى المكتبة</button>` : ""}<button class="btn quiet" id="no">${good.length ? "إلغاء" : "إخفاء"}</button></div>`;
   $$("[data-id]", box).forEach(tr => tr.oninput = () => read(tr));
@@ -128,21 +128,23 @@ function drawBooks() {
   if (!state.books.length) { box.innerHTML = ""; return; }
   const top = Math.max(...state.books.map(b => b.words)), words = state.books.reduce((n, b) => n + b.words, 0);
   box.innerHTML = `<p class="lede">${nBooks(state.books.length)}، ${num(words)} كلمة</p><div class="scroll"><table class="lib"><thead><tr><th>الكتاب</th><th>الجنس الأدبي</th><th>الطول</th><th>التحليل</th><th></th></tr></thead><tbody>`
-    + state.books.map(b => `<tr><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}هـ)` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
-    <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}</td>
+    + state.books.map(b => `<tr><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}هـ)` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
+    <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}${b.doubtful ? `<button class="tag" data-q="${b.id}">كلمات كثيرة غير معروفة (${Math.round(100 * b.unknown)}٪)</button>` : ""}</td>
     <td>${b.done === b.passages ? "اكتمل" : Math.floor(100 * b.done / b.passages) + "٪"}</td>
-    <td class="acts"><button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + "</tbody></table></div>";
+    <td class="acts">${b.done === b.passages ? `<button class="btn quiet small" data-s="${b.id}">راجع عيّنة</button> ` : ""}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + "</tbody></table></div>";
   $$("[data-r]", box).forEach(x => x.onclick = attempt(async () => {
     const b = state.books.find(b => b.id == x.dataset.r);
     if (await ask(`حذف «${b.title}»`, "يُحذف الكتاب وتحليله من مكتبة البرنامج. الملف الأصلي على جهازك يبقى كما هو.", "احذف الكتاب", true)) {
       await api("remove", {book: b.id}); Object.values(picked).forEach(p => p.delete(b.id)); refresh();
     }}));
+  $$("[data-q]", box).forEach(x => x.onclick = () => say("المعتاد في النصوص السليمة دون 5٪. " + about.doubt));
+  $$("[data-s]", box).forEach(x => x.onclick = () => { rv = {book: x.dataset.s, open: null}; location.hash = "review"; });
   $$("[data-e]", box).forEach(x => x.onclick = () => edit(state.books.find(b => b.id == x.dataset.e)));
 }
 function edit(b) {
   const f = (n, l, v) => `<label class="field"><span>${l}</span><input type="text" name="${n}" value="${esc(v ?? "")}"></label>`;
   dlg.innerHTML = `<h3>بيانات الكتاب</h3><form>${f("title", "العنوان", b.title)}${f("author", "المؤلف", b.author)}<label class="field"><span>الجنس الأدبي</span><select name="genre">${genres(b.genre)}</select></label>
-    ${f("death", "سنة وفاة المؤلف (هـ)", b.death)}${f("source", "المصدر أو الطبعة", b.source)}<label><input type="checkbox" name="disputed" ${b.disputed ? "checked" : ""}> نسبته إلى المؤلف مختلف فيها</label>
+    ${f("death", "سنة وفاة المؤلف (هـ)", b.death)}<label class="field when"><span>سنة التأليف، أو مدته مثل 1920-1935</span><span><input type="text" name="written" value="${b.written ?? ""}${b.written_to ? "-" + b.written_to : ""}"><select name="era" aria-label="هجري أو ميلادي">${["م", "هـ"].map(x => `<option ${x === (b.era || "م") ? "selected" : ""}>${x}</option>`).join("")}</select></span></label><label class="field"><span></span><span><input type="checkbox" name="about" ${b.about ? "checked" : ""}> السنة تقريبية</span></label>${f("source", "المصدر أو الطبعة", b.source)}<label><input type="checkbox" name="disputed" ${b.disputed ? "checked" : ""}> نسبته إلى المؤلف مختلف فيها</label>
     <p class="tag" id="ep"></p><div class="row"><button class="btn">احفظ</button><button type="button" class="btn quiet">إلغاء</button></div></form>`;
   $("[type=button]", dlg).onclick = () => dlg.close();
   $("form", dlg).onsubmit = async e => {
@@ -269,7 +271,7 @@ function aboutPage() {
   view.innerHTML = `<h2>عن البرنامج</h2><div class="prose"><img src="logo.svg" alt="القائف: المحلل الأسلوبي الإحصائي" style="width:330px;display:block;margin:14px 0"><p>القائف في كتب اللغة من يعرف الآثار ويتبعها، ويعرف شبه الرجل بأخيه وأبيه. وهذا البرنامج يتتبع آثار الكتّاب في أساليبهم. الإصدار ${esc(about.version)}. يعمل على جهازك كله، ولا يرسل نصوصك إلى أي مكان.</p>
     <h3>حدود هذا الإصدار</h3><p>الصرف والإعراب من عمل البرنامج وفيهما أخطاء: يصيب في وظيفة الكلمة في نحو 9 من كل 10 كلمات. الشعر يُعامل معاملة النثر، فلا وزن ولا قافية. لوزن الشعر استعن بموقع الفراهيدي (faraheedy.com) لمختار سيّد صالح.</p>
     <h3>الرخص</h3><p>شيفرة البرنامج حرة برخصة GPL الإصدار 2 أو ما بعده. <b>أما نماذج الصرف والإعراب المرفقة فللاستعمال غير التجاري وحده</b> (CC BY-NC-SA 4.0).</p>
-    <h3>من عمل غيرنا</h3><p>اعتمد البرنامج على: معجم CALIMA وأدوات CAMeL (جامعة نيويورك أبوظبي)، ومعجم لين برقمنة Perseus، وقواميس Arramooz ومدوّنة تشكيلة لطه زروقي، والمدونة القرآنية (corpus.quran.com)، ومدوّنة MASAQ لإعراب القرآن، وإعراب محمد محيي الدين عبد الحميد لألفية ابن مالك، ونصوص OpenITI. والخطان: الأميري لخالد حسني، وIBM Plex Sans Arabic.</p>
+    <h3>من عمل غيرنا</h3><p>اعتمد البرنامج على: نموذج CAMeLBERT-CA الذي بُنيت عليه نماذجنا (برخصة Apache 2.0، وقد غيّرناه)، ومعجم CALIMA وأدوات CAMeL (جامعة نيويورك أبوظبي)، ومعجم لين برقمنة Perseus، وقواميس Arramooz ومدوّنة تشكيلة لطه زروقي، والمدونة القرآنية (corpus.quran.com)، ومدوّنة MASAQ لإعراب القرآن، وإعراب محمد محيي الدين عبد الحميد لألفية ابن مالك، ونصوص OpenITI. والخطان: الأميري لخالد حسني، وIBM Plex Sans Arabic.</p>
     <p><a href="licences.html" target="_blank">نصوص الرخص</a>، <a href="https://github.com/Sentoss/Arabic-Stylometrics-Analyzer" target="_blank" rel="noopener">الشيفرة على GitHub</a></p></div>`;
 }
 $("#quit").onclick = attempt(async () => {
@@ -278,7 +280,78 @@ $("#quit").onclick = attempt(async () => {
   for (let i = setInterval(() => {}); i > 0; i--) clearInterval(i);
 });
 
-const screens = {library, describe, compare, search, who, settings, about: aboutPage};
+// ---------------------------------------------------------------- reviewing a sample
+let rv = {book: "", open: null}, what = "both";
+const pc = x => Math.round(100 * x) + "٪", KIND = {reading: "القراءة", irab: "الإعراب"}, OF = {both: ["reading", "irab"], reading: ["reading"], irab: ["irab"]};
+const nWords = n => plural(n, "كلمة واحدة", "كلمتان", "كلمات", "كلمة");
+const scores = sc => Object.entries(sc).filter(([, s]) => s.n).map(([k, s]) => `<div><strong>${pc(s.rate)}</strong><span>${KIND[k]}: أصاب في ${num(s.right)} من ${num(s.n)}${s.unsure ? ` (والمستبعد ${nWords(s.unsure)})` : ""}. والأرجح أن دقته في الكتاب كله بين ${pc(s.low)} و${pc(s.high)}.</span></div>`).join("");
+const reviewPage = attempt(async () => {
+  const ready = state.books.filter(b => b.done === b.passages);
+  if (rv.open) return drawSample();
+  view.innerHTML = `<h2>راجع عيّنة</h2><p class="lede">يخرج لك البرنامج ثماني قطع قصيرة من مواضع متفرقة في الكتاب (نحو 130 كلمة)، ومعها قراءته وإعرابه. علّم على ما أخطأ فيه، فتعرف كم يصيب في هذا الكتاب.</p>
+    <select id="b" style="max-width:480px" aria-label="الكتاب"><option value="">اختر الكتاب…</option>${ready.map(b => `<option value="${b.id}" ${b.id == rv.book ? "selected" : ""}>${esc(b.title)}${b.author ? "، " + esc(b.author) : ""}</option>`).join("")}</select><div id="r"></div>`;
+  if (!ready.length) $("#r").innerHTML = `<p>لا كتاب اكتمل تحليله بعد. <a href="#library">أضف كتبًا</a></p>`;
+  $("#b").onchange = e => { rv.book = e.target.value; reviewPage(); };
+  if (!rv.book) return;
+  const r = await api("review?book=" + rv.book), b = state.books.find(b => b.id == rv.book); if (!$("#r") || !b) return;
+  $("#r").innerHTML = (b.doubtful ? `<p class="warnbox">لم يعرف البرنامج ${Math.round(100 * b.unknown)}٪ من كلمات هذا الكتاب، والمعتاد دون 5٪. ${esc(about.doubt)}</p>` : "")
+    + (scores(r.score) ? `<h3 class="t">دقة البرنامج في هذا الكتاب</h3><div class="report"><div class="facts">${scores(r.score)}</div></div>${Object.values(r.score).some(s => s.n >= 50) ? `<p>تظهر هذه الأرقام في كل تقرير يدخل فيه الكتاب. وكل عيّنة أخرى تراجعها تضيّق المدى.</p>` : ""}` : "")
+    + `<h3 class="t">عيّنة جديدة</h3><fieldset class="what"><legend>ماذا تراجع؟</legend>${[["both", "القراءة والإعراب معًا"], ["reading", "القراءة: ضبط الكلمة ومعناها"], ["irab", "الإعراب: وظيفة الكلمة"]].map(([v, t]) => `<label><input type="radio" name="w" value="${v}" ${v === what ? "checked" : ""}> ${t}</label>`).join("")}</fieldset>
+    <div class="row"><button class="btn" id="new">أخرج عيّنة</button></div>`
+    + (r.samples.length ? `<h3 class="t">عيّنات هذا الكتاب</h3><div class="scroll"><table class="lib"><tbody>${r.samples.map(s => `<tr><td>${new Date(s.created * 1000).toLocaleDateString("ar-EG-u-nu-latn", {day: "numeric", month: "long", year: "numeric"})}</td><td>${OF[s.what].map(k => KIND[k]).join(" و")}</td><td>${s.done === s.pieces ? "اكتملت" : `راجعت ${num(s.done)} من ${num(s.pieces)}`}${s.old ? ` <span class="tag">من تحليل قديم: لا تدخل في الحساب</span>` : ""}</td><td class="acts"><button class="btn quiet small" data-o="${s.id}">${s.done === s.pieces ? "افتح" : "أكمل"}</button> <button class="btn danger small" data-d="${s.id}">احذف</button></td></tr>`).join("")}</tbody></table></div>` : "");
+  $$("[name=w]").forEach(i => i.onchange = () => what = i.value);
+  $("#new").onclick = attempt(async e => { e.target.disabled = true; try { rv.open = await api("draw", {book: b.id, what}); } finally { e.target.disabled = false; } drawSample(); scrollTo(0, 0); });
+  $$("[data-o]").forEach(x => x.onclick = attempt(async () => { rv.open = await api("sample?id=" + x.dataset.o); drawSample(); scrollTo(0, 0); }));
+  $$("[data-d]").forEach(x => x.onclick = attempt(async () => { if (await ask("حذف العيّنة", "تُحذف علاماتك عليها، ولا يتغير الكتاب ولا تحليله.", "احذف العيّنة", true)) { await api("forget", {id: x.dataset.d}); reviewPage(); } }));
+});
+function drawSample() {
+  const s = rv.open, b = state.books.find(b => b.id == s.book), ks = OF[s.what];
+  view.innerHTML = `<h2>مراجعة عيّنة من «${esc(b?.title)}»</h2><p class="lede">اضغط الكلمة التي أخطأ فيها البرنامج. وما لا تضغطه يُعدّ صوابًا. إذا فرغت من قطعة فاضغط «راجعت هذه القطعة»، ولا يدخل في الحساب غيرها. علاماتك تُحفظ وحدها.</p>
+    <details class="how"><summary>على أي شيء أحكم؟</summary><ul>${ks.includes("reading") ? `<li><b>القراءة</b> هي السطر الأول تحت الكلمة. أهي الكلمة المقصودة هنا؟ «عِلْم» في موضع «عَلَم» خطأ. لا تنظر إلى حركة آخرها، ولا إلى شكل ناقص لا يغيّر الكلمة.</li>` : ""}${ks.includes("irab") ? `<li><b>الإعراب</b> هو وظيفة الكلمة وحدها. «جار ومجرور» لما اتصل به حرف الجر (بالبيت)، و«اسم مجرور» لما سبقه حرف منفصل (في البيت). والفعل يُذكر نوعه، والحرف «لا محل له».</li>` : ""}<li>احكم بمذهبك في النحو. وما تحتمل فيه أكثر من وجه فاقبل ما يصح منه.</li><li>إن لم تكن متأكدًا فاختر «لست متأكدًا»، فلا تدخل الكلمة في الحساب.</li><li>والكلمة العامية، أو المحرّفة في النص نفسه، ليست خطأ في التحليل: اختر لها «لست متأكدًا» أيضًا.</li></ul></details>
+    <div id="ps">${s.pieces.map((p, n) => `<section class="rev" data-n="${n}"></section>`).join("")}</div><div id="sum"></div>`;
+  s.pieces.forEach((_, n) => drawPiece(n)); drawSum();
+}
+function drawPiece(n, at) {
+  const s = rv.open, p = s.pieces[n], ks = OF[s.what], box = $(`[data-n="${n}"]`);
+  const cls = w => ks.some(k => w[k] === "x") || (ks.includes("reading") && !w.diac && w.reading !== "?") ? "bad" : ks.some(k => w[k] === "?") ? "ask" : "";
+  box.classList.toggle("ok", p.done);
+  box.innerHTML = `<header><b>القطعة ${n + 1} من ${s.pieces.length}</b>${p.page ? `<small>ص ${esc(p.page)}</small>` : ""}</header><div class="piece">${p.words.map((w, i) => w.judge
+    ? `<button class="w ${cls(w)}" data-i="${i}" aria-expanded="${i === at}"><b>${esc(w.t)}</b>${ks.map(k => `<small>${esc(k === "reading" ? w.diac || "لم يعرفها" : w.func)}</small>`).join("")}${ks.map(k => w[k + "_right"] ? `<ins>${esc(w[k + "_right"])}</ins>` : "").join("")}</button>` : `<span class="w off">${esc(w.t)}</span>`).join("")}</div>
+    ${at === undefined ? "" : panel(p.words[at], ks)}<label class="fin"><input type="checkbox" ${p.done ? "checked" : ""}> راجعت هذه القطعة</label>`;
+  $$("[data-i]", box).forEach(x => x.onclick = () => { const i = +x.dataset.i, same = i === at; drawPiece(n, same ? undefined : i); $(`[data-n="${n}"] [data-i="${i}"]`).focus(); });
+  $(".fin input", box).onchange = attempt(async e => { p.done = e.target.checked; await saveMarks(n); drawPiece(n); });
+  const pn = $(".panel", box); if (!pn) return;
+  const w = p.words[at];
+  pn.onchange = attempt(async e => {
+    const {name, value} = e.target;
+    if (name.endsWith("_right")) w[name] = value.trim(); else { if (value) w[name] = value; else delete w[name]; if (value !== "x") delete w[name + "_right"]; }
+    await saveMarks(n); drawPiece(n, at);
+    $(`[data-n="${n}"] .panel [name="${name.endsWith("_right") ? name : value === "x" ? name + "_right" : name}"]${name.endsWith("_right") || value === "x" ? "" : ":checked"}`)?.focus();
+  });
+  $("[data-c]", pn).onclick = () => { drawPiece(n); $(`[data-n="${n}"] [data-i="${at}"]`).focus(); };
+}
+function panel(w, ks) {
+  const say = {reading: w.diac ? `<b>${esc(w.diac)}</b> <small>${[about.pos[w.pos] || w.pos, w.lemma && "من «" + w.lemma + "»", w.root && "الجذر " + w.root, w.wazn && "الوزن " + w.wazn].filter(Boolean).map(esc).join("، ")}</small>` : "لم يعرف البرنامج هذه الكلمة", irab: `<b>${esc(w.func)}</b>`};
+  return `<div class="panel">${ks.map(k => `<fieldset><legend>${KIND[k]}: ${say[k]}</legend>${(k === "reading" && !w.diac ? [["", "احسبها خطأ"], ["?", "لا تحسبها: عامية أو محرّفة"]] : [["", "صواب"], ["x", "خطأ"], ["?", "لست متأكدًا"]]).map(([v, t]) => `<label><input type="radio" name="${k}" value="${v}" ${(w[k] || "") === v ? "checked" : ""}> ${t}</label>`).join("")}
+    ${w[k] !== "x" ? "" : k === "irab" ? `<label>الصواب: <select name="irab_right"><option value="">لا أعرف</option>${[...about.functions, "غير ذلك"].filter(f => f !== w.func).map(f => `<option ${w.irab_right === f ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></label>`
+      : `<label>الصواب: <input type="text" name="reading_right" maxlength="60" placeholder="اكتبها مشكولة إن شئت" value="${esc(w.reading_right || "")}"></label>`}</fieldset>`).join("")}<button class="btn quiet small" data-c>أغلق</button></div>`;
+}
+async function saveMarks(n) {
+  const s = rv.open, p = s.pieces[n], marks = {};
+  p.words.forEach((w, i) => { if (w.reading || w.irab) marks[i] = Object.fromEntries(["reading", "irab", "reading_right", "irab_right"].filter(k => w[k]).map(k => [k, w[k]])); });
+  s.score = await api("mark", {id: s.id, piece: n, marks, done: p.done}); drawSum();
+}
+function drawSum() {
+  const s = rv.open, left = s.pieces.filter(p => !p.done).length, any = left < s.pieces.length;
+  $("#sum").innerHTML = (any ? `<h3 class="t">${left ? "النتيجة حتى الآن" : "النتيجة"}</h3><div class="report"><div class="facts">${scores(s.score)}</div></div><p class="note">رأيت جواب البرنامج قبل أن تحكم، وهذا يميل بالنتيجة قليلًا إلى صالحه.</p>` : "")
+    + (left ? `<p>${any ? `بقيت ${plural(left, "قطعة واحدة", "قطعتان", "قطع", "قطعة")}.` : "تظهر النتيجة هنا بعد أن تراجع قطعة واحدة على الأقل."}</p>` : "")
+    + (any && !left ? `<h3 class="t">احفظ المراجعة</h3><p>صفحة تُفتح في أي متصفح. وإن أردت أن تساعدنا على تحسين القائف فأرسلها إلى <a href="mailto:${about.email}?subject=${encodeURIComponent("القائف: مراجعة عيّنة")}" dir="ltr">${esc(about.email)}</a>. نستعملها في اختبار البرنامج وتحسينه، ولا ننشرها. والبرنامج نفسه لا يرسل شيئًا.</p>
+      <div class="row"><a class="btn" href="/export?review=${s.id}&as=full">احفظ المراجعة كاملة</a><a class="btn quiet" href="/export?review=${s.id}&as=light">احفظ النتيجة وحدها</a></div><p><small>«النتيجة وحدها» ليس فيها شيء من نص الكتاب، بل الدقة وأنواع الأخطاء، فلك أن تنشرها حيث شئت.</small></p>` : "")
+    + `<div class="row"><button class="btn quiet" id="back">ارجع إلى عيّنات الكتاب</button></div>`;
+  $("#back").onclick = () => { rv = {book: s.book, open: null}; reviewPage(); scrollTo(0, 0); };
+}
+
+const screens = {library, describe, compare, search, who, review: reviewPage, settings, about: aboutPage};
 const route = () => { const r = location.hash.slice(1); return screens[r] ? r : "library"; };
 function go() { const r = route(); $$("#side a").forEach(a => a.getAttribute("href") === "#" + r ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); screens[r](); scrollTo(0, 0); }
 addEventListener("hashchange", go);

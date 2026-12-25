@@ -61,7 +61,7 @@ jobs:
           cp packaging/icon.png out/$D/AlQaif/ && cp packaging/install.sh LICENSE out/$D/
           tar -C out -czf out/$D.tar.gz $D && rm -r out/$D
           tar -xzf out/$D.tar.gz -C /tmp && HOME=/tmp/h sh -c "mkdir -p /tmp/h && /tmp/$D/install.sh && /tmp/h/.local/bin/alqaif --version"
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with: {name: "${{ runner.os }}", path: out/*, retention-days: 7, compression-level: 0}
   release:
     if: github.event_name == 'workflow_dispatch'
@@ -71,7 +71,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with: {path: out, merge-multiple: true}
       - name: Draft release
         env: {GH_TOKEN: "${{ github.token }}"}

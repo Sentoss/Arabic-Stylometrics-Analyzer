@@ -8,7 +8,7 @@ counting surface words: features are computed over morphology (lemmas, roots,
 patterns, part of speech), and the analysis extends to the rhetorical devices of
 the Arabic tradition (بلاغة) and to metre and rhyme in poetry.
 
-> **Status (24 December 2026):** the program for users is built (version 0.1.0): Arabic screens, a Windows
+> **Status (25 December 2026):** the program for users is published: Arabic screens, a Windows
 > installer and a Linux package. Layers 1 to 3 work and are evaluated; layers 4 to 7 are planned. Scope is
 > Classical Arabic and MSA; dialects are deliberately out of scope.
 
@@ -16,11 +16,12 @@ the Arabic tradition (بلاغة) and to metre and rhyme in poetry.
 
 القائف runs on your own computer, offline, with its screens in the browser. It keeps a library of
 your books and offers four functions: a portrait of a style, a comparison of two writers, a search (word, lemma,
-root, wazn, syntactic function), and an estimate of who wrote a text.
+root, wazn, syntactic function), and an estimate of who wrote a text. It can also draw a random sample of a book for you to review, and tells you how
+often its own analysis is right there.
 
 - **Download:** the [Releases page](https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/releases).
-- **Manual:** [Arabic](docs/manual/AlQaif-0.1.0-Manual-Arabic.pdf) and
-  [English](docs/manual/AlQaif-0.1.0-Manual-English.pdf), with an explanation of the statistical methods.
+- **Manual:** [Arabic](docs/manual/AlQaif-0.2.0-Manual-Arabic.pdf) and
+  [English](docs/manual/AlQaif-0.2.0-Manual-English.pdf), with an explanation of the statistical methods.
 - **Licence:** the code is GPL-2.0-or-later. **The models are for non-commercial use only** (CC BY-NC-SA 4.0). The
   dictionary is GPL-2.0.
 - **From the source:** install `packaging/requirements.txt` and then `pip install --no-deps camel-tools==1.6.0`; put the files of the

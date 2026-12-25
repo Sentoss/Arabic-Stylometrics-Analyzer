@@ -40,7 +40,46 @@ create table if not exists passages(
   book integer not null references books(id) on delete cascade, n integer not null,
   page_from text, page_to text, words integer, text blob, tokens blob, irab blob, feats blob, version integer,
   primary key(book, n));
+create table if not exists reviews(
+  id integer primary key, book integer not null references books(id) on delete cascade,
+  what text not null, created real not null, version integer not null, data blob not null);
 """
+# columns added after 0.1.0: a library made by an older version gets them when it is opened
+ADDED = {"books": {"written": "integer", "written_to": "integer", "era": "text not null default ''",
+                   "about": "integer not null default 0"},
+         "passages": {"unknown": "integer"}}
+DOUBTFUL = 0.08               # share of unknown words above which the text itself is in doubt
+DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+
+
+def year(text, era="", about=False):
+    """«1926م», «نحو 255 هـ», «1920-1935» → the columns written, written_to, era, about."""
+    s = str(text or "").strip().translate(DIGITS)
+    none = {"written": None, "written_to": None, "era": "", "about": 0}
+    if not s:
+        return none
+    m = re.fullmatch(r"(نحو|حوالي|about|c\.)?\s*(\d{1,4})\s*(?:[-–—]|إلى)?\s*(\d{1,4})?\s*(هـ|ه|م|AH|CE)?", s, re.I)
+    e = {"هـ": "هـ", "ه": "هـ", "AH": "هـ", "م": "م", "CE": "م"}.get((m and m[4] or era or "").upper())
+    if not m or not e:
+        raise ValueError("سنة التأليف سنة واحدة مثل 1926، أو مدة مثل 1920-1935، ومعها هـ أو م.")
+    a, b = int(m[2]), int(m[3]) if m[3] else None
+    lo, hi = (1, 1500) if e == "هـ" else (500, 2100)
+    if not lo <= a <= hi or b is not None and not a <= b <= hi:
+        raise ValueError(f"راجع سنة التأليف: «{text}» لا تصلح سنة بالتقويم {'الهجري' if e == 'هـ' else 'الميلادي'}.")
+    return {"written": a, "written_to": b if b != a else None, "era": e, "about": int(bool(about or m[1]))}
+
+
+def period(b):
+    """«كُتب نحو 1926م»"""
+    if not b["written"]:
+        return ""
+    return ("كُتب " + ("نحو " if b["about"] else "") + ("بين " if b["written_to"] else "") + str(b["written"])
+            + (f" و{b['written_to']}" if b["written_to"] else "") + b["era"])
+
+
+def unknown(tokens):
+    """Words that the dictionary does not have, in any spelling the program tried."""
+    return sum(t["status"] in ("oov", "no_compatible") and not t["lemma"] for t in tokens)
 
 
 def pack(x):
@@ -97,6 +136,11 @@ class Library:
         self.db.execute("pragma journal_mode=wal")
         with self.lock, self.db:
             self.db.executescript(SCHEMA)
+            for table, cols in ADDED.items():
+                has = {r["name"] for r in self.db.execute(f"pragma table_info({table})")}
+                for c, kind in cols.items():
+                    if c not in has:
+                        self.db.execute(f"alter table {table} add column {c} {kind}")
 
     def q(self, sql, *args):
         with self.lock:
@@ -139,6 +183,7 @@ class Library:
             self.db.executemany(
                 "insert into passages(book,n,page_from,page_to,words,text) values(?,?,?,?,?,?)",
                 [(cur.lastrowid, i, r[0], r[1], r[2], pack(r[3])) for i, r in enumerate(rows)])
+        self.update(cur.lastrowid, **{k: m[k] for k in ADDED["books"] if m.get(k) is not None})
         return cur.lastrowid
 
     @staticmethod
@@ -146,7 +191,7 @@ class Library:
         return genre in VERSE_GENRES if choice == "auto" else choice == "yes"
 
     def update(self, book, **changes):
-        ok = {"title", "author", "genre", "death", "disputed", "source"}
+        ok = {"title", "author", "genre", "death", "disputed", "source", *ADDED["books"]}
         for k, v in changes.items():
             if k in ok:
                 self.run(f"update books set {k}=? where id=?", v, book)
@@ -155,10 +200,13 @@ class Library:
         self.run("delete from books where id=?", book)
 
     def books(self):
-        rows = self.q("select b.*, count(p.n) as passages, sum(p.feats is not null and p.version=?) as done "
+        rows = self.q("select b.*, count(p.n) as passages, sum(p.feats is not null and p.version=?) as done, "
+                      "sum(p.unknown) as bad, sum(case when p.unknown is not null then p.words end) as seen "
                       "from books b left join passages p on p.book=b.id group by b.id order by b.author, b.title",
                       FEATS_VERSION)
-        return [{**{k: r[k] for k in r.keys() if k not in ("fingerprint",)}, "done": r["done"] or 0,
+        return [{**{k: r[k] for k in r.keys() if k not in ("fingerprint", "bad", "seen")}, "done": r["done"] or 0,
+                 "unknown": r["bad"] / r["seen"] if r["seen"] else None,
+                 "doubtful": bool(r["seen"] and r["seen"] >= SHORT / 2 and r["bad"] / r["seen"] > DOUBTFUL),
                  "left_out": json.loads(r["left_out"]), "thin": r["words"] < THIN} for r in rows]
 
     def book(self, i):
@@ -176,8 +224,15 @@ class Library:
         return unpack(r[0]["text"]) if r else None
 
     def save(self, book, n, tokens, irab, feats):
-        self.run("update passages set tokens=?, irab=?, feats=?, version=? where book=? and n=?",
-                 pack(tokens), pack(irab), pack(feats), FEATS_VERSION, book, n)
+        self.run("update passages set tokens=?, irab=?, feats=?, version=?, unknown=? where book=? and n=?",
+                 pack(tokens), pack(irab), pack(feats), FEATS_VERSION, unknown(tokens), book, n)
+
+    def count_unknown(self):
+        """For passages analysed by 0.1.0, which did not count them."""
+        for r in self.q("select book, n from passages where tokens is not null and unknown is null"):
+            a = self.analysed(r["book"], r["n"])
+            if a:
+                self.run("update passages set unknown=? where book=? and n=?", unknown(a[0]), r["book"], r["n"])
 
     def feats(self, book):
         """[(n, feats)] of a book's analysed passages."""

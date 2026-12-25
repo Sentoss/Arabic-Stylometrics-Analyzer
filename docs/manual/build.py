@@ -13,14 +13,14 @@ from html import escape  # noqa: E402
 
 WEB = ROOT / "app" / "web"
 MEM = {"ar": "غيغابايت إلى غيغابايت ونصف", "en": "1 to 1.5 GB"}
-ALT = {"ar": ("شاشة المكتبة وفيها جدول الكتب", "جزء من تقرير مقارنة بين كاتبين"),
-       "en": ("The library screen with its table of books", "Part of a report comparing two writers")}
+ALT = {"ar": ("شاشة المكتبة وفيها جدول الكتب", "جزء من تقرير مقارنة بين كاتبين", "قطعة من عيّنة، وتحت كل كلمة قراءتها وإعرابها"),
+       "en": ("The library screen with its table of books", "Part of a report comparing two writers", "A piece of a sample, with the reading and iʿrāb under each word")}
 CAP = {"ar": "الكتب في الصورة مثال أضفناه للشرح، وليست مع البرنامج.",
        "en": "The books in the picture are an example added for illustration. They do not come with the program."}
 for lang, out in (("ar", "manual.html"), ("en", "manual-en.html")):
     s = (D / f"{lang}.html").read_text(encoding="utf-8")
     s = s.replace("{V}", __version__).replace("{MEM}", MEM[lang]).replace("{CLI}", escape(cli.__doc__.split("\n\n", 1)[1].strip("\n")))
-    for i in (1, 2):
+    for i in (1, 2, 3):
         s = s.replace("{IMG%d}" % i, f'<img src="manual/{i}.png" alt="{ALT[lang][i - 1]}">'
                       + (f'<p class="cap">{CAP[lang]}</p>' if i == 1 else ""))
     title = {"ar": "القائف: دليل الاستعمال", "en": "Al-Qaif: manual"}[lang]

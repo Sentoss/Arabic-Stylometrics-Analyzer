@@ -18,8 +18,8 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from app import __version__, measures, report, settings
-from app.library import GENRES, Library, SHORT, TooShort
+from app import __version__, measures, report, review, settings
+from app.library import DIGITS, GENRES, Library, SHORT, TooShort, year
 
 WEB = Path(__file__).resolve().parent / "web"
 MAX_UPLOAD = 200 * 2**20
@@ -57,7 +57,7 @@ class Program:
         return {"version": __version__, "genres": GENRES, "memory_mb": s["memory_mb"],
                 "memory_limit": settings.memory_limit(), "memory_min": settings.MIN_MEMORY_MB,
                 "memory_total": int(psutil.virtual_memory().total / 2**20), "folder": str(settings.data_dir()),
-                "functions": measures.functions(), "short": SHORT}
+                "functions": measures.functions(), "short": SHORT, "email": review.EMAIL, "doubt": measures.DOUBT, "pos": {k: review.pos_ar(k) for k in review.POS_AR}}
 
     def upload(self, name, data):
         """One file from the page → its details, for the user to confirm. A book's text waits here
@@ -113,10 +113,16 @@ class Program:
             raise Problem("اكتب عنوان الكتاب.")
         if m.get("genre") not in GENRES:
             raise Problem("اختر الجنس الأدبي.")
-        d = str(m.get("death") or "").strip().translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
+        d = str(m.get("death") or "").strip().translate(DIGITS)
         if d and not (d.isdigit() and 0 < int(d) < 1600):
             raise Problem("سنة الوفاة رقم بالتقويم الهجري، مثل 255. اتركها فارغة إن كنت لا تعرفها.")
-        return {"title": title, "author": str(m.get("author") or "").strip(), "genre": m["genre"],
+        try:
+            when = year(m.get("written"), m.get("era"), m.get("about"))
+        except ValueError as e:
+            raise Problem(str(e))
+        if d and when["era"] == "هـ" and when["written"] > int(d):
+            raise Problem(f"سنة التأليف ({when['written']}هـ) بعد سنة وفاة المؤلف ({d}هـ). راجع السنتين.")
+        return {**when, "title": title, "author": str(m.get("author") or "").strip(), "genre": m["genre"],
                 "death": int(d) if d else None, "disputed": int(bool(m.get("disputed"))),
                 "source": str(m.get("source") or "").strip()}
 
@@ -138,6 +144,39 @@ class Program:
         except ValueError:
             raise Problem(f"لا يستطيع البرنامج أن يعمل بأقل من {settings.MIN_MEMORY_MB} ميغابايت.")
         return self.about(q)
+
+    # ------------------------------------------------------------- reviewing a sample
+    def review(self, q):
+        return review.screen(self.lib, int(q["book"]))
+
+    def sample(self, q):
+        return self._tell(review.sample, self.lib, int(q["id"]))
+
+    def draw(self, q):
+        b = self.lib.book(int(q["book"]))
+        if not b or b["done"] < b["passages"]:
+            raise Problem("لم يكتمل تحليل هذا الكتاب بعد.")
+        if q["what"] not in review.WHAT:
+            raise Problem("طلب غير معروف.")
+        return self._tell(lambda: review.sample(self.lib, review.draw(self.lib, b["id"], q["what"])))
+
+    def mark(self, q):
+        return self._tell(review.mark, self.lib, int(q["id"]), int(q["piece"]), q["marks"], q["done"], set(measures.functions()))
+
+    def forget(self, q):
+        self.lib.run("delete from reviews where id=?", int(q["id"]))
+        return {}
+
+    @staticmethod
+    def _tell(f, *a):
+        try:
+            return f(*a)
+        except ValueError as e:
+            raise Problem(str(e))
+
+    def review_file(self, i, sentences):
+        title, html = self._tell(review.file, self.lib, int(i), sentences, css())
+        return filename(title) + ".html", "text/html; charset=utf-8", html.encode()
 
     def ready(self, q):
         ok, checks, cands = measures.requirements(self.lib, int(q["book"]))
@@ -178,7 +217,7 @@ class Program:
         j = self.jobs.get(i)
         if not j or not j["result"]:
             raise Problem("هذه النتيجة لم تعد محفوظة. أعد الطلب.")
-        name = re.sub(r'[\\/<>:"|?*«»]', "", j["title"]).strip()[:80] or "نتيجة"
+        name = filename(j["title"])
         if form == "csv":
             r = j["result"]
             if j["kind"] == "search":                   # the page shows 200; the file has them all
@@ -196,6 +235,10 @@ class Program:
             self.server.shutdown()
         threading.Thread(target=end, daemon=True).start()
         return {}
+
+
+def filename(title):
+    return re.sub(r'[\\/<>:"|?*«»\x00-\x1f]', "", title).strip()[:80] or "نتيجة"
 
 
 def calculate(lib, q, progress=lambda d, t: None):
@@ -242,9 +285,9 @@ def css():
 
 
 def handler(prog):
-    get = {"state": prog.state, "about": prog.about, "job": prog.job, "ready": prog.ready}
+    get = {"state": prog.state, "about": prog.about, "job": prog.job, "ready": prog.ready, "review": prog.review, "sample": prog.sample}
     post = {"add": prog.add, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "work": prog.work,
-            "settings": prog.save_settings, "run": prog.run, "quit": prog.quit}
+            "settings": prog.save_settings, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "forget": prog.forget}
 
     class H(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -301,7 +344,8 @@ def handler(prog):
                                  "افتح البرنامج من أيقونته. هذه الصفحة تعمل فقط إذا فتحها البرنامج نفسه.".encode(), TYPES[".html"])
             if u.path == "/export":
                 try:
-                    name, kind, data = prog.export(q.get("job", ""), q.get("as", "html"))
+                    name, kind, data = (prog.review_file(q["review"], q.get("as") != "light") if q.get("review", "").isdigit() else
+                                        prog.export(q.get("job", ""), q.get("as", "html")))
                 except Problem as e:
                     return self.send(404, {"error": str(e)})
                 return self.send(200, data, kind, Content_Disposition="attachment; filename*=UTF-8''" + urllib.parse.quote(name))
@@ -394,6 +438,7 @@ def serve(port=0, browser=True):
     print(f"Open in the browser: {url}", flush=True)
     if browser:
         threading.Timer(0.3, webbrowser.open, [url]).start()
+    threading.Thread(target=prog.lib.count_unknown, daemon=True).start()
     if prog.lib.waiting():
         prog.worker.start()                            # go on where the last session stopped
     try:

@@ -1,6 +1,6 @@
 <h1><img class="logo" src="logo.svg" alt="القائف: المحلل الأسلوبي الإحصائي"></h1>
 <p class="sub">Al-Qaif: Arabic stylometrics. Manual, version {V}. <a href="manual.html" class="other" lang="ar">الدليل بالعربية</a></p>
-<nav><a href="#install">Installing</a><a href="#library">Library</a><a href="#describe">Style portrait</a><a href="#compare">Comparison</a><a href="#search">Search</a><a href="#who">Who wrote it?</a><a href="#stats">Statistical methods</a><a href="#limits">Accuracy and limits</a><a href="#cli">Command line</a><a href="#licence">Licences</a></nav>
+<nav><a href="#install">Installing</a><a href="#library">Library</a><a href="#describe">Style portrait</a><a href="#compare">Comparison</a><a href="#search">Search</a><a href="#who">Who wrote it?</a><a href="#review">Reviewing</a><a href="#stats">Statistical methods</a><a href="#limits">Accuracy and limits</a><a href="#cli">Command line</a><a href="#licence">Licences</a></nav>
 <p>In the old dictionaries the <i>qāʾif</i> is a tracker: he reads footprints, and knows a man by his likeness to his father and brother. Al-Qaif tracks writers by their style. It reads your Arabic books, traces every word to its dictionary entry, root and wazn, parses the sentences (iʿrāb), and counts. From the counts it describes a writer's style, compares two writers, searches your books, and estimates which of your writers is closest to an unattributed text. It runs entirely on your computer, needs no internet connection, and sends your texts nowhere. Its screens are in Arabic; this manual gives the Arabic name of each button.</p>
 
 <h2 id="install">Installing and starting</h2>
@@ -23,6 +23,11 @@
 <p><b>Genre matters.</b> A novel and an essay by the same writer differ a great deal, so a fair comparison uses books of one genre. The program warns you when they differ. For a single essay choose «مقالة أدبية», and for a book of collected essays «مجموع مقالات». The program treats the two as one genre when it compares.</p>
 <p><b>Spell an author's name the same way</b> on all his books, because the program groups books by that name.</p>
 <p>Not counted: chapter headings, page numbers, and the editor's footnotes when a Word or EPUB file keeps them separate. Verse quoted inside a prose book is left out, since it is usually not the author's own. In books whose genre is poetry (شعر) or drama (مسرحية), verse is counted.</p>
+<p><b>The year of writing</b> is optional: one year (1926) or a span (1920-1935), AH or CE, with «تقريبًا» if it is approximate. It appears in the reports and in the review file, and enters no calculation in this version. It prepares for comparing periods and following a writer's development in a later one. To give each essay of a collection its own year, add the essays as separate files.</p>
+<h3>If you see «كلمات كثيرة غير معروفة» (many unknown words)</h3>
+<p>The program counts the words it does not know in each book. In sound texts they are usually under 5%, and it warns you above 8%. There are two causes:</p>
+<ul><li><b>Dialogue in dialect.</b> It raises the figure considerably even when the text is sound: a short dialogue we wrote in Egyptian dialect reached 19%. The program analyses only fuṣḥā, so do not rely on its morphology and iʿrāb in such dialogue. Some dialect words are also misread as fuṣḥā, and these do not show in the figure.</li>
+<li><b>Damage in the text itself:</b> scanning errors or words run together. Check the file before relying on its results.</li></ul>
 <h3>Building a library you can rely on</h3>
 <ul><li>The minimum is 200 words. Below 2,000 words a text is too short to judge a style, and its results are only hints.</li>
 <li>To describe a writer: two or three of his books at least, plus books by others of the same genre and period, so that what is peculiar to him can show.</li>
@@ -54,6 +59,18 @@
 <p>Choose a text whose author is unknown or doubted. The program does not answer until certain conditions are met, and it lists which are missing: at least two writers with two books each, books of the same genre by other writers, and six writers in the library altogether. It does not learn from books you marked as disputed («مختلف فيها»).</p>
 <p>The answer has three parts: the closest writer, or a statement that the text cannot be given to any of them; how often the program is right when tried on books of your library whose authors you know; and a table of the candidates. <b>Look at the success rate first.</b> If it is poor, disregard the answer.</p>
 <p>This is evidence, not proof. The program knows only the writers in your library, and attribution also rests on manuscripts and historical reports.</p>
+
+<h2 id="review">Reviewing a sample</h2>
+<p>How often is the program right in your own book? «راجع عيّنة» draws eight short pieces, one from each eighth of the book, at a place chosen at random (about 130 words in all). Under each word stand the program's reading and its iʿrāb.</p>
+<ol><li>Choose the book, and what to review: the reading, the iʿrāb, or both.</li>
+<li>Press a word the program got wrong, choose «خطأ», and give the right answer if you know it. Words you do not press count as right. If in doubt choose «لست متأكدًا», and the word is left out of the score.</li>
+<li>When you finish a piece, tick «راجعت هذه القطعة». Only finished pieces count, and you can continue another day.</li></ol>
+{IMG3}
+<p>The result is a percentage with a range, for example 93%, with the accuracy over the whole book probably between 87% and 96%. Each further sample narrows the range. Once you have reviewed 50 words, the figure appears in every report that uses the book.</p>
+<ul><li>Your marks measure the analysis. They do not correct it: the book and its reports stay as they are.</li>
+<li>You see the program's answer before you judge, which tilts the score slightly in its favour.</li></ul>
+<h3>Help us improve Al-Qaif</h3>
+<p>When the whole sample is finished, two buttons appear. «احفظ المراجعة كاملة» saves a page with the sentences, the program's answers, your corrections and the book's details. Send it by email to <a href="mailto:mustafamohmd42@gmail.com">mustafamohmd42@gmail.com</a>. We use it to test and improve the program, and do not publish it. «احفظ النتيجة وحدها» holds nothing of the book's text, only the accuracy and the kinds of errors, so you may post it anywhere. The program itself sends nothing.</p>
 
 <h2 id="stats">Statistical methods</h2>
 <p>This section is for readers who want to know how the results are computed, or need to describe them in a paper. It assumes no training in statistics.</p>
@@ -98,6 +115,8 @@
 <li>Yule, G. U. (1944). <i>The Statistical Study of Literary Vocabulary</i>.</li>
 <li>Cohen, J. (1988). <i>Statistical Power Analysis for the Behavioral Sciences</i>, 2nd ed.</li></ul>
 
+<h3>8. The accuracy of a sample and its range</h3>
+<p>The range is Wilson's 95% interval: if we drew many samples from the book, it would contain the true accuracy in about 95 of every 100. Words of one piece resemble each other, so when the errors are heaped in a few pieces the range is widened accordingly (the design effect). A word the program does not know counts as a wrong reading unless you exclude it.</p>
 <h2 id="limits">Accuracy and limits</h2>
 <table><tr><th>What the program does</th><th>How often it is right, and on what text</th></tr>
 <tr><td>Morphology of a word (entry, part of speech, wazn and the rest)</td><td>97% with every feature right, on vowelled classical books it was not trained on</td></tr>
@@ -114,6 +133,7 @@
 <ul><li><b>Memory:</b> in the settings (الإعدادات) you can cap how much memory the program uses. The cap never changes results, but it may slow the analysis.</li>
 <li><b>Backup:</b> the settings show the folder that holds your library. Close the program and copy that folder.</li>
 <li><b>Uninstalling</b> does not delete your library.</li>
+<li><b>If the program does not open on Windows,</b> a window says why and what to do. On Linux the error is printed in the terminal.</li>
 <li><b>If an error appears:</b> send the file log.txt from that folder, with what you were doing, to the <a href="https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/issues">issues page on GitHub</a>. The file may contain names of your folders, so check it first.</li></ul>
 
 <h2 id="cli">Command line</h2>
@@ -122,4 +142,4 @@
 
 <h2 id="licence">Licences</h2>
 <p>The code is free software under the GNU GPL, version 2 or later. The morphology and iʿrāb models are under CC BY-NC-SA 4.0: <b>non-commercial use only</b>, with attribution. The dictionary inside is under the GNU GPL, version 2. The reports you produce are yours.</p>
-<p>The program rests on the work of others: the CALIMA dictionary and CAMeL Tools (New York University Abu Dhabi), Edward Lane's lexicon as digitised by Perseus, the Arramooz dictionaries and the Tashkeela corpus by Taha Zerrouki, the Quranic Arabic Corpus (corpus.quran.com), the MASAQ dataset, Muḥammad Muḥyī al-Dīn ʿAbd al-Ḥamīd’s iʿrāb of the <i>Alfiyya</i>, the texts of OpenITI, the Amiri typeface by Khaled Hosny, and IBM Plex Sans Arabic.</p>
+<p>The program rests on the work of others: CAMeLBERT-CA, by the CAMeL Lab (Apache 2.0), the model we retrained for morphology and iʿrāb and reduced in size; the CALIMA dictionary and CAMeL Tools (New York University Abu Dhabi), Edward Lane's lexicon as digitised by Perseus, the Arramooz dictionaries and the Tashkeela corpus by Taha Zerrouki, the Quranic Arabic Corpus (corpus.quran.com), the MASAQ dataset, Muḥammad Muḥyī al-Dīn ʿAbd al-Ḥamīd’s iʿrāb of the <i>Alfiyya</i>, the texts of OpenITI, the Amiri typeface by Khaled Hosny, and IBM Plex Sans Arabic. We thank Taha Zerrouki for agreeing to the publication, for non-profit purposes, of models trained on his work.</p>

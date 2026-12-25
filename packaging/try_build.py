@@ -59,6 +59,13 @@ try:
     page = web.open(f"{url}/?key={r['key']}").read().decode()
     about = json.load(web.open(url + "/api/about"))
     assert "app.js" in page and about["functions"], "the page is not right"
+    post = lambda name, q: json.load(web.open(f"{url}/api/{name}", data=json.dumps(q).encode()))
+    s = post("draw", {"book": 1, "what": "both"})              # review a sample and save it
+    k = next(i for i, w in enumerate(s["pieces"][0]["words"]) if w.get("judge"))
+    for i in range(len(s["pieces"])):
+        got = post("mark", {"id": s["id"], "piece": i, "marks": {str(k): {"irab": "x", "irab_right": "حال"}} if i == 0 else {}, "done": True})
+    saved = web.open(f"{url}/export?review={s['id']}&as=full").read().decode()
+    assert got["irab"]["right"] == got["irab"]["n"] - 1 and "alqaif-review" in saved, f"the review is not right: {got}"
     web.open(url + "/api/quit", data=b"{}").read()
     p.wait(30)
 except Exception as e:
@@ -66,6 +73,50 @@ except Exception as e:
     log = home / "بيانات" / "log.txt"
     say("error", f"the screens did not work: {type(e).__name__}: {e}\n" + (log.read_text(encoding="utf-8")[-3000:] if log.exists() else "no log"))
     sys.exit(1)
+# a library that cannot be read: the user must be told, by a window on Windows and by the terminal elsewhere
+broken = home / "تالف"
+broken.mkdir()
+(broken / "library.db").write_bytes(b"this is not a library " * 200)
+e3 = {**env, "STYLOMETRY_HOME": str(broken)}
+r = subprocess.run([str(folder / ("alqaif-cli" + exe)), "books"], env=e3, capture_output=True, text=True, encoding="utf-8", errors="replace")
+if r.returncode == 0 or "not a database" not in r.stderr:
+    say("error", f"a damaged library is not reported in the terminal: {r.returncode} {r.stderr[-500:]}")
+    sys.exit(1)
+if os.name == "nt":
+    import ctypes
+    from ctypes import wintypes
+    sys.path.insert(0, str(root))
+    from app.trouble import TITLE
+    u = ctypes.WinDLL("user32")
+    u.FindWindowW.restype = u.FindWindowExW.restype = wintypes.HWND
+    u.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+    u.FindWindowExW.argtypes = [wintypes.HWND, wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR]
+    u.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    u.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    p = subprocess.Popen([str(folder / "AlQaif.exe")], env=e3)
+    w, text = None, ""
+    for _ in range(120):
+        w = u.FindWindowW(None, TITLE)
+        if w or p.poll() is not None:
+            break
+        time.sleep(0.5)
+    if w:
+        time.sleep(0.5)
+        child = None
+        while child := u.FindWindowExW(w, child, "Static", None):
+            buf = ctypes.create_unicode_buffer(2000)
+            u.GetWindowTextW(child, buf, 2000)
+            text += buf.value
+        u.PostMessageW(w, 0x0010, 0, 0)                 # close it
+    try:
+        code = p.wait(30)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        code = "did not close"
+    if "library.db" not in text or code != 1:
+        say("error", f"the error window: found {bool(w)}, exit {code}, text: {text!r}")
+        sys.exit(1)
+    say("notice", "the error window says: " + text)
 if sys.platform.startswith("linux"):                   # the browser's opener must not get our libraries
     fake = home / "bin"
     fake.mkdir()

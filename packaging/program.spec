@@ -29,7 +29,7 @@ datas += [(f, "layer2/resources") for f in glob.glob(at("layer2", "resources", "
 datas += collect_data_files("camel_tools", includes=["VERSION", "**/*.json", "**/*.txt"])
 # the layers import some of their files by bare name (small_model, morph_rules, …)
 paths = [ROOT, at("layer2"), at("layer2b")]
-hidden = ["app.engine", "app.readers", "corpus.build", "corpus.benchmark", "layer2.disambiguator", "layer2.full_roots",
+hidden = ["app.engine", "app.trouble", "app.review", "app.readers", "corpus.build", "corpus.benchmark", "layer2.disambiguator", "layer2.full_roots",
           "layer2.lane.lexicon_db", "layer2.supplement", "layer2.wazn", "layer2b.irab", "layer2b.prep_labels",
           "small_model", "morph_rules", "probe_labels", "stem_pattern", "diac_freq", "stylometry.compare",
           "stylometry.genre_norm", "stylometry.irab_features", "stylometry.stem_wazn", "stylometry.wazn_types"]

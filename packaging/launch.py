@@ -12,6 +12,13 @@ if getattr(sys, "frozen", False) and sys.platform.startswith("linux"):
     os.environ.pop("LD_LIBRARY_PATH", None)
     if before:
         os.environ["LD_LIBRARY_PATH"] = before
-from app.cli import main  # noqa: E402
-
-sys.exit(main())
+try:
+    from app.cli import main
+    code = main()
+except Exception as e:
+    from app import trouble
+    if not trouble.no_terminal():
+        raise
+    trouble.report(e)                                  # Windows, opened from its icon: say it in a window
+    code = 1
+sys.exit(code)

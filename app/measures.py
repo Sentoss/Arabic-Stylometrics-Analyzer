@@ -16,6 +16,10 @@ MIN_SIDE = 4                    # passages a side needs before a statistic is wo
 MAX_PER_BOOK = 40               # attribution: at most so many passages of one book, spread evenly
 
 
+DOUBT = ("الحوار بالعامية يرفع هذه النسبة كثيرًا، والبرنامج لا يحلل إلا الفصحى، فلا تعتمد على صرفه وإعرابه في ذلك الحوار. "
+         "وإن لم يكن في النص حوار عامي فقد تكون فيه أخطاء مسح ضوئي أو كلمات ملتصقة، فراجعه قبل أن تبني على نتائجه.")
+
+
 class NotReady(ValueError):
     """What is missing, in Arabic; `args[0]` is a list of sentences."""
 
@@ -23,6 +27,10 @@ class NotReady(ValueError):
 def load(lib, books):
     """(metas, feats) of the books' analysed passages; refuses unfinished books."""
     info = {b["id"]: b for b in lib.books()}
+    from app.review import of_book
+    for b in books:                                  # what the user's own reviewing says of each book
+        if b in info:
+            info[b]["review"] = of_book(lib, b)
     wait = [info[b]["title"] for b in books if b in info and info[b]["done"] < info[b]["passages"]]
     if wait:
         raise NotReady([f"لم يكتمل تحليل: {'، '.join('«' + w + '»' for w in wait)}. انتظر حتى ينتهي ثم أعد المحاولة."])
@@ -41,6 +49,9 @@ def warnings(infos):
     if thin:
         out.append("نصوص قصيرة لا تكفي للحكم على أسلوب صاحبها (أقل من "
                    f"{THIN:,} كلمة): {'، '.join('«' + b['title'] + '»' for b in thin)}. خذ نتائجها على أنها إشارات فقط.")
+    for b in infos:
+        if b["doubtful"]:
+            out.append(f"في «{b['title']}» كلمات كثيرة لم يعرفها البرنامج ({100 * b['unknown']:.0f}٪، والمعتاد دون 5٪). {DOUBT}")
     dis = [b for b in infos if b["disputed"]]
     if dis:
         out.append(f"كتب نسبتها موضع خلاف: {'، '.join('«' + b['title'] + '»' for b in dis)}.")
