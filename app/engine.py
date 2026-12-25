@@ -5,9 +5,10 @@ of layer 3. Tokens keep the page they stand on, for the search and the examples.
 """
 import os
 import re
+import sys
 import threading
 import time
-from collections import Counter
+from collections import Counter, deque
 from pathlib import Path
 
 from app.memory import MemoryGuard
@@ -210,6 +211,7 @@ class Worker:
                 self.state["loading"] = False
             guard = MemoryGuard(caches=[self.pipe.clear])
             self.state["done"], t0, words = 0, time.time(), 0
+            last = deque(maxlen=10)             # (words, seconds): the speed shown is that of the latest passages
             while not self.stop_flag.is_set():
                 todo = self.lib.waiting(books)      # asked anew each time: books come and go
                 self.state["total"] = self.state["done"] + len(todo)
@@ -220,14 +222,20 @@ class Worker:
                 parts = self.lib.text(book, n)
                 if parts is None:
                     continue
+                t1 = time.time()
                 with self.lock:
                     tokens, segs, feats = self.pipe.analyse(parts)
                 self.lib.save(book, n, tokens, segs, feats)
                 words += feats["words"]
+                last.append((feats["words"], time.time() - t1))
                 self.state["done"] += 1
-                self.state["words_per_second"] = round(words / (time.time() - t0), 1)
+                self.state["words_per_second"] = round(sum(w for w, _ in last) / max(1e-6, sum(t for _, t in last)), 1)
                 guard.check()
                 self.on_change()
+            if words:
+                s = time.time() - t0
+                print(f"analysed {words:,} words in {s / 60:.1f} minutes ({words / s:.0f} a second); "
+                      f"memory emptied {guard.freed} times", file=sys.stderr, flush=True)
         except Exception as e:                      # shown to the user; the rest of the program lives on
             import traceback
             traceback.print_exc()
