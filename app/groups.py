@@ -219,9 +219,13 @@ def read(lib, text):
     """«(وفيات القرن الثالث الهجري ∪ 12) − الجاحظ» → an expression. A number is a book's number."""
     text = text.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
     rows = offer(lib)
+    own = sorted({r["name"] for r in rows if re.search(r"[∪∩−()]", r["name"])}, key=len, reverse=True)
+    for i, name in enumerate(own):                 # «أدب قديم (أخبار ونوادر)»: these brackets are the name's
+        text = text.replace(name, f"\x00{i}\x00")
     parts = [p.strip() for p in re.split(r"([∪∩−()])", text) if p.strip()]
 
     def leaf(s):
+        s = re.sub("\x00(\\d+)\x00", lambda m: own[int(m[1])], s)
         if s.isdigit():
             return {"kind": "book", "v": int(s)}
         hit = [r for r in rows if fold(r["name"]) == fold(s)]
