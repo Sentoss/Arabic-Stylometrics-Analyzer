@@ -80,3 +80,4 @@ button.w{cursor:pointer}button.w:hover{background:var(--lapis-pale)}button.w[ari
 button.tag{background:none;border:0;padding:0;text-align:start;text-decoration:underline;cursor:pointer;display:block}
 #r{margin-top:28px}#r .t{margin-top:26px}#sum .t{margin-top:26px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.skip:focus{clip-path:none;width:auto;height:auto;padding:10px 18px;background:var(--gold-pale);color:var(--ink);z-index:9;top:8px;inset-inline-start:8px}#view:focus{outline:none}
+.edit tr.all td{background:var(--lapis-pale);border-bottom:2px solid var(--lapis);vertical-align:top}.edit tr.all b{font:600 15px var(--ui);display:block;padding-top:5px}#apd{color:var(--lapis);margin:8px 0 0}#apd:empty{display:none}
