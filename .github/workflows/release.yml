@@ -59,8 +59,12 @@ jobs:
           D=AlQaif-$APP_VERSION-Linux-x86_64
           mkdir -p out/$D && mv dist/AlQaif out/$D/
           cp packaging/icon.png out/$D/AlQaif/ && cp packaging/install.sh LICENSE out/$D/
+          (cd out/$D/AlQaif && find . -type f -print0 | sort -z | xargs -0 sha256sum > ../files.sha256)
           tar -C out -czf out/$D.tar.gz $D && rm -r out/$D
-          tar -xzf out/$D.tar.gz -C /tmp && HOME=/tmp/h sh -c "mkdir -p /tmp/h && /tmp/$D/install.sh && /tmp/h/.local/bin/alqaif --version"
+          tar -xzf out/$D.tar.gz -C /tmp && HOME=/tmp/h sh -c "mkdir -p /tmp/h && /tmp/$D/install.sh && /tmp/h/.local/bin/alqaif --version && /tmp/$D/install.sh && /tmp/h/.local/bin/alqaif --version"
+          F=$(find /tmp/$D/AlQaif -name "_multiarray_umath*.so" | head -1); truncate -s 1M "$F"      # a damaged copy must be refused
+          if HOME=/tmp/h /tmp/$D/install.sh; then exit 1; fi
+          /tmp/h/.local/bin/alqaif --version
       - uses: actions/upload-artifact@v7
         with: {name: "${{ runner.os }}", path: out/*, retention-days: 7, compression-level: 0}
   release:
