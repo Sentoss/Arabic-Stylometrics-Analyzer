@@ -176,6 +176,14 @@ def by_unit(feats, idx, unit):
     return {m: np.array([r[m].mean() for r in each]) for m in each[0]} if each else {}
 
 
+# How much richness varies without any difference to speak of: the spread (standard deviation) of the books
+# of one author, and of one author from another. From 60 books by 19 authors, 26 Dec 2026; mtld and yule_k in
+# logarithms. A test over passages called 41% of the pairs of books by one author different (mattr): passages of a
+# book are alike, so it tells books apart, not authors. With these spreads, learnt without the author in
+# question, about 5 to 10% of such pairs are.
+USUAL = {"mattr": (0.032, 0.048), "hapax": (0.029, 0.042), "mtld": (0.228, 0.390), "yule_k": (0.190, 0.333)}
+
+
 def interval(v):
     return (float(v.mean()), float(1.96 * v.std(ddof=1) / np.sqrt(len(v))) if len(v) > 1 else None)
 
@@ -342,12 +350,17 @@ def compare(lib, a, b, name_a, name_b, progress=lambda done, total: None):
     if groups:                                     # one value for an author (or for a book, on a side with one author)
         rich = {s: by_unit(feats, [i for i in idx if y[i] == s], lambda i, s=s: writer(metas[i]) if s in groups else metas[i]["book"]) for s in sides}
     if all(rich.values()):
-        from scipy.stats import mannwhitneyu
         out["richness"] = {}
+        books = {s: len({metas[i]["book"] for i in idx if y[i] == s and feats[i]["rich"]}) for s in sides}
+        long = all(sum(y[i] == s and bool(feats[i]["rich"]) for i in idx) >= MIN_SIDE for s in sides)
         for m in rich[name_a]:
-            u, v = rich[name_a][m], rich[name_b][m]
-            out["richness"][m] = {name_a: interval(u), name_b: interval(v),
-                                  "p": float(mannwhitneyu(u, v).pvalue) if min(len(u), len(v)) >= 5 else None}
+            u, v = (float(rich[s][m].mean()) for s in sides)
+            var = sum(USUAL[m][1] ** 2 / len(rich[s][m]) if s in groups else USUAL[m][0] ** 2 / books[s] for s in sides)
+            usual = 1.96 * var ** 0.5
+            if m in ("mtld", "yule_k"):              # these two are compared as proportions
+                usual = min(u, v) * (np.exp(usual) - 1)
+            out["richness"][m] = {name_a: interval(rich[name_a][m]), name_b: interval(rich[name_b][m]),
+                                  "usual": float(usual), "beyond": bool(abs(u - v) > usual) if long else None}
     return out
 
 

@@ -293,10 +293,13 @@ def compare(r):
         rows = []
         for m, v in r["richness"].items():
             f = (lambda x: pct(x, 1)) if m in ("mattr", "hapax") else (lambda x: num(x))
-            sure = v["p"] is not None and v["p"] < 0.01
-            rows.append([f"<b>{MEASURE[m][0]}</b><br><small>{MEASURE[m][1]}</small>", f(v[a][0]), f(v[b][0]),
-                         "فرق ثابت" if sure else "لا يثبت أنه فرق" if v["p"] is not None or not r["groups"] else "الكتّاب أقل من أن نحكم"])
-        out.append(f"<section><h3>ثراء المفردات</h3><p class='note'>بلا أسماء الأعلام، في مقاطع متساوية الطول.{" ولكل كاتب في المجموعة قيمة واحدة هي متوسط مقاطعه." if r["groups"] else ""}</p>{table(['المقياس', e(a), e(b), 'الحكم'], rows)}</section>")
+            usual = num(100 * v["usual"] if m in ("mattr", "hapax") else v["usual"])
+            rows.append([f"<b>{MEASURE[m][0]}</b><br><small>{MEASURE[m][1]}</small>", f(v[a][0]), f(v[b][0]), f"حتى {usual}",
+                         "النص أقصر من أن نحكم" if v["beyond"] is None else "<b>أكبر من المعتاد</b>" if v["beyond"] else "في حدود المعتاد"])
+        out.append(f"<section><h3>ثراء المفردات</h3><p class='note'>بلا أسماء الأعلام، في مقاطع متساوية الطول، فلا أثر لطول الكتاب."
+                   f"{' ولكل كاتب في المجموعة قيمة واحدة هي متوسط مقاطعه.' if r['groups'] else ''} وكتب الكاتب الواحد نفسها تختلف في الثراء: "
+                   "عمود «المعتاد» مقدار الفرق الذي نجده كثيرًا ولا يدل على شيء، ويضيق كلما زادت الكتب في الطرفين. فما دونه لا يُبنى عليه، وما فوقه يستحق النظر."
+                   f"</p>{table(['المقياس', e(a), e(b), 'المعتاد من الفرق', 'الحكم'], rows)}</section>")
     s = r["separability"]
     if s and not r["groups"]:
         x = s["accuracy"]
