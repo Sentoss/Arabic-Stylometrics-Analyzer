@@ -272,6 +272,8 @@ RIGHTS = re.compile(r"حقوق (?:النشر|الطبع)|الترقيم الدو
 def publishers(name, out):
     text = " ".join(t for k, t in out if k not in ("skip", "note"))
     n = len(AR.findall(text))
+    if re.match(r"\s*بطاقة الكتاب", text):          # al-Shāmila's card and contents, as in Turath's files
+        return True
     if n < 200 and re.search(r"المؤلف\s*:", text) and re.search(r"(?:الناشر|المحقق|الطبعة)\s*:", text):      # al-Shāmila's card of the book
         return True
     return n < 150 and bool(RIGHTS.search(text)) or n < 40 and bool(FRONT.match(posixpath.basename(name)))
@@ -302,6 +304,9 @@ def read_epub(path):
             h.feed(z.read(name).decode("utf-8", "replace"))
             h.flush()
             if publishers(name, h.out):
+                said = re.search(rf"المؤلف\s*:[^\n]*?[\(\[]\s*(?:ت|المتوفى)\s*:?\s*([{DIG}]{{1,4}})\s*ه", "\n".join(t for _, t in h.out))
+                if said and not b.death:
+                    b.death = int(said.group(1).translate(TO_ASCII))
                 continue
             for kind, text in h.out:
                 if kind == "skip":
