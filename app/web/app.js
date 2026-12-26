@@ -213,7 +213,7 @@ function drawBooks() {
     + state.books.map(b => `<tr><td><input type="checkbox" data-t="${b.id}" ${ticked.has(b.id) ? "checked" : ""} aria-label="اختر ${esc(b.title)}"></td><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
     <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}${b.doubtful ? `<button class="tag" data-q="${b.id}">كلمات كثيرة غير معروفة (${Math.round(100 * b.unknown)}٪)</button>` : ""}</td>
     <td>${b.done === b.passages ? "اكتمل" : Math.floor(100 * b.done / b.passages) + "٪"}</td>
-    <td class="acts">${b.done === b.passages ? `<button class="btn quiet small" data-s="${b.id}">راجع عيّنة</button> ` : ""}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div><div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-m>عدّل بياناتها</button><button class="btn danger small" data-d>احذفها</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
+    <td class="acts">${b.done < b.passages || b.review === 0 ? "" : `<button class="btn quiet small" data-s="${b.id}">${b.review ? "أكمل المراجعة" : "راجع عيّنة"}</button> `}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div><div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-m>عدّل بياناتها</button><button class="btn danger small" data-d>احذفها</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
   const bulk = () => { const n = state.books.filter(b => ticked.has(b.id)).length; $(".bulk", box).hidden = !n; $(".bulk span", box).textContent = n === state.books.length ? `اخترت الكتب كلها (${num(n)}).` : "اخترت " + ofBooks(n) + ".";
     const e = $("#every"); e.checked = n === state.books.length; e.indeterminate = n > 0 && !e.checked; }; bulk();
   $("#every").onchange = e => { state.books.forEach(b => ticked[e.target.checked ? "add" : "delete"](b.id)); $$("[data-t]", box).forEach(x => x.checked = e.target.checked); bulk(); };
@@ -233,7 +233,10 @@ function drawBooks() {
       await api("remove", {book: b.id}); ticked.delete(b.id); refresh();
     }}));
   $$("[data-q]", box).forEach(x => x.onclick = () => say("المعتاد في النصوص السليمة دون 5٪. " + about.doubt));
-  $$("[data-s]", box).forEach(x => x.onclick = () => { rv = {book: x.dataset.s, open: null}; location.hash = "review"; });
+  $$("[data-s]", box).forEach(x => x.onclick = attempt(async () => {
+    const id = state.books.find(b => b.id == x.dataset.s)?.review;
+    rv = {book: x.dataset.s, open: id ? await api("sample?id=" + id) : null}; location.hash = "review";
+  }));
   $$("[data-e]", box).forEach(x => x.onclick = () => edit(state.books.find(b => b.id == x.dataset.e)));
 }
 function drawGroups() {
@@ -544,9 +547,9 @@ const reviewPage = attempt(async () => {
     <div class="row"><button class="btn" id="new">أخرج عيّنة</button></div>`
     + (r.samples.length ? `<h3 class="t">عيّنات هذا الكتاب</h3><div class="scroll"><table class="lib"><tbody>${r.samples.map(s => `<tr><td>${new Date(s.created * 1000).toLocaleDateString("ar-EG-u-nu-latn", {day: "numeric", month: "long", year: "numeric"})}</td><td>${OF[s.what].map(k => KIND[k]).join(" و")}</td><td>${s.done === s.pieces ? "اكتملت" : `راجعت ${num(s.done)} من ${num(s.pieces)}`}${s.old ? ` <span class="tag">من تحليل قديم: لا تدخل في الحساب</span>` : ""}</td><td class="acts"><button class="btn quiet small" data-o="${s.id}">${s.done === s.pieces ? "افتح" : "أكمل"}</button> <button class="btn danger small" data-d="${s.id}">احذف</button></td></tr>`).join("")}</tbody></table></div>` : "");
   $$("[name=w]").forEach(i => i.onchange = () => what = i.value);
-  $("#new").onclick = attempt(async e => { e.target.disabled = true; try { rv.open = await api("draw", {book: b.id, what}); } finally { e.target.disabled = false; } drawSample(); scrollTo(0, 0); });
+  $("#new").onclick = attempt(async e => { e.target.disabled = true; try { rv.open = await api("draw", {book: b.id, what}); refresh(); } finally { e.target.disabled = false; } drawSample(); scrollTo(0, 0); });
   $$("[data-o]").forEach(x => x.onclick = attempt(async () => { rv.open = await api("sample?id=" + x.dataset.o); drawSample(); scrollTo(0, 0); }));
-  $$("[data-d]").forEach(x => x.onclick = attempt(async () => { if (await ask("حذف العيّنة", "تُحذف علاماتك عليها، ولا يتغير الكتاب ولا تحليله.", "احذف العيّنة", true)) { await api("forget", {id: x.dataset.d}); reviewPage(); } }));
+  $$("[data-d]").forEach(x => x.onclick = attempt(async () => { if (await ask("حذف العيّنة", "تُحذف علاماتك عليها، ولا يتغير الكتاب ولا تحليله.", "احذف العيّنة", true)) { await api("forget", {id: x.dataset.d}); refresh(); reviewPage(); } }));
 });
 function drawSample() {
   const s = rv.open, b = state.books.find(b => b.id == s.book), ks = OF[s.what];
@@ -563,7 +566,7 @@ function drawPiece(n, at) {
     ? `<button class="w ${cls(w)}" data-i="${i}" aria-expanded="${i === at}"><b>${esc(w.t)}</b>${ks.map(k => `<small>${esc(k === "reading" ? w.diac || "لم يعرفها" : w.func)}</small>`).join("")}${ks.map(k => w[k + "_right"] ? `<ins>${esc(w[k + "_right"])}</ins>` : "").join("")}</button>` : `<span class="w off">${esc(w.t)}</span>`).join("")}</div>
     ${at === undefined ? "" : panel(p.words[at], ks)}<label class="fin"><input type="checkbox" ${p.done ? "checked" : ""}> راجعت هذه القطعة</label>`;
   $$("[data-i]", box).forEach(x => x.onclick = () => { const i = +x.dataset.i, same = i === at; drawPiece(n, same ? undefined : i); $(`[data-n="${n}"] [data-i="${i}"]`).focus(); });
-  $(".fin input", box).onchange = attempt(async e => { p.done = e.target.checked; await saveMarks(n); drawPiece(n); });
+  $(".fin input", box).onchange = attempt(async e => { p.done = e.target.checked; await saveMarks(n); drawPiece(n); refresh(); });
   const pn = $(".panel", box); if (!pn) return;
   const w = p.words[at];
   pn.onchange = attempt(async e => {

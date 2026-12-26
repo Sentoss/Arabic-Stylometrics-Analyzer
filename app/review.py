@@ -186,6 +186,16 @@ def screen(lib, book):
     return {"samples": out, "score": of_book(lib, book)}
 
 
+def progress(lib):
+    """{book: the sample that still waits for the user, or 0 when all he drew are finished}. For the button
+    in مكتبتي. Samples of an older analysis do not count: the book as it is now was not reviewed."""
+    out = {}
+    for r in lib.q("select id, book, data from reviews where version=? order by created", FEATS_VERSION):
+        left = not all(p["done"] for p in unpack(r["data"]))
+        out[r["book"]] = r["id"] if left else out.get(r["book"], 0)
+    return out
+
+
 def sample(lib, i):
     r = get(lib, i)
     ps = unpack(r["data"])
