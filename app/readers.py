@@ -272,7 +272,7 @@ RIGHTS = re.compile(r"حقوق (?:النشر|الطبع)|الترقيم الدو
 def publishers(name, out):
     text = " ".join(t for k, t in out if k not in ("skip", "note"))
     n = len(AR.findall(text))
-    if n < 200 and text.lstrip().startswith("الكتاب:") and "المؤلف:" in text:      # al-Shāmila's card of the book
+    if n < 200 and re.search(r"المؤلف\s*:", text) and re.search(r"(?:الناشر|المحقق|الطبعة)\s*:", text):      # al-Shāmila's card of the book
         return True
     return n < 150 and bool(RIGHTS.search(text)) or n < 40 and bool(FRONT.match(posixpath.basename(name)))
 
