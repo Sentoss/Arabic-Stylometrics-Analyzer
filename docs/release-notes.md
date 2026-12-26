@@ -6,10 +6,11 @@
 - **الاقتباس:** كم يقتبس الكاتب من القرآن والحديث والأمثال والشعر، صريحًا أو منسوجًا في كلامه، مع أمثلة.
 - **الشعر داخل النثر** صار يُحفظ ولا يُعدّ. وكان البرنامج يحسب بعض جمل الحوار شعرًا فيُسقطها من التحليل، فأصلحنا ذلك. **إن كانت في مكتبتك روايات كثيرة الحوار فأضف ملفاتها مرة أخرى** لتدخل هذه الجمل في التحليل.
 - **ثراء المفردات:** كان التقرير يقول «فرق ثابت» كثيرًا، حتى بين كتابين لكاتب واحد. صار يقارن الفرق بما تختلف به كتب الكاتب الواحد، ويذكر هذا الحد أمام كل مقياس. وفي وصف الأسلوب سطر يقول أين يقع تنوّع المفردات بين كتب مكتبتك.
-- **صفحة الناشر** في كتب EPUB، وفيها العنوان والهاتف وحقوق النشر، لم تعد تُعدّ من كلام المؤلف.
+- **ما يعرضه التقرير** من فروق صار مما يتكرر في النص. كانت كلمة وردت مرتين أو ثلاثًا تظهر فيه. والقوائم الكاملة في آخره كما هي.
+- **صفحة الناشر** في كتب EPUB، وفيها العنوان والهاتف وحقوق النشر، وبطاقة الكتاب في كتب الشاملة، لم تعودا تُعدّان من كلام المؤلف.
 - **إضافة كتب كثيرة معًا:** صف «للكتب كلها» تملأ فيه ما تشترك فيه الكتب، كالمؤلف وسنة وفاته، فيُطبَّق عليها جميعًا.
 - **لوحة المفاتيح وقارئ الشاشة:** لم يعد التنقل يرجع إلى أول الصفحة بعد كل اختيار، وصارت الشاشات تُعلن النتيجة لقارئ الشاشة.
-- **في الدليل:** أين تجد كتبًا مجانية، وكيف تنزّل من OpenITI.
+- **في الدليل:** أين تجد كتبًا مجانية، وكيف تنزّل من OpenITI وتراث، ومتى يُعتدّ بالفرق في ثراء المفردات.
 - **سنة وفاة المؤلف** تُكتب بالهجري أو الميلادي. وكانت في 0.2 لا تقبل إلا الهجري.
 - **في أثناء التحليل** يطلب البرنامج من ويندوز ألا يبطئه، ويعرض المدة التي مضت، ويقدّر الباقي بدقة أكبر.
 
@@ -34,10 +35,11 @@ The third release of **Al-Qaif** (القائف, “the tracker”), a program fo
 - **Quotation:** how much a writer quotes the Qur'an, hadith, proverbs and verse, outright or woven into his own sentences, with examples.
 - **Verse inside prose** is now kept, though not counted. The program used to take some lines of dialogue for verse and leave them out of the analysis, and this is fixed. **If your library has novels full of dialogue, add their files again** so that those lines are analysed.
 - **Vocabulary richness:** the report called differences established (فرق ثابت) too readily, even between two books by one writer. It now sets a difference against how much one writer's own books differ, and shows that limit beside each measure. A portrait also says where the variety of vocabulary falls among the books of your library.
-- **The publisher's page** of an EPUB (address, telephone, copyright) is no longer counted as the author's words.
+- **The differences a report shows** are now those that recur in the text. A word met two or three times used to appear among them. The complete lists at the end are unchanged.
+- **The publisher's page** of an EPUB (address, telephone, copyright), and the information card in al-Shāmila's books, are no longer counted as the author's words.
 - **Adding many books at once:** a row for all of them, where you fill in what they share, such as the author and his year of death.
 - **Keyboard and screen reader:** choosing something no longer throws you back to the top of the page, and results are announced to screen readers.
-- **In the manual:** where to find free books, and how to download from OpenITI.
+- **In the manual:** where to find free books, how to download from OpenITI and Turath, and when a difference in vocabulary richness counts.
 - **The author's year of death** can be given in AH or CE. In 0.2 only AH was accepted.
 - **During an analysis** the program asks Windows not to slow it down, shows the time passed, and estimates the time left more accurately.
 
