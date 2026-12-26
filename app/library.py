@@ -43,12 +43,15 @@ create table if not exists passages(
 create table if not exists reviews(
   id integer primary key, book integer not null references books(id) on delete cascade,
   what text not null, created real not null, version integer not null, data blob not null);
+create table if not exists groups(id integer primary key, name text not null unique, expr text not null);
 """
 # columns added after 0.1.0: a library made by an older version gets them when it is opened
 ADDED = {"books": {"written": "integer", "written_to": "integer", "era": "text not null default ''",
                    "about": "integer not null default 0",
                    "death_era": "text not null default 'هـ'"},          # 0.2.0 and before: always hijri
-         "passages": {"unknown": "integer"}}
+         # 0.3.0. verse: the lines left out of the counts, [(they stand before this part, page, text)];
+         # null = added by an older version, which did not keep them. quotes: see app/quotes.py
+         "passages": {"unknown": "integer", "verse": "blob", "quotes": "blob"}}
 DOUBTFUL = 0.08               # share of unknown words above which the text itself is in doubt
 DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
@@ -123,34 +126,42 @@ class TooShort(ValueError):
 
 
 def passages_of(paras, size=PASSAGE, verses=False):
-    """Yield (page_from, page_to, words, [(page, text), …]). verses: count the lines of verse too
-    (poetry is treated like prose in 0.1; each line then ends like a sentence)."""
+    """Yield (page_from, page_to, words, [(page, text), …], verse). verses: count the lines of verse too
+    (poetry is treated like prose; each line then ends like a sentence). Otherwise they are kept
+    apart in `verse`, each with the number of the part it stands before."""
     keep = []
     for p in paras:
-        if p["type"] == "heading" or p["type"] == "poetry" and not verses:
+        if p["type"] == "heading":
             continue
         t = p["text"]
+        if p["type"] == "poetry" and not verses:
+            keep.append({"type": "verse", "page": p["page"], "text": t})
+            continue
         if p["type"] == "poetry":
             t = re.sub(r"\s*(?:\.\.\.|…)\s*", " ", t).strip()
             if t[-1:] not in ".؟!":
                 t += " ."
         keep.append({"type": "prose", "page": p["page"], "text": t})
-    out, cur, n = [], [], 0
+    out, cur, n, verse = [], [], 0, []
     for p in split_long(keep, size // 4):
+        if p["type"] == "verse":
+            verse.append((len(cur), p["page"], p["text"]))
+            continue
         w = len(AR.findall(p["text"]))
         if w:
             cur.append((p["page"], p["text"]))
             n += w
             if n >= size:
-                out.append((cur, n))
-                cur, n = [], 0
-    if cur:
+                out.append((cur, n, verse))
+                cur, n, verse = [], 0, []
+    if cur or verse:
         if out and n < size // 2:              # a short tail joins the passage before it
-            out[-1] = (out[-1][0] + cur, out[-1][1] + n)
-        else:
-            out.append((cur, n))
-    for parts, n in out:
-        yield parts[0][0], parts[-1][0], n, parts
+            a, m, v = out[-1]
+            out[-1] = (a + cur, m + n, v + [(len(a) + i, g, t) for i, g, t in verse])
+        elif cur:
+            out.append((cur, n, verse))
+    for parts, n, verse in out:
+        yield parts[0][0], parts[-1][0], n, parts, verse
 
 
 class Library:
@@ -180,7 +191,9 @@ class Library:
 
     # -------------------------------------------------------------- books
     def add(self, book, **meta):
-        """book: readers.Book; meta overrides its details. Returns the new book's id."""
+        """book: readers.Book; meta overrides its details. Returns the new book's id. A text that is
+        here already only gives the library the verse that an older version did not keep.
+        replace: the id of an older copy of the book, which goes when this one is in."""
         m = {**{k: getattr(book, k) for k in ("title", "author", "genre", "death", "source")},
              **{k: v for k, v in meta.items() if v is not None}}
         verses = m.get("verses", "auto")
@@ -199,6 +212,8 @@ class Library:
             raise TooShort(f"النص قصير جدًّا: {words} كلمة. يحتاج البرنامج إلى {SHORT} كلمة على الأقل.")
         print_ = zlib.crc32(" ".join(t for r in rows for _, t in r[3]).encode())
         same = self.q("select id, title from books where fingerprint=?", str(print_))
+        if same and self.keep_verse(same[0]["id"], rows, stats):
+            return same[0]["id"]
         if same:
             raise ValueError(f"هذا النص موجود في مكتبتك بعنوان «{same[0]['title']}».")
         with self.lock, self.db:
@@ -209,10 +224,26 @@ class Library:
                  int(bool(m.get("disputed"))), m["source"] or "", time.time(), words, verses,
                  json.dumps(stats), str(print_)))
             self.db.executemany(
-                "insert into passages(book,n,page_from,page_to,words,text) values(?,?,?,?,?,?)",
-                [(cur.lastrowid, i, r[0], r[1], r[2], pack(r[3])) for i, r in enumerate(rows)])
+                "insert into passages(book,n,page_from,page_to,words,text,verse) values(?,?,?,?,?,?,?)",
+                [(cur.lastrowid, i, r[0], r[1], r[2], pack(r[3]), pack(r[4])) for i, r in enumerate(rows)])
         self.update(cur.lastrowid, **{k: m[k] for k in ADDED["books"] if m.get(k) is not None})
+        old = meta.get("replace")
+        if old and old != cur.lastrowid and self.book(old):
+            from app.groups import renumber
+            renumber(self, old, cur.lastrowid)
+            self.remove(old)
         return cur.lastrowid
+
+    def keep_verse(self, book, rows, stats):
+        """Give a book its verse, when it was added by a version that did not keep it."""
+        have = self.q("select n, words from passages where book=? and verse is null order by n", book)
+        if [(r["n"], r["words"]) for r in have] != [(i, r[2]) for i, r in enumerate(rows)]:
+            return False
+        with self.lock, self.db:
+            self.db.executemany("update passages set verse=? where book=? and n=?",
+                                [(pack(r[4]), book, i) for i, r in enumerate(rows)])
+            self.db.execute("update books set left_out=? where id=?", (json.dumps(stats), book))
+        return True
 
     @staticmethod
     def count_verses(genre, choice):
@@ -229,10 +260,11 @@ class Library:
 
     def books(self):
         rows = self.q("select b.*, count(p.n) as passages, sum(p.feats is not null and p.version=?) as done, "
-                      "sum(p.unknown) as bad, sum(case when p.unknown is not null then p.words end) as seen "
+                      "sum(p.verse is not null) as kept, sum(p.unknown) as bad, sum(case when p.unknown is not null then p.words end) as seen "
                       "from books b left join passages p on p.book=b.id group by b.id order by b.author, b.title",
                       FEATS_VERSION)
-        return [{**{k: r[k] for k in r.keys() if k not in ("fingerprint", "bad", "seen")}, "done": r["done"] or 0,
+        return [{**{k: r[k] for k in r.keys() if k not in ("fingerprint", "bad", "seen", "kept")}, "done": r["done"] or 0,
+                 "verse_saved": r["kept"] == r["passages"],
                  "unknown": r["bad"] / r["seen"] if r["seen"] else None,
                  "doubtful": bool(r["seen"] and r["seen"] >= SHORT / 2 and r["bad"] / r["seen"] > DOUBTFUL),
                  "left_out": json.loads(r["left_out"]), "thin": r["words"] < THIN} for r in rows]

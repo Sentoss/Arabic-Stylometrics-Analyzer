@@ -109,8 +109,9 @@ def count(n, one, two, few, many):
     return f"{n:,} {few if 3 <= n % 100 <= 10 else many if 11 <= n % 100 <= 99 else one}"
 
 
-def n_books(n):
-    return count(n, "كتاب", "كتابان", "كتب", "كتابًا")
+def n_books(n, after=False):
+    """after: the word follows a preposition (من كتابين)."""
+    return count(n, "كتاب", "كتابين" if after else "كتابان", "كتب", "كتابًا")
 
 
 def n_words(n):
@@ -119,3 +120,8 @@ def n_words(n):
 
 def n_passages(n):
     return count(n, "مقطع", "مقطعان", "مقاطع", "مقطعًا")
+
+
+def n_authors(n, after=False):
+    """after: the word follows a preposition (من كاتبين)."""
+    return count(n, "كاتب", "كاتبين" if after else "كاتبان", "كتّاب", "كاتبًا")

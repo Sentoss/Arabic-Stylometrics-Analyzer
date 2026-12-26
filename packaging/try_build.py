@@ -38,6 +38,17 @@ cli("import", text, "--genre", "نوع آخر", "--author", "الجاحظ")
 t0 = time.time()
 cli("analyse")
 took = time.time() - t0
+text2 = home / "نص ثان.txt"                           # with a verse of the Qur'an, a line of verse and a line of dialogue
+text2.write_text(text.read_text(encoding="utf-8") + "\nوقال الله تعالى: «إن الله مع الصابرين».\n"
+                 "أضحى التنائي بديلا من تدانينا ... وناب عن طيب لقيانا تجافينا\n«لا أدري ... ربما غدا»\n", encoding="utf-8")
+cli("import", text2, "--genre", "نوع آخر", "--author", "ابن زيدون", "--death", "463AH")
+cli("analyse")
+cli("groups", "--save", "الاثنان", "الجاحظ ∪ وفيات القرن الخامس الهجري")
+cli("describe", "الاثنان − الجاحظ", "-o", home / "مجموعة.csv")
+rows = {r.split(",")[0]: r.split(",") for r in (home / "مجموعة.csv").read_text(encoding="utf-8-sig").splitlines()}
+if int(rows["القرآن"][2]) < 1 or rows["الشعر"][2] != "1":
+    say("error", f"groups or quotations are not right: {rows['القرآن']} {rows['الشعر']}")
+    sys.exit(1)
 cli("describe", 1, "-o", home / "وصف.html")
 found = cli("search", "root", "كتب", "-o", home / "بحث.csv")
 hits = len((home / "بحث.csv").read_text(encoding="utf-8-sig").splitlines()) - 1

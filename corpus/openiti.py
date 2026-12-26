@@ -56,18 +56,53 @@ OLD_VERSE = re.compile(r"^\s*\(?([^%()]+)%([^%()]*)\)?\s*$")     # ( hemistich %
 DOTS = re.compile(r"\s(?:\.\.\.|…)\s")
 
 
-def is_verse(line: str) -> bool:
-    """Verse lines come in three notations: OpenITI %~%, older OpenITI
-    '( a % b )', and Shamela-style 'a ... b' with two short hemistichs."""
-    if "%~%" in line:
-        return True
-    if OLD_VERSE.match(line):
-        return True
+# What verse seldom has, and dialogue with «…» in it often does (checked on 100 lines marked by a
+# reader, 26 Dec 2026: 86 of 96 right, against 63 with the dots alone).
+PUNCT = re.compile(r"[:؟!«»؛]")
+STOP = re.compile(r"[.،]\s*$")
+REF = re.compile(r"[«(\[]\s*[\d٠-٩]+\s*[»)\]]")          # a footnote's number: «74», (3)
+DASH = re.compile(r"^\s*[–—-]\s*[^\d\s]")
+SAID = re.compile(r"(?:^|\s)[وف]?(?:قال|قلت|سأل|أجاب|صاح|هتف|قائل|تساءل|همس|يقول|تقول)[^:]*:")
+
+
+def verse_level(line: str) -> int:
+    """2: a line of verse. 1: verse only if it stands beside another. 0: not verse.
+    Verse lines come in three notations: OpenITI %~%, older OpenITI '( a % b )', and
+    Shamela-style 'a ... b' with two short hemistichs."""
+    if "%~%" in line or OLD_VERSE.match(line):
+        return 2
+    line = REF.sub(" ", line).rstrip()
     parts = DOTS.split(line)
-    if len(parts) == 2:
-        a, b = (len(AR_WORD.findall(p)) for p in parts)
-        return 2 <= a <= 12 and 0 <= b <= 12
-    return False
+    if len(parts) != 2 or DASH.match(line):
+        return 0
+    a, b = (len(AR_WORD.findall(p)) for p in parts)
+    if not (2 <= a <= 12 and 0 <= b <= 12):
+        return 0
+    if re.match(r"\s*\([^()]*\)\s*$", line):
+        return 2
+    even = b >= 2 and max(a, b) <= 8 and abs(a - b) <= 3
+    if not PUNCT.search(line) and not STOP.search(line):
+        return 2 if b >= 2 and abs(a - b) <= 4 else 1
+    if STOP.search(line):
+        return int(even)
+    if even and "…" not in line and len(PUNCT.findall(line)) <= 1 and not SAID.search(parts[0]):
+        return 2
+    return 1
+
+
+def verse_lines(lines):
+    """Which of these consecutive lines are verse: the sure ones, and the doubtful ones beside them."""
+    level = [verse_level(x) for x in lines]
+    out = [x == 2 for x in level]
+    for order in (range(1, len(out)), range(len(out) - 2, -1, -1)):
+        for i in order:
+            if level[i] == 1 and out[i - order.step]:
+                out[i] = True
+    return out
+
+
+def is_verse(line: str) -> bool:
+    return verse_level(line) == 2
 
 
 def parse_markdown(raw: str):
@@ -86,7 +121,10 @@ def parse_markdown(raw: str):
                 paras.append({"type": cur_type, "page": page, "text": text})
         cur = []
 
-    for line in body.splitlines():
+    lines = body.splitlines()
+    full = [i for i, x in enumerate(lines) if x.strip() and not x.startswith(("#META#", "### ")) and PAGE.sub(" ", x).strip()]
+    verses = dict(zip(full, verse_lines([MILESTONE.sub(" ", re.sub(r"^(# |~~)", "", PAGE.sub(" ", lines[i]).rstrip())) for i in full])))
+    for n, line in enumerate(lines):
         m = PAGE.search(line)
         line_page = f"V{m.group(1)}P{m.group(2)}" if m else None
         line = PAGE.sub(" ", line).rstrip()
@@ -103,7 +141,7 @@ def parse_markdown(raw: str):
         else:
             new_para = line.startswith("# ")
             text = line[2:] if (new_para or line.startswith("~~")) else line
-            verse = is_verse(MILESTONE.sub(" ", text))
+            verse = verses.get(n, False)
             text = text.replace("%~%", " ... ").replace("%", " ... ")
             kind = "poetry" if verse else "prose"
             if new_para or kind != cur_type:

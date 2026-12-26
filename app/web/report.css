@@ -14,6 +14,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.75 var(--ui)
 .report small{font-size:13.5px;font-weight:400}
 .report .warn{background:var(--warn-pale);color:var(--warn);padding:8px 14px;border-radius:4px;max-width:none}
 .books{list-style:none;padding:0;margin:0}.books span{color:var(--soft)}
+.report p.recipe{font:20px/1.8 var(--naskh);color:var(--soft)}details.books summary{cursor:pointer;color:var(--lapis)}details.books ul{padding:0;list-style:none}.quotes td:last-child{min-width:240px}.quotes td q{display:inline-block}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}
 .side>h4{padding-bottom:6px;border-bottom:3px solid var(--lapis)}.side.s1>h4{border-color:var(--gold-fill)}
 .f{padding:10px 0;border-bottom:1px solid var(--line);break-inside:avoid}
@@ -60,7 +61,7 @@ td q{font:17px/1.8 var(--naskh)}
 @media print{
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{background:#fff;font-size:10.5pt;line-height:1.55}.export main{max-width:none;background:#fff;padding:0}
-.report h2{font-size:21pt}.report h3{font-size:15pt;line-height:2;margin-top:9pt;padding-top:3pt}.report h4{font-size:10.5pt;margin:5pt 0}
+.report p.recipe{font-size:11.5pt}.report h2{font-size:21pt}.report h3{font-size:15pt;line-height:2;margin-top:9pt;padding-top:3pt}.report h4{font-size:10.5pt;margin:5pt 0}
 .report h2,.report h3,.report h4,.report .note{break-after:avoid}
 .report .note,.report small,cite{font-size:9pt}.report p{max-width:none}
 .pair{gap:0 9mm}.three{gap:6mm}.three td,.three th{padding:3px 4px;font-size:8.5pt}.three td b{font-size:11pt}

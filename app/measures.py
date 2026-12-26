@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
+from app import quotes
 from app.arabic import bare, fold, spell, n_books, n_passages
 from app.library import THIN, kin
 from stylometry import compare as C
@@ -103,11 +104,34 @@ def wazn_words(feats, idx, keys, k=4):
     return {w: [x for x, _ in v.most_common(k)] for w, v in c.items()}
 
 
-def contrast(lib, metas, feats, y, unit, sides, k=10, examples=True):
+FULL_VOICE = 10                 # passages from which an author in a group counts as much as any other
+
+
+def writer(m):
+    return m["author"] or f"«{m['title']}»"
+
+
+def voices(metas, y, sides):
+    """For a side with several authors every author weighs the same, however much of him there is (one with
+    fewer than FULL_VOICE passages weighs by his length: a few pages are not a style). A side with one
+    author stays as it is. Returns ({passage: weight}, {side: [its authors]})."""
+    w, who = {}, {}
+    for s in sides:
+        rows = [i for i in y if y[i] == s]
+        n = Counter(writer(metas[i]) for i in rows)
+        who[s] = sorted(n)
+        total = sum(min(c, FULL_VOICE) for c in n.values())
+        for i in rows:
+            c = n[writer(metas[i])]
+            w[i] = min(c, FULL_VOICE) / c * len(rows) / total if len(n) > 1 else 1.0
+    return w, who
+
+
+def contrast(lib, metas, feats, y, unit, sides, k=10, examples=True, weight=None):
     """What separates two sides, per family, with examples."""
     fams = Families(feats, families=FAMS)
     idx = list(range(len(feats)))
-    whole = C.distinctive(fams, idx, y, unit, sides, k=10**6)      # every feature that was measured
+    whole = C.distinctive(fams, idx, y, unit, sides, k=10**6, weight=weight)      # every feature that was measured
     d = {f: {s: rows[:k] for s, rows in by.items()} for f, by in whole.items()}      # those on the page
     tools = set(fams.names["function"])             # the particles have a table of their own
     d["lemma"] = {s: [r for r in rows if "W:" + r["key"] not in tools][:k] for s, rows in whole["lemma"].items()}
@@ -139,6 +163,15 @@ def richness(feats, idx):
     return {m: np.array([r["lemma_nn"][m] for r in rows]) for m in ("mattr", "mtld", "yule_k", "hapax")} if rows else {}
 
 
+def by_unit(feats, idx, unit):
+    """richness(), with one value for each unit (an author): the mean of his passages."""
+    rows = defaultdict(list)
+    for i in idx:
+        rows[unit(i)].append(i)
+    each = [r for r in (richness(feats, ii) for ii in rows.values()) if r]
+    return {m: np.array([r[m].mean() for r in each]) for m in each[0]} if each else {}
+
+
 def interval(v):
     return (float(v.mean()), float(1.96 * v.std(ddof=1) / np.sqrt(len(v))) if len(v) > 1 else None)
 
@@ -149,25 +182,32 @@ def describe(lib, books, k=15):
     metas, feats, info = load(lib, books)
     if not feats:
         raise NotReady(["اختر كتابًا واحدًا على الأقل."])
-    words = sum(f["words"] for f in feats)
     idx = list(range(len(feats)))
+    weight, who = voices(metas, {i: "x" for i in idx}, ["x"])
+    who = who["x"]
+    group = len(who) > 1
+    words = sum(f["words"] * weight[i] for i, f in enumerate(feats))
     sent = [n for f in feats for n in f["sentences"]]
-    out = {"books": [info[b] for b in books], "words": words, "passages": len(feats),
+    sent_w = [weight[i] for i, f in enumerate(feats) for _ in f["sentences"]]
+    out = {"books": [info[b] for b in books], "words": sum(f["words"] for f in feats), "passages": len(feats),
+           "authors": who, "quotes": quotes.measure(lib, books), "cohesion": None,
            "warnings": warnings([info[b] for b in books]),
-           "richness": {m: interval(v) for m, v in richness(feats, idx).items()},
+           "richness": {m: interval(v) for m, v in (by_unit(feats, idx, lambda i: writer(metas[i])) if group else richness(feats, idx)).items()},
            "sentences": None}
     if len(sent) >= max(10, words / 150):          # the text is punctuated enough to speak of sentences
-        s = np.array(sent)
-        out["sentences"] = {"n": len(s), "median": float(np.median(s)), "short": float((s <= 5).mean()),
-                            "long": float((s >= 30).mean())}
+        s, sw = np.array(sent), np.array(sent_w)
+        o = np.argsort(s)
+        mid = float(s[o][np.searchsorted(np.cumsum(sw[o]), sw.sum() / 2)]) if group else float(np.median(s))
+        out["sentences"] = {"n": len(s), "median": mid, "short": float(np.average(s <= 5, weights=sw)),
+                            "long": float(np.average(s >= 30, weights=sw))}
     tot = {f: Counter() for f in ("content", "pattern", "nfunc", "nlink", "function")}
-    for f in feats:
+    raw = {f: Counter() for f in tot}                # as many times as it stands in the texts
+    for i, f in enumerate(feats):
         for fam in tot:
-            tot[fam].update(f[fam])
-    plain = Counter()                                # ٱبن and ابن are one word for the reader
-    for w, n in tot["content"].items():
-        plain[w.replace("ٱ", "ا")] += n
-    tot["content"] = plain
+            for w, n in f[fam].items():
+                w = w.replace("ٱ", "ا") if fam == "content" else w      # ٱبن and ابن are one word for the reader
+                raw[fam][w] += n
+                tot[fam][w] += n * weight[i] if group else n            # so that every author weighs the same
     size = {fam: sum(c.values()) or 1 for fam, c in tot.items()}
     single = Counter({n: c for n, c in tot["nfunc"].items() if n.startswith("F:")})
     ns = sum(single.values()) or 1
@@ -177,7 +217,8 @@ def describe(lib, books, k=15):
     hid = tot["nlink"]["hidden:yes"] + tot["nlink"]["hidden:no"]
     out["hidden"] = tot["nlink"]["hidden:yes"] / hid if hid else None
     out["lemmas"] = [(w, 1000 * n / words) for w, n in tot["content"].most_common(k * 2)]
-    out["counts"] = {f: (size[f], tot[f].most_common()) for f in ("content", "function", "pattern", "nfunc", "nlink")}
+    out["rates"] = {f: {w: 1000 * n / size[f] for w, n in tot[f].items()} for f in tot}
+    out["counts"] = {f: (sum(raw[f].values()) or 1, raw[f].most_common()) for f in ("content", "function", "pattern", "nfunc", "nlink")}
     ww = wazn_words(feats, idx, {w for w, _ in tot["pattern"].most_common(200)}, 5)
     out["awzan"] = {}
     for pos in ("verb", "noun", "adj"):
@@ -193,18 +234,55 @@ def describe(lib, books, k=15):
     if rest:
         m2, f2, info2 = load(lib, rest)
         if len(feats) >= MIN_SIDE and len(f2) >= MIN_SIDE * 2:
-            sides = ["هذا الأسلوب", "بقية المكتبة"]
+            sides = ["المجموعة" if group else "هذا الأسلوب", "بقية المكتبة"]
             m, f = metas + m2, feats + f2
             y = {i: sides[0] if i < len(metas) else sides[1] for i in range(len(m))}
-            c, _, whole = contrast(lib, m, f, y, {i: m[i]["book"] for i in range(len(m))}, sides, k=8)
+            wt, _ = voices(m, y, sides)
+            c, fams, whole = contrast(lib, m, f, y, {i: writer(m[i]) if group else m[i]["book"] for i in range(len(m))}, sides, k=8, weight=wt)
+            if group:
+                out["cohesion"] = cohesion(fams, m, len(metas))
             own = {kin(info[b]["genre"]) for b in books}
             out["contrast"] = {"sides": sides, "features": c, "all": whole, "books": len(rest),
                                "same_genre": sum(kin(info2[b]["genre"]) in own for b in rest)}
+            if group:                                # what is said of the group, and by how many of its authors
+                out["contrast"]["groups"] = [sides[0]]
+        out["quotes_rest"] = quotes.measure(lib, rest, examples=0)
     return out
 
 
+def cohesion(fams, metas, n, rounds=2000):
+    """Is a group a group? metas[:n] are its passages, the others the rest of the library. Each author is
+    hidden and set against the others of the group and against the authors outside it; and the group is
+    set against as many authors drawn by chance from the whole library."""
+    group = sorted({writer(m) for m in metas[:n]})
+    out = sorted({writer(m) for m in metas[n:]} - set(group))
+    if len(group) < 3 or len(out) < 3:
+        return None
+    names = group + out
+    X, _ = fams.select(SPEC, list(range(len(metas))))
+    rows = defaultdict(list)
+    for i, m in enumerate(metas):                    # an author of the group is judged by his books in it
+        if i < n or writer(m) not in group:
+            rows[writer(m)].append(i)
+    P = np.vstack([X[rows[a]].mean(0) for a in names])
+    Z = zscore(P, list(range(len(names))))
+    k = len(group)
+    near = {}
+    for i, a in enumerate(group):
+        mates, others = Z[[j for j in range(k) if j != i]], Z[k:]
+        d = cosine_delta(Z[i:i + 1], np.vstack([mates.mean(0), others.mean(0)]))[0]
+        near[a] = bool(d[0] < d[1])
+    D = cosine_delta(Z, Z)
+    inside = lambda g: D[np.ix_(g, g)].sum() / (len(g) * (len(g) - 1))
+    rng = np.random.default_rng(0)
+    own = inside(np.arange(k))
+    p = (1 + sum(inside(rng.choice(len(names), k, replace=False)) <= own + 1e-12 for _ in range(rounds))) / (rounds + 1)
+    return {"near": near, "p": float(p), "others": len(out)}
+
+
 # ------------------------------------------------------------------ 2. comparison
-def compare(lib, a, b, name_a, name_b):
+def compare(lib, a, b, name_a, name_b, progress=lambda done, total: None):
+    """Two sides, each one author's books or a group of several authors'."""
     if set(a) & set(b):
         raise NotReady(["الكتاب الواحد لا يكون في الطرفين معًا."])
     if name_a == name_b:
@@ -219,13 +297,17 @@ def compare(lib, a, b, name_a, name_b):
     if len(idx) < 3:
         raise NotReady(["النصان قصيران: كل منهما مقطع واحد، فلا يُعرف أيرجع الفرق إلى الكاتبين أم إلى المصادفة. "
                         "أضف نصوصًا أخرى إلى أحد الطرفين."])
+    weight, authors = voices(metas, y, sides)
+    groups = [s for s in sides if len(authors[s]) > 1]
     out = {"sides": sides, "books": {name_a: [info[x] for x in a], name_b: [info[x] for x in b]}, "passages": n,
            "words": {s: sum(feats[i]["words"] for i in idx if y[i] == s) for s in sides},
            "warnings": warnings([info[x] for x in list(a) + list(b)]), "separability": None,
-           "tested": min(n.values()) >= MIN_SIDE}
+           "tested": min(n.values()) >= MIN_SIDE, "groups": groups, "authors": authors}
     ga, gb = {kin(info[x]["genre"]) for x in a}, {kin(info[x]["genre"]) for x in b}
     if ga != gb:
-        out["warnings"].append("جنس الكتب مختلف في الطرفين، فبعض الفروق يرجع إلى الجنس الأدبي لا إلى الكاتبين.")
+        only = [", ".join(sorted(x or "بلا جنس" for x in g)).replace(", ", "، ") for g in (ga, gb)]
+        out["warnings"].append(f"جنس الكتب مختلف في الطرفين ({name_a}: {only[0]}؛ {name_b}: {only[1]})، فبعض الفروق يرجع إلى الجنس الأدبي "
+                               + ("لا إلى الكاتبين." if len(authors[name_a]) == len(authors[name_b]) == 1 else "لا إلى ما جمعتَ عليه كل طرف."))
     if len(a) == 1 and len(b) == 1:
         out["warnings"].append("هذه مقارنة بين كتابين، والفرق بين كتابين قد يكون كبيرًا وإن كانا لمؤلف واحد. "
                                "إن أردت المقارنة بين كاتبين فضع لكل منهما كتابين أو أكثر.")
@@ -233,11 +315,13 @@ def compare(lib, a, b, name_a, name_b):
         out["warnings"].append(f"أحد الطرفين صغير جدًّا ({n_passages(min(n.values()))}). الفروق أدناه وصف لهذين النصين فقط، "
                                "ولم نختبر قوتها.")
     by_book = len(a) >= 2 and len(b) >= 2
-    unit, fold_ = C.units_of([{**m} for m in metas], idx, True)
-    c, fams, out["all"] = contrast(lib, metas, feats, y, {i: metas[i]["book"] for i in idx} if by_book else
-                       {i: (metas[i]["book"], metas[i]["n"] * 2 // max(1, n[y[i]])) for i in idx}, sides)
+    fold_ = {i: metas[i]["book"] for i in idx}
+    c, fams, out["all"] = contrast(lib, metas, feats, y, {i: writer(metas[i]) if y[i] in groups else metas[i]["book"] for i in idx} if by_book or groups else
+                       {i: (metas[i]["book"], metas[i]["n"] * 2 // max(1, n[y[i]])) for i in idx}, sides, weight=weight)
     out["features"] = c
-    if min(n.values()) >= (MIN_SIDE if by_book else 10):
+    if groups:
+        out["separability"] = apart(fams, metas, idx, y, sides, groups, weight, n)
+    if not groups and min(n.values()) >= (MIN_SIDE if by_book else 10):
         if not by_book:                            # consecutive blocks of each side
             fold_ = {}
             for s in sides:
@@ -247,7 +331,10 @@ def compare(lib, a, b, name_a, name_b):
         (bal, verdicts), _ = C.separability(fams, metas, idx, y, fold_, list(FAMS))
         out["separability"] = {"accuracy": bal, "by_book": by_book, "folds": [
             {**v, "title": info[k]["title"] if by_book else None} for k, v in verdicts.items()]}
+    out["quotes"] = {name_a: quotes.measure(lib, a, examples=1), name_b: quotes.measure(lib, b, examples=1)}
     rich = {s: richness(feats, [i for i in idx if y[i] == s]) for s in sides}
+    if groups:                                     # one value for an author (or for a book, on a side with one author)
+        rich = {s: by_unit(feats, [i for i in idx if y[i] == s], lambda i, s=s: writer(metas[i]) if s in groups else metas[i]["book"]) for s in sides}
     if all(rich.values()):
         from scipy.stats import mannwhitneyu
         out["richness"] = {}
@@ -256,6 +343,31 @@ def compare(lib, a, b, name_a, name_b):
             out["richness"][m] = {name_a: interval(u), name_b: interval(v),
                                   "p": float(mannwhitneyu(u, v).pvalue) if min(len(u), len(v)) >= 5 else None}
     return out
+
+
+def apart(fams, metas, idx, y, sides, groups, weight, n):
+    """separability() when a side has several authors: each author is hidden whole, with all his books.
+    On a side with one author each of his books is hidden, or a fifth of his only book."""
+    units = {}
+    for s in sides:
+        rows = [i for i in idx if y[i] == s]
+        books = {metas[i]["book"] for i in rows}
+        if s not in groups and len(books) == 1 and len(rows) < 10:
+            return None
+        for k, i in enumerate(rows):
+            units[i] = (f"a {writer(metas[i])}" if s in groups else f"b {metas[i]['book']}" if len(books) > 1
+                        else f"c {k * C.BLOCKS // len(rows)}")
+    if min(n.values()) < MIN_SIDE:
+        return None
+    # an author who stands on both sides is hidden from both at once; at most 20 rounds
+    names = sorted(set(units.values()))
+    turn = {u: k * min(20, len(names)) // len(names) for k, u in enumerate(np.random.default_rng(0).permutation(names))}
+    fold = {i: turn[units[i]] for i in idx}
+    if any(len({y[i] for i in idx if fold[i] != f}) < 2 for f in set(fold.values())):
+        return None
+    (bal, verdicts), _ = C.separability(fams, metas, idx, y, fold, list(FAMS), weight=weight, units=units)
+    return {"accuracy": bal, "by_book": True, "by_author": True,
+            "folds": [{**v, "title": k[2:], "author": k[0] == "a"} for k, v in verdicts.items()]}
 
 
 # ------------------------------------------------------------------ 3. search

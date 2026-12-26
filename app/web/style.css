@@ -42,8 +42,19 @@ input[type=checkbox],input[type=radio]{accent-color:var(--lapis);width:17px;heig
 .pick{border:1px solid var(--line);border-radius:6px;background:#fff}
 .pick>header{padding:10px 14px;border-bottom:3px solid var(--lapis)}.pick.s1>header{border-color:var(--gold-fill)}
 .pick>header b{display:block;margin-bottom:6px}.pick .list{max-height:380px;overflow:auto;padding:6px 14px 12px}
-.pick label{display:flex;gap:9px;align-items:baseline;padding:3px 0;cursor:pointer}.pick label.au{font-weight:600;margin-top:10px}
-.pick .bk{padding-inline-start:26px}.pick label.off{opacity:.45;cursor:default}.pick small{color:var(--soft);margin-inline-start:auto;white-space:nowrap}
+.pick .list>p{color:var(--soft)}.pick .list h4{margin:14px 0 4px;font-size:14px;font-weight:600;color:var(--soft)}
+.eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px;font:700 19px/1.6 var(--naskh);margin-bottom:6px}.eq .hint{font:15px var(--ui);color:var(--soft)}
+.name{display:inline-flex;align-items:center;background:var(--lapis-pale);border-radius:4px;padding:1px 10px 1px 2px}.s1 .name{background:var(--gold-pale)}.name.none{text-decoration:line-through;color:var(--warn)}
+.name button{background:none;border:0;font:18px/1 var(--ui);color:var(--soft);cursor:pointer;padding:4px 8px}.name button:hover{color:var(--warn)}
+.op{font:24px/1.2 "Cambria Math","DejaVu Sans","Segoe UI Symbol",sans-serif;background:none;border:1px solid transparent;border-radius:4px;color:var(--lapis);cursor:pointer;padding:2px 7px}.s1 .op{color:var(--gold)}button.op:hover{border-color:currentColor}.op.wait{cursor:default;animation:none;border-bottom:2px solid currentColor;border-radius:0}
+.br{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}.br i{font:400 28px/1 var(--ui);color:var(--soft)}.br.on{border-bottom:2px dashed #93a1b6;padding-inline-end:26px}
+.signs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.signs button{background:none;border:1px solid var(--line);border-radius:4px;padding:2px 10px;font-size:14px;cursor:pointer}.signs button:hover:not(:disabled){border-color:var(--lapis)}.signs button:disabled{opacity:.45;cursor:default}.pick .signs b{display:inline;font:20px/1 "Cambria Math","DejaVu Sans","Segoe UI Symbol",sans-serif;color:var(--lapis)}.pick.s1 .signs b{color:var(--gold)}.signs [data-clear]{margin-inline-start:auto;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{background:none;border:1px solid var(--line);border-radius:4px;padding:2px 10px;font-size:15px;cursor:pointer}.chips small{color:var(--soft)}.chips button:hover{border-color:var(--lapis)}
+.pick .au,.pick .bk{display:flex;width:100%;gap:12px;justify-content:space-between;align-items:baseline;background:none;border:0;border-radius:4px;padding:3px 8px;text-align:start;cursor:pointer}.pick .au{font-weight:600;margin-top:6px}.pick .bk{padding-inline-start:26px}.pick .au small,.pick .bk small{color:var(--soft);font-weight:400;white-space:nowrap}
+.pick .au:hover,.pick .bk:hover,.pick .in{background:var(--lapis-pale)}.s1 .au:hover,.s1 .bk:hover,.s1 .in{background:var(--gold-pale)}.pick .in{border-color:var(--lapis)}.s1 .in{border-color:var(--gold-fill)}
+.pick footer{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:10px 14px;border-top:1px solid var(--line);font-size:15px}.pick footer:empty{display:none}.pick footer ul{margin:6px 0;padding:0;list-style:none;max-height:180px;overflow:auto}.pick footer li small{color:var(--soft);margin-inline-start:10px}.pick footer>div{min-width:0;flex:1}
+.bulk{position:sticky;bottom:0;display:flex;gap:12px;align-items:center;background:var(--lapis-pale);padding:10px 16px;border-radius:4px;margin-top:8px}.bulk[hidden]{display:none}.bulk span{flex:1}.edit label.old{white-space:normal;display:block;font-size:14px;color:var(--soft)}
+#groups{margin-top:36px}dialog.wide{max-width:820px;width:92vw}#both{margin-top:14px}#both legend{float:right;width:100%}#both label{clear:both}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .form{display:grid;grid-template-columns:200px 1fr 130px;gap:12px;align-items:center;max-width:820px}
 #out{margin-top:34px;border-top:1px solid var(--line);padding-top:24px}#out:empty{display:none}

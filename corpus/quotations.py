@@ -29,6 +29,7 @@ usage: python -m corpus.quotations DATA_DIR REFS_DIR [--chunk 2000] [--isnads]
   (the corpus is built with --chunk 2000)
 """
 import argparse
+import hashlib
 import json
 import re
 from collections import Counter, defaultdict
@@ -82,6 +83,11 @@ FORMULA = {norm_word(w) for w in """الله بالله لله تعالى عز �
 BASMALA = " ".join(norm_word(w) for w in "بسم الله الرحمن الرحيم".split())
 
 
+def fp(g):
+    """A phrase's fingerprint: 40 bits, the same on every computer and at every start."""
+    return int.from_bytes(hashlib.blake2b(g.encode(), digest_size=5).digest(), "big")
+
+
 def shingles(ws, n):
     for i in range(len(ws) - n + 1):
         yield i, " ".join(ws[i:i + n])
@@ -97,7 +103,7 @@ def build_quran(refs):
         if p["type"] == "heading":
             continue
         ws = words_of(re.sub(r"\(\s*\d+\s*\)", " ", p["text"]))
-        s.update(hash(g) for _, g in shingles(ws, Q_N) if g != BASMALA)
+        s.update(fp(g) for _, g in shingles(ws, Q_N) if g != BASMALA)
     return s
 
 
@@ -106,8 +112,9 @@ HADITH = ["0256Bukhari.Sahih", "0261Muslim.Sahih", "0275AbuDawudSijistani.Sunan"
           "0179MalikIbnAnas.Muwatta", "0241IbnHanbal.Musnad", "0255CabdAllahDarimi.Sunan"]
 
 
-def build_hadith(refs):
-    s = set()
+def build_hadith(refs, skip=frozenset()):
+    """skip: phrases with one of these words are left out too."""
+    s, bad = set(), FRAME | skip
     for b in HADITH:
         for p in load_reference_paras(refs / f"raw/{b}.mARkdown"):
             if p["type"] != "prose":
@@ -115,8 +122,8 @@ def build_hadith(refs):
             ws = words_of(p["text"])
             for i, g in shingles(ws, H_N):
                 win = ws[i:i + H_N]
-                if not FRAME.intersection(win) and sum(w in FORMULA for w in win) < 3:
-                    s.add(hash(g))
+                if not bad.intersection(win) and sum(w in FORMULA for w in win) < 3:
+                    s.add(fp(g))
     return s
 
 
@@ -202,12 +209,12 @@ def mark_spans(toks, quran, hadith, proverbs, hadith_df_ok):
         for k in range(a, b):
             lab[k] = "I"
     for i, g in shingles(ws, Q_N):
-        if hash(g) in quran:
+        if fp(g) in quran:
             for k in range(i, i + Q_N):
                 if lab[k] is None:
                     lab[k] = "Q"
     for i, g in shingles(ws, H_N):
-        h = hash(g)
+        h = fp(g)
         if h in hadith and hadith_df_ok(h):
             for k in range(i, i + H_N):
                 if lab[k] is None:
@@ -315,7 +322,7 @@ def main():
         for p in paras[b]:
             if p["type"] == "prose":
                 for _, g in shingles(words_of(p["text"]), H_N):
-                    h = hash(g)
+                    h = fp(g)
                     if h in hadith:
                         seen.add(h)
         df.update(seen)

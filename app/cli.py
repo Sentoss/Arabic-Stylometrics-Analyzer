@@ -9,8 +9,14 @@
   alqaif compare --a BOOK… --b BOOK…
   alqaif search (word|lemma|root|wazn|function) QUERY [--books BOOK…]
   alqaif who BOOK                     which of the library's authors wrote it?
+  alqaif groups                       the ready-made groups (periods, genres, authors) and your own
+  alqaif groups --save NAME EQUATION | --delete NAME
   alqaif remove BOOK…
   alqaif memory [MB|auto]             show or set the memory limit
+
+Instead of book numbers, describe, compare and search take an equation of names and numbers with
+∪ (together), ∩ (only what they share), − (except): alqaif describe "(وفيات القرن الثالث الهجري ∪ 12) − الجاحظ"
+A book on both sides of a comparison: --keep a, --keep b or --keep none
 
 describe, compare, search and who write a report: -o report.html (default) or -o figures.csv
 """
@@ -36,11 +42,12 @@ def main(argv=None):
         p.add_argument("--" + x)
     p.add_argument("--death"); p.add_argument("--disputed", action="store_true"); p.add_argument("--written")
     S.add_parser("books"); S.add_parser("analyse")
-    p = S.add_parser("describe"); p.add_argument("books", nargs="+", type=int); p.add_argument("-o")
-    p = S.add_parser("compare"); p.add_argument("--a", nargs="+", type=int, required=True)
-    p.add_argument("--b", nargs="+", type=int, required=True); p.add_argument("--name-a"); p.add_argument("--name-b"); p.add_argument("-o")
+    p = S.add_parser("describe"); p.add_argument("books", nargs="+"); p.add_argument("-o")
+    p = S.add_parser("compare"); p.add_argument("--a", nargs="+", required=True); p.add_argument("--keep", choices=("a", "b", "none"))
+    p.add_argument("--b", nargs="+", required=True); p.add_argument("--name-a"); p.add_argument("--name-b"); p.add_argument("-o")
     p = S.add_parser("search"); p.add_argument("by", choices=("word", "lemma", "root", "wazn", "function")); p.add_argument("query")
-    p.add_argument("--books", nargs="+", type=int); p.add_argument("-o")
+    p.add_argument("--books", nargs="+"); p.add_argument("-o")
+    p = S.add_parser("groups"); p.add_argument("--save", nargs=2); p.add_argument("--delete")
     p = S.add_parser("who"); p.add_argument("book", type=int); p.add_argument("-o")
     p = S.add_parser("remove"); p.add_argument("books", nargs="+", type=int)
     p = S.add_parser("memory"); p.add_argument("mb", nargs="?")
@@ -74,13 +81,30 @@ def main(argv=None):
         return 0
     if a.cmd == "analyse":
         return analyse(lib)
-    from app import report
+    from app import groups, report
+    if a.cmd == "groups":
+        try:
+            if a.save:
+                groups.save(lib, a.save[0], groups.read(lib, a.save[1]))
+            for g in groups.saved(lib):
+                if g["name"] == a.delete:
+                    groups.remove(lib, g["id"])
+        except groups.Wrong as e:
+            print(e, file=sys.stderr)
+            return 1
+        for r in groups.offer(lib):
+            if r["kind"] != "book":
+                print(f"{r['books']:4}  {r['name']}")
+        return 0
     from app.measures import NotReady
-    from app.server import calculate, css
+    from app.server import Problem, calculate, css
     q = {"kind": a.cmd, **{k: v for k, v in vars(a).items() if k not in ("cmd", "o", "help", "version")}, "limit": 100000}
     try:
+        for k in ("books", "a", "b"):                  # 3 5 8, or an equation
+            if q.get(k):
+                q[k] = [int(x) for x in q[k]] if all(x.isdigit() for x in q[k]) else groups.read(lib, " ".join(q[k]))
         r, title = calculate(lib, q, lambda d, t: print(f"\r{d}/{t}", end="", file=sys.stderr, flush=True))
-    except NotReady as e:
+    except (NotReady, Problem, groups.Wrong) as e:
         print(*(e.args[0] if isinstance(e.args[0], list) else e.args), sep="\n", file=sys.stderr)
         return 1
     out = Path(a.o or re.sub(r'[\\/<>:"|?*«»]', "", title) + ".html")

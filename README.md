@@ -15,15 +15,16 @@ the Arabic tradition (بلاغة) and to metre and rhyme in poetry.
 ## The program
 
 القائف runs on your own computer, offline, with its screens in the browser. It keeps a library of
-your books and offers four functions: a portrait of a style, a comparison of two writers, a search (word, lemma,
-root, wazn, syntactic function), and an estimate of who wrote a text. It can also draw a random sample of a book for you to review, and tells you how
+your books and offers four functions: a portrait of a style, a comparison of two writers or two groups of writers, a search (word, lemma,
+root, wazn, syntactic function), and an estimate of who wrote a text. Books are chosen by an equation, such as (3rd century AH ∪ 4th century AH) − al-Tawḥīdī, so a century, a decade or a genre can be
+described or compared like a writer. It can also draw a random sample of a book for you to review, and tells you how
 often its own analysis is right there.
 
 - **Download:** the [Releases page](https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/releases).
-- **Manual:** [Arabic](docs/manual/AlQaif-0.2.1-Manual-Arabic.pdf) and
-  [English](docs/manual/AlQaif-0.2.1-Manual-English.pdf), with an explanation of the statistical methods.
-- **Licence:** the code is GPL-2.0-or-later. **The models are for non-commercial use only** (CC BY-NC-SA 4.0). The
-  dictionary is GPL-2.0.
+- **Manual:** [Arabic](docs/manual/AlQaif-0.3.0-Manual-Arabic.pdf) and
+  [English](docs/manual/AlQaif-0.3.0-Manual-English.pdf), with an explanation of the statistical methods.
+- **Licence:** the code is GPL-2.0-or-later. **The models are for non-commercial use only** (CC BY-NC-SA 4.0), and so are
+  the quotation fingerprints. The dictionary is GPL-2.0.
 - **From the source:** install `packaging/requirements.txt` and then `pip install --no-deps camel-tools==1.6.0`; put the files of the
   branch `models` in a folder and run `python packaging/get_models.py FOLDER`; then `python -m app` opens the program and
   `python -m app --help` lists the commands.
@@ -382,7 +383,7 @@ PARTICULAR PURPOSE. See [`LICENSE`](LICENSE) (the GPL v2 text) for details.
 | [CAMeLBERT-CA](https://huggingface.co/CAMeL-Lab/bert-base-arabic-camelbert-ca) (CAMeL Lab, NYU Abu Dhabi; Inoue et al. 2021) | the base of both our models (layers 2a and 2b) | Apache 2.0 | credited here; **we changed it**: retrained on our own data for morphology and iʿrāb, and reduced in size. The licence text is in the program's licence page and in [`licences/Apache-2.0.txt`](licences/Apache-2.0.txt) |
 | [CAMeL Tools](https://github.com/CAMeL-Lab/camel_tools) | analyzer, MSA disambiguator | code MIT; MSA morphology database GPL v2 | as above |
 | [CamelParser](https://github.com/CAMeL-Lab/camel_parser) and its CATiB model | dependency parses (syntax experiments) | see its repository; not redistributed here | parses are produced locally |
-| [OpenITI](https://openiti.org) | benchmark texts, downloaded at build time | OpenITI's own terms | texts are not redistributed here |
+| [OpenITI](https://openiti.org) | benchmark texts, downloaded at build time; the fingerprints of the Qur'an, nine hadith collections and three proverb books by which the program finds quotations (`app/quotes.bin`, made by `corpus/fingerprints.py`) | CC BY-NC-SA 4.0 | texts are not redistributed here. The fingerprint file is under the same licence, **non-commercial**: we changed the texts into numbers from which they cannot be read back |
 | al-Maktaba al-Shāmila | short sample passages for testing | excerpts | — |
 | [al-Farāhīdī](https://www.faraheedy.com) (planned, layer 5) | metre content | CC BY-NC-SA | kept separate from GPL material, or used through its service only |
 | [MASAQ](https://data.mendeley.com/datasets/9yvrzxktmr) | iʿrāb roles of the whole Qur'an (layer 2b) | **version 5 (11 Nov 2024): CC BY 4.0**, used here (MASAQ.csv, sha256 777d0cc8…aca900); version 6 changed to CC BY-NC 3.0 | attribution required, and given here; the model trained on it is ours, under CC BY-NC-SA 4.0 |

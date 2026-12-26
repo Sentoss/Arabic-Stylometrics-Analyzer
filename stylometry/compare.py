@@ -138,7 +138,10 @@ def units_of(metas, idx, by_book):
     return unit, fold
 
 
-def separability(fams, metas, idx, y, fold, families):
+def separability(fams, metas, idx, y, fold, families, weight=None, units=None):
+    """weight: how much each chunk counts ({i: w}; without it, all the same). units: what gets a verdict
+    of its own, when several of them are hidden in one fold."""
+    units = units or fold
     from sklearn.linear_model import LogisticRegression
     spec = [(f, FAMILIES[f]) for f in families]
     pred_lr, pred_cd = {}, {}
@@ -149,7 +152,8 @@ def separability(fams, metas, idx, y, fold, families):
         X, _ = fams.select(spec, tr)
         Z = zscore(X, tr)
         ytr = [y[i] for i in tr]
-        m = LogisticRegression(C=0.1, max_iter=3000, class_weight="balanced").fit(Z[tr], ytr)
+        m = LogisticRegression(C=0.1, max_iter=3000, class_weight="balanced").fit(
+            Z[tr], ytr, sample_weight=[weight[i] for i in tr] if weight else None)
         for i, p in zip(te, m.predict(Z[te])):
             pred_lr[i] = p
         cls = sorted(set(ytr))
@@ -159,10 +163,11 @@ def separability(fams, metas, idx, y, fold, families):
 
     def score(pred):
         sides = sorted(set(y[i] for i in idx))
-        bal = float(np.mean([np.mean([pred[i] == s for i in idx if y[i] == s]) for s in sides]))
+        bal = float(np.mean([np.average([pred[i] == s for i in idx if y[i] == s],
+                                               weights=[weight[i] for i in idx if y[i] == s] if weight else None) for s in sides]))
         verdicts = {}
-        for fo in folds:
-            rows = [i for i in idx if fold[i] == fo]
+        for fo in sorted(set(units.values())):
+            rows = [i for i in idx if units[i] == fo]
             for s in sorted(set(y[i] for i in rows)):
                 r = [i for i in rows if y[i] == s]
                 key = fo if len(set(y[i] for i in rows)) == 1 else f"{fo} ({s})"
@@ -198,38 +203,48 @@ def consistency(fams, idx, unit, y):
             "between": float(np.mean(between)), "nearer_own_side": nearer}
 
 
-def distinctive(fams, idx, y, unit, sides, k=10):
+def distinctive(fams, idx, y, unit, sides, k=10, weight=None):
+    """weight: how much each chunk counts in the means ({i: w}; without it, all the same)."""
     out = {}
+    w = np.array([weight[i] if weight else 1.0 for i in idx])
     for fam, n in FAMILIES.items():
         if fam not in fams.mats:
             continue
         M = fams.mats[fam]
-        mean = np.asarray(M[idx].mean(0)).ravel()
+        mean = np.asarray(M[idx].T @ w).ravel() / w.sum() if weight else np.asarray(M[idx].mean(0)).ravel()
         cols = np.argsort(-mean)[:n]
         X = M[idx][:, cols].toarray()
         names = [fams.names[fam][j] for j in cols]
         ya = np.array([y[i] == sides[0] for i in idx])
         A, B = X[ya], X[~ya]
-        sd = np.sqrt((A.var(0) * (len(A) - 1) + B.var(0) * (len(B) - 1)) / (len(A) + len(B) - 2))
+        ma, mb = np.average(A, axis=0, weights=w[ya]), np.average(B, axis=0, weights=w[~ya])
+        va, vb = np.average((A - ma) ** 2, axis=0, weights=w[ya]), np.average((B - mb) ** 2, axis=0, weights=w[~ya])
+        sd = np.sqrt((va * (len(A) - 1) + vb * (len(B) - 1)) / (len(A) + len(B) - 2))
         sd[sd == 0] = 1
-        d = (A.mean(0) - B.mean(0)) / sd
+        d = (ma - mb) / sd
         # agreement: share of a side's units whose mean lies beyond the other side's mean
         us = defaultdict(list)
         for r, i in enumerate(idx):
-            us[unit[i]].append(r)
+            us[y[i], unit[i]].append(r)
+        means = {u: X[rr].mean(0) for u, rr in us.items()}
         rows = []
         for j, nm in enumerate(names):
             lead = sides[0] if d[j] > 0 else sides[1]
-            other_mean = (B if d[j] > 0 else A)[:, j].mean()
-            mine = [u for u, rr in us.items() if y[idx[rr[0]]] == lead]
-            agree = np.mean([(X[rr, j].mean() > other_mean) for u, rr in us.items() if u in mine])
+            other_mean = (mb if d[j] > 0 else ma)[j]
+            mine = [u for u in us if u[0] == lead]
+            over = sum(means[u][j] > other_mean for u in mine)
+            agree = over / len(mine)
+            much = {u: means[u][j] for u in mine}
+            first = max(much, key=much.get)
             rows.append({"key": nm,
                          "feature": readable(fam, nm) if fam in ("function", "pattern", "pos")
                          else irab_readable(fam, nm) if fam.startswith("n") else nm,
                          "d": round(float(d[j]), 2), "lead": lead,
-                         "rate_a": round(1000 * float(A[:, j].mean()), 2),
-                         "rate_b": round(1000 * float(B[:, j].mean()), 2),
-                         "units_agree": round(float(agree), 2)})
+                         "rate_a": round(1000 * float(ma[j]), 2),
+                         "rate_b": round(1000 * float(mb[j]), 2),
+                         "units_agree": round(float(agree), 2), "units": [int(over), len(mine)],
+                         # the unit that uses it most, and its part when every unit weighs the same
+                         "first": [first[1], round(float(much[first] / (sum(much.values()) or 1)), 2)]})
         rows.sort(key=lambda r: -abs(r["d"]))
         out[fam] = {s: [r for r in rows if r["lead"] == s][:k] for s in sides}
     return out

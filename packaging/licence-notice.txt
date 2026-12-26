@@ -4,6 +4,7 @@
 نماذج الصرف والإعراب المرفقة للاستعمال غير التجاري وحده (CC BY-NC-SA 4.0).
 وقد بُنيت على نموذج CAMeLBERT-CA من مختبر CAMeL (رخصة Apache 2.0) بعد تدريبه وتصغيره.
 المعجم المرفق (calima-msa-r13 وما أضيف إليه) برخصة GPL، الإصدار 2.
+بصمات القرآن والحديث والأمثال مأخوذة من نصوص OpenITI، وهي للاستعمال غير التجاري وحده (CC BY-NC-SA 4.0).
 لا يُضمن خلوّ النتائج من الخطأ.
 
 Al-Qaif
@@ -12,4 +13,5 @@ The program's code is free software under the GNU GPL, version 2 or later.
 The morphology and syntax models inside it are for NON-COMMERCIAL use only (CC BY-NC-SA 4.0).
 They were built from CAMeLBERT-CA by the CAMeL Lab (Apache License 2.0), which we retrained and reduced in size.
 The dictionary (calima-msa-r13 with additions) is under the GNU GPL, version 2.
+The fingerprints of the Qur'an, hadith and proverbs come from OpenITI texts and are for non-commercial use only (CC BY-NC-SA 4.0).
 The program comes with no warranty.

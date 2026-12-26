@@ -1,7 +1,7 @@
 <h1><img class="logo" src="logo.svg" alt="القائف: المحلل الأسلوبي الإحصائي"></h1>
 <p class="sub">Al-Qaif: Arabic stylometrics. Manual, version {V}. <a href="manual.html" class="other" lang="ar">الدليل بالعربية</a></p>
-<nav><a href="#install">Installing</a><a href="#library">Library</a><a href="#describe">Style portrait</a><a href="#compare">Comparison</a><a href="#search">Search</a><a href="#who">Who wrote it?</a><a href="#review">Reviewing</a><a href="#stats">Statistical methods</a><a href="#limits">Accuracy and limits</a><a href="#cli">Command line</a><a href="#licence">Licences</a></nav>
-<p>In the old dictionaries the <i>qāʾif</i> is a tracker: he reads footprints, and knows a man by his likeness to his father and brother. Al-Qaif tracks writers by their style. It reads your Arabic books, traces every word to its dictionary entry, root and wazn, parses the sentences (iʿrāb), and counts. From the counts it describes a writer's style, compares two writers, searches your books, and estimates which of your writers is closest to an unattributed text. It runs entirely on your computer, needs no internet connection, and sends your texts nowhere. Its screens are in Arabic; this manual gives the Arabic name of each button.</p>
+<nav><a href="#install">Installing</a><a href="#library">Library</a><a href="#groups">Groups</a><a href="#describe">Style portrait</a><a href="#compare">Comparison</a><a href="#search">Search</a><a href="#who">Who wrote it?</a><a href="#review">Reviewing</a><a href="#stats">Statistical methods</a><a href="#limits">Accuracy and limits</a><a href="#cli">Command line</a><a href="#licence">Licences</a></nav>
+<p>In the old dictionaries the <i>qāʾif</i> is a tracker: he reads footprints, and knows a man by his likeness to his father and brother. Al-Qaif tracks writers by their style. It reads your Arabic books, traces every word to its dictionary entry, root and wazn, parses the sentences (iʿrāb), and counts. From the counts it describes a writer's style, compares two writers or two groups of writers, searches your books, and estimates which of your writers is closest to an unattributed text. It runs entirely on your computer, needs no internet connection, and sends your texts nowhere. Its screens are in Arabic; this manual gives the Arabic name of each button.</p>
 
 <h2 id="install">Installing and starting</h2>
 <h3>Windows</h3>
@@ -22,9 +22,11 @@
 <li>The analysis starts by itself. You can stop it and close the program; it continues from where it stopped the next time you open it.</li></ol>
 <p><b>Genre matters.</b> A novel and an essay by the same writer differ a great deal, so a fair comparison uses books of one genre. The program warns you when they differ. For a single essay choose «مقالة أدبية», and for a book of collected essays «مجموع مقالات». The program treats the two as one genre when it compares.</p>
 <p><b>Spell an author's name the same way</b> on all his books, because the program groups books by that name.</p>
-<p>Not counted: chapter headings, page numbers, and the editor's footnotes when a Word or EPUB file keeps them separate. Verse quoted inside a prose book is left out, since it is usually not the author's own. In books whose genre is poetry (شعر) or drama (مسرحية), verse is counted.</p>
+<p>Not counted: chapter headings, page numbers, and the editor's footnotes when a Word or EPUB file keeps them separate. Verse quoted inside a prose book is not counted either, since it is usually not the author's own, but the program keeps it in its place and reports how much there is. In books whose genre is poetry (شعر) or drama (مسرحية), verse is counted.</p>
+<p><b>How does it know a line of verse?</b> By two hemistichs with dots between them, as al-Shāmila prints them, or by the verse mark in OpenITI files. It does not recognise a single hemistich in a prose book, and counts it as prose. Version 0.2 took some lines of dialogue for verse when they had dots in the middle, and left them out: we found 251 of them in 18 books by Naguib Mahfouz. None is left in this version.</p>
+<p><b>If your library comes from an older version,</b> its books and their analysis stay as they are. To benefit from the new rule, add the book's file again. If its prose has not changed, the program adds the verse in a moment and does not analyse the book again. If it has, as in novels full of dialogue, tick «ضعه مكان النسخة التي في مكتبتك» (put it in place of the copy in your library), and the book is analysed anew.</p>
 <p><b>The author's year of death</b> is optional, in AH or CE (255 AH or 2006 CE). The program picks the calendar from the number: above 1500 is CE, below it AH. Change it if it guesses wrong.</p>
-<p><b>The year of writing</b> is also optional: one year (1926) or a span (1920-1935), AH or CE, with «تقريبًا» if it is approximate. It appears in the reports and in the review file, and enters no calculation in this version. It prepares for comparing periods and following a writer's development in a later one. To give each essay of a collection its own year, add the essays as separate files.</p>
+<p><b>The year of writing</b> is also optional: one year (1926) or a span (1920-1935), AH or CE, with «تقريبًا» if it is approximate. It appears in the reports, and from it and the year of death the program makes groups by century and decade. To give each essay of a collection its own year, add the essays as separate files.</p>
 <h3>If you see «كلمات كثيرة غير معروفة» (many unknown words)</h3>
 <p>The program counts the words it does not know in each book. In sound texts they are usually under 5%, and it warns you above 8%. There are two causes:</p>
 <ul><li><b>Dialogue in dialect.</b> It raises the figure considerably even when the text is sound: a short dialogue we wrote in Egyptian dialect reached 19%. The program analyses only fuṣḥā, so do not rely on its morphology and iʿrāb in such dialogue. Some dialect words are also misread as fuṣḥā, and these do not show in the figure.</li>
@@ -35,14 +37,40 @@
 <li>To compare two writers: two or more books each, in one genre if possible.</li>
 <li>For “Who wrote it?”: the more writers, and the more varied, the more reliable the answer.</li></ul>
 
+<h2 id="groups">Groups (مجموعات)</h2>
+<p>In the portrait, the comparison and the search, you choose books by an equation. The simplest is one name: a book, an author (all his books), a century, or a genre. Type the beginning of the name in the search box, or pick it from the list below.</p>
+{IMG4}
+<p>To join two names or more, use the three signs. The equation reads from right to left:</p>
+<table><tr><th>Sign</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>∪</td><td>put them together («اجمعهما»): all the books of both</td><td><bdi lang="ar">الجاحظ ∪ التوحيدي</bdi>: the books of both men</td></tr>
+<tr><td>∩</td><td>what they share («المشترك بينهما»): only what is in both</td><td><bdi lang="ar">كُتبت في خمسينيات القرن العشرين ∩ رواية</bdi>: the novels of the 1950s only</td></tr>
+<tr><td>−</td><td>except («ما عدا»): the first without the second</td><td><bdi lang="ar">وفيات القرن الثالث الهجري − الجاحظ</bdi></td></tr></table>
+<ul><li>If you pick a second name without choosing a sign, the program puts ∪. Click a sign in the equation to change it.</li>
+<li>Different signs need brackets, and the program puts them around what came before: <bdi lang="ar">(وفيات القرن الثالث الهجري ∪ وفيات القرن الرابع الهجري) − التوحيدي</bdi>. To open a bracket elsewhere, click «افتح قوسًا» after a sign.</li>
+<li>Under the equation stands the number of books and writers it yields. Click it to see their names.</li></ul>
+<p><b>Ready-made groups</b> are of four kinds: when the author died («وفيات…»), when the book was written («كُتبت في…»), genre, and author. Classical authors go by hijri century; from 1800 CE on, by CE century and by decade. A book written over a span (1920-1935) belongs to every decade it touches. Undated books are under «بلا تاريخ».</p>
+<p><b>Your own groups:</b> click «احفظها مجموعة» under an equation, or tick books in the library and click «اجعلها مجموعة». What is saved is the equation, not the list of books, so a book you add later that matches it joins the group. A group can be used inside another equation. Every report lists the books that went into it, so save the report if you mean to cite it.</p>
+<h3>How is the style of a group computed?</h3>
+<ul><li><b>Every writer weighs the same,</b> even if you have twenty books by one and a single book by another. The exception is a writer with less than about 20,000 words, who weighs in proportion to his length.</li>
+<li><b>Beside each feature stands the number of writers who use it more:</b> «عند 6 من 7 كتّاب» (6 of 7 writers) is a feature of the group, while 1 of 7 belongs to that one writer.</li>
+<li><b>Does the group have anything in common?</b> The portrait of a group answers this if it has at least three writers and the rest of your library has three others. One century may hold writers who are nothing alike.</li></ul>
+
 <h2 id="describe">Style portrait (وصف الأسلوب)</h2>
-<p>Choose one book or all the books of an author. The report first shows what sets this style apart from the rest of your library, then its commonest words, awzān and constructions with examples from the text, and then other measures such as vocabulary richness, sentence length and verb tense. Sentence length follows the punctuation, which in classical works is the editor's, not the author's.</p>
+<p>Choose a book, an author or a group. The report first shows what sets this style apart from the rest of your library, then its commonest words, awzān and constructions with examples from the text, and then other measures such as vocabulary richness, sentence length and verb tense. Sentence length follows the punctuation, which in classical works is the editor's, not the author's.</p>
+<h3 id="quotes">Quotation (الاقتباس)</h3>
+<p>A table shows how many times per thousand words the writer quotes the Qur'an, hadith, proverbs and verse, with examples from the text. It separates a quotation given <b>outright</b> (صريح), as someone else's words, from one <b>woven</b> (منسوج) into the writer's own sentence, as when a narrator says death was <bdi lang="ar">قاب قوسين أو أدنى</bdi>. In a comparison the two sides stand next to each other.</p>
+{IMG5}
+<ul><li>The program compares the wording of the text with the Qur'an (at least four words in a row), the nine hadith collections (six words), and about five thousand proverbs from the books of al-Maydānī, Abū ʿUbayd and al-Zamakhsharī.</li>
+<li>It knows exact wording only. It misses paraphrase, quotations with a changed word, and shorter ones.</li>
+<li>We looked at 115 places it found in classical and modern books, and about 110 were real quotations. The rest were common phrases. We have not measured how many it misses.</li>
+<li>The words of a quotation from the Qur'an, hadith or a proverb still count as the writer's in the rest of the report. Verse in a prose book does not.</li>
+<li>Those books are not inside the program. It holds only fingerprints of their phrases: numbers that show a phrase comes from them, from which no text can be read.</li></ul>
 
 <h2 id="compare">Comparison (مقارنة)</h2>
-<p>Put each side's books in a column. The report shows what each side uses more: at most ten features of each kind. Blue is the first side, gold the second. The figures are rates per thousand of the same kind (per thousand lemmas, or per thousand words that have a wazn).</p>
+<p>On each side put a book, an author or a <a href="#groups">group</a>. If a book falls on both sides, the program asks where it should stay. The report shows what each side uses more: at most ten features of each kind. Blue is the first side, gold the second. The figures are rates per thousand of the same kind (per thousand lemmas, or per thousand words that have a wazn).</p>
 {IMG2}
 <p>There are five kinds: particles and attached pronouns, vocabulary, syntactic functions (an object, or a past verb followed by a prepositional phrase), links between words (an adjective modifying what, and at what distance), and awzān. Each construction comes with an example from the text, with the relevant words highlighted. <b>Read the examples before relying on a figure</b>, because the iʿrāb is the program's own.</p>
-<p>A short paragraph at the end says whether the difference between the two sides holds up. <a href="#stats">Statistical methods</a> explains how that is tested.</p>
+<p>A short paragraph also says whether the difference between the two sides holds up. <a href="#stats">Statistical methods</a> explains how that is tested.</p>
 
 <h3>Saving a report</h3>
 <p>Three buttons stand above every report. «احفظ PDF أو اطبع» opens the browser’s print window: choose “Save as PDF” there in place of a printer. «احفظ التقرير» saves a page that opens in any browser. Every report ends with «كل ما قيس» (everything measured): the complete lists, the 300 lemmas among them, closed until you open them. A list you open before saving a PDF goes into it; one you leave closed does not. «احفظ الأرقام» saves a table for Excel with <b>every</b> feature that was measured, not only the most marked: 300 lemmas, up to 150 particles and pronouns, up to 200 awzān, and the rest, each with both rates and the size of the difference. For a style portrait it also holds the count of every word, wazn and construction in the text.</p>
@@ -91,13 +119,14 @@
 <h3>5. Does the difference between two sides hold up?</h3>
 <p>From passages of both sides the program learns a way to tell them apart (logistic regression, which gives each feature a weight according to how well it separates the sides). It is then tested on text it has not seen: a whole book is hidden, the program learns from the rest and is asked about every passage of the hidden book, and this is repeated for each book. If either side has only one book, the texts are cut into five blocks and each block is hidden in turn. The percentage shown is the average success on the two sides; guessing gives 50%.</p>
 <p>From 95% the report says very clear (واضح جدًّا), from 85% clear (واضح), from 70% medium (متوسط), and below that weak (ضعيف). A high figure between two single books means the books differ, and they may still be by one author.</p>
+<p><b>With groups,</b> a writer is hidden with all his books, not one book at a time. If a single book were hidden, the program could recognise it by its author's other books, and we would think it had recognised the century. When there are many writers, several are hidden together, in at most twenty rounds. The report names those it got wrong.</p>
 <h3>6. Vocabulary richness</h3>
 <p>Dividing the number of different words by the number of words would always make the longer book look poorer, because words repeat as a text grows. So every measure uses the first 1,500 words of each passage, without proper names, counted by dictionary entry (<span lang="ar">قال، يقول، قلت</span> are one):</p>
 <ul><li><b>Variety (تنوّع المفردات), MATTR:</b> the share of different words in a 500-word window that moves one word at a time, averaged over all windows.</li>
 <li><b>Renewal length (طول التجدد), MTLD:</b> how many words pass before the share of different words falls to 0.72, measured from both ends and averaged.</li>
 <li><b>Concentration (تركّز المفردات), Yule's K:</b> rises when a few words are repeated often. Lower is richer.</li>
 <li><b>Used once (ما ورد مرة واحدة), hapax legomena:</b> their share of the 1,500 words.</li></ul>
-<p>In a comparison the difference is tested with the Mann–Whitney test, which compares the order of the passages rather than their values, so one extreme passage cannot spoil it. The report says the difference is established (فرق ثابت) when the probability of chance is below 1% and each side has at least five passages. In a portrait, ± is the 95% confidence interval of the average. Passages of one book resemble each other, so both calculations are somewhat too optimistic.</p>
+<p>In a comparison the difference is tested with the Mann–Whitney test, which compares the order of the passages rather than their values, so one extreme passage cannot spoil it. The report says the difference is established (فرق ثابت) when the probability of chance is below 1% and each side has at least five passages. In a portrait, ± is the 95% confidence interval of the average. Passages of one book resemble each other, so both calculations are somewhat too optimistic. With groups, each writer gives one value, the average of his passages, and the test compares writers rather than passages.</p>
 <h3>7. Who wrote it?</h3>
 <ol><li><b>Voting.</b> The program learns to tell the candidates apart by logistic regression, then gives each passage of the text to the closest. It takes at most 40 passages from any book, so that a huge one does not dominate.</li>
 <li><b>Removing the effect of genre.</b> A text may resemble a candidate only because they share a genre. So each candidate's score is measured against the scores he usually gets from books of that genre by other writers: if every story in the library leans towards him, this one leaning towards him means nothing. This is score normalisation.</li>
@@ -118,6 +147,9 @@
 
 <h3>8. The accuracy of a sample and its range</h3>
 <p>The range is Wilson's 95% interval: if we drew many samples from the book, it would contain the true accuracy in about 95 of every 100. Words of one piece resemble each other, so when the errors are heaped in a few pieces the range is widened accordingly (the design effect). A word the program does not know counts as a wrong reading unless you exclude it.</p>
+<h3>9. How groups are calculated</h3>
+<p><b>Weights.</b> A group's average is weighted: a passage counts for less the more passages its writer has, so that writers count equally. A writer with ten passages or more has full weight, and one with fewer has a share in proportion, because a few pages cannot stand for a style. The rest of the library is weighted the same way in every portrait, even a portrait of one writer, so the figures for «بقية المكتبة» may differ slightly from version 0.2.</p>
+<p><b>Cohesion.</b> Each writer's standard scores are computed. He is then hidden, and his distance (Cosine Delta) to the average of the rest of the group is set against his distance to the average of the writers outside it. The average distance between the group's writers is then compared with two thousand groups of the same size drawn at random from the library's writers. The group is called cohesive when fewer than 5% of those are as close-knit or closer.</p>
 <h2 id="limits">Accuracy and limits</h2>
 <table><tr><th>What the program does</th><th>How often it is right, and on what text</th></tr>
 <tr><td>Morphology of a word (entry, part of speech, wazn and the rest)</td><td>97% with every feature right, on vowelled classical books it was not trained on</td></tr>
@@ -127,7 +159,7 @@
 <tr><td>Syntactic function in classical prose</td><td><b>not measured yet</b></td></tr></table>
 <ul><li>Poetry is treated like prose: no metre or rhyme, and weaker iʿrāb. For metre, use <a href="https://faraheedy.com">Al-Faraheedy</a> by Muktar Sayed Saleh.</li>
 <li>Dialect is not supported. Dialogue in dialect is read as standard Arabic, with many errors.</li>
-<li>The program cannot tell an author's own words from words he transmits. Chains of transmission and quotations count as his.</li>
+<li>The program cannot tell an author's own words from words he transmits. Chains of transmission and quotations count as his, though the report says <a href="#quotes">how much he quotes</a>.</li>
 <li>Awzān of weak verbs follow the grammarians: <span lang="ar">قال</span> is <span lang="ar">فَعَل</span>, and <span lang="ar">قلت</span>, having lost its middle letter, is <span lang="ar">فُل</span>.</li></ul>
 
 <h2>Settings and problems</h2>
@@ -143,4 +175,4 @@
 
 <h2 id="licence">Licences</h2>
 <p>The code is free software under the GNU GPL, version 2 or later. The morphology and iʿrāb models are under CC BY-NC-SA 4.0: <b>non-commercial use only</b>, with attribution. The dictionary inside is under the GNU GPL, version 2. The reports you produce are yours.</p>
-<p>The program rests on the work of others: CAMeLBERT-CA, by the CAMeL Lab (Apache 2.0), the model we retrained for morphology and iʿrāb and reduced in size; the CALIMA dictionary and CAMeL Tools (New York University Abu Dhabi), Edward Lane's lexicon as digitised by Perseus, the Arramooz dictionaries and the Tashkeela corpus by Taha Zerrouki, the Quranic Arabic Corpus (corpus.quran.com), the MASAQ dataset, Muḥammad Muḥyī al-Dīn ʿAbd al-Ḥamīd’s iʿrāb of the <i>Alfiyya</i>, the texts of OpenITI, the Amiri typeface by Khaled Hosny, and IBM Plex Sans Arabic. We thank Taha Zerrouki for agreeing to the publication, for non-profit purposes, of models trained on his work.</p>
+<p>The program rests on the work of others: CAMeLBERT-CA, by the CAMeL Lab (Apache 2.0), the model we retrained for morphology and iʿrāb and reduced in size; the CALIMA dictionary and CAMeL Tools (New York University Abu Dhabi), Edward Lane's lexicon as digitised by Perseus, the Arramooz dictionaries and the Tashkeela corpus by Taha Zerrouki, the Quranic Arabic Corpus (corpus.quran.com), the MASAQ dataset, Muḥammad Muḥyī al-Dīn ʿAbd al-Ḥamīd’s iʿrāb of the <i>Alfiyya</i>, the texts of OpenITI (the source of the fingerprints of the Qur'an, hadith and proverbs, which are under CC BY-NC-SA 4.0), the Amiri typeface by Khaled Hosny, and IBM Plex Sans Arabic. We thank Taha Zerrouki for agreeing to the publication, for non-profit purposes, of models trained on his work.</p>

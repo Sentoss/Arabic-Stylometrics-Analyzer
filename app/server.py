@@ -18,7 +18,8 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from app import __version__, measures, report, review, settings
+from app import __version__, groups, measures, quotes, report, review, settings
+from app.arabic import n_books
 from app.library import GENRES, Library, SHORT, TooShort, before_death, death, year
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -94,13 +95,15 @@ class Program:
                 continue
             try:
                 meta = self._meta(m)
-                n = self.lib.add(b, **meta, verses=m.get("verses", "auto"))
+                had = {x["id"] for x in self.lib.books()}
+                n = self.lib.add(b, **meta, verses=m.get("verses", "auto"), replace=int(m["replace"]) if m.get("replace") else None)
                 self.staged.pop(m["id"])
-                out.append({"id": m["id"], "book": n})
+                out.append({"id": m["id"], "book": n, "verse_only": n in had, "title": self.lib.book(n)["title"]})
             except (TooShort, ValueError, Problem) as e:
                 out.append({"id": m["id"], "error": str(e)})
         if any("book" in x for x in out):
             self.worker.start()
+            threading.Thread(target=quotes.fill, args=(self.lib,), daemon=True).start()
         return {"added": out}
 
     def discard(self, q):
@@ -131,6 +134,22 @@ class Program:
 
     def remove(self, q):
         self.lib.remove(int(q["book"]))
+        return {}
+
+    # ------------------------------------------------------------- groups
+    def sets(self, _):
+        books, own = self.lib.books(), groups.saved(self.lib)
+        return {"sets": groups.offer(self.lib), "groups": [
+            {**g, "formula": groups.write(g["expr"], books, own), "books": len(groups.books_of(g["expr"], books, own))} for g in own]}
+
+    def resolve(self, q):
+        return self._tell(groups.resolve, self.lib, q["expr"])
+
+    def save_group(self, q):
+        return {"id": self._tell(groups.save, self.lib, q["name"], q["expr"], int(q["id"]) if q.get("id") else None)}
+
+    def drop_group(self, q):
+        self._tell(groups.remove, self.lib, int(q["id"]))
         return {}
 
     def work(self, q):
@@ -197,7 +216,7 @@ class Program:
         try:
             r, job["title"] = calculate(self.lib, q, lambda d, t: job.update(progress=[d, t]))
             job["result"], job["html"], job["request"] = r, report.VIEWS[job["kind"]](r), q
-        except (measures.NotReady, Problem) as e:
+        except (measures.NotReady, groups.Wrong, Problem) as e:
             a = e.args[0]
             job["error"] = a if isinstance(a, list) else [a]
         except Exception:
@@ -243,23 +262,61 @@ def filename(title):
 def calculate(lib, q, progress=lambda d, t: None):
     """(result, title) of a request from the screens or the command line."""
     k = q["kind"]
-    ids = lambda x: [int(b) for b in x]
+    info = {x["id"]: x for x in lib.books()}
+
+    waiting = []
+
+    def side(x):
+        """A list of books' numbers, or an equation → (ids, name, formula)."""
+        if isinstance(x, list):
+            return [int(b) for b in x], "", ""
+        r = groups.resolve(lib, x)
+        waiting.extend(r["waiting"])
+        if not r["ids"]:
+            raise Problem("لا كتاب في هذه المجموعة" + (" اكتمل تحليله." if r["waiting"] else ": " + r["formula"] + "."))
+        return r["ids"], r["name"] if r["recipe"] else "", r["formula"] if r["recipe"] else ""
+    late = lambda r: r["warnings"].insert(0, "لم يدخل في هذا التقرير ما لم يكتمل تحليله: " + "، ".join(f"«{t}»" for t in waiting) + ".") if waiting else None
     if k == "describe":
-        r = measures.describe(lib, ids(q["books"]))
-        return r, "وصف أسلوب " + "، ".join(b["title"] for b in r["books"])
+        ids, name, formula = side(q["books"])
+        r = measures.describe(lib, ids)
+        late(r)
+        r["name"], r["formula"] = name, formula
+        titles = [b["title"] for b in r["books"]]
+        if not name and len(titles) > 3:
+            r["name"] = f"مجموعة من {n_books(len(titles))}"
+        return r, "وصف أسلوب " + (r["name"] or "، ".join(titles))
     if k == "compare":
-        a, b = ids(q["a"]), ids(q["b"])
-        info = {x["id"]: x for x in lib.books()}
+        (a, la, fa), (b, lb, fb) = side(q["a"]), side(q["b"])
+        both = set(a) & set(b)
+        if both:                                       # the user said which side keeps them, or neither
+            if q.get("keep") not in ("a", "b", "none"):
+                raise Problem("في الطرفين معًا: " + "، ".join(f"«{info[i]['title']}»" for i in sorted(both)) + ". اختر الطرف الذي تبقى فيه.")
+            a = a if q["keep"] == "a" else [i for i in a if i not in both]
+            b = b if q["keep"] == "b" else [i for i in b if i not in both]
+            if not a or not b:
+                raise Problem("لم يبق في أحد الطرفين كتاب.")
+            if q["keep"] != "a":                       # the side is not what its equation says any more
+                la = ""
+            if q["keep"] != "b":
+                lb = ""
 
         def name(side):
             authors = {info[i]["author"] for i in side if i in info}
-            return authors.pop() if len(authors) == 1 and "" not in authors else "، ".join(info[i]["title"] for i in side[:3])
-        na, nb = (q.get("name_a") or name(a)).strip(), (q.get("name_b") or name(b)).strip()
+            if len(authors) == 1 and "" not in authors:
+                return authors.pop()
+            return "، ".join(info[i]["title"] for i in side[:3]) if len(side) <= 3 else ""
+        na, nb = (q.get("name_a") or la or name(a) or "الطرف الأول").strip(), (q.get("name_b") or lb or name(b) or "الطرف الثاني").strip()
         if na == nb:                                   # two books of one author: call them by their titles
             na, nb = ("، ".join(info[i]["title"] for i in s[:3]) for s in (a, b))
-        return measures.compare(lib, a, b, na, nb), f"{na} و{nb}"
+        r = measures.compare(lib, a, b, na, nb)
+        late(r)
+        r["formulas"] = [fa, fb]
+        if both:
+            r["warnings"].insert(0, "كان في الطرفين معًا: " + "، ".join(f"«{info[i]['title']}»" for i in sorted(both))
+                                 + {"a": ". أبقيناه في الطرف الأول وحده.", "b": ". أبقيناه في الطرف الثاني وحده.", "none": ". أخرجناه من الطرفين."}[q["keep"]])
+        return r, f"{na} و{nb}"
     if k == "search":
-        r = measures.search(lib, q["by"], q["query"], books=ids(q["books"]) if q.get("books") else None,
+        r = measures.search(lib, q["by"], q["query"], books=side(q["books"])[0] if q.get("books") else None,
                             also=(q["also_by"], q["also"]) if q.get("also") else None,
                             limit=int(q.get("limit", 200)), offset=int(q.get("offset", 0)))
         return r, f"بحث عن {q['query']}"
@@ -284,9 +341,10 @@ def css():
 
 
 def handler(prog):
-    get = {"state": prog.state, "about": prog.about, "job": prog.job, "ready": prog.ready, "review": prog.review, "sample": prog.sample}
+    get = {"state": prog.state, "about": prog.about, "job": prog.job, "ready": prog.ready, "review": prog.review, "sample": prog.sample, "sets": prog.sets}
     post = {"add": prog.add, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "work": prog.work,
-            "settings": prog.save_settings, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "forget": prog.forget}
+            "settings": prog.save_settings, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "forget": prog.forget,
+            "resolve": prog.resolve, "save_group": prog.save_group, "drop_group": prog.drop_group}
 
     class H(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -437,7 +495,7 @@ def serve(port=0, browser=True):
     print(f"Open in the browser: {url}", flush=True)
     if browser:
         threading.Timer(0.3, webbrowser.open, [url]).start()
-    threading.Thread(target=prog.lib.count_unknown, daemon=True).start()
+    threading.Thread(target=lambda: (prog.lib.count_unknown(), quotes.fill(prog.lib)), daemon=True).start()
     if prog.lib.waiting():
         prog.worker.start()                            # go on where the last session stopped
     try:

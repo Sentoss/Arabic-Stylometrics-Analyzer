@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import unquote
 from xml.etree import ElementTree as ET
 
-from corpus.openiti import FOOTNOTE, is_verse, parse_markdown
+from corpus.openiti import FOOTNOTE, parse_markdown, verse_lines
 
 AR = re.compile("[ء-ي]+")
 KINDS = {".txt", ".text", ".md", ".docx", ".epub", ".markdown", ".completed", ".inprogress"}
@@ -64,6 +64,9 @@ def read(path):
         raise Unreadable("الملف تالف أو ليس بالصيغة التي يدل عليها اسمه.") from e
     except OSError as e:
         raise Unreadable("تعذّر فتح الملف.") from e
+    todo = [p for p in b.paras if p["type"] is None]          # Word and EPUB: judged together, once all are read
+    for p, v in zip(todo, verse_lines([p["text"] for p in todo])):
+        p["type"] = "poetry" if v else "prose"
     b.title = b.title or re.sub(r"[_]+", " ", path.stem).strip()
     if not b.words:
         raise Unreadable("لم نجد في الملف نصًّا عربيًّا.")
@@ -92,13 +95,14 @@ def read_text(path):
     # a file wrapped at a fixed width: lines of one paragraph are joined, blank lines part paragraphs
     wrapped = blanks >= 0.03 * len(lines) and 45 <= lens[len(lens) // 2] <= 120 and lens[int(len(lens) * .95)] <= 160
     page, cur = "", []
+    verse = dict(zip([i for i, l in enumerate(lines) if l], verse_lines(full)))
 
     def flush():
         if cur:
-            add(b, " ".join(cur), page)
+            add(b, " ".join(cur), page, "prose")
             cur.clear()
 
-    for l in lines:
+    for n, l in enumerate(lines):
         m = page_of(l)
         if m:
             page = m
@@ -106,11 +110,11 @@ def read_text(path):
         if not l:
             flush()
             continue
-        if wrapped and not is_verse(l):
+        if wrapped and not verse[n]:
             cur.append(l)
         else:
             flush()
-            add(b, l, page)
+            add(b, l, page, "poetry" if verse[n] else "prose")
     flush()
     return b
 
@@ -127,8 +131,6 @@ def add(b, text, page="", kind=None):
     text = re.sub(r"\s+", " ", FOOTNOTE.sub(" ", text)).strip()
     if not AR.search(text) or BARE_NUMBER.match(text):
         return
-    if kind is None:
-        kind = "poetry" if is_verse(text) else "prose"
     b.paras.append({"type": kind, "page": page, "text": text.replace("%~%", " ... ")})
 
 

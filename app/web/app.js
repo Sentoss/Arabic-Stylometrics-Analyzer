@@ -4,7 +4,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0)
 const num = n => Number(n).toLocaleString("en");
 const view = $("#view"), dlg = $("#dlg");
 let state = {books: [], worker: {}, waiting: 0}, about = null, staged = [], uploads = null;
-const picked = {describe: new Set(), a: new Set(), b: new Set(), search: new Set()};
+const picked = {};                                 // the equation of each screen: {tree, found, error}
+const choice = k => picked[k] ||= {tree: blank()};
 const last = {};                                   // the last result of each screen stays until a new one
 
 async function api(name, body, raw) {
@@ -61,14 +62,14 @@ async function refresh() {
   try { state = await api("state"); } catch { return; }
   drawWork();
   const s = JSON.stringify(state.books);
-  if (s !== sign) { sign = s; if (route() === "library" && !dlg.open) drawBooks(); $$(".pick").forEach(p => p.redraw()); if (route() === "who") whoList(); }
+  if (s !== sign) { sign = s; await loadSets(); if (route() === "library" && !dlg.open) { drawBooks(); drawGroups(); } $$(".pick").forEach(p => p.redraw()); if (route() === "who") whoList(); }
 }
 setInterval(refresh, 2500);
 
 // ---------------------------------------------------------------- library
 function library() {
-  view.innerHTML = `<h2>مكتبتي</h2><div class="drop" id="drop"></div><div id="staged"></div><div id="books"></div>`;
-  drawDrop(); drawStaged(); drawBooks();
+  view.innerHTML = `<h2>مكتبتي</h2><div class="drop" id="drop"></div><div id="staged"></div><div id="books"></div><div id="groups"></div>`;
+  drawDrop(); drawStaged(); drawBooks(); drawGroups();
 }
 function drawDrop() {
   const d = $("#drop"); if (!d) return;
@@ -103,7 +104,7 @@ async function upload(files) {
   for (const f of files) {
     try { staged.push(f.size > 200 * 2 ** 20 ? {name: f.name, error: "الملف أكبر من 200 ميغابايت."} : await api("upload", f, {"X-Name": encodeURIComponent(f.name)})); }
     catch (e) { staged.push({name: f.name, error: e.message}); }
-    uploads.done++; drawDrop();
+    inherit(staged.at(-1)); uploads.done++; drawDrop();
   }
   uploads = null; drawDrop(); drawStaged();
 }
@@ -124,44 +125,68 @@ function drawStaged() {
   box.innerHTML = `<h3 class="t">راجع بيانات الكتب ثم أضفها</h3>` + (bad.length ? `<p class="warnbox">لم نستطع إضافة: ${bad.map(b => `«${esc(b.name)}»: ${esc(b.error)}`).join("<br>")}</p>` : "")
     + (good.length ? `${good.length > 1 ? `<div class="row">اجعل للكتب كلها: <select id="ag" style="width:200px" aria-label="الجنس الأدبي للكتب كلها">${genres("")}</select><input type="text" id="aa" style="width:200px" placeholder="المؤلف" aria-label="مؤلف الكتب كلها"><button class="btn quiet small" id="ap">طبّق</button></div>` : ""}
     <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>الجنس الأدبي</th><th>وفاة المؤلف</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th></th></tr></thead><tbody>${good.map(s => `<tr data-id="${s.id}">
-    <td style="width:17%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div></td>
+    <td style="width:17%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div>${older(s) ? `<label class="old"><input type="checkbox" name="swap" ${s.swap ? "checked" : ""}> ضعه مكان النسخة التي في مكتبتك</label>` : ""}</td>
     <td style="width:14%"><input type="text" name="author" aria-label="المؤلف" value="${esc(s.author)}"></td><td style="width:12%"><select name="genre" aria-label="الجنس الأدبي">${genres(s.genre)}</select></td>
     <td class="when" style="width:13%"><span><input type="text" name="death" aria-label="سنة الوفاة" value="${esc(s.death ?? "")}">${era("death_era", s.death_era || (s.death ? "هـ" : ""))}</span></td><td class="when" style="width:13%"><span><input type="text" name="written" aria-label="سنة التأليف" value="${esc(s.written ?? "")}">${era("era", s.era)}</span><label><input type="checkbox" name="about" ${s.about ? "checked" : ""}> تقريبًا</label></td><td style="width:13%"><input type="text" name="source" aria-label="المصدر" value="${esc(s.source)}"></td>
     <td><label><input type="checkbox" name="disputed" ${s.disputed ? "checked" : ""}> مختلف فيها</label></td><td><button class="btn quiet small" data-x="${s.id}">استبعد</button></td></tr>`).join("")}</tbody></table></div>` : "")
     + (good.length && state.speed ? `<p>تحليلها يحتاج إلى نحو ${took(Math.ceil(good.reduce((n, s) => n + s.words, 0) / state.speed / 60) * 60)} على جهازك، بحسب سرعته في آخر تحليل.</p>` : "")
     + `<div class="row">${good.length ? `<button class="btn" id="go">أضف إلى المكتبة</button>` : ""}<button class="btn quiet" id="no">${good.length ? "إلغاء" : "إخفاء"}</button></div>`;
-  $$("[data-id]", box).forEach(tr => { eras(tr); tr.oninput = () => read(tr); });
+  $$("[data-id]", box).forEach(tr => { eras(tr); tr.oninput = e => { read(tr); if (e.target.name === "swap" && e.target.checked) { inherit(staged.find(s => s.id === tr.dataset.id)); drawStaged(); } }; tr.addEventListener("change", e => { if (["title", "author"].includes(e.target.name) && !!older(staged.find(s => s.id === tr.dataset.id)) !== !!$("[name=swap]", tr)) drawStaged(); }); });
   $("#ap")?.addEventListener("click", () => { good.forEach(s => { if ($("#ag").value) s.genre = $("#ag").value; if ($("#aa").value.trim()) s.author = $("#aa").value.trim(); }); drawStaged(); });
   $$("[data-x]", box).forEach(b => b.onclick = () => { api("discard", {ids: [b.dataset.x]}); staged = staged.filter(s => s.id !== b.dataset.x); drawStaged(); drawDrop(); });
   $("#no").onclick = () => { api("discard", {ids: good.map(s => s.id)}); staged = []; drawStaged(); drawDrop(); };
   if (good.length) $("#go").onclick = attempt(async e => {
     e.target.disabled = true;
-    const r = await api("add", {books: good.map(({problem, ...s}) => s)}).finally(() => e.target.disabled = false);
+    const r = await api("add", {books: good.map(({problem, swap, ...s}) => ({...s, replace: swap ? older(s)?.id : null}))}).finally(() => e.target.disabled = false);
     for (const x of r.added) { const s = staged.find(s => s.id === x.id); if (x.error) s.problem = x.error; else staged = staged.filter(t => t !== s); }
     staged = staged.filter(s => s.id); drawStaged(); await refresh(); drawDrop();
+    const only = r.added.filter(x => x.verse_only); if (only.length) say(`${only.length > 1 ? "هذه الكتب" : "هذا الكتاب"} في مكتبتك من قبل، فأضفنا إليه شعره فقط ولم نُعِد تحليله: ${only.map(x => "«" + x.title + "»").join("، ")}`);
   });
 }
+function inherit(s) {                                    // a book that is here already: its details need not be typed again
+  const o = s.id && older(s); if (!o) return;
+  for (const k of ["genre", "source"]) s[k] ||= o[k];
+  if (!s.death && o.death) { s.death = o.death; s.death_era = o.death_era; }
+  if (!s.written && o.written) { s.written = o.written + (o.written_to ? "-" + o.written_to : ""); s.era = o.era; s.about = !!o.about; }
+  s.disputed ||= !!o.disputed;
+}
+const older = s => state.books.find(b => fold(b.title) === fold(s.title || "") && fold(b.author) === fold(s.author || ""));
 function read(tr) {
   const s = staged.find(s => s.id === tr.dataset.id);
   $$("[name]", tr).forEach(i => s[i.name] = i.type === "checkbox" ? i.checked : i.value);
 }
+const ticked = new Set();
 function drawBooks() {
   const box = $("#books"); if (!box) return;
   if (!state.books.length) { box.innerHTML = ""; return; }
   const top = Math.max(...state.books.map(b => b.words)), words = state.books.reduce((n, b) => n + b.words, 0);
-  box.innerHTML = `<p class="lede">${nBooks(state.books.length)}، ${num(words)} كلمة</p><div class="scroll"><table class="lib"><thead><tr><th>الكتاب</th><th>الجنس الأدبي</th><th>الطول</th><th>التحليل</th><th></th></tr></thead><tbody>`
-    + state.books.map(b => `<tr><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
+  box.innerHTML = `<p class="lede">${nBooks(state.books.length)}، ${num(words)} كلمة</p><div class="scroll"><table class="lib"><thead><tr><th></th><th>الكتاب</th><th>الجنس الأدبي</th><th>الطول</th><th>التحليل</th><th></th></tr></thead><tbody>`
+    + state.books.map(b => `<tr><td><input type="checkbox" data-t="${b.id}" ${ticked.has(b.id) ? "checked" : ""} aria-label="اختر ${esc(b.title)}"></td><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
     <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}${b.doubtful ? `<button class="tag" data-q="${b.id}">كلمات كثيرة غير معروفة (${Math.round(100 * b.unknown)}٪)</button>` : ""}</td>
     <td>${b.done === b.passages ? "اكتمل" : Math.floor(100 * b.done / b.passages) + "٪"}</td>
-    <td class="acts">${b.done === b.passages ? `<button class="btn quiet small" data-s="${b.id}">راجع عيّنة</button> ` : ""}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + "</tbody></table></div>";
+    <td class="acts">${b.done === b.passages ? `<button class="btn quiet small" data-s="${b.id}">راجع عيّنة</button> ` : ""}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div><div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
+  const bulk = () => { const n = state.books.filter(b => ticked.has(b.id)).length; $(".bulk", box).hidden = !n; $(".bulk span", box).textContent = "اخترت " + nBooks(n) + "."; }; bulk();
+  $$("[data-t]", box).forEach(x => x.onchange = () => { ticked[x.checked ? "add" : "delete"](+x.dataset.t); bulk(); });
+  $("[data-u]", box).onclick = () => { ticked.clear(); drawBooks(); };
+  $("[data-g]", box).onclick = async () => { if (await keep(unionOf([...ticked]), "")) { ticked.clear(); drawBooks(); } };
   $$("[data-r]", box).forEach(x => x.onclick = attempt(async () => {
     const b = state.books.find(b => b.id == x.dataset.r);
     if (await ask(`حذف «${b.title}»`, "يُحذف الكتاب وتحليله من مكتبة البرنامج. الملف الأصلي على جهازك يبقى كما هو.", "احذف الكتاب", true)) {
-      await api("remove", {book: b.id}); Object.values(picked).forEach(p => p.delete(b.id)); refresh();
+      await api("remove", {book: b.id}); ticked.delete(b.id); refresh();
     }}));
   $$("[data-q]", box).forEach(x => x.onclick = () => say("المعتاد في النصوص السليمة دون 5٪. " + about.doubt));
   $$("[data-s]", box).forEach(x => x.onclick = () => { rv = {book: x.dataset.s, open: null}; location.hash = "review"; });
   $$("[data-e]", box).forEach(x => x.onclick = () => edit(state.books.find(b => b.id == x.dataset.e)));
+}
+function drawGroups() {
+  const box = $("#groups"); if (!box) return;
+  box.innerHTML = state.books.length < 2 ? "" : `<h3 class="t">مجموعاتي</h3>` + (groups.length ? `<div class="scroll"><table class="lib"><thead><tr><th>المجموعة</th><th>معادلتها</th><th>كتبها الآن</th><th></th></tr></thead><tbody>${groups.map(g =>
+    `<tr><td><b>${esc(g.name)}</b></td><td><bdi>${esc(g.formula)}</bdi></td><td>${num(g.books)}</td><td class="acts"><button class="btn quiet small" data-ge="${g.id}">عدّل</button> <button class="btn danger small" data-gr="${g.id}">احذف</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="lede">اختر كتبًا من القائمة أعلاه واجعلها مجموعة، أو كوّن مجموعة بالقرن أو الجنس أو المؤلف.</p>`) + `<div class="row"><button class="btn quiet" data-new>كوّن مجموعة</button></div>`;
+  $$("[data-ge]", box).forEach(x => x.onclick = () => { const g = groups.find(g => g.id == x.dataset.ge); keep(structuredClone(g.expr), g.name, g.id); });
+  $$("[data-gr]", box).forEach(x => x.onclick = attempt(async () => { const g = groups.find(g => g.id == x.dataset.gr);
+    if (await ask(`حذف مجموعة «${g.name}»`, "تُحذف المجموعة وحدها، وتبقى كتبها في مكتبتك.", "احذف المجموعة", true)) { await api("drop_group", {id: g.id}); await loadSets(); drawGroups(); } }));
+  const n = $("[data-new]", box); if (n) n.onclick = () => keep(blank(), "", null);
 }
 function edit(b) {
   const f = (n, l, v) => `<label class="field"><span>${l}</span><input type="text" name="${n}" value="${esc(v ?? "")}"></label>`;
@@ -177,30 +202,142 @@ function edit(b) {
   eras(dlg); dlg.showModal();
 }
 
-// ---------------------------------------------------------------- choosing books
-function picker(title, set, side, other, changed = () => {}) {
+// ---------------------------------------------------------------- choosing books: an equation of names and signs
+// An expression is a tree (see app/groups.py). A branch holds one sign, so different signs always have brackets.
+const SIGN = {"∪": ["اجمعهما", "كتب الأول وكتب الثاني جميعًا"], "∩": ["المشترك بينهما", "الكتب الموجودة في الأول وفي الثاني كليهما، وتترك ما سواها"], "−": ["ما عدا", "كتب الأول بعد أن تُخرج منها كتب الثاني"]};
+const fold = t => t.replace(/[ً-ْٰـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+let sets = [], groups = [];
+async function loadSets() { try { const r = await api("sets"); sets = r.sets; groups = r.groups; } catch { } }
+const nameOf = l => l.kind === "all" ? "المكتبة كلها" : (sets.find(s => s.kind === l.kind && s.v === l.v) || {name: l.name || "محذوف"}).name;
+const same = (a, b) => a.kind === b.kind && a.v === b.v;
+const isBranch = x => x && x.of;
+const blank = () => ({op: "∪", of: [], ready: false});         // ready: a sign was put after the last name
+const leavesOf = x => isBranch(x) ? x.of.flatMap(leavesOf) : [x];
+function tidy(x) {                                          // no empty brackets, none around one name, none that change nothing
+  if (!isBranch(x)) return x;
+  const of = x.of.map(tidy).filter(Boolean).flatMap((y, i) => isBranch(y) && y.op === x.op && (x.op !== "−" || i === 0) ? y.of : [y]);
+  return of.length === 0 ? null : of.length === 1 ? of[0] : {op: x.op, of};
+}
+const plain = x => isBranch(x) ? {op: x.op, of: x.of.map(plain)} : {kind: x.kind, v: x.v};
+const unionOf = ids => ({op: "∪", of: ids.map(v => ({kind: "book", v})), ready: false});
+
+function builder(title, box, side, changed = () => {}) {
   const el = document.createElement("div"); el.className = "pick s" + side;
-  el.innerHTML = `<header><b>${esc(title)}</b><input type="search" placeholder="ابحث عن كتاب أو مؤلف" aria-label="ابحث عن كتاب أو مؤلف"></header><div class="list"></div>`;
-  const list = $(".list", el), find = $("input", el);
-  el.redraw = () => {
-    const q = find.value.trim(), by = new Map(), at = list.scrollTop;
-    for (const b of state.books) if (!q || (b.title + " " + b.author).includes(q)) by.set(b.author, [...(by.get(b.author) || []), b]);
-    list.innerHTML = by.size ? [...by].map(([a, bs]) => {
-      const free = bs.filter(b => b.done === b.passages && !other?.has(b.id)), all = free.length && free.every(b => set.has(b.id));
-      return `<label class="au ${free.length ? "" : "off"}"><input type="checkbox" data-a="${esc(a)}" ${all ? "checked" : ""} ${free.length ? "" : "disabled"}>${esc(a || "مؤلف غير مذكور")}</label>`
-        + bs.map(b => { const off = b.done < b.passages || other?.has(b.id);
-          return `<label class="bk ${off ? "off" : ""}"><input type="checkbox" data-b="${b.id}" ${set.has(b.id) ? "checked" : ""} ${off ? "disabled" : ""}>${esc(b.title)}<small>${b.done < b.passages ? "لم يكتمل تحليله" : esc(b.genre)}</small></label>`; }).join("");
-    }).join("") : `<p>${state.books.length ? "لا كتاب بهذا الاسم." : `مكتبتك فارغة. <a href="#library">أضف كتبًا</a>`}</p>`;
-    list.scrollTop = at;
+  el.innerHTML = `<header><b>${esc(title)}</b><div class="eq" role="group" aria-label="${esc(title)}: المعادلة"></div><div class="signs"></div>
+    <input type="search" placeholder="كتاب، أو مؤلف، أو قرن، أو جنس، أو مجموعة" aria-label="ابحث عما تضيفه إلى ${esc(title)}"></header><div class="list"></div><footer></footer>`;
+  const eq = $(".eq", el), signs = $(".signs", el), list = $(".list", el), find = $("input", el), foot = $("footer", el);
+  let open = [], turn = 0;                                 // open: the way to the bracket being filled
+  const at = path => path.reduce((x, i) => x.of[i], box.tree);
+  const here = () => at(open);
+  const settle = path => { const t = tidy(box.tree); box.tree = !t ? blank() : isBranch(t) ? {...t, ready: false} : {op: "∪", of: [t], ready: false}; open = []; };
+  async function update() {
+    draw(); const me = ++turn, t = tidy(box.tree);
+    if (!t) { box.found = null; draw(); changed(); return; }
+    try { const r = await api("resolve", {expr: plain(t)}); if (me !== turn) return; box.found = r; box.error = ""; }
+    catch (e) { if (me !== turn) return; box.found = null; box.error = e.message; }
+    draw(); changed();
+  }
+  function add(leaf) {
+    const h = here();
+    if (!h.ready && h.op !== "∪") h.of.length > 1 ? wrap(h, "∪") : h.op = "∪";      // no sign was chosen: put them together
+    h.of.push({kind: leaf.kind, v: leaf.v, name: leaf.name}); h.ready = false; update();
+  }
+  function wrap(h, op) { const old = {op: h.op, of: h.of}; h.of = [old]; h.op = op; }
+  function sign(op) {
+    const h = here(); if (!h.of.length) return;
+    if (h.of.length > 1 && h.op !== op) wrap(h, op); else h.op = op;
+    h.ready = true; draw(); find.focus();
+  }
+  function change(path, i) {                               // a click on a sign: the next of the three
+    const h = at(path), ops = Object.keys(SIGN), op = ops[(ops.indexOf(h.op) + 1) % 3];
+    if (h.of.length === 2) h.op = op;
+    else {
+      const left = h.of.slice(0, i), it = {op, of: [left.length > 1 ? {op: h.op, of: left} : left[0], h.of[i]]}, rest = h.of.slice(i + 1);
+      if (rest.length) h.of = [it, ...rest]; else { h.op = op; h.of = it.of; }
+      open = [];
+    }
+    update();
+  }
+  function drop(path) { const h = at(path.slice(0, -1)); h.of.splice(path.at(-1), 1); settle(); update(); }
+  function show(x, path) {
+    if (!isBranch(x)) {
+      const gone = box.found?.missing.some(m => same(m, x));
+      return `<span class="name ${gone ? "none" : ""}" title="${gone ? "ليس فيه كتاب" : ""}">${esc(nameOf(x))}<button data-drop="${path}" aria-label="احذف ${esc(nameOf(x))}">×</button></span>`;
+    }
+    const mine = path.join() === open.join() && path.length;
+    let h = x.of.map((y, i) => (i ? `<button class="op" data-sign="${path}|${i}" title="${SIGN[x.op][0]}. اضغط لتغييرها" aria-label="${SIGN[x.op][0]}، اضغط لتغييرها">${x.op}</button>` : "") + show(y, [...path, i])).join("");
+    if (x.ready && x.of.length) h += `<span class="op wait">${x.op}</span>`;
+    return path.length ? `<span class="br ${mine ? "on" : ""}"><i>(</i>${h || " "}${mine ? "" : "<i>)</i>"}</span>` : h;
+  }
+  function draw() {
+    const h = here(), full = box.tree.of.length, f = box.found;
+    eq.innerHTML = full ? show(box.tree, []) : `<span class="hint">اختر من القائمة، أو اكتب في خانة البحث.</span>`;
+    signs.innerHTML = Object.entries(SIGN).map(([k, [n, t]]) => `<button data-s="${k}" title="${t}" ${h.of.length ? "" : "disabled"}><b>${k}</b> ${n}</button>`).join("")
+      + (open.length ? `<button data-b=")" ${h.of.length ? "" : "disabled"}><b>)</b> أغلق القوس</button>` : `<button data-b="(" title="لتجمع بعض الأسماء معًا قبل ما بعدها" ${full && !h.ready ? "disabled" : ""}><b>(</b> افتح قوسًا</button>`)
+      + (full ? `<button data-clear>امسح</button>` : "");
+    const names = f ? f.titles : [];
+    foot.innerHTML = box.error ? `<span class="tag">${esc(box.error)}</span>` : !full ? "" : f ? `<div><details ${foot.dataset.open || ""}><summary>${names.length ? `${nBooks(names.length)} لـ${plural(f.authors, "كاتب واحد", "كاتبين", "كتّاب", "كاتبًا").replace(/^كاتب واحد$/, "كاتب واحد")}` : "لا كتاب فيها"}</summary><ul>${names.map(([t, a]) => `<li>${esc(t)}<small>${esc(a)}</small></li>`).join("")}</ul></details>
+      ${f.waiting.length ? `<small>ولا يدخل ما لم يكتمل تحليله: ${esc(f.waiting.join("، "))}.</small>` : ""}</div>${box.saving || !f.recipe && names.length < 2 ? "" : `<button class="btn quiet small" data-save>احفظها مجموعة</button>`}` : "";
+    $("details", foot)?.addEventListener("toggle", e => { foot.dataset.open = e.target.open ? "open" : ""; });
+    offer();
+  }
+  function offer() {
+    const q = fold(find.value.trim()), words = q.split(/\s+/).filter(Boolean), on = leavesOf(box.tree), top = list.scrollTop;
+    const has = s => words.every(w => s.find.includes(w)), hit = k => sets.filter(s => s.kind === k && !(k === "group" && s.v === box.saving) && has(s));
+    const chip = s => `<button data-k="${s.kind}" data-v="${esc(s.v)}" class="${on.some(x => same(x, s)) ? "in" : ""}">${esc(s.name)} <small>${num(s.books)}</small></button>`;
+    const strip = (h, rows) => rows.length ? `<h4>${h}</h4><div class="chips">${rows.map(chip).join("")}</div>` : "";
+    const useful = rows => q ? rows : rows.filter(s => s.v !== "" || rows.length > 1);
+    let h = strip("مجموعاتي", hit("group")) + strip("زمن وفاة المؤلف", useful(hit("death"))) + strip("زمن الكتابة", useful(hit("written"))) + strip("الجنس الأدبي", hit("genre"));
+    const by = new Map(), au = new Set(hit("author").map(s => s.v)), bk = new Set(hit("book").map(s => s.v));
+    for (const b of state.books) if (au.has(b.author) || bk.has(b.id)) by.set(b.author, [...(by.get(b.author) || []), b]);
+    if (by.size) h += `<h4>المؤلفون والكتب</h4>` + [...by].map(([a, bs]) => {
+      const row = (k, v, n, c, small) => `<button class="${c} ${on.some(x => x.kind === k && x.v === v) ? "in" : ""}" data-k="${k}" data-v="${esc(v)}">${esc(n)}<small>${small}</small></button>`;
+      return row("author", a, a || "مؤلف غير مذكور", "au", nBooks(state.books.filter(b => b.author === a).length)) + bs.map(b => row("book", b.id, b.title, "bk", b.done < b.passages ? "لم يكتمل تحليله" : esc(b.genre))).join("");
+    }).join("");
+    list.innerHTML = h || `<p>${state.books.length ? "لا شيء بهذا الاسم." : `مكتبتك فارغة. <a href="#library">أضف كتبًا</a>`}</p>`;
+    list.scrollTop = top;
+  }
+  el.addEventListener("click", attempt(async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    e.preventDefault(); const d = b.dataset;
+    if (d.k) {
+      const leaf = sets.find(s => s.kind === d.k && String(s.v) === d.v), h = here(), i = h.of.findIndex(x => !isBranch(x) && same(x, leaf));
+      if (i >= 0 && !h.ready) drop([...open, i]); else { add(leaf); if (find.value) { find.value = ""; draw(); find.focus(); } }
+    } else if (d.s) sign(d.s);
+    else if (d.sign) { const [p, i] = d.sign.split("|"); change(p ? p.split(",").map(Number) : [], +i); }
+    else if (d.drop !== undefined) drop(d.drop.split(",").map(Number));
+    else if (d.b === "(") { const h = here(); h.of.push(blank()); h.ready = false; open = [...open, h.of.length - 1]; draw(); find.focus(); }
+    else if (d.b === ")") { open = open.slice(0, -1); update(); }
+    else if ("clear" in d) { box.tree = blank(); open = []; update(); }
+    else if ("save" in d) await keep(tidy(box.tree), "");
+  }));
+  find.oninput = offer;
+  find.onkeydown = e => {
+    if (e.key === "Enter") { e.preventDefault(); if (find.value.trim()) $("[data-k]", list)?.click(); }
+    if (e.key === "Backspace" && !find.value && here().of.length) { const h = here(); if (h.ready) { h.ready = false; draw(); } else drop([...open, h.of.length - 1]); }
+    if (Object.keys(SIGN).includes(e.key) || e.key === "+" || e.key === "-" && !find.value) { e.preventDefault(); sign(e.key === "+" ? "∪" : e.key === "-" ? "−" : e.key); }
   };
-  list.onchange = e => {
-    const t = e.target;
-    if (t.dataset.b) set[t.checked ? "add" : "delete"](+t.dataset.b);
-    else state.books.filter(b => b.author === t.dataset.a && b.done === b.passages && !other?.has(b.id)).forEach(b => set[t.checked ? "add" : "delete"](b.id));
-    $$(".pick").forEach(p => p.redraw()); changed();
-  };
-  find.oninput = el.redraw; el.redraw();
+  el.redraw = update; update();
   return el;
+}
+/* names a group and saves it; the expression can be changed here too when it is one of the saved groups */
+function keep(expr, name, id) {
+  return new Promise(done => {
+    dlg.className = id || !leavesOf(expr).length ? "wide" : "";
+    dlg.innerHTML = `<h3>${id ? "عدّل المجموعة" : "احفظ المجموعة"}</h3><form><label class="field"><span>اسمها</span><input type="text" name="g" value="${esc(name)}" autocomplete="off"></label><div id="ge"></div>
+      <p class="note">تُحفظ المعادلة لا قائمة الكتب: كل كتاب تضيفه بعد ذلك ويطابقها يدخل في المجموعة.</p><p class="tag" id="gp"></p><div class="row"><button class="btn">احفظ</button><button type="button" class="btn quiet" id="gx">إلغاء</button></div></form>`;
+    const box = {tree: isBranch(expr) ? {...expr, ready: false} : {op: "∪", of: [expr], ready: false}, saving: id || true};
+    if (id || !leavesOf(expr).length) $("#ge").append(builder("الكتب", box, 0));
+    let ok = false;
+    $("#gx").onclick = () => dlg.close(); dlg.onclose = () => { dlg.onclose = null; dlg.className = ""; done(ok); };
+    $("form", dlg).onsubmit = async e => {
+      e.preventDefault(); const t = tidy(box.tree);
+      if (!t) { $("#gp").textContent = "اختر كتابًا أو مجموعة أولًا."; return; }
+      try { await api("save_group", {name: $("[name=g]", dlg).value, expr: plain(t), id}); await loadSets(); ok = true; dlg.close(); $$(".pick").forEach(p => p.redraw()); if (route() === "library") drawGroups(); }
+      catch (err) { $("#gp").textContent = err.message; }
+    };
+    dlg.showModal(); $("[name=g]", dlg).focus();
+  });
 }
 
 // ---------------------------------------------------------------- the four functions
@@ -229,16 +366,26 @@ function showLast(s) { $("#out").innerHTML = last[s] || ""; const p = $("#pr"); 
 }; }
 
 function describe() {
-  view.innerHTML = `<div class="noprint"><h2>وصف الأسلوب</h2><p class="lede">اختر كتابًا، أو كتب مؤلف كلها، لترى مفرداته وأوزانه وتراكيبه وما يميزه عن بقية مكتبتك.</p><div id="p" style="max-width:640px"></div><div class="row"><button class="btn" id="go">صف الأسلوب</button></div></div><div id="out"></div>`;
-  const ok = () => $("#go").disabled = !picked.describe.size;
-  $("#p").append(picker("الكتب", picked.describe, 0, null, ok)); ok();
-  $("#go").onclick = () => run("describe", {kind: "describe", books: [...picked.describe]}); showLast("describe");
+  view.innerHTML = `<div class="noprint"><h2>وصف الأسلوب</h2><p class="lede">اختر كتابًا، أو مؤلفًا، أو مجموعة من الكتّاب، لترى المفردات والأوزان والتراكيب وما يميزها عن بقية مكتبتك.</p><div id="p" style="max-width:760px"></div><div class="row"><button class="btn" id="go">صف الأسلوب</button></div></div><div id="out"></div>`;
+  const ok = () => $("#go").disabled = !choice("describe").found?.ids.length;
+  $("#p").append(builder("الكتب", choice("describe"), 0, ok)); ok();
+  $("#go").onclick = () => run("describe", {kind: "describe", books: plain(tidy(choice("describe").tree))}); showLast("describe");
 }
+let keepIn = "";
 function compare() {
-  view.innerHTML = `<div class="noprint"><h2>مقارنة</h2><p class="lede">ضع كتب المؤلف الأول في طرف وكتب الثاني في الطرف الآخر. كلما زادت الكتب في كل طرف كانت النتيجة أوثق.</p><div class="two" id="p"></div><div class="row"><button class="btn" id="go">قارن</button></div></div><div id="out"></div>`;
-  const ok = () => $("#go").disabled = !picked.a.size || !picked.b.size;
-  $("#p").append(picker("الطرف الأول", picked.a, 0, picked.b, ok), picker("الطرف الثاني", picked.b, 1, picked.a, ok)); ok();
-  $("#go").onclick = () => run("compare", {kind: "compare", a: [...picked.a], b: [...picked.b]}); showLast("compare");
+  view.innerHTML = `<div class="noprint"><h2>مقارنة</h2><p class="lede">ضع في كل طرف كتب مؤلف، أو مجموعة من الكتّاب. كلما زادت الكتب في كل طرف كانت النتيجة أوثق.</p><div class="two" id="p"></div><div id="both"></div><div class="row"><button class="btn" id="go">قارن</button></div></div><div id="out"></div>`;
+  const A = choice("a"), B = choice("b");
+  const ok = () => {                                      // a book on both sides: the user says where it stays
+    const a = A.found?.ids || [], b = B.found?.ids || [], both = a.filter(i => b.includes(i));
+    if (!both.length) keepIn = "";
+    const names = both.map(i => "«" + state.books.find(x => x.id === i)?.title + "»").join("، ");
+    $("#both").innerHTML = both.length ? `<fieldset class="what warnbox"><legend>في الطرفين معًا ${nBooks(both.length)}: ${esc(names)}. أين تبقى؟</legend>${[["a", "في الطرف الأول وحده"], ["b", "في الطرف الثاني وحده"], ["none", "أخرجها من الطرفين"]].map(([v, t]) => `<label><input type="radio" name="keep" value="${v}" ${keepIn === v ? "checked" : ""}> ${t}</label>`).join("")}</fieldset>` : "";
+    $$("[name=keep]").forEach(r => r.onchange = () => { keepIn = r.value; ok(); });
+    const left = (x, me) => x.length - (keepIn === me ? 0 : both.length);
+    $("#go").disabled = !a.length || !b.length || both.length && (!keepIn || !left(a, "a") || !left(b, "b"));
+  };
+  $("#p").append(builder("الطرف الأول", A, 0, ok), builder("الطرف الثاني", B, 1, ok)); ok();
+  $("#go").onclick = () => run("compare", {kind: "compare", a: plain(tidy(A.tree)), b: plain(tidy(B.tree)), keep: keepIn}); showLast("compare");
 }
 const BY = {word: ["الكلمة كما كُتبت", "مثل: استعجل"], lemma: ["الكلمة بكل صورها", "مثل: كتاب، فتجد: الكتابُ وكتابه وكتب"], root: ["الجذر", "مثل: ع ل م"], wazn: ["الوزن", "مثل: استفعل"], function: ["الوظيفة النحوية", ""]};
 let sq = {by: "lemma", query: "", also_by: "function", also: ""};
@@ -247,7 +394,7 @@ function search() {
   view.innerHTML = `<div class="noprint"><h2>بحث</h2><p class="lede">ابحث في كتب مكتبتك بالكلمة أو الجذر أو الوزن أو الإعراب. الحركات اختيارية: إن كتبتها التزم البحث بها.</p>
     <form><div class="form"><select name="by" aria-label="ابحث بـ">${kinds(sq.by)}</select><span id="q1"></span><button class="btn" id="go">ابحث</button>
     <select name="also_by" aria-label="شرط ثانٍ">${kinds(sq.also_by)}</select><span id="q2"></span><small>شرط ثانٍ على الكلمة نفسها (اختياري)</small></div></form>
-    <details style="margin-top:16px;max-width:640px"><summary>ابحث في كتب بعينها</summary><div id="p" style="margin-top:10px"></div></details></div><div id="out"></div>`;
+    <details style="margin-top:16px;max-width:760px" ${choice("search").tree.of.length ? "open" : ""}><summary>ابحث في كتب بعينها</summary><div id="p" style="margin-top:10px"></div></details></div><div id="out"></div>`;
   const field = (box, name, by) => {
     $(box).innerHTML = by === "function" ? `<select name="${name}" aria-label="الوظيفة"><option value="">اختر…</option>${about.functions.map(f => `<option ${sq[name] === f ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>`
       : `<input type="text" name="${name}" aria-label="ما تبحث عنه" placeholder="${BY[by][1]}" value="${esc(sq[name])}">`;
@@ -256,8 +403,8 @@ function search() {
   const form = $("form", view);
   form.onchange = form.oninput = e => { const n = e.target.name, was = sq[n]; sq[n] = e.target.value;
     if (n === "by" && was !== sq.by) { sq.query = ""; field("#q1", "query", sq.by); } if (n === "also_by" && was !== sq.also_by) { sq.also = ""; field("#q2", "also", sq.also_by); } };
-  form.onsubmit = e => { e.preventDefault(); run("search", {kind: "search", ...sq, books: [...picked.search]}); };
-  $("#p").append(picker("اختر الكتب (وإن لم تختر بحث في الكل)", picked.search, 0)); showLast("search");
+  form.onsubmit = e => { e.preventDefault(); run("search", {kind: "search", ...sq, books: tidy(choice("search").tree) ? plain(tidy(choice("search").tree)) : null}); };
+  $("#p").append(builder("الكتب (وإن لم تختر بحث في الكل)", choice("search"), 0)); showLast("search");
 }
 let whoBook = "";
 function who() {
@@ -291,9 +438,9 @@ function settings() {
 }
 function aboutPage() {
   view.innerHTML = `<h2>عن البرنامج</h2><div class="prose"><img src="logo.svg" alt="القائف: المحلل الأسلوبي الإحصائي" style="width:330px;display:block;margin:14px 0"><p>القائف في كتب اللغة من يعرف الآثار ويتبعها، ويعرف شبه الرجل بأخيه وأبيه. وهذا البرنامج يتتبع آثار الكتّاب في أساليبهم. الإصدار ${esc(about.version)}. يعمل على جهازك كله، ولا يرسل نصوصك إلى أي مكان.</p>
-    <h3>حدود هذا الإصدار</h3><p>الصرف والإعراب من عمل البرنامج وفيهما أخطاء: يصيب في وظيفة الكلمة في نحو 9 من كل 10 كلمات. الشعر يُعامل معاملة النثر، فلا وزن ولا قافية. لوزن الشعر استعن بموقع الفراهيدي (faraheedy.com) لمختار سيّد صالح.</p>
+    <h3>حدود هذا الإصدار</h3><p>الصرف والإعراب من عمل البرنامج وفيهما أخطاء: يصيب في وظيفة الكلمة في نحو 9 من كل 10 كلمات. الشعر في كتاب نثر يُحفظ ولا يُعدّ، وفي كتب الشعر يُعامل معاملة النثر، فلا وزن ولا قافية. لوزن الشعر استعن بموقع الفراهيدي (faraheedy.com) لمختار سيّد صالح.</p>
     <h3>الرخص</h3><p>شيفرة البرنامج حرة برخصة GPL الإصدار 2 أو ما بعده. <b>أما نماذج الصرف والإعراب المرفقة فللاستعمال غير التجاري وحده</b> (CC BY-NC-SA 4.0).</p>
-    <h3>من عمل غيرنا</h3><p>اعتمد البرنامج على: نموذج CAMeLBERT-CA الذي بُنيت عليه نماذجنا (برخصة Apache 2.0، وقد غيّرناه)، ومعجم CALIMA وأدوات CAMeL (جامعة نيويورك أبوظبي)، ومعجم لين برقمنة Perseus، وقواميس Arramooz ومدوّنة تشكيلة لطه زروقي، والمدونة القرآنية (corpus.quran.com)، ومدوّنة MASAQ لإعراب القرآن، وإعراب محمد محيي الدين عبد الحميد لألفية ابن مالك، ونصوص OpenITI. والخطان: الأميري لخالد حسني، وIBM Plex Sans Arabic.</p>
+    <h3>من عمل غيرنا</h3><p>اعتمد البرنامج على: نموذج CAMeLBERT-CA الذي بُنيت عليه نماذجنا (برخصة Apache 2.0، وقد غيّرناه)، ومعجم CALIMA وأدوات CAMeL (جامعة نيويورك أبوظبي)، ومعجم لين برقمنة Perseus، وقواميس Arramooz ومدوّنة تشكيلة لطه زروقي، والمدونة القرآنية (corpus.quran.com)، ومدوّنة MASAQ لإعراب القرآن، وإعراب محمد محيي الدين عبد الحميد لألفية ابن مالك، ونصوص OpenITI، ومنها أُخذت بصمات القرآن والحديث والأمثال التي يُعرف بها الاقتباس (برخصة CC BY-NC-SA 4.0). والخطان: الأميري لخالد حسني، وIBM Plex Sans Arabic.</p>
     <p><a href="licences.html" target="_blank">نصوص الرخص</a>، <a href="https://github.com/Sentoss/Arabic-Stylometrics-Analyzer" target="_blank" rel="noopener">الشيفرة على GitHub</a></p></div>`;
 }
 $("#quit").onclick = attempt(async () => {
