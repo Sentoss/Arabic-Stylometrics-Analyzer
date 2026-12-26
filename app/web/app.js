@@ -19,6 +19,7 @@ async function api(name, body, raw) {
 }
 const plural = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : num(n) + " " + (n % 100 >= 3 && n % 100 <= 10 ? few : n % 100 >= 11 ? many : one);
 const nBooks = n => plural(n, "كتاب واحد", "كتابان", "كتب", "كتابًا").replace("كتاب واحد", n === 1 ? "كتاب واحد" : "كتاب");
+const lam = t => (/^\d/.test(t) ? "لـ" : "ل") + t;           // «لكاتب واحد»، «لـ5 كتّاب»
 const say = m => { dlg.innerHTML = `<h3>تنبيه</h3><p>${esc(m)}</p><div class="row"><button class="btn" value="ok">حسنًا</button></div>`; $("button", dlg).onclick = () => dlg.close(); dlg.open || dlg.showModal(); };
 const attempt = f => async (...a) => { try { return await f(...a); } catch (e) { say(e.message); } };
 function ask(title, text, yes, danger) {
@@ -276,7 +277,7 @@ function builder(title, box, side, changed = () => {}) {
       + (open.length ? `<button data-b=")" ${h.of.length ? "" : "disabled"}><b>)</b> أغلق القوس</button>` : `<button data-b="(" title="لتجمع بعض الأسماء معًا قبل ما بعدها" ${full && !h.ready ? "disabled" : ""}><b>(</b> افتح قوسًا</button>`)
       + (full ? `<button data-clear>امسح</button>` : "");
     const names = f ? f.titles : [];
-    foot.innerHTML = box.error ? `<span class="tag">${esc(box.error)}</span>` : !full ? "" : f ? `<div><details ${foot.dataset.open || ""}><summary>${names.length ? `${nBooks(names.length)} لـ${plural(f.authors, "كاتب واحد", "كاتبين", "كتّاب", "كاتبًا").replace(/^كاتب واحد$/, "كاتب واحد")}` : "لا كتاب فيها"}</summary><ul>${names.map(([t, a]) => `<li>${esc(t)}<small>${esc(a)}</small></li>`).join("")}</ul></details>
+    foot.innerHTML = box.error ? `<span class="tag">${esc(box.error)}</span>` : !full ? "" : f ? `<div><details ${foot.dataset.open || ""}><summary>${names.length ? `${nBooks(names.length)} ${lam(plural(f.authors, "كاتب واحد", "كاتبين", "كتّاب", "كاتبًا"))}` : "لا كتاب فيها"}</summary><ul>${names.map(([t, a]) => `<li>${esc(t)} <small>${esc(a)}</small></li>`).join("")}</ul></details>
       ${f.waiting.length ? `<small>ولا يدخل ما لم يكتمل تحليله: ${esc(f.waiting.join("، "))}.</small>` : ""}</div>${box.saving || !f.recipe && names.length < 2 ? "" : `<button class="btn quiet small" data-save>احفظها مجموعة</button>`}` : "";
     $("details", foot)?.addEventListener("toggle", e => { foot.dataset.open = e.target.open ? "open" : ""; });
     offer();

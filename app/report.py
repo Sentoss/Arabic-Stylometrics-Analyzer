@@ -70,7 +70,12 @@ def books_list(books):
     """The books of a side; a long list is closed until the reader opens it."""
     ul = f"<ul class='books'>{''.join(meta_line(b) for b in books)}</ul>"
     k = len({b["author"] or b["title"] for b in books})
-    return ul if len(books) <= 6 else f"<details class='books'><summary>{n_books(len(books))} لـ{n_authors(k, True)}</summary>{ul}</details>"
+    return ul if len(books) <= 6 else f"<details class='books'><summary>{n_books(len(books))} {lam(n_authors(k, True))}</summary>{ul}</details>"
+
+
+def lam(t):
+    """«لكاتب واحد»، «لـ5 كتّاب»"""
+    return ("لـ" if t[:1].isdigit() else "ل") + t
 
 
 def spread(r):
