@@ -30,6 +30,22 @@ function ask(title, text, yes, danger) {
   });
 }
 
+// The page redraws its parts after every choice. Whoever works by keyboard or screen reader must not be
+// thrown back to the top: when the control in use is redrawn, its copy gets the focus.
+const like = (a, b) => a.tagName === b.tagName && a.id === b.id && a.name === b.name && (a.type !== "radio" || a.value === b.value) && JSON.stringify(a.dataset) === JSON.stringify(b.dataset);
+let held = null;
+document.addEventListener("focusin", e => {
+  const x = e.target, root = x.closest("dialog, main"); if (!root) { held = null; return; }
+  held = {x, root, n: $$(x.tagName, root).filter(y => like(x, y)).indexOf(x), pick: $$(".pick", root).indexOf(x.closest(".pick"))};
+});
+document.addEventListener("pointerdown", () => { held = null; });
+new MutationObserver(() => {
+  if (!held || held.x.isConnected || document.activeElement !== document.body || held.root === dlg && !dlg.open) return;
+  const {x, root, n, pick} = held, to = $$(x.tagName, root).filter(y => like(x, y) && !y.disabled)[n] || $$(".pick", root)[pick]?.querySelector("input");
+  if (to) { const at = x.selectionStart; to.focus({preventScroll: true}); if (at != null && to.setSelectionRange && /text|search/.test(to.type)) to.setSelectionRange(at, at); } else held = null;
+}).observe(document.body, {childList: true, subtree: true});
+const tell = t => { $("#told").textContent = ""; setTimeout(() => $("#told").textContent = t, 50); };      // for screen readers only
+
 // ---------------------------------------------------------------- the running analysis
 let seen = 0;
 function took(s) {                                        // «4 دقائق و20 ثانية»، «ساعة و5 دقائق»
@@ -125,7 +141,7 @@ function drawStaged() {
   if (!staged.length) { box.innerHTML = ""; return; }
   box.innerHTML = `<h3 class="t">راجع بيانات الكتب ثم أضفها</h3>` + (bad.length ? `<p class="warnbox">لم نستطع إضافة: ${bad.map(b => `«${esc(b.name)}»: ${esc(b.error)}`).join("<br>")}</p>` : "")
     + (good.length ? `${good.length > 1 ? `<div class="row">اجعل للكتب كلها: <select id="ag" style="width:200px" aria-label="الجنس الأدبي للكتب كلها">${genres("")}</select><input type="text" id="aa" style="width:200px" placeholder="المؤلف" aria-label="مؤلف الكتب كلها"><button class="btn quiet small" id="ap">طبّق</button></div>` : ""}
-    <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>الجنس الأدبي</th><th>وفاة المؤلف</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th></th></tr></thead><tbody>${good.map(s => `<tr data-id="${s.id}">
+    <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>الجنس الأدبي</th><th>وفاة المؤلف</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>${good.map(s => `<tr data-id="${s.id}">
     <td style="width:17%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div>${older(s) ? `<label class="old"><input type="checkbox" name="swap" ${s.swap ? "checked" : ""}> ضعه مكان النسخة التي في مكتبتك</label>` : ""}</td>
     <td style="width:14%"><input type="text" name="author" aria-label="المؤلف" value="${esc(s.author)}"></td><td style="width:12%"><select name="genre" aria-label="الجنس الأدبي">${genres(s.genre)}</select></td>
     <td class="when" style="width:13%"><span><input type="text" name="death" aria-label="سنة الوفاة" value="${esc(s.death ?? "")}">${era("death_era", s.death_era || (s.death ? "هـ" : ""))}</span></td><td class="when" style="width:13%"><span><input type="text" name="written" aria-label="سنة التأليف" value="${esc(s.written ?? "")}">${era("era", s.era)}</span><label><input type="checkbox" name="about" ${s.about ? "checked" : ""}> تقريبًا</label></td><td style="width:13%"><input type="text" name="source" aria-label="المصدر" value="${esc(s.source)}"></td>
@@ -161,7 +177,7 @@ function drawBooks() {
   const box = $("#books"); if (!box) return;
   if (!state.books.length) { box.innerHTML = ""; return; }
   const top = Math.max(...state.books.map(b => b.words)), words = state.books.reduce((n, b) => n + b.words, 0);
-  box.innerHTML = `<p class="lede">${nBooks(state.books.length)}، ${num(words)} كلمة</p><div class="scroll"><table class="lib"><thead><tr><th></th><th>الكتاب</th><th>الجنس الأدبي</th><th>الطول</th><th>التحليل</th><th></th></tr></thead><tbody>`
+  box.innerHTML = `<p class="lede">${nBooks(state.books.length)}، ${num(words)} كلمة</p><div class="scroll"><table class="lib"><thead><tr><th><span class="sr">اختر</span></th><th>الكتاب</th><th>الجنس الأدبي</th><th>الطول</th><th>التحليل</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>`
     + state.books.map(b => `<tr><td><input type="checkbox" data-t="${b.id}" ${ticked.has(b.id) ? "checked" : ""} aria-label="اختر ${esc(b.title)}"></td><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
     <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}${b.doubtful ? `<button class="tag" data-q="${b.id}">كلمات كثيرة غير معروفة (${Math.round(100 * b.unknown)}٪)</button>` : ""}</td>
     <td>${b.done === b.passages ? "اكتمل" : Math.floor(100 * b.done / b.passages) + "٪"}</td>
@@ -181,7 +197,7 @@ function drawBooks() {
 }
 function drawGroups() {
   const box = $("#groups"); if (!box) return;
-  box.innerHTML = state.books.length < 2 ? "" : `<h3 class="t">مجموعاتي</h3>` + (groups.length ? `<div class="scroll"><table class="lib"><thead><tr><th>المجموعة</th><th>معادلتها</th><th>كتبها الآن</th><th></th></tr></thead><tbody>${groups.map(g =>
+  box.innerHTML = state.books.length < 2 ? "" : `<h3 class="t">مجموعاتي</h3>` + (groups.length ? `<div class="scroll"><table class="lib"><thead><tr><th>المجموعة</th><th>معادلتها</th><th>كتبها الآن</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>${groups.map(g =>
     `<tr><td><b>${esc(g.name)}</b></td><td><bdi>${esc(g.formula)}</bdi></td><td>${num(g.books)}</td><td class="acts"><button class="btn quiet small" data-ge="${g.id}">عدّل</button> <button class="btn danger small" data-gr="${g.id}">احذف</button></td></tr>`).join("")}</tbody></table></div>`
     : `<p class="lede">اختر كتبًا من القائمة أعلاه واجعلها مجموعة، أو كوّن مجموعة بالقرن أو الجنس أو المؤلف.</p>`) + `<div class="row"><button class="btn quiet" data-new>كوّن مجموعة</button></div>`;
   $$("[data-ge]", box).forEach(x => x.onclick = () => { const g = groups.find(g => g.id == x.dataset.ge); keep(structuredClone(g.expr), g.name, g.id); });
@@ -225,7 +241,7 @@ const unionOf = ids => ({op: "∪", of: ids.map(v => ({kind: "book", v})), ready
 function builder(title, box, side, changed = () => {}) {
   const el = document.createElement("div"); el.className = "pick s" + side;
   el.innerHTML = `<header><b>${esc(title)}</b><div class="eq" role="group" aria-label="${esc(title)}: المعادلة"></div><div class="signs"></div>
-    <input type="search" placeholder="كتاب، أو مؤلف، أو قرن، أو جنس، أو مجموعة" aria-label="ابحث عما تضيفه إلى ${esc(title)}"></header><div class="list"></div><footer></footer>`;
+    <input type="search" placeholder="كتاب، أو مؤلف، أو قرن، أو جنس، أو مجموعة" aria-label="ابحث عما تضيفه إلى ${esc(title)}"></header><div class="list"></div><footer aria-live="polite"></footer>`;
   const eq = $(".eq", el), signs = $(".signs", el), list = $(".list", el), find = $("input", el), foot = $("footer", el);
   let open = [], turn = 0;                                 // open: the way to the bracket being filled
   const at = path => path.reduce((x, i) => x.of[i], box.tree);
@@ -285,14 +301,14 @@ function builder(title, box, side, changed = () => {}) {
   function offer() {
     const q = fold(find.value.trim()), words = q.split(/\s+/).filter(Boolean), on = leavesOf(box.tree), top = list.scrollTop;
     const has = s => words.every(w => s.find.includes(w)), hit = k => sets.filter(s => s.kind === k && !(k === "group" && s.v === box.saving) && has(s));
-    const chip = s => `<button data-k="${s.kind}" data-v="${esc(s.v)}" class="${on.some(x => same(x, s)) ? "in" : ""}">${esc(s.name)} <small>${num(s.books)}</small></button>`;
-    const strip = (h, rows) => rows.length ? `<h4>${h}</h4><div class="chips">${rows.map(chip).join("")}</div>` : "";
+    const chip = s => `<button data-k="${s.kind}" data-v="${esc(s.v)}" class="${on.some(x => same(x, s)) ? "in" : ""}" aria-pressed="${on.some(x => same(x, s))}">${esc(s.name)} <small>${num(s.books)}</small></button>`;
+    const strip = (h, rows) => rows.length ? `<h3>${h}</h3><div class="chips">${rows.map(chip).join("")}</div>` : "";
     const useful = rows => q ? rows : rows.filter(s => s.v !== "" || rows.length > 1);
     let h = strip("مجموعاتي", hit("group")) + strip("زمن وفاة المؤلف", useful(hit("death"))) + strip("زمن الكتابة", useful(hit("written"))) + strip("الجنس الأدبي", hit("genre"));
     const by = new Map(), au = new Set(hit("author").map(s => s.v)), bk = new Set(hit("book").map(s => s.v));
     for (const b of state.books) if (au.has(b.author) || bk.has(b.id)) by.set(b.author, [...(by.get(b.author) || []), b]);
-    if (by.size) h += `<h4>المؤلفون والكتب</h4>` + [...by].map(([a, bs]) => {
-      const row = (k, v, n, c, small) => `<button class="${c} ${on.some(x => x.kind === k && x.v === v) ? "in" : ""}" data-k="${k}" data-v="${esc(v)}">${esc(n)}<small>${small}</small></button>`;
+    if (by.size) h += `<h3>المؤلفون والكتب</h3>` + [...by].map(([a, bs]) => {
+      const row = (k, v, n, c, small) => `<button class="${c} ${on.some(x => x.kind === k && x.v === v) ? "in" : ""}" aria-pressed="${on.some(x => x.kind === k && x.v === v)}" data-k="${k}" data-v="${esc(v)}">${esc(n)}<small>${small}</small></button>`;
       return row("author", a, a || "مؤلف غير مذكور", "au", nBooks(state.books.filter(b => b.author === a).length)) + bs.map(b => row("book", b.id, b.title, "bk", b.done < b.passages ? "لم يكتمل تحليله" : esc(b.genre))).join("");
     }).join("");
     list.innerHTML = h || `<p>${state.books.length ? "لا شيء بهذا الاسم." : `مكتبتك فارغة. <a href="#library">أضف كتبًا</a>`}</p>`;
@@ -358,7 +374,7 @@ async function run(screen, q) {
       await new Promise(r => setTimeout(r, 400));
     }
   } catch (e) { last[screen] = `<div class="report"><p class="warn">${esc(e.message)}</p></div>`; }
-  if (route() === screen) { showLast(screen); if ($("#go")) $("#go").disabled = false; }
+  if (route() === screen) { showLast(screen); if ($("#go")) $("#go").disabled = false; tell($("#out .warn") && !$("#out h2") ? $("#out .warn").textContent : "ظهرت النتيجة أسفل الصفحة: " + ($("#out h2")?.textContent || "")); }
 }
 function showLast(s) { $("#out").innerHTML = last[s] || ""; const p = $("#pr"); if (p) p.onclick = () => {
   const was = document.title;                      // the browser names the PDF after the page's title
@@ -523,6 +539,7 @@ function drawSum() {
 
 const screens = {library, describe, compare, search, who, review: reviewPage, settings, about: aboutPage};
 const route = () => { const r = location.hash.slice(1); return screens[r] ? r : "library"; };
-function go() { const r = route(); $$("#side a").forEach(a => a.getAttribute("href") === "#" + r ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); screens[r](); scrollTo(0, 0); }
+function go() { const r = route(); $$("#side a").forEach(a => a.getAttribute("href") === "#" + r ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); screens[r](); document.title = ($("#view h2")?.textContent || "") + " | القائف"; scrollTo(0, 0); }
+$(".skip").onclick = e => { e.preventDefault(); view.focus(); };
 addEventListener("hashchange", go);
 (async () => { about = await api("about"); await refresh(); go(); })().catch(e => say(e.message));

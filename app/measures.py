@@ -202,7 +202,7 @@ def describe(lib, books, k=15):
     sent = [n for f in feats for n in f["sentences"]]
     sent_w = [weight[i] for i, f in enumerate(feats) for _ in f["sentences"]]
     out = {"books": [info[b] for b in books], "words": sum(f["words"] for f in feats), "passages": len(feats),
-           "authors": who, "quotes": quotes.measure(lib, books), "cohesion": None,
+           "authors": who, "place": None, "quotes": quotes.measure(lib, books), "cohesion": None,
            "warnings": warnings([info[b] for b in books]),
            "richness": {m: interval(v) for m, v in (by_unit(feats, idx, lambda i: writer(metas[i])) if group else richness(feats, idx)).items()},
            "sentences": None}
@@ -245,6 +245,8 @@ def describe(lib, books, k=15):
     out["contrast"] = None
     if rest:
         m2, f2, info2 = load(lib, rest)
+        if out["richness"]:
+            out["place"] = place(out["richness"]["mattr"][0], books, m2, f2, info2, group)
         if len(feats) >= MIN_SIDE and len(f2) >= MIN_SIDE * 2:
             sides = ["المجموعة" if group else "هذا الأسلوب", "بقية المكتبة"]
             m, f = metas + m2, feats + f2
@@ -260,6 +262,41 @@ def describe(lib, books, k=15):
                 out["contrast"]["groups"] = [sides[0]]
         out["quotes_rest"] = quotes.measure(lib, rest, examples=0)
     return out
+
+
+PLACE_BOOKS, PLACE_WRITERS = 10, 5      # fewer than these and a rank says too little
+
+
+def place(value, books, metas, feats, info, group):
+    """Where a variety of vocabulary (mattr) falls in the library. Like is set against like: one book against the
+    other books; a writer's books together, or a group, against the other writers, each by the mean of his
+    books, so that one with many books counts once. Of the same genre when there are enough of them."""
+    own = {info[b]["author"] for b in books}
+    genres = {kin(info[b]["genre"]) for b in books}
+    rows = defaultdict(list)
+    for m, f in zip(metas, feats):
+        if f["rich"]:
+            rows[m["book"]].append(f["rich"]["lemma_nn"]["mattr"])
+    each = {b: float(np.mean(v)) for b, v in rows.items() if len(v) >= 2}
+    one = len(books) == 1
+
+    def ranked(ids):
+        if one:
+            out = [(each[b], info[b]["title"], info[b]["author"]) for b in ids]
+            return out if len(out) >= PLACE_BOOKS and len({a or t for _, t, a in out}) >= 3 else None
+        by = defaultdict(list)
+        for b in ids:
+            if info[b]["author"] and info[b]["author"] not in own:
+                by[info[b]["author"]].append(each[b])
+        return [(float(np.mean(v)), a, a) for a, v in by.items()] if len(by) >= PLACE_WRITERS else None
+    same = ranked([b for b in each if kin(info[b]["genre"]) in genres])
+    rest = same or ranked(list(each))
+    if not rest:
+        return None
+    rest.sort()
+    lead, n = Counter(a for _, _, a in rest).most_common(1)[0]
+    return {"of": "books" if one else "writers", "group": group, "same_genre": bool(same), "n": len(rest), "below": sum(v < value for v, _, _ in rest),
+            "low": rest[0][:2], "high": rest[-1][:2], "mostly": (lead, n) if one and lead and 2 * n > len(rest) else None}
 
 
 def cohesion(fams, metas, n, rounds=2000):

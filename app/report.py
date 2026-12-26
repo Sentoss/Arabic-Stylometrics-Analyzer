@@ -43,6 +43,7 @@ def place(page):
 
 
 def table(head, rows, cls=""):
+    head = [x or '<span class="sr">النوع</span>' for x in head]
     h = "".join(f"<th>{x}</th>" for x in head)
     b = "".join("<tr>" + "".join(f'<td data-l="{e(re.sub("<[^>]+>", "", str(head[i])))}">{c}</td>' for i, c in enumerate(r)) + "</tr>"
                 for r in rows)
@@ -143,7 +144,7 @@ def everything(c):
             rows = "".join(
                 f'<tr><td>{i}</td><td><b>{e(feature(fam, x["key"]))}</b></td><td>{num(x["rate_a"], 2)}</td><td>{num(x["rate_b"], 2)}</td>'
                 + (f'<td>{bar(min(abs(x["d"]), 2), 2)}</td>' if tested else "") + "</tr>" for i, x in enumerate(by[s], 1))
-            out.append(f'<div class="side s{k}"><h4>أكثر عند: {e(s)}</h4><table class="tight"><thead><tr><th></th><th>الخاصة</th>'
+            out.append(f'<div class="side s{k}"><h4>أكثر عند: {e(s)}</h4><table class="tight"><thead><tr><th><span class="sr">الترتيب</span></th><th>الخاصة</th>'
                        f'<th>{e(sides[0])}</th><th>{e(sides[1])}</th>{"<th>الفرق</th>" if tested else ""}</tr></thead><tbody>{rows}</tbody></table></div>')
         out.append("</div></details>")
     return "".join(out) + "</section>"
@@ -183,6 +184,21 @@ def quotes_html(sides, rest=None):
         out.append("<p class='note'>بعض هذه الكتب أُضيف بإصدار أقدم كان يَعُدّ أسطر الشعر ولا يحفظها، وكان يَعُدّ معها بعض جمل الحوار. "
                    "أضف ملف الكتاب مرة أخرى ليحفظ البرنامج شعره.</p>")
     return "".join(out) + "</section>"
+
+
+def place_html(p):
+    """«أغنى من 9 من أصل 14 كتابًا»: a figure alone does not say whether it is high."""
+    if not p:
+        return ""
+    one = p["of"] == "books"
+    what, mine = (("كتب", "هذا الكتاب") if one else ("كتّاب", "هذه المجموعة" if p["group"] else "هذا الكاتب"))
+    n = n_books(p["n"], True) if one else n_authors(p["n"], True)
+    q = (lambda t: f"«{e(t)}»") if one else e
+    k = p["below"]
+    rank = (f"{mine} أفقرها جميعًا" if k == 0 else f"{mine} أغناها جميعًا" if k == p["n"] else f"{mine} أغنى من {k} من أصل {n}")
+    return (f"<p class='note'><b>تنوّع المفردات في مكتبتك:</b> {what} مكتبتك {'من الجنس الأدبي نفسه' if p['same_genre'] else 'من كل الأجناس'} بين "
+            f"{pct(p['low'][0])} ({q(p['low'][1])}) و{pct(p['high'][0])} ({q(p['high'][1])})، و{rank}."
+            + (f" وأكثر هذه الكتب لكاتب واحد ({e(p['mostly'][0])}: {n_books(p['mostly'][1])})، فالترتيب في الأكثر بالقياس إليه." if p["mostly"] else "") + "</p>")
 
 
 def cohesion_html(c):
@@ -238,6 +254,7 @@ def describe(r):
     t = max(r["tenses"], key=r["tenses"].get)
     facts.append((pct(r["tenses"][t]), f"من الأفعال {({'فعل ماض': 'ماضية', 'فعل مضارع': 'مضارعة', 'فعل أمر': 'أفعال أمر'})[t]}", "زمن الأفعال"))
     out.append('<div class="facts">' + "".join(f"<div><strong>{a}</strong><span>{b}</span></div>" for a, b, _ in facts) + "</div>")
+    out.append(place_html(r["place"]))
     if not r["richness"]:
         out.append('<p class="note">لم نقس ثراء المفردات: يحتاج إلى مقطع لا يقل عن 1500 كلمة.</p>')
     c = r["contrast"]
@@ -281,7 +298,7 @@ def describe(r):
 def compare(r):
     a, b = r["sides"]
     out = [f"<h2>{e(a)} و{e(b)}</h2>", '<div class="pair heads">' + "".join(
-        f'<div class="side s{k}"><h4>{e(s)}</h4>{recipe(r.get("formulas", ["", ""])[k], s)}{books_list(r["books"][s])}</div>'
+        f'<div class="side s{k}"><h4 role="heading" aria-level="3">{e(s)}</h4>{recipe(r.get("formulas", ["", ""])[k], s)}{books_list(r["books"][s])}</div>'
         for k, s in enumerate(r["sides"])) + "</div>", warn(r["warnings"])]
     if r["groups"]:
         out.append(f'<p class="note">{EQUAL}</p>')

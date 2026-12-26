@@ -5,8 +5,10 @@
 - **المجموعات:** صف أسلوب قرن أو عقد أو جنس أدبي كامل، أو قارن بين مجموعتين. تختار الكتب بمعادلة، مثل (وفيات القرن الثالث الهجري ∪ وفيات القرن الرابع الهجري) − التوحيدي، وتحفظها باسم. لكل كاتب في المجموعة وزن واحد، ويقول التقرير عند كم كاتب تكثر كل خاصة، وهل بين كتّاب المجموعة سمات مشتركة.
 - **الاقتباس:** كم يقتبس الكاتب من القرآن والحديث والأمثال والشعر، صريحًا أو منسوجًا في كلامه، مع أمثلة.
 - **الشعر داخل النثر** صار يُحفظ ولا يُعدّ. وكان البرنامج يحسب بعض جمل الحوار شعرًا فيُسقطها من التحليل، فأصلحنا ذلك. **إن كانت في مكتبتك روايات كثيرة الحوار فأضف ملفاتها مرة أخرى** لتدخل هذه الجمل في التحليل.
-- **ثراء المفردات:** كان التقرير يقول «فرق ثابت» كثيرًا، حتى بين كتابين لكاتب واحد. صار يقارن الفرق بما تختلف به كتب الكاتب الواحد، ويذكر هذا الحد أمام كل مقياس.
+- **ثراء المفردات:** كان التقرير يقول «فرق ثابت» كثيرًا، حتى بين كتابين لكاتب واحد. صار يقارن الفرق بما تختلف به كتب الكاتب الواحد، ويذكر هذا الحد أمام كل مقياس. وفي وصف الأسلوب سطر يقول أين يقع تنوّع المفردات بين كتب مكتبتك.
 - **صفحة الناشر** في كتب EPUB، وفيها العنوان والهاتف وحقوق النشر، لم تعد تُعدّ من كلام المؤلف.
+- **لوحة المفاتيح وقارئ الشاشة:** لم يعد التنقل يرجع إلى أول الصفحة بعد كل اختيار، وصارت الشاشات تُعلن النتيجة لقارئ الشاشة.
+- **في الدليل:** أين تجد كتبًا مجانية، وكيف تنزّل من OpenITI.
 - **سنة وفاة المؤلف** تُكتب بالهجري أو الميلادي. وكانت في 0.2 لا تقبل إلا الهجري.
 - **في أثناء التحليل** يطلب البرنامج من ويندوز ألا يبطئه، ويعرض المدة التي مضت، ويقدّر الباقي بدقة أكبر.
 
@@ -30,8 +32,10 @@ The third release of **Al-Qaif** (القائف, “the tracker”), a program fo
 - **Groups:** describe the style of a whole century, decade or genre, or compare two groups of writers. You choose the books by an equation, such as (3rd century AH ∪ 4th century AH) − al-Tawḥīdī, and can save it under a name. Every writer in a group weighs the same. The report says how many of them share each feature, and whether the group has anything in common.
 - **Quotation:** how much a writer quotes the Qur'an, hadith, proverbs and verse, outright or woven into his own sentences, with examples.
 - **Verse inside prose** is now kept, though not counted. The program used to take some lines of dialogue for verse and leave them out of the analysis, and this is fixed. **If your library has novels full of dialogue, add their files again** so that those lines are analysed.
-- **Vocabulary richness:** the report called differences established (فرق ثابت) too readily, even between two books by one writer. It now sets a difference against how much one writer's own books differ, and shows that limit beside each measure.
+- **Vocabulary richness:** the report called differences established (فرق ثابت) too readily, even between two books by one writer. It now sets a difference against how much one writer's own books differ, and shows that limit beside each measure. A portrait also says where the variety of vocabulary falls among the books of your library.
 - **The publisher's page** of an EPUB (address, telephone, copyright) is no longer counted as the author's words.
+- **Keyboard and screen reader:** choosing something no longer throws you back to the top of the page, and results are announced to screen readers.
+- **In the manual:** where to find free books, and how to download from OpenITI.
 - **The author's year of death** can be given in AH or CE. In 0.2 only AH was accepted.
 - **During an analysis** the program asks Windows not to slow it down, shows the time passed, and estimates the time left more accurately.
 

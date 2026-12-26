@@ -42,7 +42,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--lapis);width:17px;heig
 .pick{border:1px solid var(--line);border-radius:6px;background:#fff}
 .pick>header{padding:10px 14px;border-bottom:3px solid var(--lapis)}.pick.s1>header{border-color:var(--gold-fill)}
 .pick>header b{display:block;margin-bottom:6px}.pick .list{max-height:380px;overflow:auto;padding:6px 14px 12px}
-.pick .list>p{color:var(--soft)}.pick .list h4{margin:14px 0 4px;font-size:14px;font-weight:600;color:var(--soft)}
+.pick .list>p{color:var(--soft)}.pick .list h3{margin:14px 0 4px;font-size:14px;font-weight:600;color:var(--soft)}
 .eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px;font:700 19px/1.6 var(--naskh);margin-bottom:6px}.eq .hint{font:15px var(--ui);color:var(--soft)}
 .name{display:inline-flex;align-items:center;background:var(--lapis-pale);border-radius:4px;padding:1px 10px 1px 2px}.s1 .name{background:var(--gold-pale)}.name.none{text-decoration:line-through;color:var(--warn)}
 .name button{background:none;border:0;font:18px/1 var(--ui);color:var(--soft);cursor:pointer;padding:4px 8px}.name button:hover{color:var(--warn)}
@@ -79,3 +79,4 @@ button.w{cursor:pointer}button.w:hover{background:var(--lapis-pale)}button.w[ari
 .how{margin:0 0 20px;max-width:75ch}.how li{margin:4px 0}.when>span{display:flex;gap:6px}.when select{width:62px;flex:none}.field.when>span:first-child{display:block}
 button.tag{background:none;border:0;padding:0;text-align:start;text-decoration:underline;cursor:pointer;display:block}
 #r{margin-top:28px}#r .t{margin-top:26px}#sum .t{margin-top:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.skip:focus{clip-path:none;width:auto;height:auto;padding:10px 18px;background:var(--gold-pale);color:var(--ink);z-index:9;top:8px;inset-inline-start:8px}#view:focus{outline:none}

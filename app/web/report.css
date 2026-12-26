@@ -33,7 +33,7 @@ mark{background:var(--lapis-pale);color:inherit;padding:0 2px}.s1 mark{backgroun
 .facts strong{display:block;font:700 32px/1.4 var(--naskh)}.facts span{color:var(--soft);font-size:15px;line-height:1.6;display:block}
 .cols{columns:2;column-gap:40px;margin-top:10px}.cols .r{break-inside:avoid}.cols .r span:first-child{font:18px/1.6 var(--naskh)}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th{text-align:start;font-weight:600;color:var(--soft);font-size:14px;border-bottom:2px solid var(--line);padding:6px 8px}
 td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}td b{font:700 18px/1.5 var(--naskh)}

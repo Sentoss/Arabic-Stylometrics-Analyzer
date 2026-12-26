@@ -37,6 +37,23 @@
 <li>To compare two writers: two or more books each, in one genre if possible.</li>
 <li>For “Who wrote it?”: the more writers, and the more varied, the more reliable the answer.</li></ul>
 
+<h3 id="books">Where to find books</h3>
+<p>These sites have free books as text, which the program reads as they are. They are independent of us, and their pages may have changed since this was written (December 2026).</p>
+<table><tr><th>Site</th><th>What it has</th><th>What to download</th></tr>
+<tr><td><a href="https://kitab-project.org/explore">OpenITI</a></td><td>premodern books, thousands of texts</td><td>the text file itself (explained below)</td></tr>
+<tr><td><a href="https://www.safahat.org">Safahat</a> (<span lang="ar">صفحات</span>), by the Hindawi Foundation</td><td>modern literature and translations, some premodern books</td><td>«تحميل بهيئة ePub» on the book's page, after signing in. Not the PDF.</td></tr>
+<tr><td><a href="https://shamela.ws">al-Maktaba al-Shāmila</a></td><td>premodern books and Islamic studies</td><td>EPUB. One way is a free, independent program, <a href="https://pypi.org/project/shamela2epub">shamela2epub</a>: give it the book's link and it converts the book.</td></tr></table>
+<p>The Hindawi Foundation's books are for personal, non-commercial use and may not be reposted. Some books on these sites are still in copyright, so check a site's terms before sharing a file. The reports Al-Qaif produces are yours.</p>
+<h4>How to download a book from OpenITI</h4>
+<p>OpenITI is a scholarly corpus of premodern texts prepared for computer analysis, which makes it the best source for Al-Qaif: clean text, page numbers, and marked verse.</p>
+<ol><li>Open <a href="https://kitab-project.org/explore">kitab-project.org/explore</a> and search for the author or title, in Arabic or in Latin letters. A book often has several digital versions. The primary version is the one the corpus's editors chose, so start with it. The page leads you to the text file.</li>
+<li>Or go straight to the file at <a href="https://github.com/OpenITI">github.com/OpenITI</a>. Texts are divided by the author's year of death, 25 hijri years to a repository, named after the last of them. al-Jāḥiẓ (d. 255) is in <code>0275AH</code>, which holds authors who died between 251 and 275. Then open <code>data</code>, the author <code>0255Jahiz</code>, and the book <code>0255Jahiz.Bukhala</code>.</li>
+<li>The book's folder holds several files. Choose <b>one</b> that ends in <code>.mARkdown</code> or <code>.completed</code>, which the editors have worked on, such as <code>0255Jahiz.Bukhala.Shamela0010501-ara1.mARkdown</code>. If there is none, take one that ends in <code>-ara1</code>. Leave the <code>.yml</code> and <code>.md</code> files.</li>
+<li>Open the file and click the download button above the text (Download raw file). Keep its name: the program takes the year of death from it, and the names when the file itself lacks them.</li>
+<li>Add it to the library. Check the title and author, which may be in Latin letters, and write the file's name under «المصدر أو الطبعة» so that you can cite it.</li></ol>
+<p>Do not add the book's whole folder: it holds several versions of the same book.</p>
+<p><b>To download the whole corpus,</b> fixed releases are on Zenodo, among them <a href="https://zenodo.org/records/18613982">one with a single text for each book</a> (version 2025.1.9, 2.9 GB). Unpack it and add only the folders of the authors you study: analysing the whole corpus on a personal computer is not practical. The texts are under CC BY-NC-SA 4.0: non-commercial use, with attribution.</p>
+
 <h2 id="groups">Groups (مجموعات)</h2>
 <p>In the portrait, the comparison and the search, you choose books by an equation. The simplest is one name: a book, an author (all his books), a century, or a genre. Type the beginning of the name in the search box, or pick it from the list below.</p>
 {IMG4}
@@ -57,6 +74,7 @@
 
 <h2 id="describe">Style portrait (وصف الأسلوب)</h2>
 <p>Choose a book, an author or a group. The report first shows what sets this style apart from the rest of your library, then its commonest words, awzān and constructions with examples from the text, and then other measures such as vocabulary richness, sentence length and verb tense. Sentence length follows the punctuation, which in classical works is the editor's, not the author's.</p>
+<p><b>Where does the variety of vocabulary fall in your library?</b> Under the first figures stands a line such as «هذا الكتاب أغنى من 9 من أصل 14 كتابًا» (richer than 9 of 14 books). A single book is set against the library's books. An author or a group is set against the other writers, each by the average of his books, so that a writer with many books counts once. The comparison stays within the genre when there are enough books in it, and otherwise covers the whole library; the line says which. It appears only when the library has ten other books by at least three writers (for a book), or five other writers (for an author or a group). Books under about 4,000 words are left out.</p>
 <h3 id="quotes">Quotation (الاقتباس)</h3>
 <p>A table shows how many times per thousand words the writer quotes the Qur'an, hadith, proverbs and verse, with examples from the text. It separates a quotation given <b>outright</b> (صريح), as someone else's words, from one <b>woven</b> (منسوج) into the writer's own sentence, as when a narrator says death was <bdi lang="ar">قاب قوسين أو أدنى</bdi>. In a comparison the two sides stand next to each other.</p>
 {IMG5}
@@ -168,6 +186,7 @@
 
 <h2>Settings and problems</h2>
 <ul><li><b>Memory:</b> in the settings (الإعدادات) you can cap how much memory the program uses. The cap never changes results, but it may slow the analysis.</li>
+<li><b>Keyboard and screen reader:</b> everything can be done from the keyboard: Tab moves, Space or Enter chooses, Esc closes a window. In the box for choosing books, Enter adds the first result, and Backspace removes the last name when the box is empty. The page can be enlarged in the browser. We checked the screens with the tool axe against WCAG 2.2, levels A and AA, and it found no violation, but we have not tried the program with someone who uses a screen reader. If you meet an obstacle, tell us.</li>
 <li><b>Backup:</b> the settings show the folder that holds your library. Close the program and copy that folder.</li>
 <li><b>Uninstalling</b> does not delete your library.</li>
 <li><b>If the program does not open on Windows,</b> a window says why and what to do. On Linux the error is printed in the terminal.</li>
