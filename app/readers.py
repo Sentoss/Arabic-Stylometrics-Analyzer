@@ -264,6 +264,19 @@ class _Page(HTMLParser):
         self.buf.append(re.sub(r"[ \t\r\n]+", " ", data))
 
 
+# The publisher's own pages: the title page, and the page of addresses, rights and ISBN
+FRONT = re.compile(r"(?i)^(?:cover|title_?-?page|fp\d*|copyright|colophon)\b")
+RIGHTS = re.compile(r"حقوق (?:النشر|الطبع)|الترقيم الدول|ISBN|hindawi\.org")
+
+
+def publishers(name, out):
+    text = " ".join(t for k, t in out if k not in ("skip", "note"))
+    n = len(AR.findall(text))
+    if n < 200 and text.lstrip().startswith("الكتاب:") and "المؤلف:" in text:      # al-Shāmila's card of the book
+        return True
+    return n < 150 and bool(RIGHTS.search(text)) or n < 40 and bool(FRONT.match(posixpath.basename(name)))
+
+
 def read_epub(path):
     b = Book()
     with zipfile.ZipFile(path) as z:
@@ -288,6 +301,8 @@ def read_epub(path):
             h = _Page()
             h.feed(z.read(name).decode("utf-8", "replace"))
             h.flush()
+            if publishers(name, h.out):
+                continue
             for kind, text in h.out:
                 if kind == "skip":
                     continue

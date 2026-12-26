@@ -132,9 +132,13 @@ def contrast(lib, metas, feats, y, unit, sides, k=10, examples=True, weight=None
     fams = Families(feats, families=FAMS)
     idx = list(range(len(feats)))
     whole = C.distinctive(fams, idx, y, unit, sides, k=10**6, weight=weight)      # every feature that was measured
-    d = {f: {s: rows[:k] for s, rows in by.items()} for f, by in whole.items()}      # those on the page
+    # On the page: only what recurs. A word met two or three times in a whole book tells of a scene, not a style
+    # (it stays in the full lists). Five passages, or half of a side that is shorter than ten.
+    least = {s: min(5, (sum(y[i] == s for i in idx) + 1) // 2) for s in sides}
+    often = {f: {s: [r for r in rows if r["seen"] >= least[s]] for s, rows in by.items()} for f, by in whole.items()}
+    d = {f: {s: rows[:k] for s, rows in by.items()} for f, by in often.items()}
     tools = set(fams.names["function"])             # the particles have a table of their own
-    d["lemma"] = {s: [r for r in rows if "W:" + r["key"] not in tools][:k] for s, rows in whole["lemma"].items()}
+    d["lemma"] = {s: [r for r in rows if "W:" + r["key"] not in tools][:k] for s, rows in often["lemma"].items()}
     out = {}
     wanted = {f: {r["key"] for s in sides for r in d[f][s]} for f in ("nfunc", "nlink")}
     ex = find_examples(lib, metas, y, sides, wanted) if examples else {}
@@ -304,7 +308,9 @@ def compare(lib, a, b, name_a, name_b, progress=lambda done, total: None):
            "warnings": warnings([info[x] for x in list(a) + list(b)]), "separability": None,
            "tested": min(n.values()) >= MIN_SIDE, "groups": groups, "authors": authors}
     ga, gb = {kin(info[x]["genre"]) for x in a}, {kin(info[x]["genre"]) for x in b}
-    if ga != gb:
+    if ga != gb and authors[name_a] == authors[name_b] and len(authors[name_a]) == 1:
+        out["warnings"].append("الكاتب واحد في الطرفين وجنس الكتب مختلف، فالفروق هنا فروق بين الجنسين، أو بين أزمنة الكتابة، عند كاتب واحد.")
+    elif ga != gb:
         only = [", ".join(sorted(x or "بلا جنس" for x in g)).replace(", ", "، ") for g in (ga, gb)]
         out["warnings"].append(f"جنس الكتب مختلف في الطرفين ({name_a}: {only[0]}؛ {name_b}: {only[1]})، فبعض الفروق يرجع إلى الجنس الأدبي "
                                + ("لا إلى الكاتبين." if len(authors[name_a]) == len(authors[name_b]) == 1 else "لا إلى ما جمعتَ عليه كل طرف."))

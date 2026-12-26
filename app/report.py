@@ -105,10 +105,11 @@ def features_html(features, sides, irab_note=True, tested=True, groups=()):
             top = max(max(r["rate_a"], r["rate_b"]) for r in rows)
             for r in rows:
                 notes = ([spread(r)] if s in groups else []) + ([f"الفرق {strength(r['d'])}"] if tested else [])
+                small = 2 if max(r["rate_a"], r["rate_b"]) < 1 else 1        # 0.03 and not 0.0
                 line = (f'<div class="f"><div class="n"><b>{e(feature(fam, r["key"]))}</b>'
                         + (f'<small>{"، ".join(x for x in notes if x)}</small></div>' if notes else "</div>") +
-                        f'<div class="r"><span>{e(a)}</span>{bar(r["rate_a"], top)}<em>{num(r["rate_a"])}</em></div>'
-                        f'<div class="r"><span>{e(b)}</span>{bar(r["rate_b"], top)}<em>{num(r["rate_b"])}</em></div>')
+                        f'<div class="r"><span>{e(a)}</span>{bar(r["rate_a"], top)}<em>{num(r["rate_a"], small)}</em></div>'
+                        f'<div class="r"><span>{e(b)}</span>{bar(r["rate_b"], top)}<em>{num(r["rate_b"], small)}</em></div>')
                 if r.get("words"):
                     ws = list(dict.fromkeys(r["words"].get(s, [])))
                     if ws:
@@ -123,7 +124,7 @@ def features_html(features, sides, irab_note=True, tested=True, groups=()):
 
 RATES = ("الأرقام أمام كل اسم: عدد المرات في كل ألف من نوعه (ألف مفردة، أو ألف كلمة موزونة). والمقارنة بين متوسطات المقاطع؛ "
          "و«كبير» أن يزيد الفرق على 0.8 من مقدار التفاوت المعتاد بين المقاطع. "
-         "تعرض الصفحة أبرز الخصائص، وتجد كل ما قيس، ومنه أكثر 300 مفردة، في آخر التقرير.")
+         "تعرض الصفحة أبرز الخصائص التي تكررت في خمسة مقاطع على الأقل، وتجد كل ما قيس، ومنه أكثر 300 مفردة، في آخر التقرير.")
 
 
 def everything(c):

@@ -243,6 +243,7 @@ def distinctive(fams, idx, y, unit, sides, k=10, weight=None):
                          "rate_a": round(1000 * float(ma[j]), 2),
                          "rate_b": round(1000 * float(mb[j]), 2),
                          "units_agree": round(float(agree), 2), "units": [int(over), len(mine)],
+                         "seen": int(((A if d[j] > 0 else B)[:, j] > 0).sum()),       # chunks of its side that have it
                          # the unit that uses it most, and its part when every unit weighs the same
                          "first": [first[1], round(float(much[first] / (sum(much.values()) or 1)), 2)]})
         rows.sort(key=lambda r: -abs(r["d"]))
