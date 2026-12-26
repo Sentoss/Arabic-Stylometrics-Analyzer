@@ -132,6 +132,30 @@ class Program:
         self.lib.update(int(q["book"]), **self._meta(q))
         return {}
 
+    def update_many(self, q):
+        """The same details for many books: only those in `set` change. All of them, or none."""
+        ids, new = {int(b) for b in q["books"]}, q["set"]
+        if not new or not set(new) <= {"author", "genre", "death", "death_era", "written", "era", "about", "source", "disputed"}:
+            raise Problem("املأ خانة واحدة على الأقل.")
+        ready, wrong = [], []
+        for b in self.lib.books():
+            if b["id"] in ids:
+                span = f"{b['written'] or ''}" + (f"-{b['written_to']}" if b["written_to"] else "")
+                try:
+                    ready.append((b["id"], self._meta({**b, "written": span, **new})))
+                except Problem as e:
+                    wrong.append(f"«{b['title']}»: {e}")
+        if wrong:
+            raise Problem("لم يتغير شيء. " + " ".join(wrong[:3]) + (f" وكتب أخرى ({len(wrong) - 3})." if len(wrong) > 3 else ""))
+        for i, meta in ready:
+            self.lib.update(i, **{k: v for k, v in meta.items() if k != "title"})
+        return {"changed": len(ready)}
+
+    def remove_many(self, q):
+        for b in q["books"]:
+            self.lib.remove(int(b))
+        return {}
+
     def remove(self, q):
         self.lib.remove(int(q["book"]))
         return {}
@@ -344,7 +368,7 @@ def handler(prog):
     get = {"state": prog.state, "about": prog.about, "job": prog.job, "ready": prog.ready, "review": prog.review, "sample": prog.sample, "sets": prog.sets}
     post = {"add": prog.add, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "work": prog.work,
             "settings": prog.save_settings, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "forget": prog.forget,
-            "resolve": prog.resolve, "save_group": prog.save_group, "drop_group": prog.drop_group}
+            "update_many": prog.update_many, "remove_many": prog.remove_many, "resolve": prog.resolve, "save_group": prog.save_group, "drop_group": prog.drop_group}
 
     class H(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"

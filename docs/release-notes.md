@@ -8,7 +8,7 @@
 - **ثراء المفردات:** كان التقرير يقول «فرق ثابت» كثيرًا، حتى بين كتابين لكاتب واحد. صار يقارن الفرق بما تختلف به كتب الكاتب الواحد، ويذكر هذا الحد أمام كل مقياس. وفي وصف الأسلوب سطر يقول أين يقع تنوّع المفردات بين كتب مكتبتك.
 - **ما يعرضه التقرير** من فروق صار مما يتكرر في النص. كانت كلمة وردت مرتين أو ثلاثًا تظهر فيه. والقوائم الكاملة في آخره كما هي.
 - **صفحة الناشر** في كتب EPUB، وفيها العنوان والهاتف وحقوق النشر، وبطاقة الكتاب في كتب الشاملة، لم تعودا تُعدّان من كلام المؤلف.
-- **إضافة كتب كثيرة معًا:** صف «للكتب كلها» تملأ فيه ما تشترك فيه الكتب، كالمؤلف وسنة وفاته، فيُطبَّق عليها جميعًا.
+- **إضافة كتب كثيرة معًا:** صف «للكتب كلها» تملأ فيه ما تشترك فيه الكتب، كالمؤلف وسنة وفاته، فيُطبَّق عليها جميعًا. وفي المكتبة تعلّم على الكتب، أو تختارها كلها، فتعدّل بياناتها أو تحذفها معًا.
 - **لوحة المفاتيح وقارئ الشاشة:** لم يعد التنقل يرجع إلى أول الصفحة بعد كل اختيار، وصارت الشاشات تُعلن النتيجة لقارئ الشاشة.
 - **في الدليل:** أين تجد كتبًا مجانية، وكيف تنزّل من OpenITI وتراث، ومتى يُعتدّ بالفرق في ثراء المفردات.
 - **سنة وفاة المؤلف** تُكتب بالهجري أو الميلادي. وكانت في 0.2 لا تقبل إلا الهجري.
@@ -37,7 +37,7 @@ The third release of **Al-Qaif** (القائف, “the tracker”), a program fo
 - **Vocabulary richness:** the report called differences established (فرق ثابت) too readily, even between two books by one writer. It now sets a difference against how much one writer's own books differ, and shows that limit beside each measure. A portrait also says where the variety of vocabulary falls among the books of your library.
 - **The differences a report shows** are now those that recur in the text. A word met two or three times used to appear among them. The complete lists at the end are unchanged.
 - **The publisher's page** of an EPUB (address, telephone, copyright), and the information card in al-Shāmila's books, are no longer counted as the author's words.
-- **Adding many books at once:** a row for all of them, where you fill in what they share, such as the author and his year of death.
+- **Adding many books at once:** a row for all of them, where you fill in what they share, such as the author and his year of death. In the library you can tick books, or all of them, and edit or delete them together.
 - **Keyboard and screen reader:** choosing something no longer throws you back to the top of the page, and results are announced to screen readers.
 - **In the manual:** where to find free books, how to download from OpenITI and Turath, and when a difference in vocabulary richness counts.
 - **The author's year of death** can be given in AH or CE. In 0.2 only AH was accepted.

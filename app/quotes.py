@@ -118,7 +118,8 @@ def measure(lib, books, examples=2):
     for b in info.values():
         total += b["words"]
         saved = b["verse_saved"]
-        inside = lib.count_verses(b["genre"], b["verses"])
+        kept = any(unpack(r["verse"]) for r in lib.q("select verse from passages where book=?", b["id"]))
+        inside = lib.count_verses(b["genre"], b["verses"]) and not kept      # the genre may have been changed since
         verse["in_text" if inside else "saved" if saved else "counted_only"] += 1
         lines = 0 if inside else b["left_out"].get("verses", 0)
         for r in lib.q("select n, verse from passages where book=? order by n", b["id"]):

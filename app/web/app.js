@@ -19,6 +19,7 @@ async function api(name, body, raw) {
 }
 const plural = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : num(n) + " " + (n % 100 >= 3 && n % 100 <= 10 ? few : n % 100 >= 11 ? many : one);
 const nBooks = n => plural(n, "كتاب واحد", "كتابان", "كتب", "كتابًا").replace("كتاب واحد", n === 1 ? "كتاب واحد" : "كتاب");
+const ofBooks = n => n === 2 ? "كتابين" : nBooks(n);           // «حذف كتابين»
 const lam = t => (/^\d/.test(t) ? "لـ" : "ل") + t;           // «لكاتب واحد»، «لـ5 كتّاب»
 const say = m => { dlg.innerHTML = `<h3>تنبيه</h3><p>${esc(m)}</p><div class="row"><button class="btn" value="ok">حسنًا</button></div>`; $("button", dlg).onclick = () => dlg.close(); dlg.open || dlg.showModal(); };
 const attempt = f => async (...a) => { try { return await f(...a); } catch (e) { say(e.message); } };
@@ -177,7 +178,7 @@ function drawStaged() {
       if (v("source")) { put({source: v("source")}); done.push("المصدر"); }
       if (v("disputed")) { put({disputed: v("disputed") === "1"}); done.push("النسبة"); }
       good.forEach(knownDeath);
-      const t = done.length ? `طُبّق على ${nBooks(good.length)}: ${done.join("، ")}.` : "املأ خانة واحدة على الأقل من صف «للكتب كلها»، ثم اضغط «طبّق».";
+      const t = done.length ? `طُبّق على ${ofBooks(good.length)}: ${done.join("، ")}.` : "املأ خانة واحدة على الأقل من صف «للكتب كلها»، ثم اضغط «طبّق».";
       if (done.length) all = {}; drawStaged(); $("#apd").textContent = t; tell(t);
     };
   }
@@ -212,11 +213,18 @@ function drawBooks() {
     + state.books.map(b => `<tr><td><input type="checkbox" data-t="${b.id}" ${ticked.has(b.id) ? "checked" : ""} aria-label="اختر ${esc(b.title)}"></td><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
     <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}${b.doubtful ? `<button class="tag" data-q="${b.id}">كلمات كثيرة غير معروفة (${Math.round(100 * b.unknown)}٪)</button>` : ""}</td>
     <td>${b.done === b.passages ? "اكتمل" : Math.floor(100 * b.done / b.passages) + "٪"}</td>
-    <td class="acts">${b.done === b.passages ? `<button class="btn quiet small" data-s="${b.id}">راجع عيّنة</button> ` : ""}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div><div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
-  const bulk = () => { const n = state.books.filter(b => ticked.has(b.id)).length; $(".bulk", box).hidden = !n; $(".bulk span", box).textContent = n === state.books.length ? `اخترت الكتب كلها (${num(n)}).` : "اخترت " + nBooks(n) + ".";
+    <td class="acts">${b.done === b.passages ? `<button class="btn quiet small" data-s="${b.id}">راجع عيّنة</button> ` : ""}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div><div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-m>عدّل بياناتها</button><button class="btn danger small" data-d>احذفها</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
+  const bulk = () => { const n = state.books.filter(b => ticked.has(b.id)).length; $(".bulk", box).hidden = !n; $(".bulk span", box).textContent = n === state.books.length ? `اخترت الكتب كلها (${num(n)}).` : "اخترت " + ofBooks(n) + ".";
     const e = $("#every"); e.checked = n === state.books.length; e.indeterminate = n > 0 && !e.checked; }; bulk();
   $("#every").onchange = e => { state.books.forEach(b => ticked[e.target.checked ? "add" : "delete"](b.id)); $$("[data-t]", box).forEach(x => x.checked = e.target.checked); bulk(); };
   $$("[data-t]", box).forEach(x => x.onchange = () => { ticked[x.checked ? "add" : "delete"](+x.dataset.t); bulk(); });
+  const these = () => state.books.filter(b => ticked.has(b.id));
+  $("[data-m]", box).onclick = () => editMany(these());
+  $("[data-d]", box).onclick = attempt(async () => {
+    const bs = these(), names = bs.slice(0, 5).map(b => `«${b.title}»`).join("، ") + (bs.length > 5 ? `، وغيرها (${num(bs.length - 5)})` : "");
+    if (await ask(`حذف ${ofBooks(bs.length)}`, `${names}. تُحذف هي وتحليلها من مكتبة البرنامج. الملفات الأصلية على جهازك تبقى كما هي.`, "احذف الكتب", true)) {
+      await api("remove_many", {books: bs.map(b => b.id)}); ticked.clear(); refresh();
+    } });
   $("[data-u]", box).onclick = () => { ticked.clear(); drawBooks(); };
   $("[data-g]", box).onclick = async () => { if (await keep(unionOf([...ticked]), "")) { ticked.clear(); drawBooks(); } };
   $$("[data-r]", box).forEach(x => x.onclick = attempt(async () => {
@@ -237,6 +245,23 @@ function drawGroups() {
   $$("[data-gr]", box).forEach(x => x.onclick = attempt(async () => { const g = groups.find(g => g.id == x.dataset.gr);
     if (await ask(`حذف مجموعة «${g.name}»`, "تُحذف المجموعة وحدها، وتبقى كتبها في مكتبتك.", "احذف المجموعة", true)) { await api("drop_group", {id: g.id}); await loadSets(); drawGroups(); } }));
   const n = $("[data-new]", box); if (n) n.onclick = () => keep(blank(), "", null);
+}
+// the same details for all the ticked books; what is left empty stays as it is in each
+function editMany(bs) {
+  const f = (n, l) => `<label class="field"><span>${l}</span><input type="text" name="${n}" placeholder="كما هو"></label>`;
+  dlg.innerHTML = `<h3>عدّل بيانات ${ofBooks(bs.length)}</h3><p>املأ ما تريد تغييره في هذه الكتب كلها. وما تتركه فارغًا يبقى في كل كتاب كما هو.</p><form>${f("author", "المؤلف")}<label class="field"><span>الجنس الأدبي</span><select name="genre">${genres("").replace("اختر…", "كما هو")}</select></label>
+    <label class="field when"><span>سنة وفاة المؤلف</span><span><input type="text" name="death" placeholder="كما هي">${era("death_era")}</span></label><label class="field when"><span>سنة التأليف، أو مدته مثل 1920-1935</span><span><input type="text" name="written" placeholder="كما هي">${era("era")}</span></label><label class="field"><span></span><span><input type="checkbox" name="about"> السنة تقريبية</span></label>${f("source", "المصدر أو الطبعة")}
+    <label class="field"><span>النسبة إلى المؤلف</span><select name="disputed"><option value="">كما هي</option><option value="1">مختلف فيها</option><option value="0">غير مختلف فيها</option></select></label><p class="tag" id="ep" role="alert"></p><div class="row"><button class="btn">احفظ</button><button type="button" class="btn quiet">إلغاء</button></div></form>`;
+  $("[type=button]", dlg).onclick = () => dlg.close();
+  $("form", dlg).onsubmit = async e => {
+    e.preventDefault(); const v = n => { const i = $(`[name=${n}]`, dlg); return i.type === "checkbox" ? i.checked : i.value.trim(); }, set = {};
+    for (const n of ["author", "genre", "source"]) if (v(n)) set[n] = v(n);
+    if (v("death")) Object.assign(set, {death: v("death"), death_era: v("death_era")});
+    if (v("written")) Object.assign(set, {written: v("written"), era: v("era"), about: v("about")});
+    if (v("disputed")) set.disputed = v("disputed") === "1";
+    try { const r = await api("update_many", {books: bs.map(b => b.id), set}); dlg.close(); ticked.clear(); await refresh(); drawBooks(); tell(`عُدّلت بيانات ${ofBooks(r.changed)}.`); } catch (err) { $("#ep").textContent = err.message; }
+  };
+  eras(dlg); dlg.showModal();
 }
 function edit(b) {
   const f = (n, l, v) => `<label class="field"><span>${l}</span><input type="text" name="${n}" value="${esc(v ?? "")}"></label>`;
