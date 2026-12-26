@@ -39,8 +39,8 @@ t0 = time.time()
 cli("analyse")
 took = time.time() - t0
 text2 = home / "نص ثان.txt"                           # with a verse of the Qur'an, a line of verse and a line of dialogue
-text2.write_text(text.read_text(encoding="utf-8") + "\nوقال الله تعالى: «إن الله مع الصابرين».\n"
-                 "أضحى التنائي بديلا من تدانينا ... وناب عن طيب لقيانا تجافينا\n«لا أدري ... ربما غدا»\n", encoding="utf-8")
+text2.write_text(text.read_text(encoding="utf-8") + "\n«لا أدري ... ربما غدا»\nوقال الله تعالى: «إن الله مع الصابرين».\n"
+                 "أضحى التنائي بديلا من تدانينا ... وناب عن طيب لقيانا تجافينا\n", encoding="utf-8")
 cli("import", text2, "--genre", "نوع آخر", "--author", "ابن زيدون", "--death", "463AH")
 cli("analyse")
 cli("groups", "--save", "الاثنان", "الجاحظ ∪ وفيات القرن الخامس الهجري")
