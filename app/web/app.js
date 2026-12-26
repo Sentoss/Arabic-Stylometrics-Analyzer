@@ -208,12 +208,14 @@ function drawBooks() {
   const box = $("#books"); if (!box) return;
   if (!state.books.length) { box.innerHTML = ""; return; }
   const top = Math.max(...state.books.map(b => b.words)), words = state.books.reduce((n, b) => n + b.words, 0);
-  box.innerHTML = `<p class="lede">${nBooks(state.books.length)}، ${num(words)} كلمة</p><div class="scroll"><table class="lib"><thead><tr><th><span class="sr">اختر</span></th><th>الكتاب</th><th>الجنس الأدبي</th><th>الطول</th><th>التحليل</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>`
+  box.innerHTML = `<p class="lede">${nBooks(state.books.length)}، ${num(words)} كلمة</p><div class="scroll"><table class="lib"><thead><tr><th><input type="checkbox" id="every" aria-label="اختر الكتب كلها" title="اختر الكتب كلها"></th><th>الكتاب</th><th>الجنس الأدبي</th><th>الطول</th><th>التحليل</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>`
     + state.books.map(b => `<tr><td><input type="checkbox" data-t="${b.id}" ${ticked.has(b.id) ? "checked" : ""} aria-label="اختر ${esc(b.title)}"></td><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
     <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}${b.doubtful ? `<button class="tag" data-q="${b.id}">كلمات كثيرة غير معروفة (${Math.round(100 * b.unknown)}٪)</button>` : ""}</td>
     <td>${b.done === b.passages ? "اكتمل" : Math.floor(100 * b.done / b.passages) + "٪"}</td>
     <td class="acts">${b.done === b.passages ? `<button class="btn quiet small" data-s="${b.id}">راجع عيّنة</button> ` : ""}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div><div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
-  const bulk = () => { const n = state.books.filter(b => ticked.has(b.id)).length; $(".bulk", box).hidden = !n; $(".bulk span", box).textContent = "اخترت " + nBooks(n) + "."; }; bulk();
+  const bulk = () => { const n = state.books.filter(b => ticked.has(b.id)).length; $(".bulk", box).hidden = !n; $(".bulk span", box).textContent = n === state.books.length ? `اخترت الكتب كلها (${num(n)}).` : "اخترت " + nBooks(n) + ".";
+    const e = $("#every"); e.checked = n === state.books.length; e.indeterminate = n > 0 && !e.checked; }; bulk();
+  $("#every").onchange = e => { state.books.forEach(b => ticked[e.target.checked ? "add" : "delete"](b.id)); $$("[data-t]", box).forEach(x => x.checked = e.target.checked); bulk(); };
   $$("[data-t]", box).forEach(x => x.onchange = () => { ticked[x.checked ? "add" : "delete"](+x.dataset.t); bulk(); });
   $("[data-u]", box).onclick = () => { ticked.clear(); drawBooks(); };
   $("[data-g]", box).onclick = async () => { if (await keep(unionOf([...ticked]), "")) { ticked.clear(); drawBooks(); } };
