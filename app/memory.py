@@ -21,7 +21,15 @@ class MemoryGuard:
         self.freed, self.peak, self.over = 0, 0, False
 
     def used(self):
-        return self.process.memory_info().rss / 2**20
+        """This process and those it started."""
+        import psutil
+        n = self.process.memory_info().rss
+        for p in self.process.children(recursive=True):
+            try:
+                n += p.memory_info().rss
+            except psutil.Error:                      # it has just ended
+                pass
+        return n / 2**20
 
     def check(self):
         """Call between passages. Returns the memory in use, in MB."""

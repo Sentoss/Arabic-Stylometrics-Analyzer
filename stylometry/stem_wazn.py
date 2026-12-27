@@ -137,7 +137,8 @@ def stem_wazn_of(tok, cache):
     none does, readings that match on the pattern alone are used when they all
     give the same stem wazn (CAMeL lists some readings under a wrong lemma, e.g.
     رَأَيْتُ under راوَنْد)."""
-    key = (tok["diac"], tok["lemma"], tok["pattern"], tok.get("root", ""))
+    # the part of speech too: رَدَّ is فَعَل as a verb and فَعْل as a noun, with the same vowels and lemma
+    key = (tok["diac"], tok["lemma"], tok["pattern"], tok.get("root", ""), tok.get("pos", ""))
     if key in cache:
         return cache[key]
     lem = MARKS.sub("", tok["lemma"] or "")

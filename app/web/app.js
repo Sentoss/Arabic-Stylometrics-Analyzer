@@ -67,12 +67,13 @@ function drawWork() {
   const left = state.books.reduce((n, b) => n + b.words * (1 - b.done / b.passages), 0);
   const min = w.words_per_second ? Math.ceil(left / w.words_per_second / 60) : 0;
   const b = state.books.find(x => x.id === w.book);
-  let t = w.error ? "توقف التحليل بسبب خطأ: " + w.error : w.loading ? "يستعد البرنامج للتحليل…"
+  let t = w.error ? "توقف التحليل بسبب خطأ: " + w.error : w.repairing ? `يصحّح البرنامج أوزان كتبك المحللة من قبل، مرة واحدة: ${num(w.done)} من ${num(w.total)}. لا يلزمك شيء.`
+    : w.loading ? "يستعد البرنامج للتحليل…"
     : w.running ? `يحلّل ${b ? "«" + b.title + "»" : "النصوص"}${` منذ ${took(w.elapsed)}`}${min ? `، والباقي نحو ${took(min * 60)}` : ""}. يمكنك أن تغلق هذه الصفحة ويستمر التحليل.`
     : "التحليل متوقف. ما اكتمل منه محفوظ.";
   const total = state.books.reduce((n, b) => n + b.passages, 0);
-  box.innerHTML = `<div><span>${esc(t)}</span><progress max="${total}" value="${total - state.waiting}"></progress></div>
-    <button class="btn quiet small">${w.running ? "أوقف التحليل" : "تابع التحليل"}</button>`;
+  box.innerHTML = `<div><span>${esc(t)}</span><progress max="${w.repairing ? w.total : total}" value="${w.repairing ? w.done : total - state.waiting}"></progress></div>
+    <button class="btn quiet small">${w.repairing ? "أوقف" : w.running ? "أوقف التحليل" : "تابع التحليل"}</button>`;
   $("button", box).onclick = attempt(async () => { await api("work", {run: !w.running}); setTimeout(refresh, 300); });
 }
 let sign = "";
@@ -506,7 +507,7 @@ const checks = attempt(async () => {
 // ---------------------------------------------------------------- settings and about
 function settings() {
   const m = about.memory_mb;
-  view.innerHTML = `<h2>الإعدادات</h2><div class="prose"><h3>الذاكرة</h3><p>أكثر ما يستعمله البرنامج من ذاكرة جهازك (وفيه ${num(about.memory_total)} ميغابايت). خفّضه إن كان جهازك يبطؤ والبرنامج يعمل. الحد الأدنى ${num(about.memory_min)}. الحد لا يغيّر النتائج، وقد يبطئ التحليل.</p>
+  view.innerHTML = `<h2>الإعدادات</h2><div class="prose"><h3>الذاكرة</h3><p>أكثر ما يستعمله البرنامج من ذاكرة جهازك (وفيه ${num(about.memory_total)} ميغابايت). خفّضه إن كان جهازك يبطؤ والبرنامج يعمل. الحد الأدنى ${num(about.memory_min)}. إذا كان الحد 1,700 ميغابايت أو أكثر حلّل البرنامج مقطعين معًا، وهذا أسرع كثيرًا. الحد لا يغيّر النتائج، وقد يبطئ التحليل.</p>
     <form><p><label><input type="radio" name="m" value="0" ${m ? "" : "checked"}> تلقائي: نصف ذاكرة الجهاز</label></p>
     <p><label><input type="radio" name="m" value="1" ${m ? "checked" : ""}> لا يزيد على</label> <input type="number" id="mb" style="width:130px" min="${about.memory_min}" step="100" value="${m || about.memory_limit}" aria-label="الحد بالميغابايت"> ميغابايت</p>
     <div class="row"><button class="btn">احفظ</button><span id="ok" role="status"></span></div></form>

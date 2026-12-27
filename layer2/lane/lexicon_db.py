@@ -10,6 +10,7 @@ stored in the repository.
     an = Analyzer(lane_db(), backoff="ADD_PROP")
 """
 import hashlib
+import sys
 from pathlib import Path
 
 from camel_tools.morphology.database import MorphologyDB
@@ -57,6 +58,32 @@ def merged_path(stems=STEMS):
     return out
 
 
-def lane_db(flags="a", stems=STEMS):
+# what no layer of the program reads: the word cut up in nine ways (its prefixes and suffixes have
+# fields of their own), its sounds, the labels of two other schemes, and the English meaning
+UNREAD = {"d1tok", "d2tok", "d3tok", "atbtok", "bwtok", "d1seg", "d2seg", "d3seg", "atbseg",
+          "caphi", "catib6", "ud", "gloss", "stemgloss"}
+
+
+class SmallDB(MorphologyDB):
+    """The same words without the fields of UNREAD, and each repeated value kept once:
+    about 120 MB instead of 410, and each word is put together with less work."""
+
+    def __init__(self, path, flags):
+        super().__init__(path, flags)
+        for f in UNREAD:
+            self.defines.pop(f, None)
+        for d in self.defaults.values():
+            for f in UNREAD - {"gloss"}:
+                d.pop(f, None)
+
+    def _parse_analysis_line_toks(self, toks):
+        keep = [t for t in toks if t.split(":", 1)[0] not in UNREAD or t == "gloss:NO_ANALYSIS"]      # CAMeL asks for that one
+        return {sys.intern(k): sys.intern(v) for k, v in super()._parse_analysis_line_toks(keep).items()}
+
+    def _parse_defaults_line_toks(self, toks):
+        return {k: v for k, v in super()._parse_defaults_line_toks(toks).items() if k not in UNREAD}
+
+
+def lane_db(flags="a", stems=STEMS, small=False):
     """stems: one TSV or a list of TSVs of stem lines (stem, category, features …)."""
-    return MorphologyDB(str(merged_path(stems)), flags)
+    return (SmallDB if small else MorphologyDB)(str(merged_path(stems)), flags)

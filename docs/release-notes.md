@@ -1,4 +1,11 @@
-الإصدار الثالث من **القائف: المحلل الأسلوبي الإحصائي**. إن كان عندك إصدار أقدم فثبّت هذا فوقه: مكتبتك وتحليلها يبقيان كما هما، ولا يُعاد تحليل شيء.
+تحديث للإصدار الثالث من **القائف: المحلل الأسلوبي الإحصائي**. إن كان عندك إصدار أقدم فثبّت هذا فوقه: مكتبتك وتحليلها يبقيان كما هما، ولا يُعاد تحليل شيء.
+
+**الجديد في 0.3.1**
+
+- **التحليل أسرع:** يحلّل البرنامج مقطعين معًا، ويبحث عن كل كلمة جديدة مرة واحدة لا مرتين. كان على جهاز الاختبار أسرع مرتين تقريبًا، وتختلف النسبة من جهاز إلى آخر. ويحتاج إلى نحو غيغابايت ونصف من الذاكرة، ولك أن تضع حدًّا في الإعدادات.
+- **الأوزان:** الكلمة التي تكون اسمًا وفعلًا بضبط واحد، مثل «ردّ»، كانت قد تُحسب بوزن الأخرى. وقع هذا في نحو كلمة من كل 2,200، وأصلحناه. **عند أول تشغيل يصحّح البرنامج أوزان كتبك وحده، مرة واحدة،** في دقائق، ولا يُعاد تحليلها.
+- **مراجعة العيّنة:** الزر في مكتبتي يصير «أكمل المراجعة» ما دامت العيّنة ناقصة، ويختفي إذا فرغت منها.
+- **التثبيت على لينكس:** يتأكد من سلامة الملفات ومن المساحة قبل أن يغيّر شيئًا.
 
 **الجديد في 0.3**
 
@@ -16,9 +23,9 @@
 
 | | |
 |---|---|
-| **ويندوز** | نزّل `AlQaif-0.3.0-Windows-Setup.exe` وافتحه. إن ظهرت رسالة «Windows protected your PC» فاضغط More info ثم Run anyway، لأن البرنامج غير موقّع بشهادة تجارية. |
-| **لينكس** | نزّل `AlQaif-0.3.0-Linux-x86_64.tar.gz`، فكّه، ثم شغّل `./install.sh`. يحتاج ذلك كله إلى نحو 1.5 غيغابايت، ويتأكد المثبّت من سلامة الملفات قبل التثبيت. |
-| **الدليل** | `AlQaif-0.3.0-Manual-Arabic.pdf`، وفيه شرح الطرق الإحصائية. وهو في البرنامج أيضًا. |
+| **ويندوز** | نزّل `AlQaif-0.3.1-Windows-Setup.exe` وافتحه. إن ظهرت رسالة «Windows protected your PC» فاضغط More info ثم Run anyway، لأن البرنامج غير موقّع بشهادة تجارية. |
+| **لينكس** | نزّل `AlQaif-0.3.1-Linux-x86_64.tar.gz`، فكّه، ثم شغّل `./install.sh`. يحتاج ذلك كله إلى نحو 1.5 غيغابايت، ويتأكد المثبّت من سلامة الملفات قبل التثبيت. |
+| **الدليل** | `AlQaif-0.3.1-Manual-Arabic.pdf`، وفيه شرح الطرق الإحصائية. وهو في البرنامج أيضًا. |
 
 - المكتبة فارغة: تضيف كتبك أنت (نص، أو Word، أو EPUB، أو OpenITI).
 - الإعراب من عمل البرنامج: يصيب في نحو 9 كلمات من كل 10، ولم يُقَس بعد على نثر التراث.
@@ -27,7 +34,14 @@
 
 ---
 
-The third release of **Al-Qaif** (القائف, “the tracker”), a program for Arabic stylometrics that runs on your own computer. If you have an older version, install this one over it: your library and its analysis stay as they are, and nothing is analysed again.
+An update to the third release of **Al-Qaif** (القائف, “the tracker”), a program for Arabic stylometrics that runs on your own computer. If you have an older version, install this one over it: your library and its analysis stay as they are, and nothing is analysed again.
+
+**New in 0.3.1**
+
+- **Faster analysis:** the program analyses two passages at once, and looks each new word up once instead of twice. On our test machine it was about twice as fast; the gain differs from one computer to another. It needs about 1.5 GB of memory, and you can set a limit in the settings.
+- **Awzān:** a word that can be a noun or a verb with the same vowels, such as ردّ, was sometimes counted under the wazn of the other. This touched about 1 word in 2,200, and is fixed. **The first time you open it, the program corrects the awzān of your books by itself, once,** in a few minutes, without analysing them again.
+- **Reviewing a sample:** the button in مكتبتي reads «أكمل المراجعة» while a sample is unfinished, and goes away when you have finished it.
+- **Installing on Linux:** the installer checks the files and the free space before it changes anything.
 
 **New in 0.3**
 
@@ -45,9 +59,9 @@ The third release of **Al-Qaif** (القائف, “the tracker”), a program fo
 
 **Files**
 
-- **Windows:** download `AlQaif-0.3.0-Windows-Setup.exe` and open it. If Windows shows “Windows protected your PC”, choose More info, then Run anyway: the program has no commercial signature.
-- **Linux:** unpack `AlQaif-0.3.0-Linux-x86_64.tar.gz` and run `./install.sh`. This needs about 1.5 GB in all, and the installer checks that the files are whole before it installs them. It includes a command line, `alqaif`.
-- **Manual:** `AlQaif-0.3.0-Manual-English.pdf`, with an explanation of the statistical methods.
+- **Windows:** download `AlQaif-0.3.1-Windows-Setup.exe` and open it. If Windows shows “Windows protected your PC”, choose More info, then Run anyway: the program has no commercial signature.
+- **Linux:** unpack `AlQaif-0.3.1-Linux-x86_64.tar.gz` and run `./install.sh`. This needs about 1.5 GB in all, and the installer checks that the files are whole before it installs them. It includes a command line, `alqaif`.
+- **Manual:** `AlQaif-0.3.1-Manual-English.pdf`, with an explanation of the statistical methods.
 - The library starts empty; you add your own books (plain text, Word, EPUB, OpenITI).
 - The iʿrāb is automatic: right for about 9 words in 10, and not yet measured on classical prose.
 - **The models inside are for non-commercial use only** (CC BY-NC-SA 4.0). The code is GPL-2.0-or-later, and the dictionary is GPL-2.0.

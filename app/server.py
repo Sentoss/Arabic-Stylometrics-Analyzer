@@ -521,7 +521,7 @@ def serve(port=0, browser=True):
     if browser:
         threading.Timer(0.3, webbrowser.open, [url]).start()
     threading.Thread(target=lambda: (prog.lib.count_unknown(), quotes.fill(prog.lib)), daemon=True).start()
-    if prog.lib.waiting():
+    if prog.lib.waiting() or prog.lib.old_awzan():
         prog.worker.start()                            # go on where the last session stopped
     try:
         prog.server.serve_forever()

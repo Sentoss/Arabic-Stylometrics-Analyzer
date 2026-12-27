@@ -143,7 +143,7 @@ class Restorer:
     treated as a tie and decided by Classical frequency (if a prior is given)."""
 
     def __init__(self, disambiguator=None, prior="default", window=0.15, classical=True,
-                 morph_model="default", irab_model=None, lane=True):
+                 morph_model="default", irab_model=None, lane=True, small=False):
         """classical: give the disambiguator the layer 2 Classical supplement
         (passives, imperatives, interrogative أَ, Classical vowelings, Form II
         verbs such as حَدَّثَ, the lightened كَأَنْ, the lemma of رَأَى).
@@ -152,7 +152,7 @@ class Restorer:
         None (the default since 2 Dec): 2a's own endings. Relegated to the مُعرِب
         spin-off on 7 Dec 2026; kept for the old evaluations only.
         lane: layer 2a uses the dictionary with Lane's and Arramooz's words
-        (layer2/lane/lexicon_db.py)."""
+        (layer2/lane/lexicon_db.py); small: without the fields that no layer reads."""
         if morph_model == "default":
             morph_model = DEFAULT_MORPH if (DEFAULT_MORPH / "config.json").exists() else None
         if irab_model == "default":
@@ -164,7 +164,7 @@ class Restorer:
             if lane:
                 from camel_tools.morphology.analyzer import Analyzer
                 from layer2.lane.lexicon_db import STEMS, lane_db
-                analyzer = Analyzer(lane_db(stems=STEMS), backoff="ADD_PROP")
+                analyzer = Analyzer(lane_db(stems=STEMS, small=small), backoff="ADD_PROP")
             disambiguator = ClassicalDisambiguator(morph_model, analyzer=analyzer)
             # الحالة الإعرابية and mood are left out of the choice of reading (decision of
             # 30 Nov 2026), with or without the 2b ending pass. Until 7 Dec this was set

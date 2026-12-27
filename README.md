@@ -21,8 +21,8 @@ described or compared like a writer. It can also draw a random sample of a book 
 often its own analysis is right there.
 
 - **Download:** the [Releases page](https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/releases).
-- **Manual:** [Arabic](docs/manual/AlQaif-0.3.0-Manual-Arabic.pdf) and
-  [English](docs/manual/AlQaif-0.3.0-Manual-English.pdf), with an explanation of the statistical methods.
+- **Manual:** [Arabic](docs/manual/AlQaif-0.3.1-Manual-Arabic.pdf) and
+  [English](docs/manual/AlQaif-0.3.1-Manual-English.pdf), with an explanation of the statistical methods.
 - **Licence:** the code is GPL-2.0-or-later. **The models are for non-commercial use only** (CC BY-NC-SA 4.0), and so are
   the quotation fingerprints. The dictionary is GPL-2.0.
 - **From the source:** install `packaging/requirements.txt` and then `pip install --no-deps camel-tools==1.6.0`; put the files of the

@@ -21,10 +21,11 @@ def say(kind, text):
     print(f"::{kind}::" + text.replace("%", "%25").replace("\r", "").replace("\n", "%0A") if os.environ.get("CI") else text, flush=True)
 
 
-def cli(*args):
+def cli(*args, **more):
     t = time.time()
-    r = subprocess.run([str(folder / ("alqaif-cli" + exe)), *map(str, args)], env=env, capture_output=True,
+    r = subprocess.run([str(folder / ("alqaif-cli" + exe)), *map(str, args)], env={**env, **more}, capture_output=True,
                        text=True, encoding="utf-8", errors="replace", cwd=home, timeout=900)
+    cli.err = r.stderr
     if r.returncode:
         say("error", f"{args}: exit {r.returncode}\n{(r.stdout + r.stderr)[-3000:]}")
         sys.exit(1)
@@ -36,8 +37,20 @@ text = home / "نص تجريبي.txt"
 text.write_text((root / "packaging" / "try.txt").read_text(encoding="utf-8"), encoding="utf-8")
 cli("import", text, "--genre", "نوع آخر", "--author", "الجاحظ")
 t0 = time.time()
-cli("analyse")
+cli("analyse", ALQAIF_PROCESSES="1")
 took = time.time() - t0
+# two analysers side by side, the second in a process of its own: the same answers
+three = home / "نصوص"
+three.mkdir()
+for i in range(3):
+    (three / f"{i}.txt").write_text(text.read_text(encoding="utf-8") + f"\nوهذا النص رقم {'واحد اثنان ثلاثة'.split()[i]}.\n", encoding="utf-8")
+cli("import", three, "--genre", "نوع آخر", "--author", "تجربة")
+cli("analyse", ALQAIF_PROCESSES="2")
+if "two processes" not in cli.err or "second process ended" in cli.err:
+    say("error", "the second process did not work: " + cli.err[-3000:])
+    sys.exit(1)
+for i in (2, 3, 4):
+    cli("remove", i)
 text2 = home / "نص ثان.txt"                           # with a verse of the Qur'an, a line of verse and a line of dialogue
 text2.write_text(text.read_text(encoding="utf-8") + "\n«لا أدري ... ربما غدا»\nوقال الله تعالى: «إن الله مع الصابرين».\n"
                  "أضحى التنائي بديلا من تدانينا ... وناب عن طيب لقيانا تجافينا\n", encoding="utf-8")
@@ -55,8 +68,11 @@ hits = len((home / "بحث.csv").read_text(encoding="utf-8-sig").splitlines()) -
 if hits < 1 or (home / "وصف.html").stat().st_size < 5000:
     say("error", f"reports look empty: {hits} hits")
     sys.exit(1)
-# the window-less program: its screens must answer, and it must close when told
-p = subprocess.Popen([str(folder / ("AlQaif" + exe)), "serve", "--no-browser"], env=env)
+# the window-less program: it must analyse with two processes as well, its screens must answer, and it must close when told
+for f in three.glob("*.txt"):
+    f.write_text(f.read_text(encoding="utf-8") + "\nانتهى.\n", encoding="utf-8")
+cli("import", three, "--genre", "نوع آخر", "--author", "تجربة")
+p = subprocess.Popen([str(folder / ("AlQaif" + exe)), "serve", "--no-browser"], env={**env, "ALQAIF_PROCESSES": "2"})
 mark = home / "بيانات" / "running.json"
 for _ in range(120):
     if mark.exists() or p.poll() is not None:
@@ -71,6 +87,13 @@ try:
     about = json.load(web.open(url + "/api/about"))
     assert "app.js" in page and about["functions"], "the page is not right"
     post = lambda name, q: json.load(web.open(f"{url}/api/{name}", data=json.dumps(q).encode()))
+    for _ in range(300):
+        st = json.load(web.open(url + "/api/state"))
+        if not st["waiting"] and not st["worker"]["running"]:
+            break
+        time.sleep(1)
+    note = (home / "بيانات" / "log.txt").read_text(encoding="utf-8")
+    assert not st["waiting"] and "two processes" in note and "second process ended" not in note, f"two processes: {st['worker']} {note[-2000:]}"
     s = post("draw", {"book": 1, "what": "both"})              # review a sample and save it
     k = next(i for i, w in enumerate(s["pieces"][0]["words"]) if w.get("judge"))
     for i in range(len(s["pieces"])):

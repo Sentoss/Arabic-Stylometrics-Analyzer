@@ -12,7 +12,7 @@
 <h3>Linux</h3>
 <p>Unpack <code>AlQaif-{V}-Linux-x86_64.tar.gz</code> and run <code>./install.sh</code>. The program appears in your applications menu, and the command <code>alqaif</code> is added. Downloading, unpacking and installing together need about 1.5 GB; you can delete the archive and the unpacked folder afterwards. If an older version is running, close it first.</p>
 <h3>What the computer needs</h3>
-<p>A 64-bit system, about half a gigabyte of disk space, and at least 4 GB of memory (the program itself uses about {MEM}). How long the analysis takes depends on your computer. The two-core machine we tested on analysed about 400 to 500 words a second, so a novel of 60,000 words took two to three minutes. We have not yet timed it on an old computer, which may need several times as long. During the analysis the program shows the time passed and the time left, worked out from your own machine's speed, and the whole duration when it finishes. A laptop can be much faster when it is plugged in and its power mode is set to best performance.</p>
+<p>A 64-bit system, about half a gigabyte of disk space, and at least 4 GB of memory (the program itself uses about {MEM}). How long the analysis takes depends on your computer. The machine we tested on, a recent two-core server, analysed about 900 to 1,000 words a second, so a novel of 60,000 words took about a minute. A laptop is slower, and we have not yet timed this version on one. The program analyses two passages at once when the processor has two cores or more and there is enough free memory. During the analysis the program shows the time passed and the time left, worked out from your own machine's speed, and the whole duration when it finishes. A laptop can be much faster when it is plugged in and its power mode is set to best performance.</p>
 
 <h2 id="library">Library (مكتبتي)</h2>
 <p>The program comes with an empty library. What you add is all it has to study, and its results are only as good as that library.</p>
@@ -190,7 +190,7 @@
 <li>Awzān of weak verbs follow the grammarians: <span lang="ar">قال</span> is <span lang="ar">فَعَل</span>, and <span lang="ar">قلت</span>, having lost its middle letter, is <span lang="ar">فُل</span>.</li></ul>
 
 <h2>Settings and problems</h2>
-<ul><li><b>Memory:</b> in the settings (الإعدادات) you can cap how much memory the program uses. The cap never changes results, but it may slow the analysis.</li>
+<ul><li><b>Memory:</b> in the settings (الإعدادات) you can cap how much memory the program uses. The cap never changes results, but it may slow the analysis: below 1,700 MB the program takes one passage at a time instead of two.</li>
 <li><b>Keyboard and screen reader:</b> everything can be done from the keyboard: Tab moves, Space or Enter chooses, Esc closes a window. In the box for choosing books, Enter adds the first result, and Backspace removes the last name when the box is empty. The page can be enlarged in the browser. We checked the screens with the tool axe against WCAG 2.2, levels A and AA, and it found no violation, but we have not tried the program with someone who uses a screen reader. If you meet an obstacle, tell us.</li>
 <li><b>Backup:</b> the settings show the folder that holds your library. Close the program and copy that folder.</li>
 <li><b>Uninstalling</b> does not delete your library.</li>

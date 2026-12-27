@@ -26,6 +26,59 @@ def model_dirs():
             Path(os.environ.get("IRAB_MODEL", ROOT / "models" / "irab_model")))
 
 
+def offline():
+    # camel-tools downloads a list of its data packages when it is first loaded; the program
+    # brings its own dictionary, so an empty list spares the download (it works offline)
+    if (ROOT / "models" / "dictionary.db").exists():
+        os.environ.setdefault("CAMELTOOLS_DATA", str(ROOT / "resources" / "camel"))
+
+
+class Awzan:
+    """The wazn and the full root of every word, from the readings already chosen."""
+
+    def __init__(self, dictionary=None):
+        """dictionary: the pipeline's own; without it the dictionary is loaded alone, without the models."""
+        offline()
+        from camel_tools.morphology.analyzer import Analyzer
+        from stylometry import stem_wazn as sw
+        if dictionary is None:
+            from layer2.lane.lexicon_db import lane_db
+            from layer2.supplement import ClassicalAnalyzer
+            dictionary = ClassicalAnalyzer(analyzer=Analyzer(lane_db(small=True), backoff="ADD_PROP"), keep_backoff=True, mode="text")
+        sw._can = dictionary
+        sw._an = Analyzer(dictionary.an._db, backoff="NONE")
+        sw.TRADITIONAL = sw.IMPERFECT_PREFIX = True
+        self.sw, self.seen = sw, {}
+
+    def clear(self):
+        self.seen.clear()
+
+    def count(self, words):
+        """Write each word's wazn and full root into it → (awzan, the written words of each)."""
+        from layer2.wazn import full_root_of
+        from stylometry.compare import example_word
+        from stylometry.features import CLOSED_POS, UNWEIGHED, bare, core_pattern
+        awzan, written = Counter(), Counter()
+        if len(self.seen) > 60000:
+            self.clear()
+        for t in words:
+            lem, pos = bare(t["lemma"]) if t["lemma"] else bare(t["restored"]), t["pos"] or "UNK"
+            r = full_root_of(t["lemma"], pos, t["root"])
+            t["full_root"] = r if r and r != "-" and "#" not in r else ""
+            t["wazn"] = ""
+            if (not core_pattern(t["pattern"], t["root"]) or pos in CLOSED_POS or lem in UNWEIGHED
+                    or pos == "noun_prop" or lem == "الله"):
+                continue
+            w = self.sw.stem_wazn_of(t, self.seen)
+            if w is None:
+                continue
+            w = tidy_wazn(w)
+            t["wazn"] = w
+            awzan[pos[:4] + ":" + w] += 1
+            written[pos[:4] + ":" + w, example_word(t)] += 1
+        return dict(awzan), dict(written)
+
+
 class Pipeline:
     """The models, loaded once."""
 
@@ -34,26 +87,20 @@ class Pipeline:
         for d in (morph, irab):
             if not (d / "config.json").exists():
                 raise FileNotFoundError(f"model not found: {d}")
-        # camel-tools downloads a list of its data packages when it is first loaded; the program
-        # brings its own dictionary, so an empty list spares the download (it works offline)
-        if (ROOT / "models" / "dictionary.db").exists():
-            os.environ.setdefault("CAMELTOOLS_DATA", str(ROOT / "resources" / "camel"))
+        offline()
         from restorer import Restorer
         from layer2b.irab import IrabTagger
-        from stylometry import stem_wazn as sw
-        self.R = Restorer(morph_model=morph, irab_model=None)
+        self.R = Restorer(morph_model=morph, irab_model=None, small=True)
         self.T = IrabTagger(irab)
-        # one dictionary for everything: the awzan look words up in the pipeline's own
-        from camel_tools.morphology.analyzer import Analyzer
-        dis = self.R.dis._analyzer
-        sw._can = dis
-        sw._an = Analyzer(dis.an._db, backoff="NONE")
-        sw.TRADITIONAL = sw.IMPERFECT_PREFIX = True
-        self.sw, self.wazn = sw, {}
+        self.awzan = Awzan(self.R.dis._analyzer)      # one dictionary for everything
 
     def clear(self):
         self.R.clear_caches()
-        self.wazn.clear()
+        self.awzan.clear()
+
+    def use_threads(self, n):
+        for m in (self.R.dis.model, self.T.model):
+            getattr(m, "use_threads", lambda n: None)(n)
 
     def analyse(self, parts):
         """parts: [(page, text)] → (tokens, segments, feats)."""
@@ -89,34 +136,13 @@ class Pipeline:
             seen += len(re.findall("[ء-ي]", t["raw"]))
 
     def features(self, tokens, segs):
-        from layer2.wazn import full_root_of
-        from stylometry.compare import example_word
-        from stylometry.features import CLOSED_POS, UNWEIGHED, bare, chunk_features, core_pattern
+        from stylometry.features import bare, chunk_features
         from stylometry.irab_features import irab_features
         from stylometry.richness import MEASURES, PIECE, units
         words = [t for t in tokens if t["status"] != "not_word"]
         f = chunk_features([known(t) for t in words])
         out = {k: dict(f[k]) for k in ("lemma", "function", "pos")}
-        awzan, seen = Counter(), Counter()
-        if len(self.wazn) > 60000:
-            self.wazn.clear()
-        for t in words:
-            lem, pos = bare(t["lemma"]) if t["lemma"] else bare(t["restored"]), t["pos"] or "UNK"
-            r = full_root_of(t["lemma"], pos, t["root"])
-            t["full_root"] = r if r and r != "-" and "#" not in r else ""
-            t["wazn"] = ""
-            if (not core_pattern(t["pattern"], t["root"]) or pos in CLOSED_POS or lem in UNWEIGHED
-                    or pos == "noun_prop" or lem == "الله"):
-                continue
-            w = self.sw.stem_wazn_of(t, self.wazn)
-            if w is None:
-                continue
-            w = tidy_wazn(w)
-            t["wazn"] = w
-            awzan[pos[:4] + ":" + w] += 1
-            seen[pos[:4] + ":" + w, example_word(t)] += 1
-        out["pattern"] = dict(awzan)
-        out["wazn_words"] = dict(seen)
+        out["pattern"], out["wazn_words"] = self.awzan.count(words)
         out.update({k: dict(v) for k, v in irab_features(segs).items()})
         out["words"] = len(words)
         u = units(words)
@@ -181,15 +207,113 @@ def known(t):
     return {**t, "pos": "UNK"}
 
 
+def repair(lib, awzan, stop=lambda: False, tell=lambda done, total: None):
+    """Books analysed before 0.3.1: a word that is both noun and verb (رَدّ) could be counted under the wazn
+    of the other. Their awzan are worked out again from the readings that are saved; once for each passage."""
+    todo = lib.old_awzan()
+    changed = 0
+    for i, (book, n) in enumerate(todo):
+        if stop():
+            break
+        tell(i, len(todo))
+        changed += lib.correct(book, n, awzan)
+    return changed
+
+
+class Second:
+    """A second analyser in a process of its own, for another passage at the same time. (Threads
+    would not do: Python runs one thread at a time, and half of the work is Python.)"""
+
+    def __init__(self, threads):
+        import multiprocessing as mp
+        c = mp.get_context("spawn")
+        self.pipe, theirs = c.Pipe()
+        self.p = c.Process(target=second, args=(theirs, threads), daemon=True)
+        self.p.start()
+        theirs.close()
+        self.empty = False                    # asked to empty its caches
+
+    def analyse(self, parts):
+        """None: it is gone (the system may have ended it for want of memory)."""
+        try:
+            self.pipe.send((parts, self.empty))
+            self.empty = False
+            kind, x = self.pipe.recv()
+        except (EOFError, OSError):
+            return None
+        if kind == "error":
+            raise RuntimeError(x)
+        return x
+
+    def close(self):
+        try:
+            self.pipe.send(None)
+        except OSError:
+            pass
+        self.p.join(5)
+        if self.p.is_alive():
+            self.p.terminate()
+            self.p.join(5)
+        self.pipe.close()
+
+
+def second(pipe, threads):
+    """What the second process does: analyse what it is sent, until it is told to stop or the program ends."""
+    import signal
+    signal.signal(signal.SIGINT, signal.SIG_IGN)      # Ctrl+C is the first process's affair
+    full_speed(True)
+    p = None
+    try:
+        while (job := pipe.recv()) is not None:
+            parts, empty = job
+            try:
+                if p is None:
+                    p = Pipeline()
+                    p.use_threads(threads)
+                if empty:
+                    import gc
+
+                    from app.memory import give_back
+                    p.clear()
+                    gc.collect()
+                    give_back()
+                out = ("done", p.analyse(parts))
+            except MemoryError:
+                return                                  # the first process goes on alone
+            except Exception as e:
+                import traceback
+                out = ("error", f"{type(e).__name__}: {e}\n{traceback.format_exc()}")
+            pipe.send(out)
+    except (EOFError, OSError):
+        pass
+
+
+# two analysers together: about 1.4 GB, with room for the words they remember; the computer must have it free
+SECOND_LIMIT_MB, SECOND_FREE_MB, SECOND_PASSAGES = 1700, 1200, 4
+
+
+def cores():
+    import psutil
+    return psutil.cpu_count(logical=False) or max(1, (os.cpu_count() or 2) // 2)
+
+
+def can_have_second(passages):
+    import psutil
+    told = os.environ.get("ALQAIF_PROCESSES")         # for tests: 1 or 2
+    if told in ("1", "2"):
+        return told == "2"
+    return (cores() >= 2 and passages >= SECOND_PASSAGES and settings.memory_limit() >= SECOND_LIMIT_MB
+            and psutil.virtual_memory().available / 2**20 >= SECOND_FREE_MB)
+
+
 class Worker:
     """Analyses the waiting passages in the background; can be paused, stopped and resumed."""
 
     def __init__(self, library, on_change=None):
         self.lib, self.on_change = library, on_change or (lambda: None)
         self.pipe = None
-        self.lock = threading.Lock()              # the models serve one passage at a time
         self.thread, self.stop_flag = None, threading.Event()
-        self.state = {"running": False, "loading": False, "book": None, "done": 0, "total": 0,
+        self.state = {"running": False, "loading": False, "repairing": False, "book": None, "done": 0, "total": 0,
                       "words_per_second": 0, "error": "", "started": 0, "finished": None}
 
     def start(self, books=None):
@@ -206,49 +330,107 @@ class Worker:
             self.thread.join()
 
     def _run(self, books):
-        full = full_speed(True)
+        full, helper = full_speed(True), None
         try:
+            self._repair()
+            todo = self.lib.waiting(books)
+            if self.stop_flag.is_set() or not todo:
+                return
+            two = can_have_second(len(todo))
+            from layer2.small_model import threads
+            each = max(1, cores() // 2) if two else threads()
             if self.pipe is None:
                 self.state["loading"] = True
+                if two:
+                    helper = Second(each)               # it loads its models while this one loads its own
                 self.pipe = Pipeline()
                 self.state["loading"] = False
+            elif two:
+                helper = Second(each)
+            self.pipe.use_threads(each)
             guard = MemoryGuard(caches=[self.pipe.clear])
-            self.state["done"], t0, words, left = 0, time.time(), 0, True
-            last = deque(maxlen=10)             # (words, seconds): the speed shown is that of the latest passages
-            while not self.stop_flag.is_set():
-                todo = self.lib.waiting(books)      # asked anew each time: books come and go
-                self.state["total"] = self.state["done"] + len(todo)
-                if not todo:
-                    left = False
-                    break
-                book, n = todo[0]
-                self.state["book"] = book
-                parts = self.lib.text(book, n)
-                if parts is None:
-                    continue
-                t1 = time.time()
-                with self.lock:
-                    tokens, segs, feats = self.pipe.analyse(parts)
-                self.lib.save(book, n, tokens, segs, feats)
-                words += feats["words"]
-                last.append((feats["words"], time.time() - t1))
-                self.state["done"] += 1
-                self.state["words_per_second"] = round(sum(w for w, _ in last) / max(1e-6, sum(t for _, t in last)), 1)
-                guard.check()
-                self.on_change()
-            if words:
-                s = time.time() - t0
+            self.taken, self.lk = set(), threading.Lock()
+            self.state["done"], self.t0, self.words, self.failed = 0, time.time(), 0, None
+            self.last = deque([(self.t0, 0)], maxlen=12)     # (when, words): the speed shown is that of the latest passages
+            if helper:
+                other = threading.Thread(target=self._go, args=(books, helper.analyse, guard, helper), daemon=True)
+                other.start()
+                self._go(books, self.pipe.analyse, guard, helper)
+                other.join()
+                helper.close()
+                helper = None
+            if not self.failed:
+                self._go(books, self.pipe.analyse, guard)     # alone, or what a second one that died left behind
+            if self.failed:
+                raise self.failed
+            if self.words:
+                s = time.time() - self.t0
                 if self.state["done"] >= 5:
-                    settings.save(speed=round(words / s, 1))
-                if not left:
-                    self.state["finished"] = {"words": words, "seconds": s}
-                print(f"analysed {words:,} words in {s / 60:.1f} minutes ({words / s:.0f} a second); "
+                    settings.save(speed=round(self.words / s, 1))
+                if not self.stop_flag.is_set():
+                    self.state["finished"] = {"words": self.words, "seconds": s}
+                print(f"analysed {self.words:,} words in {s / 60:.1f} minutes ({self.words / s:.0f} a second); "
+                      f"{'two processes' if two else 'one process'}, at most {guard.peak:.0f} MB, "
                       f"memory emptied {guard.freed} times; full speed asked: {full}", file=sys.stderr, flush=True)
         except Exception as e:                      # shown to the user; the rest of the program lives on
             import traceback
             traceback.print_exc()
-            self.state["error"] = f"{type(e).__name__}: {e}"
+            self.state["error"] = f"{type(e).__name__}: {e}".split("\n")[0]
         finally:
+            if helper:
+                helper.close()
             full_speed(False)
-            self.state.update(running=False, loading=False, book=None)
+            self.state.update(running=False, loading=False, repairing=False, book=None)
             self.on_change()
+
+    def _repair(self):
+        if not self.lib.old_awzan():
+            return
+        self.state["repairing"] = True
+        tell = lambda i, n: self.state.update(done=i, total=n)
+        n = repair(self.lib, self.pipe.awzan if self.pipe else Awzan(), self.stop_flag.is_set, tell)
+        self.state.update(repairing=False, done=0, total=0)
+        print(f"awzan corrected in {n} words of books analysed by an older version", file=sys.stderr, flush=True)
+
+    def _next(self, books):
+        """The next passage that nobody works on, with its text."""
+        with self.lk:
+            todo = [k for k in self.lib.waiting(books) if k not in self.taken]     # asked anew each time: books come and go
+            self.state["total"] = self.state["done"] + len(self.taken) + len(todo)
+            for k in todo:
+                self.taken.add(k)
+                parts = self.lib.text(*k)
+                if parts is not None:
+                    self.state["book"] = k[0]
+                    return k, parts
+        return None, None
+
+    def _go(self, books, analyse, guard, helper=None):
+        """Take passages one after another until none is left or the work is stopped."""
+        try:
+            while not self.stop_flag.is_set() and not self.failed:
+                k, parts = self._next(books)
+                if k is None:
+                    return
+                out = analyse(parts)
+                if out is None:                       # the second process died: its passage is free again
+                    print("the second process ended; going on with one", file=sys.stderr, flush=True)
+                    with self.lk:
+                        self.taken.discard(k)
+                    return
+                self.lib.save(*k, *out)
+                with self.lk:
+                    self.taken.discard(k)
+                    self.words += out[2]["words"]
+                    self.last.append((time.time(), out[2]["words"]))
+                    self.state["done"] += 1
+                    span = self.last[-1][0] - self.last[0][0]
+                    self.state["words_per_second"] = round(sum(w for _, w in list(self.last)[1:]) / max(1e-6, span), 1)
+                if helper is None or analyse != helper.analyse:      # the first process looks after the memory of both
+                    freed = guard.freed
+                    guard.check()
+                    if helper and guard.freed > freed:
+                        helper.empty = True
+                self.on_change()
+        except Exception as e:
+            self.failed = e

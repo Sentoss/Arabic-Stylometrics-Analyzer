@@ -287,14 +287,21 @@ class ClassicalAnalyzer:
         self.an = analyzer or Analyzer(MorphologyDB.builtin_db())
         self.passives = passives
         self.keep_backoff = keep_backoff
-        self._cache, self._cache_size = {}, cache_size
+        self._cache, self._cache_size, self._last = {}, cache_size, None
         self.variants = {}
         if variants and Path(variants).exists():
             for r in csv.DictReader(open(variants, encoding="utf-8"), delimiter="\t"):
                 self.variants.setdefault((r["lex"], r["pos"], r["stem"]), []).append(r)
 
+    def _look_up(self, word):
+        """The dictionary's readings; the last word's are kept, since it is asked for twice."""
+        last = self._last
+        if last is None or last[0] != word:
+            last = self._last = (word, self.an.analyze(word))
+        return [dict(a) for a in last[1]]
+
     def _base(self, word):
-        return [a for a in self.an.analyze(word) if a.get("source") != "backoff"]
+        return [a for a in self._look_up(word) if a.get("source") != "backoff"]
 
     def imperatives(self, word):
         """Imperatives of `word` derived from 2nd-person jussive readings."""
@@ -403,7 +410,7 @@ class ClassicalAnalyzer:
             if self.attested is not None:
                 hit = [a for a in hit if not self._generated(a) or self._is_attested(a)]
             if self.keep_backoff:
-                hit = hit + [a for a in self.an.analyze(word) if a.get("source") == "backoff"]
+                hit = hit + [a for a in self._look_up(word) if a.get("source") == "backoff"]
             if len(self._cache) >= self._cache_size:
                 self._cache.clear()
             # packed: about 1.5 KB a word instead of 25 KB, unpacked in 0.03 ms (analysing: 5 ms)

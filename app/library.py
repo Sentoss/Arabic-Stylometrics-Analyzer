@@ -51,7 +51,8 @@ ADDED = {"books": {"written": "integer", "written_to": "integer", "era": "text n
                    "death_era": "text not null default 'هـ'"},          # 0.2.0 and before: always hijri
          # 0.3.0. verse: the lines left out of the counts, [(they stand before this part, page, text)];
          # null = added by an older version, which did not keep them. quotes: see app/quotes.py
-         "passages": {"unknown": "integer", "verse": "blob", "quotes": "blob"}}
+         "passages": {"unknown": "integer", "verse": "blob", "quotes": "blob",
+                      "awzan": "integer"}}     # 0.3.1: null = counted by an older version (engine.repair)
 DOUBTFUL = 0.08               # share of unknown words above which the text itself is in doubt
 DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
@@ -284,8 +285,29 @@ class Library:
         return unpack(r[0]["text"]) if r else None
 
     def save(self, book, n, tokens, irab, feats):
-        self.run("update passages set tokens=?, irab=?, feats=?, version=?, unknown=? where book=? and n=?",
+        self.run("update passages set tokens=?, irab=?, feats=?, version=?, unknown=?, awzan=1 where book=? and n=?",
                  pack(tokens), pack(irab), pack(feats), FEATS_VERSION, unknown(tokens), book, n)
+
+    def old_awzan(self):
+        """(book, n) of the passages whose awzan an older version counted."""
+        return [(r["book"], r["n"]) for r in self.q("select book, n from passages where awzan is null and feats is not null "
+                                                    "and version=? order by book, n", FEATS_VERSION)]
+
+    def correct(self, book, n, awzan):
+        """Work the awzan of a passage out again. Returns how many words had another one."""
+        r = self.q("select tokens, feats from passages where book=? and n=?", book, n)
+        if not r:
+            return 0
+        tokens, feats = unpack(r[0]["tokens"]), unpack(r[0]["feats"])
+        words = [t for t in tokens if t["status"] != "not_word"]
+        was = [t.get("wazn") for t in words]
+        feats["pattern"], feats["wazn_words"] = awzan.count(words)
+        k = sum(a != t["wazn"] for a, t in zip(was, words))
+        if k:
+            self.run("update passages set tokens=?, feats=?, awzan=1 where book=? and n=?", pack(tokens), pack(feats), book, n)
+        else:
+            self.run("update passages set awzan=1 where book=? and n=?", book, n)
+        return k
 
     def count_unknown(self):
         """For passages analysed by 0.1.0, which did not count them."""

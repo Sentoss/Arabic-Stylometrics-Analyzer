@@ -66,12 +66,19 @@ class Tokenizer:
 
 class Encoder:
     def __init__(self, model_dir):
-        import onnxruntime as ort
-        o = ort.SessionOptions()
-        o.intra_op_num_threads = threads()
-        self.session = ort.InferenceSession(str(Path(model_dir) / ENCODER), o, providers=["CPUExecutionProvider"])
+        self.path, self.n_threads = str(Path(model_dir) / ENCODER), None
+        self.use_threads(threads())
         with np.load(Path(model_dir) / HEADS) as z:
             self.w = {k: z[k] for k in z.files}
+
+    def use_threads(self, n):
+        """Open the model for n processor cores."""
+        if n == self.n_threads:
+            return
+        import onnxruntime as ort
+        o = ort.SessionOptions()
+        o.intra_op_num_threads = n
+        self.session, self.n_threads = ort.InferenceSession(self.path, o, providers=["CPUExecutionProvider"]), n
 
     def hidden(self, ids, att):
         return self.session.run(None, {"ids": np.asarray(ids, np.int64), "att": np.asarray(att, np.int64)})[0]

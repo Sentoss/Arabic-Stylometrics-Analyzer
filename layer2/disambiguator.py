@@ -11,6 +11,7 @@ usage:
   from layer2.disambiguator import ClassicalDisambiguator
   dis = ClassicalDisambiguator("/path/to/morph_model")
 """
+import functools
 import json
 import math
 import re
@@ -81,7 +82,7 @@ class ClassicalDisambiguator:
         # exact ties (same features, different vowels: حَدَّثَنا / حَدَثَنا) go to
         # the form Classical text writes more often
         from diac_freq import key
-        self._key = key
+        self._key = functools.lru_cache(50000)(key)          # the same forms come again and again
         self.freq = {}
         if DIAC_FREQ.exists():
             for line in open(DIAC_FREQ, encoding="utf-8"):
