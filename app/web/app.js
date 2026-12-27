@@ -140,14 +140,24 @@ function drawDrop() {
   if (uploads) return;
   $("#f").onclick = () => $("#ff").click(); $("#d").onclick = () => $("#dd").click(); $("#l").onclick = () => $("#ll").click();
   $("#ll").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) otherLibrary(f); };
-  $("#ff").onchange = e => upload([...e.target.files]);
-  $("#dd").onchange = e => upload([...e.target.files].filter(f => !/(^|\/)[.~]|\.(yml|json|md|jpg|png|css)$/i.test(f.webkitRelativePath)));
+  $("#ff").onchange = e => { left = []; upload([...e.target.files]); };
+  $("#dd").onchange = e => folder([...e.target.files].filter(f => !/(^|\/)[.~]/.test(f.webkitRelativePath)));
 }
 for (const t of ["dragover", "dragleave", "drop"]) document.addEventListener(t, e => {
   if (![...(e.dataTransfer?.types || [])].includes("Files")) return;
   e.preventDefault(); $("#drop")?.classList.toggle("over", t === "dragover");
   if (t === "drop") dropped(e.dataTransfer);
 });
+// of a whole folder only what can be a book is taken (OpenITI's files have no ending of their own); the rest is counted
+let left = [];
+const bookish = n => /\.(txt|text|md|markdown|docx|epub|completed|inprogress)$/i.test(n) || /^\d{4}[A-Za-z]+\.[A-Za-z0-9]+(\.|$)/.test(n) && !/\.(yml|json)$/i.test(n);
+function folder(files) {
+  const no = files.filter(f => !bookish(f.name)), by = {};
+  for (const f of no) { const k = (f.name.match(/\.([A-Za-z0-9]{1,8})$/) || ["", "بلا امتداد"])[1].toLowerCase(); by[k] = (by[k] || 0) + 1; }
+  left = Object.entries(by).sort((a, b) => b[1] - a[1]);
+  if (no.length === files.length) drawStaged();
+  upload(files.filter(f => bookish(f.name)));
+}
 async function dropped(dt) {
   const out = [], walk = async en => {
     if (en.isFile) out.push(await new Promise((a, b) => en.file(a, b)));
@@ -156,7 +166,8 @@ async function dropped(dt) {
   const es = [...dt.items].map(i => i.webkitGetAsEntry()).filter(Boolean);
   for (const e of es) await walk(e);
   if (route() !== "library") location.hash = "library";
-  upload(out.filter(f => !/^[.~]/.test(f.name)));
+  const fs = out.filter(f => !/^[.~]/.test(f.name));
+  es.some(e => e.isDirectory) && !fs.some(f => /\.db$/i.test(f.name)) ? folder(fs) : upload(fs);
 }
 async function upload(files) {
   if (!files.length || uploads) return;
@@ -224,10 +235,14 @@ function knownDeath(s) {
 function drawStaged() {
   const box = $("#staged"); if (!box) return;
   const good = staged.filter(s => s.id), bad = staged.filter(s => !s.id);
-  if (!staged.length) { box.innerHTML = ""; return; }
+  if (!staged.length && !left.length) { box.innerHTML = ""; return; }
+  const n = left.reduce((k, x) => k + x[1], 0), files = k => plural(k, "ملف واحد", "ملفان", "ملفات", "ملفًا").replace("ملف واحد", k === 1 ? "ملف واحد" : "ملف");
+  const skipped = !n ? "" : `<p class="note">تُرك من المجلد ${files(n)}، لأن البرنامج لا يقرأ ${n > 1 ? "صيغها" : "صيغته"}: ${left.slice(0, 8).map(([k, i]) => `<bdi>${esc(k)}</bdi> (${num(i)})`).join("، ")}${left.length > 8 ? "، وغيرها" : ""}. وهو يقرأ: نص عادي (txt)، وWord <bdi>(docx)</bdi>، وEPUB، وملفات OpenITI.</p>`;
+  if (!staged.length) { box.innerHTML = skipped + `<div class="row"><button class="btn quiet" id="no">إخفاء</button></div>`; $("#no").onclick = () => { left = []; drawStaged(); }; return; }
+  const why = {}; for (const b of bad) (why[b.error] ||= []).push(b.name);
   sp = Math.min(sp, pages(good.length) - 1);
   const pg = pager(good.length, sp, "الكتب التي تضيفها"), wrong = good.filter(s => s.problem).length;
-  box.innerHTML = `<h3 class="t">راجع بيانات الكتب ثم أضفها${good.length > PER ? ` (${nBooks(good.length)})` : ""}</h3>` + (wrong ? `<p class="warnbox">لم يُضَف ${nBooks(wrong)}، وتحت ${wrong > 1 ? "عنوان كل منها" : "عنوانه"} ما يحتاج إلى مراجعة. <button class="btn quiet small" id="nx">اذهب إلى ${wrong > 1 ? "أولها" : "الكتاب"}</button></p>` : "") + (bad.length ? `<p class="warnbox">لم نستطع إضافة: ${bad.map(b => `«${esc(b.name)}»: ${esc(b.error)}`).join("<br>")}</p>` : "")
+  box.innerHTML = `<h3 class="t">راجع بيانات الكتب ثم أضفها${good.length > PER ? ` (${nBooks(good.length)})` : ""}</h3>` + (wrong ? `<p class="warnbox">لم يُضَف ${nBooks(wrong)}، وتحت ${wrong > 1 ? "عنوان كل منها" : "عنوانه"} ما يحتاج إلى مراجعة. <button class="btn quiet small" id="nx">اذهب إلى ${wrong > 1 ? "أولها" : "الكتاب"}</button></p>` : "") + (bad.length ? `<div class="warnbox">${Object.entries(why).map(([e, ns]) => `<p>لم نستطع إضافة ${ns.slice(0, 5).map(x => `«<bdi>${esc(x)}</bdi>»`).join("، ")}${ns.length > 5 ? `، و${files(ns.length - 5)} معها` : ""}: ${esc(e)}</p>`).join("")}</div>` : "") + skipped
     + (good.length ? `${pg}
     <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>النوع</th><th>وفاة المؤلف</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>${good.length > 1 ? forAll(good.length) : ""}${good.slice(sp * PER, (sp + 1) * PER).map(s => `<tr data-id="${s.id}">
     <td style="width:17%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div>${older(s) ? `<label class="old"><input type="checkbox" name="swap" ${s.swap ? "checked" : ""}> ضعه مكان النسخة التي في مكتبتك</label>` : ""}</td>
@@ -258,12 +273,12 @@ function drawStaged() {
     };
   }
   $$("[data-x]", box).forEach(b => b.onclick = () => { api("discard", {ids: [b.dataset.x]}); staged = staged.filter(s => s.id !== b.dataset.x); drawStaged(); drawDrop(); });
-  $("#no").onclick = () => { api("discard", {ids: good.map(s => s.id)}); staged = []; drawStaged(); drawDrop(); };
+  $("#no").onclick = () => { api("discard", {ids: good.map(s => s.id)}); staged = []; left = []; drawStaged(); drawDrop(); };
   if (good.length) $("#go").onclick = attempt(async e => {
     e.target.disabled = true; e.target.textContent = "يضيف الكتب…";
     const r = await api("add", {books: good.map(({problem, swap, ...s}) => ({...s, replace: swap ? older(s)?.id : null}))}).finally(() => e.target.disabled = false);
     for (const x of r.added) { const s = staged.find(s => s.id === x.id); if (x.error) s.problem = x.error; else staged = staged.filter(t => t !== s); }
-    staged = staged.filter(s => s.id); drawStaged(); if (staged.some(s => s.problem)) faulty(); else sp = 0; await refresh(); drawDrop();
+    staged = staged.filter(s => s.id); left = []; drawStaged(); if (staged.some(s => s.problem)) faulty(); else sp = 0; await refresh(); drawDrop();
     const only = r.added.filter(x => x.verse_only); if (only.length) say(`${only.length > 1 ? "هذه الكتب" : "هذا الكتاب"} في مكتبتك من قبل، فأضفنا إليه شعره فقط ولم نُعِد تحليله: ${only.map(x => "«" + x.title + "»").join("، ")}`);
   });
 }

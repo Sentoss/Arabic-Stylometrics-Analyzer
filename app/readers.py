@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import unquote
 from xml.etree import ElementTree as ET
 
+from app import filekind
 from corpus.openiti import FOOTNOTE, parse_markdown, verse_lines
 
 AR = re.compile("[ء-ي]+")
@@ -50,16 +51,14 @@ class Book:
 
 def read(path):
     path = Path(path)
-    suffix = path.suffix.lower()
     try:
-        if suffix == ".docx":
-            b = read_docx(path)
-        elif suffix == ".epub":
-            b = read_epub(path)
-        elif suffix in (".doc", ".pdf", ".rtf", ".odt"):
-            raise Unreadable(f"صيغة {suffix[1:]} غير مدعومة. احفظ الملف بصيغة Word الحديثة ‏(docx) أو نصًّا عاديًّا ثم أضفه.")
-        else:
-            b = read_text(path)
+        data = path.read_bytes()
+        kind = filekind.kind_of(data)                     # by what is in it: a name can be wrong
+        if kind in filekind.WHAT:
+            raise Unreadable(filekind.WHAT[kind])
+        if kind == "broken" or kind == "text" and path.suffix.lower() in (".docx", ".epub"):
+            raise zipfile.BadZipFile
+        b = {"docx": read_docx, "epub": read_epub, "text": read_text}[kind](path)
     except (zipfile.BadZipFile, ET.ParseError, KeyError) as e:
         raise Unreadable("الملف تالف أو ليس بالصيغة التي يدل عليها اسمه.") from e
     except OSError as e:
@@ -74,17 +73,12 @@ def read(path):
 
 
 # ------------------------------------------------------------------ plain text and OpenITI
-def decode(data):
-    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
-        return data.decode("utf-16", "replace")
-    try:
-        return data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        return data.decode("cp1256", "replace")        # old Windows Arabic files
-
-
 def read_text(path):
-    raw = decode(path.read_bytes()).replace("\r\n", "\n").replace("\r", "\n")
+    data = path.read_bytes()
+    raw = filekind.decode(data)
+    if raw is None:                                       # letters of an unknown encoding, or no letters at all
+        raise Unreadable(filekind.WHAT["data" if filekind.CONTROL.search(data[:20000].decode("latin-1")) else "garbled"])
+    raw = raw.replace("\r\n", "\n").replace("\r", "\n")
     if raw.lstrip().startswith("######OpenITI#") or "#META#Header#End#" in raw:
         return read_openiti(path, raw)
     b = Book(source="")

@@ -56,7 +56,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--lapis);width:17px;heig
 .bulk{position:sticky;bottom:0;display:flex;gap:12px;align-items:center;background:var(--lapis-pale);padding:10px 16px;border-radius:4px;margin-top:8px}.bulk[hidden]{display:none}.bulk span{flex:1}.edit label.old{white-space:normal;display:block;font-size:14px;color:var(--soft)}
 #groups{margin-top:14px}
 .tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:0 0 16px}.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:9px 18px;font-weight:600;color:var(--soft);cursor:pointer}.tabs button small{font-weight:400}.tabs button[aria-selected=true]{color:var(--lapis);border-color:var(--lapis)}
-.find input{max-width:420px}.find span{color:var(--soft)}.pages{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}.pages small{color:var(--soft);margin-inline-start:8px}
+.warnbox p{margin:4px 0}#staged .note{color:var(--soft);max-width:85ch}.find input{max-width:420px}.find span{color:var(--soft)}.pages{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}.pages small{color:var(--soft);margin-inline-start:8px}
 dialog.wide{max-width:820px;width:92vw}.tall{max-height:46vh;overflow:auto}#both{margin-top:14px}#both legend{float:right;width:100%}#both label{clear:both}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .form{display:grid;grid-template-columns:200px 1fr 130px;gap:12px;align-items:center;max-width:820px}
