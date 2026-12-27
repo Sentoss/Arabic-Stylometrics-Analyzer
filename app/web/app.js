@@ -8,11 +8,30 @@ const picked = {};                                 // the equation of each scree
 const choice = k => picked[k] ||= {tree: blank()};
 const last = {};                                   // the last result of each screen stays until a new one
 
+// ---------------------------------------------------------------- what was slow or broke, for «تقرير عن مشكلة»
+// kept in this page only, and without titles or text: the kind of action, the screen, how long
+const slow = [], broke = [];
+const SCREEN = {library: "مكتبتي", describe: "وصف الأسلوب", compare: "مقارنة", search: "بحث", who: "من الكاتب؟", review: "راجع عيّنة", settings: "الإعدادات", about: "عن البرنامج"};
+function late(kind, ms) {
+  slow.push({ms, line: `${new Date().toTimeString().slice(0, 8)} | ${SCREEN[route()]} | ${kind} | ${num(Math.round(ms))} مللي ثانية | في المكتبة ${state.books.length}، ينتظر الإضافة ${staged.length} | ${state.worker.running ? "التحليل يعمل" : "التحليل متوقف"}`, at: slow.length});
+  if (slow.length > 400) slow.splice(0, slow.length, ...slow.sort((a, b) => b.ms - a.ms).slice(0, 200));
+}
+const DOES = {keydown: "كتابة", input: "كتابة", click: "ضغطة", pointerup: "ضغطة", change: "اختيار"};
+try {
+  const kinds = PerformanceObserver.supportedEntryTypes || [];
+  if (kinds.includes("event")) new PerformanceObserver(l => { const seen = new Set(); for (const e of l.getEntries()) { const k = DOES[e.name], at = Math.round(e.startTime / 50); if (k && !seen.has(k + at)) { seen.add(k + at); late("تأخر بعد " + k, e.duration); } } }).observe({type: "event", durationThreshold: 104});
+  if (kinds.includes("longtask")) new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.duration > 300) late("توقف الصفحة", e.duration); }).observe({type: "longtask"});
+} catch { }
+addEventListener("error", e => broke.push(`${new Date().toTimeString().slice(0, 8)} | ${e.error?.name || "Error"} | ${String(e.filename || "").split("/").pop()}:${e.lineno}`));
+addEventListener("unhandledrejection", e => broke.push(`${new Date().toTimeString().slice(0, 8)} | ${e.reason?.name || "Error"} | ${(String(e.reason?.stack || "").match(/app\.js:\d+/) || [""])[0]}`));
+
 async function api(name, body, raw) {
+  const t = performance.now(), done = r => { const ms = performance.now() - t; if (ms > 1000) late(`طلب ${name.split("?")[0]}${raw ? ` (${(body.size / 2 ** 20).toFixed(1)} ميغابايت)` : ""}`, ms); if (!r?.ok && name.split("?")[0] !== "state") broke.push(`${new Date().toTimeString().slice(0, 8)} | طلب ${name.split("?")[0]} | ${r?.status || "انقطع"}`); };
   let r;
   try {
     r = await fetch("/api/" + name, body === undefined ? {} : {method: "POST", body: raw ? body : JSON.stringify(body), headers: raw || {}});
-  } catch { throw new Error("انقطع الاتصال بالبرنامج. لعله أُغلق. افتحه من أيقونته مرة أخرى."); }
+    done(r);
+  } catch { done(); throw new Error("انقطع الاتصال بالبرنامج. لعله أُغلق. افتحه من أيقونته مرة أخرى."); }
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || "حدث خطأ.");
   return j;
@@ -555,9 +574,27 @@ function settings() {
     <form><p><label><input type="radio" name="m" value="0" ${m ? "" : "checked"}> تلقائي: نصف ذاكرة الجهاز</label></p>
     <p><label><input type="radio" name="m" value="1" ${m ? "checked" : ""}> لا يزيد على</label> <input type="number" id="mb" style="width:130px" min="${about.memory_min}" step="100" value="${m || about.memory_limit}" aria-label="الحد بالميغابايت"> ميغابايت</p>
     <div class="row"><button class="btn">احفظ</button><span id="ok" role="status"></span></div></form>
-    <h3>مكان المكتبة</h3><p>كتبك وتحليلها محفوظة على جهازك وحده، في هذا المجلد:</p><p dir="ltr" style="text-align:right"><code>${esc(about.folder)}</code></p><p>انسخه لتحتفظ بنسخة احتياطية.</p></div>`;
+    <h3>مكان المكتبة</h3><p>كتبك وتحليلها محفوظة على جهازك وحده، في هذا المجلد:</p><p dir="ltr" style="text-align:right"><code>${esc(about.folder)}</code></p><p>انسخه لتحتفظ بنسخة احتياطية.</p>
+    <h3>إن واجهتك مشكلة</h3><p>إذا أبطأ البرنامج أو تعطل فاكتب لنا تقريرًا قبل أن تغلق هذه الصفحة أو تعيد تحميلها، لأنها تحفظ ما تأخر فيها منذ فتحتها. ليس فيه أسماء كتبك ولا مؤلفيها ولا شيء من نصوصها، ولا يُرسَل إلا إذا أرسلته أنت.</p><div class="row"><button class="btn quiet" id="pr">تقرير عن مشكلة</button></div></div>`;
+  $("#pr").onclick = attempt(problem);
   $("#mb").onfocus = () => $("[value='1']").checked = true;
   $("form").onsubmit = attempt(async e => { e.preventDefault(); $("#ok").textContent = ""; about = await api("settings", {memory_mb: $("[name=m]:checked").value === "1" ? $("#mb").value : 0}); $("#ok").textContent = "حُفظ. يسري عند تشغيل التحليل."; });
+}
+async function problem() {
+  const ua = navigator.userAgentData?.brands?.map(b => `${b.brand} ${b.version}`).join("، ");
+  const top = [...slow].sort((a, b) => b.ms - a.ms).slice(0, 40).sort((a, b) => a.at - b.at);
+  const {text} = await api("problem", {browser: [ua, navigator.userAgent, `النافذة ${innerWidth}×${innerHeight}، التكبير ${devicePixelRatio}`, `الصفحة مفتوحة منذ ${took(performance.now() / 1000)}`].filter(Boolean),
+    slow: (slow.length > top.length ? [`أطول ${top.length} من ${slow.length}:`] : []).concat(top.map(s => s.line)), errors: broke.slice(-20)});
+  dlg.className = "wide";
+  dlg.innerHTML = `<h3>تقرير عن مشكلة</h3><label class="field"><span>ماذا كنت تفعل؟ وماذا حدث؟</span><textarea id="pw" rows="3"></textarea></label>
+    <label class="field"><span>ما سيُحفظ في الملف. اقرأه، واحذف منه ما شئت.</span><textarea id="pt" rows="14" spellcheck="false">${esc(text)}</textarea></label>
+    <p>احفظ الملف ثم أرسله إلى <a href="mailto:${about.email}?subject=${encodeURIComponent("القائف: تقرير عن مشكلة")}" dir="ltr">${esc(about.email)}</a>. البرنامج نفسه لا يرسل شيئًا.</p>
+    <div class="row"><button class="btn" id="ps">احفظ الملف</button><button class="btn quiet" id="pc">انسخ</button><button class="btn quiet" id="px">أغلق</button><span id="po" role="status"></span></div>`;
+  const all = () => `ماذا حدث:\n${$("#pw").value.trim() || "(لم يُكتب شيء)"}\n\n${$("#pt").value}`;
+  $("#ps").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + all()], {type: "text/plain"})); a.download = `alqaif-problem-${new Date().toISOString().slice(0, 10)}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $("#po").textContent = "حُفظ في مجلد التنزيلات."; };
+  $("#pc").onclick = async () => { try { await navigator.clipboard.writeText(all()); } catch { $("#pt").select(); document.execCommand("copy"); } $("#po").textContent = "نُسخ."; };
+  $("#px").onclick = () => dlg.close(); dlg.onclose = () => { dlg.onclose = null; dlg.className = ""; };
+  dlg.showModal(); $("#pw").focus();
 }
 function aboutPage() {
   view.innerHTML = `<h2>عن البرنامج</h2><div class="prose"><img src="logo.svg" alt="القائف: المحلل الأسلوبي الإحصائي" style="width:330px;display:block;margin:14px 0"><p>القائف في كتب اللغة من يعرف الآثار ويتبعها، ويعرف شبه الرجل بأخيه وأبيه. وهذا البرنامج يتتبع آثار الكتّاب في أساليبهم. الإصدار ${esc(about.version)}. يعمل على جهازك كله، ولا يرسل نصوصك إلى أي مكان.</p>

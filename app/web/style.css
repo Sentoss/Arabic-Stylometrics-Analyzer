@@ -60,6 +60,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--lapis);width:17px;heig
 #out{margin-top:34px;border-top:1px solid var(--line);padding-top:24px}#out:empty{display:none}
 .checks{list-style:none;padding:0}.checks li{padding:5px 0;max-width:85ch}.checks b{display:inline-block;width:28px;color:var(--lapis)}.checks .no b{color:var(--warn)}
 dialog{border:0;border-radius:8px;padding:26px 30px;max-width:520px;box-shadow:0 12px 50px #16243a55;color:var(--ink)}dialog::backdrop{background:#16243a80}
+textarea{font:inherit;font-size:15px;width:100%;border:1px solid #93a1b6;border-radius:4px;padding:8px 10px;resize:vertical;background:#fff}#pt{font-size:13.5px;line-height:1.7}
 dialog h3{font:700 25px/1.5 var(--naskh);margin:0 0 6px}
 .field{display:block;margin:12px 0}.field>span{display:block;font-weight:600;font-size:15px}
 .prose{max-width:75ch}.prose h3{font:700 25px/1.5 var(--naskh);margin:30px 0 4px}

@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Al-Qaif: manual</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="report.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="manual.css"></head><body class="manual"><main><h1><img class="logo" src="logo.svg" alt="القائف: المحلل الأسلوبي الإحصائي"></h1>
-<p class="sub">Al-Qaif: Arabic stylometrics. Manual, version 0.3.1. <a href="manual.html" class="other" lang="ar">الدليل بالعربية</a></p>
+<p class="sub">Al-Qaif: Arabic stylometrics. Manual, version 0.3.2. <a href="manual.html" class="other" lang="ar">الدليل بالعربية</a></p>
 <nav><a href="#install">Installing</a><a href="#library">Library</a><a href="#groups">Groups</a><a href="#describe">Style portrait</a><a href="#compare">Comparison</a><a href="#search">Search</a><a href="#who">Who wrote it?</a><a href="#review">Reviewing</a><a href="#stats">Statistical methods</a><a href="#limits">Accuracy and limits</a><a href="#cli">Command line</a><a href="#licence">Licences</a></nav>
 <p>In the old dictionaries the <i>qāʾif</i> is a tracker: he reads footprints, and knows a man by his likeness to his father and brother. Al-Qaif tracks writers by their style. It reads your Arabic books, traces every word to its dictionary entry, root and wazn, parses the sentences (iʿrāb), and counts. From the counts it describes a writer's style, compares two writers or two groups of writers, searches your books, and estimates which of your writers is closest to an unattributed text. It runs entirely on your computer, needs no internet connection, and sends your texts nowhere. Its screens are in Arabic; this manual gives the Arabic name of each button.</p>
 
 <h2 id="install">Installing and starting</h2>
 <h3>Windows</h3>
-<ol><li>Download <code>AlQaif-0.3.1-Windows-Setup.exe</code> from the Releases page on GitHub and open it.</li>
+<ol><li>Download <code>AlQaif-0.3.2-Windows-Setup.exe</code> from the Releases page on GitHub and open it.</li>
 <li>Windows may show a blue message, “Windows protected your PC”, because the program is new and has no commercial signature. Choose “More info”, then “Run anyway”. Do this only if you downloaded it from the page above.</li>
 <li>Open «القائف» from the Start menu or the desktop.</li></ol>
 <p>The program opens a page in your browser. The browser is only the display; all the work happens on your computer. If you close the page the program keeps running, and opening its icon again brings the page back. To stop it completely, click «إغلاق البرنامج».</p>
 <h3>Linux</h3>
-<p>Unpack <code>AlQaif-0.3.1-Linux-x86_64.tar.gz</code> and run <code>./install.sh</code>. The program appears in your applications menu, and the command <code>alqaif</code> is added. Downloading, unpacking and installing together need about 1.5 GB; you can delete the archive and the unpacked folder afterwards. If an older version is running, close it first.</p>
+<p>Unpack <code>AlQaif-0.3.2-Linux-x86_64.tar.gz</code> and run <code>./install.sh</code>. The program appears in your applications menu, and the command <code>alqaif</code> is added. Downloading, unpacking and installing together need about 1.5 GB; you can delete the archive and the unpacked folder afterwards. If an older version is running, close it first.</p>
 <h3>What the computer needs</h3>
 <p>A 64-bit system, about half a gigabyte of disk space, and at least 4 GB of memory (the program itself uses about 1.5 GB during the analysis, and more in a long one unless you set a limit). How long the analysis takes depends on your computer. The machine we tested on, a recent two-core server, analysed about 900 to 1,000 words a second, so a novel of 60,000 words took about a minute. A laptop is slower, and we have not yet timed this version on one. The program analyses two passages at once when the processor has two cores or more and there is enough free memory. During the analysis the program shows the time passed and the time left, worked out from your own machine's speed, and the whole duration when it finishes. A laptop can be much faster when it is plugged in and its power mode is set to best performance.</p>
 
@@ -210,7 +210,8 @@
 <li><b>Backup:</b> the settings show the folder that holds your library. Close the program and copy that folder.</li>
 <li><b>Uninstalling</b> does not delete your library.</li>
 <li><b>If the program does not open on Windows,</b> a window says why and what to do. On Linux the error is printed in the terminal.</li>
-<li><b>If an error appears:</b> send the file log.txt from that folder, with what you were doing, to the <a href="https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/issues">issues page on GitHub</a>. The file may contain names of your folders, so check it first.</li></ul>
+<li><b>If the program is slow or misbehaves:</b> the settings have a button, «تقرير عن مشكلة» (report a problem). It writes a file with the kind of computer and its memory, the number of books, the speed of the analysis, and what was slow in the page since you opened it. It has no titles, authors or text from your books. Read it, delete what you like, and send it by email. Press the button before you close the page, which forgets these delays once closed.</li>
+<li><b>If the program does not open, or an error appears:</b> send the file log.txt from that folder, with what you were doing, to the <a href="https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/issues">issues page on GitHub</a>. The file may contain names of your folders, so check it first.</li></ul>
 
 <h2 id="cli">Command line</h2>
 <p>Everything above is also available from a terminal. On Linux the command is <code>alqaif</code>; on Windows it is <code>alqaif-cli.exe</code> in the program's folder.</p>

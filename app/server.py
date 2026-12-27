@@ -241,6 +241,11 @@ class Program:
         self.worker.start() if q["run"] else self.worker.stop()
         return {}
 
+    def problem(self, q):
+        """The report the user reads and sends himself."""
+        from app import problem
+        return {"text": problem.report(self, q)}
+
     def save_settings(self, q):
         try:
             settings.save(memory_mb=int(q["memory_mb"]))
@@ -428,7 +433,7 @@ def css():
 def handler(prog):
     get = {"state": prog.state, "about": prog.about, "job": prog.job, "review": prog.review, "sample": prog.sample, "sets": prog.sets}
     post = {"add": prog.add, "ready": prog.ready, "bring": prog.bring, "forget_library": prog.forget_library, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "work": prog.work,
-            "settings": prog.save_settings, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "forget": prog.forget,
+            "settings": prog.save_settings, "problem": prog.problem, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "forget": prog.forget,
             "update_many": prog.update_many, "remove_many": prog.remove_many, "resolve": prog.resolve, "save_group": prog.save_group, "drop_group": prog.drop_group}
 
     class H(BaseHTTPRequestHandler):

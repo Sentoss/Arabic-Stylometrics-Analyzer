@@ -1,5 +1,10 @@
 تحديث للإصدار الثالث من **القائف: المحلل الأسلوبي الإحصائي**. إن كان عندك إصدار أقدم فثبّت هذا فوقه: مكتبتك وتحليلها يبقيان كما هما، ولا يُعاد تحليل شيء.
 
+**الجديد في 0.3.2**
+
+- **تقرير عن مشكلة:** زر في الإعدادات يكتب ملفًا فيه ما يعيننا على فهم البطء أو العطل: الجهاز والذاكرة وعدد الكتب وما تأخر في الصفحة. ليس فيه أسماء كتبك ولا نصوصها، تقرؤه وترسله أنت، والبرنامج لا يرسل شيئًا.
+- **من الكاتب؟** إذا كان أقرب الكتّاب إلى النص ممن جعلته «للمقارنة فقط» سمّاه التقرير، وعرض درجاته تحت المرشحين.
+
 **الجديد في 0.3.1**
 
 - **التحليل أسرع:** يحلّل البرنامج مقطعين معًا، ويبحث عن كل كلمة جديدة مرة واحدة لا مرتين. كان على جهاز الاختبار أسرع مرتين تقريبًا، وتختلف النسبة من جهاز إلى آخر. ويحتاج إلى نحو غيغابايت ونصف من الذاكرة، ولك أن تضع حدًّا في الإعدادات.
@@ -27,9 +32,9 @@
 
 | | |
 |---|---|
-| **ويندوز** | نزّل `AlQaif-0.3.1-Windows-Setup.exe` وافتحه. إن ظهرت رسالة «Windows protected your PC» فاضغط More info ثم Run anyway، لأن البرنامج غير موقّع بشهادة تجارية. |
-| **لينكس** | نزّل `AlQaif-0.3.1-Linux-x86_64.tar.gz`، فكّه، ثم شغّل `./install.sh`. يحتاج ذلك كله إلى نحو 1.5 غيغابايت، ويتأكد المثبّت من سلامة الملفات قبل التثبيت. |
-| **الدليل** | `AlQaif-0.3.1-Manual-Arabic.pdf`، وفيه شرح الطرق الإحصائية. وهو في البرنامج أيضًا. |
+| **ويندوز** | نزّل `AlQaif-0.3.2-Windows-Setup.exe` وافتحه. إن ظهرت رسالة «Windows protected your PC» فاضغط More info ثم Run anyway، لأن البرنامج غير موقّع بشهادة تجارية. |
+| **لينكس** | نزّل `AlQaif-0.3.2-Linux-x86_64.tar.gz`، فكّه، ثم شغّل `./install.sh`. يحتاج ذلك كله إلى نحو 1.5 غيغابايت، ويتأكد المثبّت من سلامة الملفات قبل التثبيت. |
+| **الدليل** | `AlQaif-0.3.2-Manual-Arabic.pdf`، وفيه شرح الطرق الإحصائية. وهو في البرنامج أيضًا. |
 
 - المكتبة فارغة: تضيف كتبك أنت (نص، أو Word، أو EPUB، أو OpenITI).
 - الإعراب من عمل البرنامج: يصيب في نحو 9 كلمات من كل 10، ولم يُقَس بعد على نثر التراث.
@@ -39,6 +44,11 @@
 ---
 
 An update to the third release of **Al-Qaif** (القائف, “the tracker”), a program for Arabic stylometrics that runs on your own computer. If you have an older version, install this one over it: your library and its analysis stay as they are, and nothing is analysed again.
+
+**New in 0.3.2**
+
+- **Report a problem:** a button in the settings («تقرير عن مشكلة») writes a file that helps us understand a slow or broken program: the computer, its memory, the number of books, and what was slow in the page. It has no titles and no text from your books. You read it and send it yourself; the program sends nothing.
+- **Who wrote it?** If the writer closest to the text is one you set to comparison only, the report now names him, and shows his scores under the candidates.
 
 **New in 0.3.1**
 
@@ -67,9 +77,9 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 
 **Files**
 
-- **Windows:** download `AlQaif-0.3.1-Windows-Setup.exe` and open it. If Windows shows “Windows protected your PC”, choose More info, then Run anyway: the program has no commercial signature.
-- **Linux:** unpack `AlQaif-0.3.1-Linux-x86_64.tar.gz` and run `./install.sh`. This needs about 1.5 GB in all, and the installer checks that the files are whole before it installs them. It includes a command line, `alqaif`.
-- **Manual:** `AlQaif-0.3.1-Manual-English.pdf`, with an explanation of the statistical methods.
+- **Windows:** download `AlQaif-0.3.2-Windows-Setup.exe` and open it. If Windows shows “Windows protected your PC”, choose More info, then Run anyway: the program has no commercial signature.
+- **Linux:** unpack `AlQaif-0.3.2-Linux-x86_64.tar.gz` and run `./install.sh`. This needs about 1.5 GB in all, and the installer checks that the files are whole before it installs them. It includes a command line, `alqaif`.
+- **Manual:** `AlQaif-0.3.2-Manual-English.pdf`, with an explanation of the statistical methods.
 - The library starts empty; you add your own books (plain text, Word, EPUB, OpenITI).
 - The iʿrāb is automatic: right for about 9 words in 10, and not yet measured on classical prose.
 - **The models inside are for non-commercial use only** (CC BY-NC-SA 4.0). The code is GPL-2.0-or-later, and the dictionary is GPL-2.0.
