@@ -102,12 +102,12 @@ class Pipeline:
         for m in (self.R.dis.model, self.T.model):
             getattr(m, "use_threads", lambda n: None)(n)
 
-    def analyse(self, parts):
-        """parts: [(page, text)] → (tokens, segments, feats)."""
+    def analyse(self, parts, habits=None):
+        """parts: [(page, text)] → (tokens, segments, feats). habits: how the whole book is spelled."""
         from app.arabic import bare
         from layer2b.irab import segments_from_tokens
         text = "\n".join(t for _, t in parts)
-        _, _, res = self.R.run(text)
+        _, _, res = self.R.run(text, book=habits)
         tokens = [{c: getattr(t, c) for c in COLS} for t in res]
         self._pages(tokens, parts)
         words, hints, where = segments_from_tokens(tokens, hints=True, positions=True)
@@ -233,10 +233,10 @@ class Second:
         theirs.close()
         self.empty = False                    # asked to empty its caches
 
-    def analyse(self, parts):
+    def analyse(self, parts, habits=None):
         """None: it is gone (the system may have ended it for want of memory)."""
         try:
-            self.pipe.send((parts, self.empty))
+            self.pipe.send((parts, habits, self.empty))
             self.empty = False
             kind, x = self.pipe.recv()
         except (EOFError, OSError):
@@ -265,7 +265,7 @@ def second(pipe, threads):
     p = None
     try:
         while (job := pipe.recv()) is not None:
-            parts, empty = job
+            parts, habits, empty = job
             try:
                 if p is None:
                     p = Pipeline()
@@ -277,7 +277,7 @@ def second(pipe, threads):
                     p.clear()
                     gc.collect()
                     give_back()
-                out = ("done", p.analyse(parts))
+                out = ("done", p.analyse(parts, habits))
             except MemoryError:
                 return                                  # the first process goes on alone
             except Exception as e:
@@ -363,7 +363,7 @@ class Worker:
                 helper = Second(each)
             self.pipe.use_threads(each)
             guard = MemoryGuard(caches=[self.pipe.clear])
-            self.taken, self.lk = set(), threading.Lock()
+            self.taken, self.lk, self.habits = set(), threading.Lock(), {}
             self.state["done"], self.t0, self.words, self.failed = 0, time.time(), 0, None
             self.last = deque([(self.t0, 0)], maxlen=12)     # (when, words): the speed shown is that of the latest passages
             if helper:
@@ -416,17 +416,25 @@ class Worker:
                 parts = self.lib.text(*k)
                 if parts is not None:
                     self.state["book"] = k[0]
-                    return k, parts
-        return None, None
+                    return k, parts, self._habits(k[0])
+        return None, None, None
+
+    def _habits(self, book):
+        """How the whole book is spelled (one passage may show it too seldom); looked at once in a run."""
+        if book not in self.habits:
+            from restorer.profile import book_habits
+            passages = (self.lib.text(book, r["n"]) for r in self.lib.q("select n from passages where book=? order by n", book))
+            self.habits[book] = book_habits("\n".join(t for _, t in p) for p in passages if p)
+        return self.habits[book]
 
     def _go(self, books, analyse, guard, helper=None):
         """Take passages one after another until none is left or the work is stopped."""
         try:
             while not self.stop_flag.is_set() and not self.failed:
-                k, parts = self._next(books)
+                k, parts, habits = self._next(books)
                 if k is None:
                     return
-                out = analyse(parts)
+                out = analyse(parts, habits)
                 if out is None:                       # the second process died: its passage is free again
                     print("the second process ended; going on with one", file=sys.stderr, flush=True)
                     with self.lk:

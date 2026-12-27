@@ -17,7 +17,7 @@ from dataclasses import dataclass, asdict, field
 from pathlib import Path
 
 from .text import bare, split_marks, SHADDA
-from .markup import clean, tokenize, Token
+from .markup import clean, tokenize
 from .profile import detect
 from .prior import FormPrior
 
@@ -69,13 +69,37 @@ def diac_mismatches(written_word: str, analysis_diac: str) -> int:
 FINAL_HAMZA_BELOW = re.compile(r"([\u0621-\u064A][\u064B-\u0652]*)إ([\u064B-\u0652]*)$")
 
 
+# شىء, by old prints and by many careful ones: always شيء. Only this word: the ى of قرىء and امرىء
+# stands for a seat (قرئ، امرئ), that of مجىء for a ya.
+MARKS = "[\u064B-\u0652\u0670]*"
+SHAY = re.compile(rf"^((?:[وف]{MARKS})?(?:[بكل]{MARKS})?(?:ا?ل{MARKS})?ش{MARKS})ى(?={MARKS}ء{MARKS}$)")
+
+
 def for_analysis(word: str) -> str:
-    return FINAL_HAMZA_BELOW.sub(r"\1أ\2", word)
+    return SHAY.sub(r"\1ي", FINAL_HAMZA_BELOW.sub(r"\1أ\2", word))
 
 
-# Short words that a missing space most often glues to the word before
-GLUED = {"من", "ما", "في", "عن", "لا", "لم", "لن", "قد", "أن", "إن", "أو", "ثم", "هو", "هي",
-         "كل", "على", "إلى", "مع", "بن", "بعد", "قبل", "الله"}
+# What a slip of the print or the typist may stand for, when a word cannot be read as printed
+LOOSE = [("ا", "أإ", False, "hamza_dropped_on_alif"), ("ى", "ي", True, "final_ya_as_alif_maqsura"),
+         ("ه", "ة", True, "ha_for_ta_marbuta"), ("ي", "ئ", False, "ya_for_hamza_seat"),
+         ("أ", "ا", False, "wrong_hamza"), ("إ", "ا", False, "wrong_hamza")]
+
+
+def loose(written: str, standard: str):
+    """The slips that lie between them, or None. لأ and أجرأ are not لا and أجرا: a last أ is meant."""
+    if len(written) != len(standard):
+        return None
+    used, last = [], len(written) - 1
+    for i, (w, s) in enumerate(zip(written, standard)):
+        if w == s:
+            continue
+        for src, tgt, final_only, conv in LOOSE:
+            if w == src and s in tgt and (i == last or not final_only) and not (conv == "wrong_hamza" and i == last):
+                used.append(conv)
+                break
+        else:
+            return None
+    return used
 
 
 def apply_letters(written_word: str, standard: str) -> str:
@@ -197,10 +221,17 @@ class Restorer:
         """Forget the words analysed so far (app/memory.py); only speed is lost."""
         getattr(self.dis._analyzer, "clear_cache", lambda: None)()
 
-    def run(self, raw_text: str, overrides=None):
+    def run(self, raw_text: str, overrides=None, book=None):
+        """book: the habits of the whole book this text is a passage of (profile.Habits). A habit counts
+        when the passage or the book has it: a passage may show it too seldom to be noticed."""
         text = clean(raw_text)
-        tokens = self._split_glued(tokenize(text))
+        tokens = tokenize(text)
         profile = detect(tokens, overrides)
+        if book:
+            profile.odd = book["odd"]
+            for k in book["on"]:
+                if k not in (overrides or {}):
+                    profile.conventions[k] = True
         results = self._restore(tokens, profile)
         return text, profile, results
 
@@ -208,40 +239,6 @@ class Restorer:
     def _lexical(self, word):
         an = self.dis._analyzer
         return [a for a in an.analyze(word) if a.get("source") != "backoff"]
-
-    def _split_glued(self, tokens):
-        """A word the analyzer does not know, which is two known words with the
-        space between them lost (بآخرمن = بآخر من), is split in two. One part must
-        be a common short word (من، ما، في …) and the other a known word.
-        Vowelled words are left alone: the editor wrote them deliberately."""
-        out = []
-        for t in tokens:
-            w = bare(t.text)
-            if t.kind != "ar" or len(w) < 5 or t.text != w or self._lexical(for_analysis(w)):
-                out.append(t)
-                continue
-            best = None
-            for i in range(2, len(w) - 1):
-                left, right = w[:i], w[i:]
-                if right in GLUED and len(left) >= 3 and self._lexical(left) and self._lexical(right):
-                    if best is None or len(right) > len(w) - best[1]:
-                        best = (0, i)
-            if best is None:
-                out.append(t)
-                continue
-            i, k, cut = best[1], 0, len(t.text)
-            for j, ch in enumerate(t.text):               # position after the i-th letter, marks included
-                if bare(ch):
-                    k += 1
-                    if k == i:
-                        cut = j + 1
-                        while cut < len(t.text) and not bare(t.text[cut]) and t.text[cut] != "ـ":
-                            cut += 1
-                        break
-            a = Token(t.text[:cut], t.start, t.start + cut, t.kind, t.sent, t.quran, list(t.notes) + ["missing_space"])
-            b = Token(t.text[cut:], t.start + cut, t.end, t.kind, t.sent, t.quran, list(t.notes) + ["missing_space"])
-            out += [a, b]
-        return out
 
     def _restore(self, tokens, profile):
         sents = {}
@@ -275,7 +272,7 @@ class Restorer:
             return Result(restored=tok.text, changed=False, status="not_word",
                           confidence="", conventions=[], alternatives=[], **base)
         written = for_analysis(bare(tok.text))
-        hamza_below = written != bare(tok.text)
+        hamza_below = bool(FINAL_HAMZA_BELOW.search(bare(tok.text)))
         scored = list(dw.analyses)
         lexical = [s for s in scored if s.analysis.get("source") != "backoff"]
         if not lexical:
@@ -337,9 +334,7 @@ class Restorer:
             status = "kept_as_name"
         if conf == "low":
             status = "ambiguous"
-        convs = set(best[3]) | (set(tok.notes) & {"missing_space"}) | ({"final_hamza_below"} if hamza_below else set())
-        if "missing_space" in tok.notes and status == "exact":
-            status, changed = "restored", True
+        convs = set(best[3]) | ({"final_hamza_below"} if hamza_below else set())
         return Result(restored=restored, changed=changed, status=status, confidence=conf,
                       conventions=sorted(convs),
                       alternatives=[f for f in forms if f != chosen][:3],
@@ -362,10 +357,43 @@ class Restorer:
                           lemma=imp.get("lex", ""), pos=imp.get("pos", ""), diac=imp.get("diac", ""),
                           root=imp.get("root", ""), pattern=imp.get("pattern", ""), **base)
         r = self._oov(tok, written, profile, base)
+        if not r.changed and profile.odd:
+            better = self._slip(tok, written, profile, lexical, base)
+            if better:
+                return better
         r.status = "no_compatible"
         r.confidence = "low" if not r.changed else r.confidence
         r.alternatives = sorted({bare(s.analysis["diac"]) for s in lexical})[:5]
         return r
+
+    def _slip(self, tok, written, profile, lexical, base):
+        """A word that has no reading as printed, in a book that shows odd spellings (اذا once in a book
+        that prints إذا): the reading that fits best, if Classical books have it and never the word as
+        printed. Books without odd spellings are left alone: there it is a name or dialect (انسى، لأ)."""
+        if self.prior is None or self.prior(written) or len(written) < 2:
+            return None
+        best = {}
+        for s in lexical:
+            std = bare(s.analysis["diac"])
+            used = loose(written, std)
+            if not used:
+                continue
+            # العلى (العُلى) is not العلي: in a book that dots its ya the form must be a common one
+            least = 12 if "final_ya_as_alif_maqsura" in used and not profile.on("final_ya_as_alif_maqsura") else 3
+            if self.prior(std) >= least and (std not in best or s.score > best[std][0]):
+                best[std] = (s.score, used, s.analysis)
+        if not best:
+            return None
+        forms = sorted(best, key=lambda f: (-best[f][0], len(best[f][1])))
+        tied = sorted((f for f in forms if best[f][0] >= best[forms[0]][0] - self.window), key=lambda f: -self.prior(f))
+        chosen, conf = forms[0], "high" if len(tied) == 1 else "low"
+        if len(tied) > 1 and self.prior(tied[0]) >= 5 * self.prior(tied[1]):
+            chosen, conf = tied[0], "high"
+        _, used, a = best[chosen]
+        return Result(restored=apply_letters(tok.text, chosen), changed=True, status="restored" if conf == "high" else "ambiguous",
+                      confidence=conf, conventions=sorted(set(used)) + ["slip"], alternatives=[f for f in forms if f != chosen][:3],
+                      lemma=a.get("lex", ""), pos=a.get("pos", ""), diac=a.get("diac", ""),
+                      root=a.get("root", ""), pattern=a.get("pattern", ""), morph=morph_of(a), **base)
 
     def _imperative(self, tok, written):
         rest = written[1:] if len(written) > 2 and written[0] in "وف" else written
