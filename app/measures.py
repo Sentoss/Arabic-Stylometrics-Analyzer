@@ -600,7 +600,7 @@ def who(lib, book, progress=lambda done, total: None, seed=0, chosen=None):
     rng = np.random.default_rng(seed)
     right, genuine, strangers, total = [], [], [], len(folds) + 1
 
-    def judge(test_book, exclude_author=None):
+    def judge(test_book, exclude_author=None, rivals=None):
         """Scores of one book against the candidates, learnt from the other books."""
         te = [i for i, m in enumerate(metas) if m["book"] == test_book]
         out = [i for i, m in enumerate(metas) if m["book"] != test_book and m["book"] != book
@@ -631,6 +631,11 @@ def who(lib, book, progress=lambda done, total: None, seed=0, chosen=None):
         names = list(prof)
         d = cosine_delta(Z[te].mean(0, keepdims=True), np.vstack([prof[a] for a in names]))[0]
         near = {c: float(np.delete(d, names.index(c)).mean() - d[names.index(c)]) for c in cs}
+        if rivals is not None:                            # the asked text only: how the other writers do, by the same measures
+            for i, a in enumerate(names):
+                if a not in cs:
+                    rivals.append({"author": a, "near": float(np.delete(d, i).mean() - d[i]), "likeness": float(impostors_score(
+                        Z[te], prof[a], {x: p for x, p in prof.items() if x != a}, iters=100, rng=np.random.default_rng(seed + 1)))})
         return votes, like, near, len(te)
 
     def best(votes, like, near, n):
@@ -653,10 +658,13 @@ def who(lib, book, progress=lambda done, total: None, seed=0, chosen=None):
         return float(np.quantile(xs, 0.9)) if len(xs) >= 10 else max(xs)
     limit = limit_of(strangers)
     wrong = np.mean([x > limit_of(strangers[:i] + strangers[i + 1:]) for i, x in enumerate(strangers)])
-    v, l, near, n = judge(book)
+    others = []
+    v, l, near, n = judge(book, rivals=others)
     w = best(v, l, near, n)
     accepted = near[w] > limit
     return {"book": info[book], "warnings": warnings([info[book]]), "note": note,
+            "rivals": sorted(({**o, "books": sum(info[b]["author"] == o["author"] for b in use)} for o in others),
+                             key=lambda o: (-o["likeness"], -o["near"])),
             "compared": [a for a in part if part[a] == "compare"], "left_out": [a for a in part if part[a] == "out"],
             "candidates": sorted(
                 [{"author": c, "books": sum(info[b]["author"] == c for b in use), "share": v[c] / n, "likeness": float(l[c]),
