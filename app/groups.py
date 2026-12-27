@@ -67,7 +67,7 @@ def label(leaf, books, groups):
     if k == "author":
         return v or "مؤلف غير مذكور"
     if k == "genre":
-        return v or "بلا جنس"
+        return v or "بلا نوع"
     if k == "all":
         return "المكتبة كلها"
     if v == "":

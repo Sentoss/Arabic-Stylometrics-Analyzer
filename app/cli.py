@@ -9,6 +9,7 @@
   alqaif compare --a BOOK… --b BOOK…
   alqaif search (word|lemma|root|wazn|function) QUERY [--books BOOK…]
   alqaif who BOOK                     which of the library's authors wrote it?
+  alqaif import library.db            the books of another library, with their analysis
   alqaif groups                       the ready-made groups (periods, genres, authors) and your own
   alqaif groups --save NAME EQUATION | --delete NAME
   alqaif remove BOOK…
@@ -116,7 +117,27 @@ def main(argv=None):
     return 0
 
 
+def import_library(lib, path):
+    from app import share
+    try:
+        ids = [b["id"] for b in share.contents(lib, path)]
+        r = share.bring(lib, path, ids, lambda d, t: print(f"\r{d} of {t} books   ", end="", file=sys.stderr, flush=True))
+    except (share.NotALibrary, OSError) as e:
+        print(f"\nnot imported: {path}: {e}", file=sys.stderr)
+        return 1
+    print(f"\n{r['added']} books added, {r['here']} were here already", file=sys.stderr)
+    if r["anew"]:
+        print("to be analysed (alqaif analyse):", *r["anew"], sep="\n  ")
+    if r["refused"]:
+        print("refused, damaged:", *r["refused"], sep="\n  ")
+    return int(bool(r["refused"]))
+
+
 def import_(lib, a, genres):
+    if len(a.paths) == 1 and a.paths[0].lower().endswith(".db"):
+        return import_library(lib, Path(a.paths[0]))
+    from app.library import now_called
+    a.genre = now_called(a.genre)
     from app import readers
     from app.library import death, year
     if a.genre not in genres:

@@ -1,0 +1,234 @@
+"""Books from another library file (library.db), with their analysis: «أضف مكتبة».
+
+The file may come from a stranger, so nothing in it is trusted. It is opened for reading only; its
+values are unpacked by a reader that knows plain data and nothing else (library.unpack: no code can
+run); and every value is checked before it enters this library. An analysis that is not as it should
+be is left behind and the book is analysed here; a text that is not is refused. Groups and reviewed
+samples stay behind: they are the other user's.
+"""
+import json
+import math
+import sqlite3
+import time
+import zlib
+
+from app.library import AR, FEATS_VERSION, GENRES, SHORT, now_called, pack, unknown, unpack
+
+MANY = 3_000_000                     # values in one part of a passage; a real one has some 50,000
+NEED = {"books": {"id", "title", "author", "genre", "death"}, "passages": {"book", "n", "text"}}
+TOKEN = ("raw", "restored", "status", "lemma", "pos", "root", "pattern", "diac", "morph")
+
+
+class NotALibrary(ValueError):
+    """What is wrong with the file, in Arabic."""
+
+
+class Bad(ValueError):
+    """A value that is not what it should be."""
+
+
+def _open(path):
+    try:
+        db = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+        db.row_factory = sqlite3.Row
+        db.execute("pragma trusted_schema=off")
+        tables = {r["name"] for r in db.execute("select name from sqlite_master where type='table'")}
+        cols = {t: {r["name"] for r in db.execute(f"pragma table_info({t})")} for t in NEED if t in tables}
+    except (sqlite3.Error, ValueError):
+        raise NotALibrary("هذا الملف ليس مكتبة من مكتبات القائف، أو أنه تالف.")
+    if set(cols) != set(NEED) or any(NEED[t] - cols[t] for t in NEED):
+        db.close()
+        raise NotALibrary("هذا الملف ليس مكتبة من مكتبات القائف.")
+    return db, cols
+
+
+def _some(db, cols, table, want, where="", *args):
+    """The columns that the file has; an older version had fewer."""
+    have = [c for c in want if c in cols[table]]
+    return [dict.fromkeys(want) | dict(r) for r in db.execute(f"select {', '.join(have)} from {table} {where}", args)]
+
+
+# ------------------------------------------------------------------ checks
+def _line(x, most=300):
+    if x is None:
+        return ""
+    if not isinstance(x, str):
+        raise Bad("not text")
+    return " ".join("".join(c for c in x if c.isprintable() or c == " ").split())[:most]
+
+
+def _whole(x, lo, hi):
+    return x if type(x) is int and lo <= x <= hi else None
+
+
+def plain(x):
+    """Raise Bad unless x holds plain values only, and not too many."""
+    todo, n = [x], 0
+    while todo:
+        y = todo.pop()
+        n += 1
+        if n > MANY:
+            raise Bad("too much")
+        if type(y) is dict:
+            for k in y:
+                if not (type(k) in (str, int) or type(k) is tuple and all(type(z) in (str, int) for z in k)):
+                    raise Bad("key")
+            todo.extend(y.values())
+        elif type(y) in (list, tuple):
+            todo.extend(y)
+        elif type(y) is float:
+            if not math.isfinite(y):
+                raise Bad("number")
+        elif not (y is None or type(y) in (str, int, bool)):
+            raise Bad(type(y).__name__)
+    return x
+
+
+def _parts(x):
+    """The text of a passage: [(page, text)]."""
+    if type(plain(x)) is not list or not all(type(p) in (tuple, list) and len(p) == 2 for p in x):
+        raise Bad("parts")
+    if not all(type(t) is str and (g is None or type(g) in (str, int)) for g, t in x):
+        raise Bad("parts")
+    return [(None if g is None else _line(str(g), 40), t) for g, t in x]
+
+
+def _verse(x):
+    if x is None:
+        return None
+    if type(plain(x)) is not list or not all(type(v) in (tuple, list) and len(v) == 3 and type(v[0]) is int and type(v[2]) is str
+                                             and (v[1] is None or type(v[1]) in (str, int)) for v in x):
+        raise Bad("verse")
+    return [(a, None if g is None else _line(str(g), 40), t) for a, g, t in x]
+
+
+def _analysis(tokens, segs, feats, words):
+    """Raise Bad unless the three have the shape that this version writes."""
+    for x in (tokens, segs, feats):
+        plain(x)
+    if type(tokens) is not list or type(segs) is not list or type(feats) is not dict:
+        raise Bad("shape")
+    for t in tokens:
+        if type(t) is not dict or any(k not in t for k in TOKEN) or type(t["raw"]) is not str or type(t["status"]) is not str:
+            raise Bad("token")
+        if any(not (v is None or type(v) is str) for k, v in t.items() if k != "page"):
+            raise Bad("token")
+    for s in segs:
+        if type(s) is not list or any(type(w) is not dict or not (w.get("i") is None or type(w["i"]) is int and 0 <= w["i"] < len(tokens)) for w in s):
+            raise Bad("segment")
+        if any(not (v is None or type(v) in (str, int, float, bool)) for w in s for v in w.values()):
+            raise Bad("segment")
+    for k in ("lemma", "function", "pos", "pattern", "wazn_words", "nfunc", "nlink", "nrole", "content"):
+        if type(feats.get(k)) is not dict or any(type(v) not in (int, float) or v < 0 for v in feats[k].values()):
+            raise Bad(k)
+    n = sum(t["status"] != "not_word" for t in tokens)
+    if feats.get("words") != n or type(feats.get("sentences")) is not list or "rich" not in feats or not 0.8 * words <= n <= 1.25 * words + 5:
+        raise Bad("words")
+
+
+# ------------------------------------------------------------------ the two steps
+def contents(lib, path):
+    """What the file holds: [{id, title, author, genre, words, here, analysed}]."""
+    db, cols = _open(path)
+    try:
+        prints = {r["fingerprint"] for r in lib.q("select fingerprint from books")}
+        names = {(b["title"], b["author"]) for b in lib.books()}
+        out = []
+        ready = "sum(p.feats is not null and p.version=?)" if {"feats", "version"} <= cols["passages"] else "0 * ?"
+        done = {r["book"]: (r["n"], r["k"]) for r in db.execute(f"select book, count(*) n, {ready} k from passages p group by book", (FEATS_VERSION,))}
+        for b in _some(db, cols, "books", ("id", "title", "author", "genre", "words", "fingerprint"), "order by author, title"):
+            if type(b["id"]) is not int or b["id"] not in done:
+                continue
+            n, k = done[b["id"]]
+            t, a = _line(b["title"]) or "بلا عنوان", _line(b["author"], 120)
+            out.append({"id": b["id"], "title": t, "author": a, "genre": _genre(b["genre"]), "words": _whole(b["words"], 0, 10**9) or 0,
+                        "here": b["fingerprint"] in prints, "name": (t, a) in names, "analysed": bool(k) and k == n})
+        return out
+    except (sqlite3.Error, Bad, OverflowError):
+        raise NotALibrary("بيانات الكتب في هذا الملف تالفة.")
+    finally:
+        db.close()
+
+
+def _genre(g):
+    g = now_called(_line(g, 60))
+    return g if g in GENRES else "نوع آخر"
+
+
+def bring(lib, path, ids, tell=lambda done, total: None):
+    """Add these books of the file. → {added, here, refused: [title], anew: [title]} (anew: without a usable analysis)."""
+    db, cols = _open(path)
+    out = {"added": 0, "here": 0, "refused": [], "anew": []}
+    try:
+        for k, i in enumerate(ids):
+            tell(k, len(ids))
+            b = _some(db, cols, "books", ("id", "title", "author", "genre", "death", "death_era", "disputed", "source", "verses", "left_out",
+                                          "written", "written_to", "era", "about"), "where id=?", i)
+            if not b:
+                continue
+            try:
+                how = _book(lib, db, cols, b[0])
+            except (Bad, ValueError, TypeError, KeyError, AttributeError, EOFError, IndexError, OverflowError, RecursionError, MemoryError, zlib.error, sqlite3.Error) as e:
+                print(f"a book of the other library was refused: {type(e).__name__}: {e}", flush=True)
+                try:
+                    out["refused"].append(_line(b[0]["title"]) or "بلا عنوان")
+                except Bad:
+                    out["refused"].append("بلا عنوان")
+                continue
+            if how == "here":
+                out["here"] += 1
+                continue
+            out["added"] += 1
+            if how == "anew":
+                out["anew"].append(_line(b[0]["title"]))
+        tell(len(ids), len(ids))
+        return out
+    finally:
+        db.close()
+
+
+def _book(lib, db, cols, b):
+    era = b["death_era"] if b["death_era"] in ("هـ", "م") else "هـ"
+    y = b["era"] if b["era"] in ("هـ", "م") else ""
+    written = _whole(b["written"], 1, 2100) if y else None
+    try:
+        left = {k: v for k, v in json.loads(b["left_out"] or "{}").items() if k in ("footnotes", "verses", "headings") and type(v) is int and 0 <= v < 10**7}
+    except (ValueError, AttributeError, TypeError, RecursionError):
+        left = {}
+    meta = {"title": _line(b["title"]) or "بلا عنوان", "author": _line(b["author"], 120), "genre": _genre(b["genre"]),
+            "death": _whole(b["death"], 1, 2100), "death_era": era, "disputed": int(b["disputed"] == 1), "source": _line(b["source"]),
+            "verses": b["verses"] if b["verses"] in ("auto", "yes", "no") else "auto", "left_out": json.dumps(left), "written": written,
+            "written_to": _whole(b["written_to"], written, 2100) if written else None, "era": y if written else "", "about": int(b["about"] == 1)}
+    rows, words, crc, anew, first = [], 0, 0, False, True
+    ns = [r["n"] for r in db.execute("select n from passages where book=? order by n", (b["id"],))]
+    for n, old in enumerate(ns):
+        p = _some(db, cols, "passages", ("page_from", "page_to", "text", "tokens", "irab", "feats", "version", "verse", "awzan"),
+                  "where book=? and n=?", b["id"], old)[0]
+        parts = _parts(unpack(p["text"]))
+        for _, t in parts:                         # the same sum as Library.add makes of the whole text
+            crc = zlib.crc32((t if first else " " + t).encode(), crc)
+            first = False
+        k = sum(len(AR.findall(t)) for _, t in parts)
+        words += k
+        done = (None,) * 6
+        if p["version"] == FEATS_VERSION and p["feats"] is not None:
+            try:
+                a = unpack(p["tokens"]), unpack(p["irab"]), unpack(p["feats"])
+                _analysis(*a, k)
+                done = (*map(pack, a), FEATS_VERSION, unknown(a[0]), 1 if p["awzan"] == 1 else None)
+            except (Bad, ValueError, TypeError, KeyError, AttributeError, EOFError, IndexError, OverflowError, zlib.error):
+                pass
+        anew |= done[0] is None
+        verse = _verse(unpack(p["verse"]))
+        rows.append((n, _line(p["page_from"], 40) if type(p["page_from"]) is str else None, _line(p["page_to"], 40) if type(p["page_to"]) is str else None,
+                     k, pack(parts), None if verse is None else pack(verse), *done))
+    if words < SHORT:
+        raise Bad("short")
+    if lib.q("select 1 from books where fingerprint=?", str(crc)):
+        return "here"
+    with lib.lock, lib.db:
+        c = lib.db.execute(f"insert into books({', '.join(meta)}, added, words, fingerprint) values({', '.join('?' * (len(meta) + 3))})",
+                           (*meta.values(), time.time(), words, str(crc)))
+        lib.db.executemany("insert into passages(book, n, page_from, page_to, words, text, verse, tokens, irab, feats, version, unknown, awzan) "
+                           "values(?,?,?,?,?,?,?,?,?,?,?,?,?)", [(c.lastrowid, *r) for r in rows])
+    return "anew" if anew else "added"

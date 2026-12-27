@@ -6,6 +6,7 @@ passages   about 2,000 words each: the text, layers 1–2a's words and 2b's iʿr
 Analysis is saved passage by passage: it can stop at any moment and go on later.
 """
 import json
+import io
 import pickle
 import re
 import sqlite3
@@ -21,14 +22,15 @@ AR = re.compile("[ء-ي]+")
 PASSAGE = 2000                # words in a passage
 SHORT = 200                   # a text below this is refused
 THIN = 2000                   # below this the program warns: measures are unsteady
-GENRES = ["رواية", "قصة قصيرة", "شعر", "مسرحية", "مقالة أدبية", "مجموع مقالات", "خطبة", "رسائل", "مقامات",
-          "أدب قديم (أخبار ونوادر)", "سيرة ذاتية", "رحلات", "تاريخ وتراجم", "نقد", "نوع آخر"]
+GENRES = ["رواية", "قصة قصيرة", "شعر", "مسرحية", "مجموع مقالات", "خطبة", "رسائل", "مقامات",
+          "أدب قديم (أخبار ونوادر)", "سيرة ذاتية", "رحلات", "تاريخ", "تراجم وسير", "نقد", "فكر", "فلسفة", "نوع آخر"]
+RENAMED = {"مقالة أدبية": "مجموع مقالات", "تاريخ وتراجم": "تاريخ"}      # 0.3.0 and before → 0.3.1
 VERSE_GENRES = {"شعر", "مسرحية"}
-SAME_GENRE = {"مجموع مقالات": "مقالة أدبية"}      # a book of essays is compared with essays
+LARGEST = 256 * 2**20          # bytes of one unpacked value; real ones have less than half a megabyte
 
 
-def kin(genre):
-    return SAME_GENRE.get(genre, genre)
+def now_called(genre):
+    return RENAMED.get(genre, genre)
 
 
 SCHEMA = """
@@ -118,8 +120,28 @@ def pack(x):
     return zlib.compress(pickle.dumps(x, 5), 3)
 
 
+class Plain(pickle.Unpickler):
+    """Reads numbers, texts, lists and dictionaries, and nothing that could run code: a library
+    file may have been made by somebody else."""
+
+    def find_class(self, module, name):
+        raise pickle.UnpicklingError(f"not plain data: {module}.{name}")
+
+    def persistent_load(self, pid):
+        raise pickle.UnpicklingError("not plain data")
+
+
 def unpack(b):
-    return pickle.loads(zlib.decompress(b)) if b is not None else None
+    if b is None:
+        return None
+    d = zlib.decompressobj()
+    x = d.decompress(b, LARGEST)
+    if d.unconsumed_tail:
+        raise ValueError("a value of the library is too large")
+    try:
+        return Plain(io.BytesIO(x)).load()
+    except pickle.UnpicklingError as e:
+        raise ValueError(f"a value of the library cannot be read: {e}")
 
 
 class TooShort(ValueError):
@@ -181,6 +203,10 @@ class Library:
                 for c, kind in cols.items():
                     if c not in has:
                         self.db.execute(f"alter table {table} add column {c} {kind}")
+            for old, new in RENAMED.items():
+                self.db.execute("update books set genre=? where genre=?", (new, old))
+                self.db.execute("update groups set expr=replace(expr, ?, ?) where expr like '%\"genre\"%'",
+                                (json.dumps(old, ensure_ascii=False), json.dumps(new, ensure_ascii=False)))
 
     def q(self, sql, *args):
         with self.lock:

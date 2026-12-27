@@ -40,7 +40,7 @@ class Program:
         self.lib = library or Library()
         self.worker = Worker(self.lib)
         self.key = secrets.token_urlsafe(24)
-        self.staged, self.jobs = {}, {}
+        self.staged, self.jobs, self.libraries = {}, {}, {}
         self.stage = settings.data_dir() / "incoming"
         shutil.rmtree(self.stage, ignore_errors=True)
         self.stage.mkdir(parents=True, exist_ok=True)
@@ -107,6 +107,65 @@ class Program:
             threading.Thread(target=quotes.fill, args=(self.lib,), daemon=True).start()
         return {"added": out}
 
+    def library_file(self, name, stream, size):
+        """A library from the page, written to the disk as it comes → its books."""
+        from app import share
+        if size > shutil.disk_usage(self.stage).free - 200 * 2**20:
+            while size > 0 and (x := stream.read(min(size, 2**20))):      # the page hears the answer after it has sent all
+                size -= len(x)
+            raise Problem("لا توجد مساحة كافية على القرص لهذه المكتبة.")
+        for old in self.libraries.values():                # one at a time
+            old.unlink(missing_ok=True)
+        self.libraries.clear()
+        i = secrets.token_hex(8)
+        p = self.stage / (i + ".db")
+        with open(p, "wb") as f:
+            left = size
+            while left and (x := stream.read(min(left, 2**20))):
+                f.write(x)
+                left -= len(x)
+        try:
+            books = share.contents(self.lib, p)
+            if left or not books:
+                raise share.NotALibrary("لا كتب في هذا الملف، أو أنه لم يصل كاملًا.")
+        except share.NotALibrary as e:
+            p.unlink(missing_ok=True)
+            raise Problem(str(e))
+        self.libraries[i] = p
+        return {"id": i, "name": Path(name.replace("\\", "/")).name, "books": books}
+
+    def bring(self, q):
+        """Add the chosen books of that library, in the background; the page asks for the job."""
+        p = self.libraries.pop(q["id"], None)
+        if p is None:
+            raise Problem("انتهت صلاحية هذا الملف. اختره مرة أخرى.")
+        i = secrets.token_hex(8)
+        job = self.jobs[i] = {"kind": "library", "done": False, "progress": None, "error": None, "html": None, "result": None, "title": ""}
+        threading.Thread(target=self._bring, args=(job, p, [int(b) for b in q["books"]]), daemon=True).start()
+        return {"job": i}
+
+    def _bring(self, job, p, ids):
+        from app import share
+        try:
+            job["brought"] = share.bring(self.lib, p, ids, lambda d, t: job.update(progress=[d, t]))
+            if job["brought"]["added"]:
+                self.worker.start()                        # what has no analysis, and old awzan
+                threading.Thread(target=quotes.fill, args=(self.lib,), daemon=True).start()
+        except share.NotALibrary as e:
+            job["error"] = [str(e)]
+        except Exception:
+            traceback.print_exc()
+            job["error"] = ["حدث خطأ في البرنامج. نص الخطأ محفوظ في الملف log.txt في مجلد البرنامج (انظر الإعدادات)."]
+        finally:
+            p.unlink(missing_ok=True)
+            job["done"] = True
+
+    def forget_library(self, q):
+        p = self.libraries.pop(q["id"], None)
+        if p:
+            p.unlink(missing_ok=True)
+        return {}
+
     def discard(self, q):
         for i in q["ids"]:
             self.staged.pop(i, None)
@@ -118,7 +177,7 @@ class Program:
         if not title:
             raise Problem("اكتب عنوان الكتاب.")
         if m.get("genre") not in GENRES:
-            raise Problem("اختر الجنس الأدبي.")
+            raise Problem("اختر النوع.")
         try:
             when = year(m.get("written"), m.get("era"), m.get("about")) | death(m.get("death"), m.get("death_era") or "هـ")
         except ValueError as e:
@@ -254,7 +313,7 @@ class Program:
         j = self.jobs.get(q["job"])
         if not j:
             raise Problem("هذه النتيجة لم تعد محفوظة. أعد الطلب.")
-        return {k: j[k] for k in ("kind", "done", "progress", "error", "html", "title")}
+        return {k: j[k] for k in ("kind", "done", "progress", "error", "html", "title")} | {"brought": j.get("brought")}
 
     def export(self, i, form):
         j = self.jobs.get(i)
@@ -367,7 +426,7 @@ def css():
 
 def handler(prog):
     get = {"state": prog.state, "about": prog.about, "job": prog.job, "ready": prog.ready, "review": prog.review, "sample": prog.sample, "sets": prog.sets}
-    post = {"add": prog.add, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "work": prog.work,
+    post = {"add": prog.add, "bring": prog.bring, "forget_library": prog.forget_library, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "work": prog.work,
             "settings": prog.save_settings, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "forget": prog.forget,
             "update_many": prog.update_many, "remove_many": prog.remove_many, "resolve": prog.resolve, "save_group": prog.save_group, "drop_group": prog.drop_group}
 
@@ -441,6 +500,9 @@ def handler(prog):
 
         def do_POST(self):
             n = int(self.headers.get("Content-Length") or 0)
+            if self.allowed() and self.path == "/api/library":        # it can be large: not held in memory
+                self.close_connection = True
+                return self.answer(prog.library_file, urllib.parse.unquote(self.headers.get("X-Name", "library.db")), self.rfile, n)
             if not self.allowed() or n > MAX_UPLOAD:
                 self.close_connection = True
                 return self.send(403 if n <= MAX_UPLOAD else 413, {"error": "الملف أكبر من 200 ميغابايت." if n > MAX_UPLOAD else "?"})

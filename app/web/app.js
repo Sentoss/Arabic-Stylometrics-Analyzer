@@ -93,12 +93,13 @@ function library() {
 function drawDrop() {
   const d = $("#drop"); if (!d) return;
   d.classList.toggle("empty", !state.books.length && !staged.length);
-  d.innerHTML = uploads ? `<p>يقرأ الملفات: ${num(uploads.done)} من ${num(uploads.total)}</p><progress max="${uploads.total}" value="${uploads.done}"></progress>`
+  d.innerHTML = uploads?.reading ? `<p>يقرأ المكتبة…</p><progress></progress>` : uploads ? `<p>${uploads.books ? "يضيف الكتب" : "يقرأ الملفات"}: ${num(uploads.done)} من ${num(uploads.total)}</p><progress max="${uploads.total}" value="${uploads.done}"></progress>`
     : `${state.books.length || staged.length ? "" : "<p>ابدأ بإضافة الكتب التي تريد دراستها</p>"}<p>اسحب الملفات إلى هنا، أو اخترها من جهازك: نص عادي، أو Word، أو EPUB، أو OpenITI.</p>
-    <button class="btn" id="f">أضف ملفات</button> <button class="btn quiet" id="d">أضف مجلدًا كاملًا</button>
-    <input type="file" id="ff" multiple hidden><input type="file" id="dd" webkitdirectory hidden>`;
+    <button class="btn" id="f">أضف ملفات</button> <button class="btn quiet" id="d">أضف مجلدًا كاملًا</button> <button class="btn quiet" id="l">أضف مكتبة</button>
+    <input type="file" id="ff" multiple hidden><input type="file" id="dd" webkitdirectory hidden><input type="file" id="ll" accept=".db" hidden>`;
   if (uploads) return;
-  $("#f").onclick = () => $("#ff").click(); $("#d").onclick = () => $("#dd").click();
+  $("#f").onclick = () => $("#ff").click(); $("#d").onclick = () => $("#dd").click(); $("#l").onclick = () => $("#ll").click();
+  $("#ll").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) otherLibrary(f); };
   $("#ff").onchange = e => upload([...e.target.files]);
   $("#dd").onchange = e => upload([...e.target.files].filter(f => !/(^|\/)[.~]|\.(yml|json|md|jpg|png|css)$/i.test(f.webkitRelativePath)));
 }
@@ -119,6 +120,7 @@ async function dropped(dt) {
 }
 async function upload(files) {
   if (!files.length || uploads) return;
+  const db = files.find(f => /\.db$/i.test(f.name)); if (db) return otherLibrary(db);
   uploads = {done: 0, total: files.length}; drawDrop();
   for (const f of files) {
     try { staged.push(f.size > 200 * 2 ** 20 ? {name: f.name, error: "الملف أكبر من 200 ميغابايت."} : await api("upload", f, {"X-Name": encodeURIComponent(f.name)})); }
@@ -127,6 +129,33 @@ async function upload(files) {
   }
   uploads = null; drawDrop(); drawStaged();
 }
+// «أضف مكتبة»: another library.db; its books are shown first, and come with their analysis
+const otherLibrary = attempt(async file => {
+  uploads = {reading: true}; drawDrop();
+  let l; try { l = await api("library", file, {"X-Name": encodeURIComponent(file.name)}); } finally { uploads = null; drawDrop(); }
+  const free = l.books.filter(b => !b.here), on = new Set(free.map(b => b.id)), words = () => free.reduce((n, b) => n + (on.has(b.id) ? b.words : 0), 0);
+  let sent = false;
+  dlg.className = "wide";
+  dlg.innerHTML = `<h3>كتب المكتبة</h3><p>${free.length ? "تُضاف الكتب التي تختارها إلى مكتبتك مع تحليلها، ويبقى ما عندك كما هو. ولا تنتقل مجموعات المكتبة الأخرى ولا مراجعاتها." : "كل ما في هذه المكتبة موجود في مكتبتك."}</p>
+    <div class="scroll tall"><table class="lib"><thead><tr><th><input type="checkbox" id="la" aria-label="اختر الكتب كلها" ${free.length ? "checked" : "disabled"}></th><th>الكتاب</th><th>النوع</th><th>الطول</th></tr></thead><tbody>${l.books.map(b => `<tr><td><input type="checkbox" data-l="${b.id}" ${b.here ? "disabled" : "checked"} aria-label="اختر ${esc(b.title)}"></td>
+    <td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.here ? ` <span class="tag">موجود في مكتبتك</span>` : (b.name ? ` <span class="tag">عندك كتاب بهذا العنوان، ونصه مختلف</span>` : "") + (b.analysed ? "" : ` <span class="tag">يحتاج إلى تحليل</span>`)}</td><td>${esc(b.genre)}</td><td>${num(b.words)}</td></tr>`).join("")}</tbody></table></div>
+    <p id="lw" aria-live="polite"></p><div class="row"><button class="btn" id="lg">أضف</button><button class="btn quiet" id="lx">${free.length ? "إلغاء" : "أغلق"}</button></div>`;
+  const draw = () => { $("#lw").textContent = free.length ? `${nBooks(on.size)}، ${num(words())} كلمة` : ""; $("#lg").hidden = !free.length; $("#lg").disabled = !on.size; $("#la").checked = on.size === free.length && on.size > 0; $("#la").indeterminate = on.size > 0 && on.size < free.length; };
+  $$("[data-l]", dlg).forEach(x => x.onchange = () => { x.checked ? on.add(+x.dataset.l) : on.delete(+x.dataset.l); draw(); });
+  $("#la").onchange = e => { free.forEach(b => e.target.checked ? on.add(b.id) : on.delete(b.id)); $$("[data-l]", dlg).forEach(x => x.checked = on.has(+x.dataset.l)); draw(); };
+  $("#lx").onclick = () => dlg.close();
+  dlg.onclose = () => { dlg.onclose = null; dlg.className = ""; if (!sent) api("forget_library", {id: l.id}); };
+  $("#lg").onclick = attempt(async () => {
+    sent = true; const {job} = await api("bring", {id: l.id, books: [...on]}); dlg.close();
+    let j; do { await new Promise(r => setTimeout(r, 400)); j = await api("job?job=" + job); uploads = j.done ? null : {done: j.progress?.[0] || 0, total: j.progress?.[1] || on.size, books: true}; drawDrop(); } while (!j.done);
+    await refresh(); drawBooks();
+    if (j.error) return say(j.error.join(" "));
+    const r = j.brought;
+    if (r.refused.length || r.anew.length) say([`أُضيف: ${nBooks(r.added)}.`, r.anew.length && `ويحلّل البرنامج الآن ما لم نجد له تحليلًا صالحًا: ${r.anew.map(t => `«${t}»`).join("، ")}.`, r.refused.length && `ولم نستطع إضافة كتب بياناتها تالفة: ${r.refused.map(t => `«${t}»`).join("، ")}.`].filter(Boolean).join(" "));
+    else tell(`أُضيف إلى مكتبتك: ${nBooks(r.added)}.`);
+  });
+  draw(); dlg.showModal();
+});
 const era = (n, v) => `<select name="${n}" aria-label="هجري أو ميلادي">${["م", "هـ"].map(x => `<option ${x === (v || "م") ? "selected" : ""}>${x}</option>`).join("")}</select>`;
 // a year above 1500 is CE and one below it hijri, until the user chooses by hand
 function eras(box) {
@@ -141,7 +170,7 @@ let all = {};                                        // what is typed in the row
 // one row for all the books: a field that is left empty changes nothing
 function forAll() {
   const f = (n, l) => `<input type="text" name="${n}" value="${esc(all[n] || "")}" placeholder="كما هو" aria-label="${l} للكتب كلها">`;
-  return `<tr class="all"><td><b>للكتب كلها</b><small>املأ ما تريد تطبيقه، واترك الباقي فارغًا.</small></td><td>${f("author", "المؤلف")}</td><td><select name="genre" aria-label="الجنس الأدبي للكتب كلها">${genres(all.genre).replace("اختر…", "كما هو")}</select></td>
+  return `<tr class="all"><td><b>للكتب كلها</b><small>املأ ما تريد تطبيقه، واترك الباقي فارغًا.</small></td><td>${f("author", "المؤلف")}</td><td><select name="genre" aria-label="النوع للكتب كلها">${genres(all.genre).replace("اختر…", "كما هو")}</select></td>
     <td class="when"><span>${f("death", "سنة الوفاة")}${era("death_era", all.death_era)}</span></td><td class="when"><span>${f("written", "سنة التأليف")}${era("era", all.era)}</span><label><input type="checkbox" name="about" ${all.about ? "checked" : ""}> تقريبًا</label></td><td>${f("source", "المصدر")}</td>
     <td><select name="disputed" aria-label="النسبة للكتب كلها">${[["", "كما هي"], ["1", "مختلف فيها"], ["0", "غير مختلف فيها"]].map(([v, t]) => `<option value="${v}" ${all.disputed === v ? "selected" : ""}>${t}</option>`).join("")}</select></td><td><button class="btn small" id="ap">طبّق</button></td></tr>`;
 }
@@ -157,9 +186,9 @@ function drawStaged() {
   if (!staged.length) { box.innerHTML = ""; return; }
   box.innerHTML = `<h3 class="t">راجع بيانات الكتب ثم أضفها</h3>` + (bad.length ? `<p class="warnbox">لم نستطع إضافة: ${bad.map(b => `«${esc(b.name)}»: ${esc(b.error)}`).join("<br>")}</p>` : "")
     + (good.length ? `
-    <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>الجنس الأدبي</th><th>وفاة المؤلف</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>${good.length > 1 ? forAll() : ""}${good.map(s => `<tr data-id="${s.id}">
+    <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>النوع</th><th>وفاة المؤلف</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>${good.length > 1 ? forAll() : ""}${good.map(s => `<tr data-id="${s.id}">
     <td style="width:17%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div>${older(s) ? `<label class="old"><input type="checkbox" name="swap" ${s.swap ? "checked" : ""}> ضعه مكان النسخة التي في مكتبتك</label>` : ""}</td>
-    <td style="width:14%"><input type="text" name="author" aria-label="المؤلف" value="${esc(s.author)}"></td><td style="width:12%"><select name="genre" aria-label="الجنس الأدبي">${genres(s.genre)}</select></td>
+    <td style="width:14%"><input type="text" name="author" aria-label="المؤلف" value="${esc(s.author)}"></td><td style="width:12%"><select name="genre" aria-label="النوع">${genres(s.genre)}</select></td>
     <td class="when" style="width:13%"><span><input type="text" name="death" aria-label="سنة الوفاة" value="${esc(s.death ?? "")}">${era("death_era", s.death_era || (s.death ? "هـ" : ""))}</span></td><td class="when" style="width:13%"><span><input type="text" name="written" aria-label="سنة التأليف" value="${esc(s.written ?? "")}">${era("era", s.era)}</span><label><input type="checkbox" name="about" ${s.about ? "checked" : ""}> تقريبًا</label></td><td style="width:13%"><input type="text" name="source" aria-label="المصدر" value="${esc(s.source)}"></td>
     <td><label><input type="checkbox" name="disputed" ${s.disputed ? "checked" : ""}> مختلف فيها</label></td><td><button class="btn quiet small" data-x="${s.id}">استبعد</button></td></tr>`).join("")}</tbody></table></div><p id="apd"></p>` : "")
     + (good.length && state.speed ? `<p>تحليلها يحتاج إلى نحو ${took(Math.ceil(good.reduce((n, s) => n + s.words, 0) / state.speed / 60) * 60)} على جهازك، بحسب سرعته في آخر تحليل.</p>` : "")
@@ -173,7 +202,7 @@ function drawStaged() {
       const v = k => String(all[k] || "").trim(), put = o => good.forEach(s => Object.assign(s, o)), done = [];
       row.oninput();
       if (v("author")) { put({author: v("author")}); done.push("المؤلف"); }
-      if (v("genre")) { put({genre: v("genre")}); done.push("الجنس الأدبي"); }
+      if (v("genre")) { put({genre: v("genre")}); done.push("النوع"); }
       if (v("death")) { put({death: v("death"), death_era: all.death_era}); done.push("وفاة المؤلف"); }
       if (v("written")) { put({written: v("written"), era: all.era, about: all.about}); done.push("سنة التأليف"); }
       if (v("source")) { put({source: v("source")}); done.push("المصدر"); }
@@ -210,7 +239,7 @@ function drawBooks() {
   const box = $("#books"); if (!box) return;
   if (!state.books.length) { box.innerHTML = ""; return; }
   const top = Math.max(...state.books.map(b => b.words)), words = state.books.reduce((n, b) => n + b.words, 0);
-  box.innerHTML = `<p class="lede">${nBooks(state.books.length)}، ${num(words)} كلمة</p><div class="scroll"><table class="lib"><thead><tr><th><input type="checkbox" id="every" aria-label="اختر الكتب كلها" title="اختر الكتب كلها"></th><th>الكتاب</th><th>الجنس الأدبي</th><th>الطول</th><th>التحليل</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>`
+  box.innerHTML = `<p class="lede">${nBooks(state.books.length)}، ${num(words)} كلمة</p><div class="scroll"><table class="lib"><thead><tr><th><input type="checkbox" id="every" aria-label="اختر الكتب كلها" title="اختر الكتب كلها"></th><th>الكتاب</th><th>النوع</th><th>الطول</th><th>التحليل</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>`
     + state.books.map(b => `<tr><td><input type="checkbox" data-t="${b.id}" ${ticked.has(b.id) ? "checked" : ""} aria-label="اختر ${esc(b.title)}"></td><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
     <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}${b.doubtful ? `<button class="tag" data-q="${b.id}">كلمات كثيرة غير معروفة (${Math.round(100 * b.unknown)}٪)</button>` : ""}</td>
     <td>${b.done === b.passages ? "اكتمل" : Math.floor(100 * b.done / b.passages) + "٪"}</td>
@@ -244,7 +273,7 @@ function drawGroups() {
   const box = $("#groups"); if (!box) return;
   box.innerHTML = state.books.length < 2 ? "" : `<h3 class="t">مجموعاتي</h3>` + (groups.length ? `<div class="scroll"><table class="lib"><thead><tr><th>المجموعة</th><th>معادلتها</th><th>كتبها الآن</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>${groups.map(g =>
     `<tr><td><b>${esc(g.name)}</b></td><td><bdi>${esc(g.formula)}</bdi></td><td>${num(g.books)}</td><td class="acts"><button class="btn quiet small" data-ge="${g.id}">عدّل</button> <button class="btn danger small" data-gr="${g.id}">احذف</button></td></tr>`).join("")}</tbody></table></div>`
-    : `<p class="lede">اختر كتبًا من القائمة أعلاه واجعلها مجموعة، أو كوّن مجموعة بالقرن أو الجنس أو المؤلف.</p>`) + `<div class="row"><button class="btn quiet" data-new>كوّن مجموعة</button></div>`;
+    : `<p class="lede">اختر كتبًا من القائمة أعلاه واجعلها مجموعة، أو كوّن مجموعة بالقرن أو النوع أو المؤلف.</p>`) + `<div class="row"><button class="btn quiet" data-new>كوّن مجموعة</button></div>`;
   $$("[data-ge]", box).forEach(x => x.onclick = () => { const g = groups.find(g => g.id == x.dataset.ge); keep(structuredClone(g.expr), g.name, g.id); });
   $$("[data-gr]", box).forEach(x => x.onclick = attempt(async () => { const g = groups.find(g => g.id == x.dataset.gr);
     if (await ask(`حذف مجموعة «${g.name}»`, "تُحذف المجموعة وحدها، وتبقى كتبها في مكتبتك.", "احذف المجموعة", true)) { await api("drop_group", {id: g.id}); await loadSets(); drawGroups(); } }));
@@ -253,7 +282,7 @@ function drawGroups() {
 // the same details for all the ticked books; what is left empty stays as it is in each
 function editMany(bs) {
   const f = (n, l) => `<label class="field"><span>${l}</span><input type="text" name="${n}" placeholder="كما هو"></label>`;
-  dlg.innerHTML = `<h3>عدّل بيانات ${ofBooks(bs.length)}</h3><p>املأ ما تريد تغييره في هذه الكتب كلها. وما تتركه فارغًا يبقى في كل كتاب كما هو.</p><form>${f("author", "المؤلف")}<label class="field"><span>الجنس الأدبي</span><select name="genre">${genres("").replace("اختر…", "كما هو")}</select></label>
+  dlg.innerHTML = `<h3>عدّل بيانات ${ofBooks(bs.length)}</h3><p>املأ ما تريد تغييره في هذه الكتب كلها. وما تتركه فارغًا يبقى في كل كتاب كما هو.</p><form>${f("author", "المؤلف")}<label class="field"><span>النوع</span><select name="genre">${genres("").replace("اختر…", "كما هو")}</select></label>
     <label class="field when"><span>سنة وفاة المؤلف</span><span><input type="text" name="death" placeholder="كما هي">${era("death_era")}</span></label><label class="field when"><span>سنة التأليف، أو مدته مثل 1920-1935</span><span><input type="text" name="written" placeholder="كما هي">${era("era")}</span></label><label class="field"><span></span><span><input type="checkbox" name="about"> السنة تقريبية</span></label>${f("source", "المصدر أو الطبعة")}
     <label class="field"><span>النسبة إلى المؤلف</span><select name="disputed"><option value="">كما هي</option><option value="1">مختلف فيها</option><option value="0">غير مختلف فيها</option></select></label><p class="tag" id="ep" role="alert"></p><div class="row"><button class="btn">احفظ</button><button type="button" class="btn quiet">إلغاء</button></div></form>`;
   $("[type=button]", dlg).onclick = () => dlg.close();
@@ -269,7 +298,7 @@ function editMany(bs) {
 }
 function edit(b) {
   const f = (n, l, v) => `<label class="field"><span>${l}</span><input type="text" name="${n}" value="${esc(v ?? "")}"></label>`;
-  dlg.innerHTML = `<h3>بيانات الكتاب</h3><form>${f("title", "العنوان", b.title)}${f("author", "المؤلف", b.author)}<label class="field"><span>الجنس الأدبي</span><select name="genre">${genres(b.genre)}</select></label>
+  dlg.innerHTML = `<h3>بيانات الكتاب</h3><form>${f("title", "العنوان", b.title)}${f("author", "المؤلف", b.author)}<label class="field"><span>النوع</span><select name="genre">${genres(b.genre)}</select></label>
     <label class="field when"><span>سنة وفاة المؤلف</span><span><input type="text" name="death" value="${b.death ?? ""}">${era("death_era", b.death ? b.death_era : "")}</span></label><label class="field when"><span>سنة التأليف، أو مدته مثل 1920-1935</span><span><input type="text" name="written" value="${b.written ?? ""}${b.written_to ? "-" + b.written_to : ""}">${era("era", b.era)}</span></label><label class="field"><span></span><span><input type="checkbox" name="about" ${b.about ? "checked" : ""}> السنة تقريبية</span></label>${f("source", "المصدر أو الطبعة", b.source)}<label><input type="checkbox" name="disputed" ${b.disputed ? "checked" : ""}> نسبته إلى المؤلف مختلف فيها</label>
     <p class="tag" id="ep"></p><div class="row"><button class="btn">احفظ</button><button type="button" class="btn quiet">إلغاء</button></div></form>`;
   $("[type=button]", dlg).onclick = () => dlg.close();
@@ -303,7 +332,7 @@ const unionOf = ids => ({op: "∪", of: ids.map(v => ({kind: "book", v})), ready
 function builder(title, box, side, changed = () => {}) {
   const el = document.createElement("div"); el.className = "pick s" + side;
   el.innerHTML = `<header><b>${esc(title)}</b><div class="eq" role="group" aria-label="${esc(title)}: المعادلة"></div><div class="signs"></div>
-    <input type="search" placeholder="كتاب، أو مؤلف، أو قرن، أو جنس، أو مجموعة" aria-label="ابحث عما تضيفه إلى ${esc(title)}"></header><div class="list"></div><footer aria-live="polite"></footer>`;
+    <input type="search" placeholder="كتاب، أو مؤلف، أو قرن، أو نوع، أو مجموعة" aria-label="ابحث عما تضيفه إلى ${esc(title)}"></header><div class="list"></div><footer aria-live="polite"></footer>`;
   const eq = $(".eq", el), signs = $(".signs", el), list = $(".list", el), find = $("input", el), foot = $("footer", el);
   let open = [], turn = 0;                                 // open: the way to the bracket being filled
   const at = path => path.reduce((x, i) => x.of[i], box.tree);
@@ -366,7 +395,7 @@ function builder(title, box, side, changed = () => {}) {
     const chip = s => `<button data-k="${s.kind}" data-v="${esc(s.v)}" class="${on.some(x => same(x, s)) ? "in" : ""}" aria-pressed="${on.some(x => same(x, s))}">${esc(s.name)} <small>${num(s.books)}</small></button>`;
     const strip = (h, rows) => rows.length ? `<h3>${h}</h3><div class="chips">${rows.map(chip).join("")}</div>` : "";
     const useful = rows => q ? rows : rows.filter(s => s.v !== "" || rows.length > 1);
-    let h = strip("مجموعاتي", hit("group")) + strip("زمن وفاة المؤلف", useful(hit("death"))) + strip("زمن الكتابة", useful(hit("written"))) + strip("الجنس الأدبي", hit("genre"));
+    let h = strip("مجموعاتي", hit("group")) + strip("زمن وفاة المؤلف", useful(hit("death"))) + strip("زمن الكتابة", useful(hit("written"))) + strip("النوع", hit("genre"));
     const by = new Map(), au = new Set(hit("author").map(s => s.v)), bk = new Set(hit("book").map(s => s.v));
     for (const b of state.books) if (au.has(b.author) || bk.has(b.id)) by.set(b.author, [...(by.get(b.author) || []), b]);
     if (by.size) h += `<h3>المؤلفون والكتب</h3>` + [...by].map(([a, bs]) => {

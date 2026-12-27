@@ -7,7 +7,7 @@ import numpy as np
 
 from app import quotes
 from app.arabic import bare, fold, spell, n_books, n_passages
-from app.library import THIN, kin
+from app.library import THIN
 from stylometry import compare as C
 from stylometry.methods import Families, cosine_delta, impostors_score, zscore
 
@@ -255,9 +255,9 @@ def describe(lib, books, k=15):
             c, fams, whole = contrast(lib, m, f, y, {i: writer(m[i]) if group else m[i]["book"] for i in range(len(m))}, sides, k=8, weight=wt)
             if group:
                 out["cohesion"] = cohesion(fams, m, len(metas))
-            own = {kin(info[b]["genre"]) for b in books}
+            own = {info[b]["genre"] for b in books}
             out["contrast"] = {"sides": sides, "features": c, "all": whole, "books": len(rest),
-                               "same_genre": sum(kin(info2[b]["genre"]) in own for b in rest)}
+                               "same_genre": sum(info2[b]["genre"] in own for b in rest)}
             if group:                                # what is said of the group, and by how many of its authors
                 out["contrast"]["groups"] = [sides[0]]
         out["quotes_rest"] = quotes.measure(lib, rest, examples=0)
@@ -272,7 +272,7 @@ def place(value, books, metas, feats, info, group):
     other books; a writer's books together, or a group, against the other writers, each by the mean of his
     books, so that one with many books counts once. Of the same genre when there are enough of them."""
     own = {info[b]["author"] for b in books}
-    genres = {kin(info[b]["genre"]) for b in books}
+    genres = {info[b]["genre"] for b in books}
     rows = defaultdict(list)
     for m, f in zip(metas, feats):
         if f["rich"]:
@@ -289,7 +289,7 @@ def place(value, books, metas, feats, info, group):
             if info[b]["author"] and info[b]["author"] not in own:
                 by[info[b]["author"]].append(each[b])
         return [(float(np.mean(v)), a, a) for a, v in by.items()] if len(by) >= PLACE_WRITERS else None
-    same = ranked([b for b in each if kin(info[b]["genre"]) in genres])
+    same = ranked([b for b in each if info[b]["genre"] in genres])
     rest = same or ranked(list(each))
     if not rest:
         return None
@@ -352,12 +352,12 @@ def compare(lib, a, b, name_a, name_b, progress=lambda done, total: None):
            "words": {s: sum(feats[i]["words"] for i in idx if y[i] == s) for s in sides},
            "warnings": warnings([info[x] for x in list(a) + list(b)]), "separability": None,
            "tested": min(n.values()) >= MIN_SIDE, "groups": groups, "authors": authors}
-    ga, gb = {kin(info[x]["genre"]) for x in a}, {kin(info[x]["genre"]) for x in b}
+    ga, gb = {info[x]["genre"] for x in a}, {info[x]["genre"] for x in b}
     if ga != gb and authors[name_a] == authors[name_b] and len(authors[name_a]) == 1:
-        out["warnings"].append("الكاتب واحد في الطرفين وجنس الكتب مختلف، فالفروق هنا فروق بين الجنسين، أو بين أزمنة الكتابة، عند كاتب واحد.")
+        out["warnings"].append("الكاتب واحد في الطرفين ونوع الكتب مختلف، فالفروق هنا فروق بين النوعين، أو بين أزمنة الكتابة، عند كاتب واحد.")
     elif ga != gb:
-        only = [", ".join(sorted(x or "بلا جنس" for x in g)).replace(", ", "، ") for g in (ga, gb)]
-        out["warnings"].append(f"جنس الكتب مختلف في الطرفين ({name_a}: {only[0]}؛ {name_b}: {only[1]})، فبعض الفروق يرجع إلى الجنس الأدبي "
+        only = [", ".join(sorted(x or "بلا نوع" for x in g)).replace(", ", "، ") for g in (ga, gb)]
+        out["warnings"].append(f"نوع الكتب مختلف في الطرفين ({name_a}: {only[0]}؛ {name_b}: {only[1]})، فبعض الفروق يرجع إلى النوع "
                                + ("لا إلى الكاتبين." if len(authors[name_a]) == len(authors[name_b]) == 1 else "لا إلى ما جمعتَ عليه كل طرف."))
     if len(a) == 1 and len(b) == 1:
         out["warnings"].append("هذه مقارنة بين كتابين، والفرق بين كتابين قد يكون كبيرًا وإن كانا لمؤلف واحد. "
@@ -521,15 +521,15 @@ def requirements(lib, book):
     for b in ready:
         by[b["author"]].append(b)
     cands = sorted(a for a, bs in by.items() if len(bs) >= 2)
-    others = [b for b in ready if kin(b["genre"]) == kin(target["genre"]) and b["author"] not in cands]
+    others = [b for b in ready if b["genre"] == target["genre"] and b["author"] not in cands]
     checks = [
         (target["done"] == target["passages"], "اكتمل تحليل النص المسؤول عنه."),
         (target["words"] >= THIN, f"النص المسؤول عنه لا يقل عن {THIN:,} كلمة (فيه {target['words']:,})."),
         (len(cands) >= 2, "في المكتبة كاتبان أو أكثر لكل منهما كتابان على الأقل، لا يقل كل كتاب عن "
                           f"{THIN:,} كلمة (عندك الآن: {'، '.join(cands) or 'لا أحد'})."),
-        (len({b["author"] for b in others}) >= 2, f"في المكتبة كتب من جنس النص نفسه ({target['genre'] or 'لم تحدد جنسه'}) لكاتبين "
+        (len({b["author"] for b in others}) >= 2, f"في المكتبة كتب من نوع النص نفسه ({target['genre'] or 'لم تحدد نوعه'}) لكاتبين "
          f"آخرين على الأقل غير المرشحين (عندك الآن: {n_books(len(others)) if others else 'لا شيء'}). "
-         "بها يعرف البرنامج ما يرجع إلى الجنس الأدبي لا إلى الكاتب."),
+         "بها يعرف البرنامج ما يرجع إلى النوع لا إلى الكاتب."),
         (len(by) >= 6, f"في المكتبة ستة كتّاب على الأقل (عندك {len(by)}). بهم يعرف البرنامج متى يقول: ليس واحدًا من هؤلاء."),
     ]
     return all(ok for ok, _ in checks), checks, cands
@@ -573,7 +573,7 @@ def who(lib, book, progress=lambda done, total: None, seed=0):
             m = LogisticRegression(C=0.1, max_iter=2000, class_weight="balanced").fit(Z[tr], ytr)
             dec = lambda R: (lambda s: np.stack([-s, s], 1) if s.ndim == 1 else s)(m.decision_function(R))
             s = dec(Z[te])
-            same = [i for i in out if metas[i]["author"] not in cs and kin(metas[i]["genre"]) == kin(info[test_book]["genre"])]
+            same = [i for i in out if metas[i]["author"] not in cs and metas[i]["genre"] == info[test_book]["genre"]]
             if len({metas[i]["author"] for i in same}) >= 2:   # how these candidates score strangers of the genre
                 ref = dec(Z[same])
                 s = (s - ref.mean(0)) / (ref.std(0) + 1e-9)
@@ -617,4 +617,4 @@ def who(lib, book, progress=lambda done, total: None, seed=0):
             "answer": w if accepted else None, "nearest": w, "limit": limit, "tests": right,
             "right": sum(r["ok"] for r in right), "accepted_genuine": float(np.mean([g > limit for g in genuine])),
             "accepted_strangers": float(wrong),
-            "same_genre": all(any(kin(info[b]["genre"]) == kin(info[book]["genre"]) for b in use if info[b]["author"] == c) for c in l)}
+            "same_genre": all(any(info[b]["genre"] == info[book]["genre"] for b in use if info[b]["author"] == c) for c in l)}

@@ -196,7 +196,7 @@ def place_html(p):
     q = (lambda t: f"«{e(t)}»") if one else e
     k = p["below"]
     rank = (f"{mine} أفقرها جميعًا" if k == 0 else f"{mine} أغناها جميعًا" if k == p["n"] else f"{mine} أغنى من {k} من أصل {n}")
-    return (f"<p class='note'><b>تنوّع المفردات في مكتبتك:</b> {what} مكتبتك {'من الجنس الأدبي نفسه' if p['same_genre'] else 'من كل الأجناس'} بين "
+    return (f"<p class='note'><b>تنوّع المفردات في مكتبتك:</b> {what} مكتبتك {'من النوع نفسه' if p['same_genre'] else 'من كل الأنواع'} بين "
             f"{pct(p['low'][0])} ({q(p['low'][1])}) و{pct(p['high'][0])} ({q(p['high'][1])})، و{rank}."
             + (f" وأكثر هذه الكتب لكاتب واحد ({e(p['mostly'][0])}: {n_books(p['mostly'][1])})، فالترتيب في الأكثر بالقياس إليه." if p["mostly"] else "") + "</p>")
 
@@ -212,7 +212,7 @@ def cohesion_html(c):
             + (f" (والأبعد عنها: {e('، '.join(far))})" if far else "") + ". "
             + (f"وكتّاب المجموعة أقرب بعضهم إلى بعض من كتّاب نختارهم من مكتبتك بلا قصد." if sure else
                "وكتّاب المجموعة ليسوا أقرب بعضهم إلى بعض من كتّاب نختارهم من مكتبتك بلا قصد، فلا تجعل ما يلي سمات للمجموعة كلها إلا ما كثر أصحابه.")
-            + " وقد يكون سبب القرب جنس الكتب لا ما جمعتها عليه.</p></section>")
+            + " وقد يكون سبب القرب نوع الكتب لا ما جمعتها عليه.</p></section>")
 
 
 def counts(r, top=300):
@@ -260,8 +260,8 @@ def describe(r):
     c = r["contrast"]
     if c:
         out.append(f"<section class='lead'><h3>{'ما يميز المجموعة' if many else 'ما يميزه'} عن بقية مكتبتك</h3><p class='note'>بالقياس إلى {n_books(c['books'])} في مكتبتك"
-                   + (f"، منها {n_books(c['same_genre'])} من الجنس الأدبي نفسه" if c["same_genre"] else
-                      "، وليس فيها كتاب من جنسه، فبعض ما يلي قد يرجع إلى الجنس لا إلى الكاتب") + f". {RATES}</p></section>")
+                   + (f"، منها {n_books(c['same_genre'])} من النوع نفسه" if c["same_genre"] else
+                      "، وليس فيها كتاب من نوعه، فبعض ما يلي قد يرجع إلى النوع لا إلى الكاتب") + f". {RATES}</p></section>")
         out.append(cohesion_html(r["cohesion"]))
         out.append(features_html(c["features"], c["sides"], groups=c.get("groups", ())))
     else:
@@ -391,7 +391,7 @@ def who(r):
            + ("" if r["answer"] else "قد يكون لكاتب ليس في مكتبتك، أو يكون النص أقصر من أن يُحكم عليه."))
     out = [head, f"<p>{why}</p>", warn(r["warnings"])]
     if not r["same_genre"]:
-        out.append(warn(["بعض المرشحين ليس له في مكتبتك كتاب من جنس هذا النص. النسبة بين الأجناس المختلفة أضعف كثيرًا."]))
+        out.append(warn(["بعض المرشحين ليس له في مكتبتك كتاب من نوع هذا النص. النسبة بين الأنواع المختلفة أضعف كثيرًا."]))
     out.append(f"<section class='short'><h3>كم يصيب البرنامج في مكتبتك؟</h3><p>جرّبناه على {n_books(n)} من مكتبتك نعرف أصحابها، نخفي كل كتاب ثم نسأله عنه: "
                f"أصاب في <b>{r['right']} من {n}</b>. "
                + f"ولو كان صاحب الكتاب غائبًا عن المكتبة لنسبه خطأ إلى غيره في {pct(r['accepted_strangers'])} من الحالات. "

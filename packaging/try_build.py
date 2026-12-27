@@ -68,6 +68,32 @@ hits = len((home / "بحث.csv").read_text(encoding="utf-8-sig").splitlines()) -
 if hits < 1 or (home / "وصف.html").stat().st_size < 5000:
     say("error", f"reports look empty: {hits} hits")
     sys.exit(1)
+# the books of this library go into another one with their analysis; a file made to run code cannot
+import pickle  # noqa: E402
+import shutil  # noqa: E402
+import sqlite3  # noqa: E402
+import zlib  # noqa: E402
+sent, other = home / "مكتبة أخرى.db", str(home / "ثانية")
+shutil.copy(home / "بيانات" / "library.db", sent)
+cli("import", sent, STYLOMETRY_HOME=other)
+if "2 books added" not in cli.err or "0 of 0" not in (cli("analyse", STYLOMETRY_HOME=other), cli.err)[1]:
+    say("error", "the books of another library did not come with their analysis: " + cli.err[-2000:])
+    sys.exit(1)
+
+
+class Harm:
+    def __reduce__(self):
+        return open, (str(home / "harm"), "w")
+
+
+d = sqlite3.connect(sent)
+d.execute("update passages set tokens=?", (zlib.compress(pickle.dumps(Harm())),))
+d.commit()
+d.close()
+cli("import", sent, STYLOMETRY_HOME=str(home / "ثالثة"))
+if (home / "harm").exists() or "2 books added" not in cli.err:
+    say("error", "a harmful library file: " + cli.err[-2000:])
+    sys.exit(1)
 # the window-less program: it must analyse with two processes as well, its screens must answer, and it must close when told
 for f in three.glob("*.txt"):
     f.write_text(f.read_text(encoding="utf-8") + "\nانتهى.\n", encoding="utf-8")

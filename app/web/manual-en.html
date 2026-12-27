@@ -21,7 +21,7 @@
 <ol><li>Click «أضف ملفات» (add files) or «أضف مجلدًا كاملًا» (add a folder), or drag files onto the page. It accepts plain text (txt), Word (docx), EPUB and OpenITI files. This version does not accept PDF.</li>
 <li>The program fills in the title and author when it finds them in the file. Check them, choose a <b>genre</b> for every book, then click «أضف إلى المكتبة». When you add many books together, use the row <b>«للكتب كلها»</b> (for all the books) at the top of the table: fill in only what they share, such as the author and his year of death, and click «طبّق». A field you leave empty stays as it is in every book, and you can still change any single book afterwards. If the library already has a book by the author with his year of death, the program fills it in by itself.</li>
 <li>The analysis starts by itself. You can stop it and close the program; it continues from where it stopped the next time you open it.</li></ol>
-<p><b>Genre matters.</b> A novel and an essay by the same writer differ a great deal, so a fair comparison uses books of one genre. The program warns you when they differ. For a single essay choose «مقالة أدبية», and for a book of collected essays «مجموع مقالات». The program treats the two as one genre when it compares.</p>
+<p><b>Genre matters.</b> A novel and an essay by the same writer differ a great deal, so a fair comparison uses books of one genre. The program warns you when they differ. Where the genres lie close: «تاريخ» (history) tells the events of an age or a state; «تراجم وسير» (biography) the life of one person or several; «سيرة ذاتية» (autobiography) the author's own; «نقد» (criticism) speaks of literature and art; «فكر» (thought) of society and culture; and «فلسفة» (philosophy) of the questions of philosophy itself. For a book of collected essays choose «مجموع مقالات».</p>
 <p><b>Spell an author's name the same way</b> on all his books, because the program groups books by that name.</p>
 <p>Not counted: chapter headings, page numbers, the publisher’s and copyright pages of an EPUB, and the editor's footnotes when a Word or EPUB file keeps them separate. Verse quoted inside a prose book is not counted either, since it is usually not the author's own, but the program keeps it in its place and reports how much there is. In books whose genre is poetry (شعر) or drama (مسرحية), verse is counted.</p>
 <p><b>How does it know a line of verse?</b> By two hemistichs with dots between them, as al-Shāmila prints them, or by the verse mark in OpenITI files. It does not recognise a single hemistich in a prose book, and counts it as prose. Version 0.2 took some lines of dialogue for verse when they had dots in the middle, and left them out: we found 251 of them in 18 books by Naguib Mahfouz. None is left in this version.</p>
@@ -29,6 +29,15 @@
 <p><b>The author's year of death</b> is optional, in AH or CE (255 AH or 2006 CE). The program picks the calendar from the number: above 1500 is CE, below it AH. Change it if it guesses wrong.</p>
 <p><b>The year of writing</b> is also optional: one year (1926) or a span (1920-1935), AH or CE, with «تقريبًا» if it is approximate. It appears in the reports, and from it and the year of death the program makes groups by century and decade. To give each essay of a collection its own year, add the essays as separate files.</p>
 <p><b>To edit or delete many books together,</b> tick them in the table, or tick them all with the box at its head. A bar appears under the table with «عدّل بياناتها» (edit their details) and «احذفها» (delete them), beside «اجعلها مجموعة» (make them a group). When editing, fill in only what you want to change.</p>
+<h3 id="other">Adding another library</h3>
+<p>The button «أضف مكتبة» brings books from another library: a colleague's, or your own on another computer. They come with their analysis, so it is not done again.</p>
+<ol><li>On the other computer close the program with «إغلاق البرنامج», then copy the file library.db. The settings say where it is.</li>
+<li>On yours, press «أضف مكتبة» and choose the file. You see its books; leave the tick on those you want.</li>
+<li>Press «أضف».</li></ol>
+<ul><li>Your own books stay as they are, and a text you already have is not added twice.</li>
+<li>Groups and reviewed samples do not come along: they belong to the owner of the other library.</li>
+<li>The program reads nothing but plain data from the file, and checks it before adding it, so a file made to do harm cannot run anything on your computer.</li>
+<li>The file holds the full text of the books. Do not send books that you have no right to distribute.</li></ul>
 <h3>If you see «كلمات كثيرة غير معروفة» (many unknown words)</h3>
 <p>The program counts the words it does not know in each book. In sound texts they are usually under 5%, and it warns you above 8%. There are two causes:</p>
 <ul><li><b>Dialogue in dialect.</b> It raises the figure considerably even when the text is sound: a short dialogue we wrote in Egyptian dialect reached 19%. The program analyses only fuṣḥā, so do not rely on its morphology and iʿrāb in such dialogue. Some dialect words are also misread as fuṣḥā, and these do not show in the figure.</li>
@@ -209,6 +218,7 @@
   alqaif compare --a BOOK… --b BOOK…
   alqaif search (word|lemma|root|wazn|function) QUERY [--books BOOK…]
   alqaif who BOOK                     which of the library&#x27;s authors wrote it?
+  alqaif import library.db            the books of another library, with their analysis
   alqaif groups                       the ready-made groups (periods, genres, authors) and your own
   alqaif groups --save NAME EQUATION | --delete NAME
   alqaif remove BOOK…
