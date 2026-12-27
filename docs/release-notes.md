@@ -9,6 +9,7 @@
 - **من الكاتب؟** إذا كان أقرب الكتّاب إلى النص ممن جعلته «للمقارنة فقط» سمّاه التقرير، وعرض درجاته تحت المرشحين.
 - **الأمثال:** لم يعد البرنامج يعدّ عناوين الأبواب، مثل «الباب التاسع عشر»، أمثالًا. وتُصحَّح كتبك وحدها حين تطلب تقريرًا.
 - **تصحيح الإملاء (في الكتب التي تضيفها بعد التحديث):** لم يعد البرنامج يقسم الكلمة كلمتين. وصار ينظر في إملاء الكتاب كله لا في كل مقطع وحده، ويكتب «شىء» «شيء». وإذا لم تُقرأ الكلمة كما طُبعت، مثل «الاسلام» في كتاب يكتب الهمزات، صحّحها، إلا في الكتب السليمة الإملاء فلا يمسّها.
+- **الاقتباس:** حذفنا التفريق بين «صريح» و«منسوج» من التقرير، لأنه كان يتبع طول الاقتباس وعلامات الترقيم أكثر مما يتبع طريقة الكاتب، **فلا تعتمد عليه في تقاريرك القديمة.** والأعداد نفسها باقية.
 
 **الجديد في 0.3.1**
 
@@ -24,7 +25,7 @@
 **الجديد في 0.3**
 
 - **المجموعات:** صف أسلوب قرن أو عقد أو جنس أدبي كامل، أو قارن بين مجموعتين. تختار الكتب بمعادلة، مثل (وفيات القرن الثالث الهجري ∪ وفيات القرن الرابع الهجري) − التوحيدي، وتحفظها باسم. لكل كاتب في المجموعة وزن واحد، ويقول التقرير عند كم كاتب تكثر كل خاصة، وهل بين كتّاب المجموعة سمات مشتركة.
-- **الاقتباس:** كم يقتبس الكاتب من القرآن والحديث والأمثال والشعر، صريحًا أو منسوجًا في كلامه، مع أمثلة.
+- **الاقتباس:** كم يقتبس الكاتب من القرآن والحديث والأمثال والشعر، مع أمثلة.
 - **الشعر داخل النثر** صار يُحفظ ولا يُعدّ. وكان البرنامج يحسب بعض جمل الحوار شعرًا فيُسقطها من التحليل، فأصلحنا ذلك. **إن كانت في مكتبتك روايات كثيرة الحوار فأضف ملفاتها مرة أخرى** لتدخل هذه الجمل في التحليل.
 - **ثراء المفردات:** كان التقرير يقول «فرق ثابت» كثيرًا، حتى بين كتابين لكاتب واحد. صار يقارن الفرق بما تختلف به كتب الكاتب الواحد، ويذكر هذا الحد أمام كل مقياس. وفي وصف الأسلوب سطر يقول أين يقع تنوّع المفردات بين كتب مكتبتك.
 - **ما يعرضه التقرير** من فروق صار مما يتكرر في النص. كانت كلمة وردت مرتين أو ثلاثًا تظهر فيه. والقوائم الكاملة في آخره كما هي.
@@ -59,6 +60,7 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 - **Who wrote it?** If the writer closest to the text is one you set to comparison only, the report now names him, and shows his scores under the candidates.
 - **Proverbs:** chapter headings such as «الباب التاسع عشر» are no longer counted as proverbs. Your books are corrected by themselves when you ask for a report.
 - **Spelling (in books you add after the update):** the program no longer splits a word in two. It looks at the spelling of the whole book, not of each passage alone, and writes شىء as شيء. A word that cannot be read as printed, such as «الاسلام» in a book that writes its hamzas, is corrected, but not in books whose spelling is sound.
+- **Quotation:** the report no longer divides quotations into outright (صريح) and woven in (منسوج). The division followed length and punctuation more than the writer's manner, **so do not rely on it in your older reports.** The counts themselves stay.
 
 **New in 0.3.1**
 
@@ -74,7 +76,7 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 **New in 0.3**
 
 - **Groups:** describe the style of a whole century, decade or genre, or compare two groups of writers. You choose the books by an equation, such as (3rd century AH ∪ 4th century AH) − al-Tawḥīdī, and can save it under a name. Every writer in a group weighs the same. The report says how many of them share each feature, and whether the group has anything in common.
-- **Quotation:** how much a writer quotes the Qur'an, hadith, proverbs and verse, outright or woven into his own sentences, with examples.
+- **Quotation:** how much a writer quotes the Qur'an, hadith, proverbs and verse, with examples.
 - **Verse inside prose** is now kept, though not counted. The program used to take some lines of dialogue for verse and leave them out of the analysis, and this is fixed. **If your library has novels full of dialogue, add their files again** so that those lines are analysed.
 - **Vocabulary richness:** the report called differences established (فرق ثابت) too readily, even between two books by one writer. It now sets a difference against how much one writer's own books differ, and shows that limit beside each measure. A portrait also says where the variety of vocabulary falls among the books of your library.
 - **The differences a report shows** are now those that recur in the text. A word met two or three times used to appear among them. The complete lists at the end are unchanged.

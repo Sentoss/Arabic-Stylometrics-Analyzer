@@ -76,7 +76,9 @@ def spans(toks):
 
 
 def find(parts):
-    """The quotations of a passage: [(kind, outright?, part, from char, to char, words)]."""
+    """The quotations of a passage: [(kind, block?, part, from char, to char, words)]. block (long, or
+    alone in its sentence) is saved and shown nowhere: it follows the punctuation, and does not say
+    whether the writer gives the words as another's (user, 27 Dec 2026)."""
     out = []
     for k, (_, text) in enumerate(parts):
         toks = tokenize(text)
@@ -107,11 +109,11 @@ def fill(lib):
 
 
 def measure(lib, books, examples=2):
-    """How much these books quote. {kind: {n, outright, words, per_1000, share, books, examples}}, with
+    """How much these books quote. {kind: {n, words, per_1000, share, books, examples}}, with
     "words" (the prose) and "verse_known" (books whose verse lines were saved, or only counted)."""
     from app.library import unpack
     info = {b["id"]: b for b in lib.books() if b["id"] in set(books)}
-    n = {k: {"n": 0, "outright": 0, "words": 0, "books": set(), "examples": []} for k in KINDS}
+    n = {k: {"n": 0, "words": 0, "books": set(), "examples": []} for k in KINDS}
     total = 0
     verse = {"words": 0, "lines": 0, "saved": 0, "counted_only": 0, "in_text": 0}
     pool = defaultdict(list)
@@ -126,14 +128,13 @@ def measure(lib, books, examples=2):
             for q in of_passage(lib, b["id"], r["n"]):
                 c = n[q[0]]
                 c["n"] += 1
-                c["outright"] += q[1]
                 c["words"] += q[5]
                 c["books"].add(b["id"])
-                pool[q[0], q[1]].append((b["id"], r["n"], q))
+                pool[q[0]].append((b["id"], r["n"], q))
             if saved and not inside:
                 for v in unpack(r["verse"]) or []:
                     verse["words"] += len(AR.findall(v[2]))
-                    pool["V", True].append((b["id"], r["n"], v))
+                    pool["V"].append((b["id"], r["n"], v))
         if lines:
             n["V"]["n"] += lines
             n["V"]["books"].add(b["id"])
@@ -142,17 +143,16 @@ def measure(lib, books, examples=2):
         c["per_1000"] = 1000 * c["n"] / total if total else 0
         c["share"] = c["words"] / total if total else 0
         c["books"] = len(c["books"])
-        for how in (True, False):
-            p = pool[k, how]
-            want = examples if k == "V" else (examples + 1) // 2
-            for i in range(min(want, len(p))):                 # spread over the books, always the same ones
-                b, m, q = p[(2 * i + 1) * len(p) // (2 * want) if len(p) > want else i]
-                e = {"title": info[b]["title"], "outright": how}
-                if k == "V":
-                    c["examples"].append({**e, "page": q[1], "words": [(q[2], True)]})
-                else:
-                    page, text = lib.text(b, m)[q[2]]
-                    c["examples"].append({**e, "page": page, "words": around(text, q[3], q[4])})
+        p = pool[k]
+        want = examples if k == "V" else examples and max(2, examples)
+        for i in range(min(want, len(p))):                 # spread over the books, always the same ones
+            b, m, q = p[(2 * i + 1) * len(p) // (2 * want) if len(p) > want else i]
+            title = info[b]["title"]
+            if k == "V":
+                c["examples"].append({"title": title, "page": q[1], "words": [(q[2], True)]})
+            else:
+                page, text = lib.text(b, m)[q[2]]
+                c["examples"].append({"title": title, "page": page, "words": around(text, q[3], q[4])})
     if not verse["counted_only"]:
         n["V"]["words"] = verse["words"]
         n["V"]["share"] = verse["words"] / (total + verse["words"]) if total else 0

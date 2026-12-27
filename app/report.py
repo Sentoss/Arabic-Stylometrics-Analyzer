@@ -5,7 +5,7 @@ import io
 import re
 from html import escape as e
 
-from app.arabic import FAMILY, MEASURE, feature, n_authors, n_books, n_passages, n_words
+from app.arabic import FAMILY, MEASURE, count, feature, n_authors, n_books, n_passages, n_words
 from app.library import died, period
 from app.measures import SHOWN
 
@@ -157,7 +157,7 @@ def quotes_html(sides, rest=None):
     """What is quoted. sides: {name: quotes.measure()}; rest: the same for the rest of the library."""
     names = list(sides)
     out = ["<section><h3>الاقتباس</h3><p class='note'>آيات وأحاديث وأمثال وجدها البرنامج بمقارنة ألفاظ النص بالقرآن وكتب الحديث التسعة وثلاثة من كتب الأمثال. "
-           "العدد هو عدد المرات في كل ألف كلمة. «صريح»: يورد القول على أنه لغيره؛ و«منسوج»: يدخله في كلامه. "
+           "العدد هو عدد المرات في كل ألف كلمة. "
            "وقد يفوته ما نُقل بالمعنى أو بلفظ مختلف، وقد يعدّ عبارة شائعة اقتباسًا، فانظر في الأمثلة. وكلمات الاقتباس محسوبة في بقية التقرير من كلام الكاتب.</p>"]
     rows = []
     for k, h in KINDS_OF_QUOTE.items():
@@ -172,7 +172,7 @@ def quotes_html(sides, rest=None):
             if k == "V":
                 line += f"<br><small>{c['n']:,} {'سطرًا' if c['n'] > 10 else 'أسطر'}" + (f"، {pct(c['share'], 1)} من كلام الكتاب" if c["share"] else "") + "</small>" if c["n"] else ""
             elif c["n"]:
-                line += f"<br><small>{c['n']:,}: {c['outright']:,} صريح، {c['n'] - c['outright']:,} منسوج" + (f"؛ في {c['books']} من {n_books(m['of'], True)}" if m["of"] > 1 else "") + "</small>"
+                line += f"<br><small>{count(c['n'], 'مرة', 'مرتان', 'مرات', 'مرة')}" + (f"؛ في {c['books']} من {n_books(m['of'], True)}" if m["of"] > 1 else "") + "</small>"
             row.append(line)
             eg += [quote(x, k != "V") for x in c["examples"]]
         if rest:
@@ -475,12 +475,11 @@ def to_csv(kind, r):
                     w.writerow([safe(v) for v in ("المفردات: الأسماء والأفعال والصفات" if fam == "content" else FAMILY[fam],
                                                   n if fam == "content" else feature(fam, n), x, round(r["rates"][fam][n], 3))])
         w.writerow([])
-        w.writerow(["الاقتباس", "الطرف", "عدد المرات", "في كل ألف كلمة", "صريح", "منسوج", "في كم كتاب", "عدد كلماته"])
+        w.writerow(["الاقتباس", "الطرف", "عدد المرات", "في كل ألف كلمة", "في كم كتاب", "عدد كلماته"])
         for s, m in (r["quotes"].items() if kind == "compare" else [("", r["quotes"])]):
             for k, h in KINDS_OF_QUOTE.items():
                 x = m["kinds"][k]
-                w.writerow([h, safe(s), x["n"], round(x["per_1000"], 3), "" if k == "V" else x["outright"], "" if k == "V" else x["n"] - x["outright"],
-                            x["books"], x["words"] or ""])
+                w.writerow([h, safe(s), x["n"], round(x["per_1000"], 3), x["books"], x["words"] or ""])
     return "\ufeff" + f.getvalue()
 
 
