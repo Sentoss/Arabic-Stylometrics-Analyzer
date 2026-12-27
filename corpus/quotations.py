@@ -131,6 +131,11 @@ PROVERB_END = re.compile(r"\s(?:قال|قاله|ويروى|يروى|يقال|ي�
                          r"أصله|وأصله|معناه|ومعناه|المثل|بلد|اسم|موضع|رجل|حكاه)\s|\sهو من\s|[،,.:؛|]")
 
 
+# al-Maydānī's chapter headings, marked like his proverbs: «الباب التاسع عشر», «ما جاء على أفعل من هذا الباب»
+HEADING = re.compile(r"\s*(?:الباب\s+(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|الحادي|العشرون)\b"
+                     r"|ما\s+(?:جاء\s+)?على\s+(?:ما\s+)?أفعل)")
+
+
 def build_proverbs(refs):
     """Proverb headwords only; the books' explanations are not indexed."""
     provs = set()
@@ -143,6 +148,8 @@ def build_proverbs(refs):
     raw += [m.group(1) for m in re.finditer(r"^# [0-9]+\s*[-–]\s*(.+)$", zam, re.M)]
     for r in raw:
         r = re.sub(r"ms\d+|PageV\d+P\d+", " ", r)
+        if HEADING.match(r):
+            continue
         provs.add(PROVERB_END.split(" " + r + " ", 1)[0])   # cut at the first explanatory word
     index = defaultdict(list)
     n = 0

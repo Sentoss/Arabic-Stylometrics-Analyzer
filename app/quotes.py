@@ -12,7 +12,7 @@ from pathlib import Path
 
 from corpus.quotations import H_N, Q_N, classify, fp, norm_word, shingles, tokenize
 
-VERSION = 1                     # raise it when the rules change: the marks are made anew, in seconds
+VERSION = 2                     # raise it when the rules change: the marks are made anew, in seconds
 KINDS = ("Q", "H", "M", "V")
 AR = re.compile("[ء-ي]+")
 # four words of the Qur'an that are mostly these («في شيء إلا أن», «لا إله إلا الله») are common speech

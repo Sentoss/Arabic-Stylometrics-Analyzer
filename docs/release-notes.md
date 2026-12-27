@@ -7,6 +7,7 @@
 - **الملفات غير المقبولة:** كان البرنامج يقبل ملفات ليست نصوصًا، ككتب كيندل والصور والملفات المضغوطة، ويحللها كأنها كتب، فيطول التحليل بلا فائدة. صار ينظر في ما داخل الملف، فيرفضه ويقول ما هو وما تفعل. **إن كان في مكتبتك كتاب كلماته غير مفهومة فاحذفه.** ولم يعد يقبل صفحات الإنترنت (html).
 - **تقرير عن مشكلة:** زر في الإعدادات يكتب ملفًا فيه ما يعيننا على فهم البطء أو العطل: الجهاز والذاكرة وعدد الكتب وما تأخر في الصفحة. ليس فيه أسماء كتبك ولا نصوصها، تقرؤه وترسله أنت، والبرنامج لا يرسل شيئًا.
 - **من الكاتب؟** إذا كان أقرب الكتّاب إلى النص ممن جعلته «للمقارنة فقط» سمّاه التقرير، وعرض درجاته تحت المرشحين.
+- **الأمثال:** لم يعد البرنامج يعدّ عناوين الأبواب، مثل «الباب التاسع عشر»، أمثالًا. وتُصحَّح كتبك وحدها حين تطلب تقريرًا.
 
 **الجديد في 0.3.1**
 
@@ -55,6 +56,7 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 - **Files it cannot read:** the program used to accept files that are not text, such as Kindle books, images and compressed files, and analyse them as if they were books, a long analysis for nothing. It now looks at what is inside a file, refuses it, and says what it is and what to do. **If your library has a book of meaningless words, delete it.** Web pages (html) are no longer accepted.
 - **Report a problem:** a button in the settings («تقرير عن مشكلة») writes a file that helps us understand a slow or broken program: the computer, its memory, the number of books, and what was slow in the page. It has no titles and no text from your books. You read it and send it yourself; the program sends nothing.
 - **Who wrote it?** If the writer closest to the text is one you set to comparison only, the report now names him, and shows his scores under the candidates.
+- **Proverbs:** chapter headings such as «الباب التاسع عشر» are no longer counted as proverbs. Your books are corrected by themselves when you ask for a report.
 
 **New in 0.3.1**
 
