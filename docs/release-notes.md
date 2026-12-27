@@ -2,6 +2,8 @@
 
 **الجديد في 0.3.2**
 
+- **المكتبات الكبيرة:** تُعرض الكتب خمسين في كل صفحة، في مكتبتك وعند إضافة كتب جديدة، فلا تتأخر الكتابة إذا أضفت مئات الكتب معًا. وفي مكتبتي خانة بحث، وقسم للمجموعات وحدها.
+- **البرنامج أخف في أثناء العمل:** كان يقرأ ملف المكتبة كله تقريبًا كل ثانيتين ونصف ليعرف ما اكتمل. صار يقرأ فهرسًا صغيرًا، يضيفه مرة واحدة عند أول تشغيل. ولا يتغير شيء من كتبك ولا نتائجك.
 - **تقرير عن مشكلة:** زر في الإعدادات يكتب ملفًا فيه ما يعيننا على فهم البطء أو العطل: الجهاز والذاكرة وعدد الكتب وما تأخر في الصفحة. ليس فيه أسماء كتبك ولا نصوصها، تقرؤه وترسله أنت، والبرنامج لا يرسل شيئًا.
 - **من الكاتب؟** إذا كان أقرب الكتّاب إلى النص ممن جعلته «للمقارنة فقط» سمّاه التقرير، وعرض درجاته تحت المرشحين.
 
@@ -47,6 +49,8 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 
 **New in 0.3.2**
 
+- **Large libraries:** books are shown fifty to a page, in your library and while you add new ones, so typing no longer lags when you add hundreds together. The library has a search box, and a tab of its own for groups.
+- **Lighter while it works:** every two and a half seconds the program went through nearly the whole library file to see what was finished. It now reads a small index, added once when you first open it. Your books and results do not change.
 - **Report a problem:** a button in the settings («تقرير عن مشكلة») writes a file that helps us understand a slow or broken program: the computer, its memory, the number of books, and what was slow in the page. It has no titles and no text from your books. You read it and send it yourself; the program sends nothing.
 - **Who wrote it?** If the writer closest to the text is one you set to comparison only, the report now names him, and shows his scores under the candidates.
 

@@ -2,6 +2,7 @@
 happens here. It answers this computer only (127.0.0.1), and only the page it opened itself:
 the address carries a key that is new at every start, and other sites' requests are refused.
 """
+import hashlib
 import hmac
 import json
 import os
@@ -47,14 +48,22 @@ class Program:
         self.server = None
 
     # ------------------------------------------------------------- what the page asks for
-    def state(self, _):
+    def state(self, q):
+        """The books and the work going on. have: the stamp of the list that the page holds; if it is still
+        right the list stays out, and only the books under analysis are given: {id: what moves in them}."""
         w = dict(self.worker.state)
         w["stopping"] = w["running"] and self.worker.stop_flag.is_set()
         w["elapsed"] = time.time() - w["started"] if w["running"] else 0
         speed = settings.load()["speed"]
         seen = review.progress(self.lib)
         books = [{k: v for k, v in b.items() if k != "added"} | {"review": seen.get(b["id"])} for b in self.lib.books()]
-        return {"books": books, "worker": w, "speed": speed, "waiting": sum(b["passages"] - b["done"] for b in books)}
+        out = {"worker": w, "speed": speed, "waiting": sum(b["passages"] - b["done"] for b in books)}
+        moves = ("done", "unknown", "doubtful")
+        still = [b if b["done"] == b["passages"] else {k: v for k, v in b.items() if k not in moves} for b in books]
+        out["stamp"] = hashlib.sha1(json.dumps(still, ensure_ascii=False, default=float).encode()).hexdigest()[:16]
+        if q.get("have") == out["stamp"]:
+            return out | {"moving": {b["id"]: {k: b[k] for k in moves} for b in books if b["done"] < b["passages"]}}
+        return out | {"books": books}
 
     def about(self, _):
         import psutil

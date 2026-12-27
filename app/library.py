@@ -47,6 +47,16 @@ create table if not exists reviews(
   what text not null, created real not null, version integer not null, data blob not null);
 create table if not exists groups(id integer primary key, name text not null unique, expr text not null);
 """
+# 0.3.2. What the list of books needs of each passage, kept apart: in the table itself these stand after the
+# saved analysis, and reading them means passing over all of it. SQLite keeps them right by itself, and an
+# older version of the program can still open the library.
+INDEXES = """
+create index if not exists p_words on passages(book, unknown, words);
+create index if not exists p_done on passages(book, version) where feats is not null;
+create index if not exists p_todo on passages(book, n) where feats is null;
+create index if not exists p_verse on passages(book) where verse is not null;
+create index if not exists p_awzan on passages(book, n, version) where awzan is null and feats is not null;
+"""
 # columns added after 0.1.0: a library made by an older version gets them when it is opened
 ADDED = {"books": {"written": "integer", "written_to": "integer", "era": "text not null default ''",
                    "about": "integer not null default 0",
@@ -203,6 +213,7 @@ class Library:
                 for c, kind in cols.items():
                     if c not in has:
                         self.db.execute(f"alter table {table} add column {c} {kind}")
+            self.db.executescript(INDEXES)
             for old, new in RENAMED.items():
                 self.db.execute("update books set genre=? where genre=?", (new, old))
                 self.db.execute("update groups set expr=replace(expr, ?, ?) where expr like '%\"genre\"%'",
@@ -286,12 +297,14 @@ class Library:
         self.run("delete from books where id=?", book)
 
     def books(self):
-        rows = self.q("select b.*, count(p.n) as passages, sum(p.feats is not null and p.version=?) as done, "
-                      "sum(p.verse is not null) as kept, sum(p.unknown) as bad, sum(case when p.unknown is not null then p.words end) as seen "
-                      "from books b left join passages p on p.book=b.id group by b.id order by b.author, b.title",
-                      FEATS_VERSION)
+        rows = self.q("select b.*, coalesce(p.n, 0) as passages, d.n as done, v.n as kept, p.bad, p.seen from books b "
+                      "left join (select book, count(*) as n, sum(unknown) as bad, sum(case when unknown is not null then words end) as seen "
+                      "from passages group by book) p on p.book=b.id "
+                      "left join (select book, count(*) as n from passages where feats is not null and version=? group by book) d on d.book=b.id "
+                      "left join (select book, count(*) as n from passages where verse is not null group by book) v on v.book=b.id "
+                      "order by b.author, b.title", FEATS_VERSION)
         return [{**{k: r[k] for k in r.keys() if k not in ("fingerprint", "bad", "seen", "kept")}, "done": r["done"] or 0,
-                 "verse_saved": r["kept"] == r["passages"],
+                 "verse_saved": (r["kept"] or 0) == r["passages"],
                  "unknown": r["bad"] / r["seen"] if r["seen"] else None,
                  "doubtful": bool(r["seen"] and r["seen"] >= SHORT / 2 and r["bad"] / r["seen"] > DOUBTFUL),
                  "left_out": json.loads(r["left_out"]), "thin": r["words"] < THIN} for r in rows]
@@ -302,8 +315,9 @@ class Library:
     # -------------------------------------------------------------- analysis
     def waiting(self, books=None):
         """(book, n) of the passages still to analyse, shortest books first."""
-        rows = self.q("select p.book, p.n from passages p join books b on b.id=p.book "
-                      "where p.feats is null or p.version<>? order by b.words, p.book, p.n", FEATS_VERSION)
+        rows = self.q("select p.book, p.n from (select book, n from passages where feats is null union all "
+                      "select book, n from passages where feats is not null and version<>?) p join books b on b.id=p.book "
+                      "order by b.words, p.book, p.n", FEATS_VERSION)
         return [(r["book"], r["n"]) for r in rows if books is None or r["book"] in books]
 
     def text(self, book, n):

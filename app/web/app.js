@@ -100,18 +100,34 @@ function drawWork() {
     await api("work", {run}); setTimeout(refresh, 300);
   });
 }
-let sign = "";
+let stamp = "";                                      // of the list of books that this page holds
 async function refresh() {
-  try { state = await api("state"); } catch { return; }
+  let s; try { s = await api("state?have=" + stamp); } catch { return; }
+  const anew = !!s.books;
+  if (anew) { state = s; stamp = s.stamp; }
+  else { for (const b of state.books) if (s.moving[b.id]) Object.assign(b, s.moving[b.id]); state = {...s, books: state.books}; }
   drawWork();
-  const s = JSON.stringify(state.books);
-  if (s !== sign) { sign = s; await loadSets(); if (route() === "library" && !dlg.open) { drawBooks(); drawGroups(); } $$(".pick").forEach(p => p.redraw()); if (route() === "who") whoList(); }
+  if (!anew) { $$("#books [data-p]").forEach(c => { const m = s.moving[c.dataset.p], b = m && state.books.find(b => b.id == c.dataset.p); if (b) c.textContent = share(b); }); return; }
+  { await loadSets(); if (route() === "library" && !dlg.open) { drawBooks(); drawGroups(); } $$(".pick").forEach(p => p.redraw()); if (route() === "who") whoList(); }
 }
 setInterval(refresh, 2500);
+const share = b => b.done === b.passages ? "اكتمل" : Math.floor(100 * b.done / b.passages) + "٪";
+
+// ---------------------------------------------------------------- long lists: fifty at a time
+const PER = 50;
+const pages = n => Math.max(1, Math.ceil(n / PER));
+function pager(n, at, what) {                           // «الصفحة 2 من 6»; nothing for a list that fits
+  const k = pages(n); if (k < 2) return "";
+  const near = [...new Set([0, at - 1, at, at + 1, k - 1])].filter(i => i >= 0 && i < k);
+  return `<nav class="pages" aria-label="صفحات ${what}"><button class="btn quiet small" data-go="${at - 1}" ${at ? "" : "disabled"}>السابقة</button>${near.map((i, j) => (j && i - near[j - 1] > 1 ? "<span>…</span>" : "") + `<button class="btn ${i === at ? "" : "quiet"} small" data-go="${i}" aria-label="الصفحة ${i + 1}" ${i === at ? 'aria-current="page"' : ""}>${num(i + 1)}</button>`).join("")}<button class="btn quiet small" data-go="${at + 1}" ${at < k - 1 ? "" : "disabled"}>التالية</button><small>${num(at * PER + 1)}–${num(Math.min(n, (at + 1) * PER))} من ${num(n)}</small></nav>`;
+}
+function turn(box, go) {
+  $$("[data-go]", box).forEach(b => b.onclick = () => { const i = +b.dataset.go; go(i); (box.querySelector(".pages")?.previousElementSibling || box).scrollIntoView({block: "start"}); $(`.pages [data-go="${i}"][aria-current]`, box)?.focus({preventScroll: true}); tell(`الصفحة ${i + 1}`); });
+}
 
 // ---------------------------------------------------------------- library
 function library() {
-  view.innerHTML = `<h2>مكتبتي</h2><div class="drop" id="drop"></div><div id="staged"></div><div id="books"></div><div id="groups"></div>`;
+  view.innerHTML = `<h2>مكتبتي</h2><div class="drop" id="drop"></div><div id="staged"></div><div id="tabs"></div><div id="books"></div><div id="groups"></div>`;
   drawDrop(); drawStaged(); drawBooks(); drawGroups();
 }
 function drawDrop() {
@@ -190,11 +206,12 @@ function eras(box) {
   }
 }
 const genres = v => `<option value="">اختر…</option>` + about.genres.map(g => `<option ${g === v ? "selected" : ""}>${esc(g)}</option>`).join("");
+let sp = 0;                                         // the page of the books being added
 let all = {};                                        // what is typed in the row «للكتب كلها»
 // one row for all the books: a field that is left empty changes nothing
-function forAll() {
+function forAll(n) {
   const f = (n, l) => `<input type="text" name="${n}" value="${esc(all[n] || "")}" placeholder="كما هو" aria-label="${l} للكتب كلها">`;
-  return `<tr class="all"><td><b>للكتب كلها</b><small>املأ ما تريد تطبيقه، واترك الباقي فارغًا.</small></td><td>${f("author", "المؤلف")}</td><td><select name="genre" aria-label="النوع للكتب كلها">${genres(all.genre).replace("اختر…", "كما هو")}</select></td>
+  return `<tr class="all"><td><b>للكتب كلها</b><small>${n > PER ? `يُطبَّق على ${ofBooks(n)}، في الصفحات كلها. ` : ""}املأ ما تريد تطبيقه، واترك الباقي فارغًا.</small></td><td>${f("author", "المؤلف")}</td><td><select name="genre" aria-label="النوع للكتب كلها">${genres(all.genre).replace("اختر…", "كما هو")}</select></td>
     <td class="when"><span>${f("death", "سنة الوفاة")}${era("death_era", all.death_era)}</span></td><td class="when"><span>${f("written", "سنة التأليف")}${era("era", all.era)}</span><label><input type="checkbox" name="about" ${all.about ? "checked" : ""}> تقريبًا</label></td><td>${f("source", "المصدر")}</td>
     <td><select name="disputed" aria-label="النسبة للكتب كلها">${[["", "كما هي"], ["1", "مختلف فيها"], ["0", "غير مختلف فيها"]].map(([v, t]) => `<option value="${v}" ${all.disputed === v ? "selected" : ""}>${t}</option>`).join("")}</select></td><td><button class="btn small" id="ap">طبّق</button></td></tr>`;
 }
@@ -208,16 +225,20 @@ function drawStaged() {
   const box = $("#staged"); if (!box) return;
   const good = staged.filter(s => s.id), bad = staged.filter(s => !s.id);
   if (!staged.length) { box.innerHTML = ""; return; }
-  box.innerHTML = `<h3 class="t">راجع بيانات الكتب ثم أضفها</h3>` + (bad.length ? `<p class="warnbox">لم نستطع إضافة: ${bad.map(b => `«${esc(b.name)}»: ${esc(b.error)}`).join("<br>")}</p>` : "")
-    + (good.length ? `
-    <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>النوع</th><th>وفاة المؤلف</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>${good.length > 1 ? forAll() : ""}${good.map(s => `<tr data-id="${s.id}">
+  sp = Math.min(sp, pages(good.length) - 1);
+  const pg = pager(good.length, sp, "الكتب التي تضيفها"), wrong = good.filter(s => s.problem).length;
+  box.innerHTML = `<h3 class="t">راجع بيانات الكتب ثم أضفها${good.length > PER ? ` (${nBooks(good.length)})` : ""}</h3>` + (wrong ? `<p class="warnbox">لم يُضَف ${nBooks(wrong)}، وتحت ${wrong > 1 ? "عنوان كل منها" : "عنوانه"} ما يحتاج إلى مراجعة. <button class="btn quiet small" id="nx">اذهب إلى ${wrong > 1 ? "أولها" : "الكتاب"}</button></p>` : "") + (bad.length ? `<p class="warnbox">لم نستطع إضافة: ${bad.map(b => `«${esc(b.name)}»: ${esc(b.error)}`).join("<br>")}</p>` : "")
+    + (good.length ? `${pg}
+    <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>النوع</th><th>وفاة المؤلف</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>${good.length > 1 ? forAll(good.length) : ""}${good.slice(sp * PER, (sp + 1) * PER).map(s => `<tr data-id="${s.id}">
     <td style="width:17%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div>${older(s) ? `<label class="old"><input type="checkbox" name="swap" ${s.swap ? "checked" : ""}> ضعه مكان النسخة التي في مكتبتك</label>` : ""}</td>
     <td style="width:14%"><input type="text" name="author" aria-label="المؤلف" value="${esc(s.author)}"></td><td style="width:12%"><select name="genre" aria-label="النوع">${genres(s.genre)}</select></td>
     <td class="when" style="width:13%"><span><input type="text" name="death" aria-label="سنة الوفاة" value="${esc(s.death ?? "")}">${era("death_era", s.death_era || (s.death ? "هـ" : ""))}</span></td><td class="when" style="width:13%"><span><input type="text" name="written" aria-label="سنة التأليف" value="${esc(s.written ?? "")}">${era("era", s.era)}</span><label><input type="checkbox" name="about" ${s.about ? "checked" : ""}> تقريبًا</label></td><td style="width:13%"><input type="text" name="source" aria-label="المصدر" value="${esc(s.source)}"></td>
-    <td><label><input type="checkbox" name="disputed" ${s.disputed ? "checked" : ""}> مختلف فيها</label></td><td><button class="btn quiet small" data-x="${s.id}">استبعد</button></td></tr>`).join("")}</tbody></table></div><p id="apd"></p>` : "")
+    <td><label><input type="checkbox" name="disputed" ${s.disputed ? "checked" : ""}> مختلف فيها</label></td><td><button class="btn quiet small" data-x="${s.id}">استبعد</button></td></tr>`).join("")}</tbody></table></div>${pg}<p id="apd"></p>` : "")
     + (good.length && state.speed ? `<p>تحليلها يحتاج إلى نحو ${took(Math.ceil(good.reduce((n, s) => n + s.words, 0) / state.speed / 60) * 60)} على جهازك، بحسب سرعته في آخر تحليل.</p>` : "")
-    + `<div class="row">${good.length ? `<button class="btn" id="go">أضف إلى المكتبة</button>` : ""}<button class="btn quiet" id="no">${good.length ? "إلغاء" : "إخفاء"}</button></div>`;
+    + `<div class="row">${good.length ? `<button class="btn" id="go">أضف ${good.length > 1 ? ofBooks(good.length) + " " : ""}إلى المكتبة</button>` : ""}<button class="btn quiet" id="no">${good.length ? "إلغاء" : "إخفاء"}</button></div>`;
   $$("[data-id]", box).forEach(tr => { eras(tr); tr.oninput = e => { read(tr); if (e.target.name === "swap" && e.target.checked) { inherit(staged.find(s => s.id === tr.dataset.id)); drawStaged(); } }; tr.addEventListener("change", e => { if (["title", "author"].includes(e.target.name) && !!older(staged.find(s => s.id === tr.dataset.id)) !== !!$("[name=swap]", tr)) drawStaged(); }); });
+  turn(box, i => { sp = i; drawStaged(); });
+  if (wrong) $("#nx").onclick = () => faulty();
   const row = $(".all", box); if (row) {
     eras(row);
     row.oninput = () => $$("[name]", row).forEach(i => all[i.name] = i.type === "checkbox" ? i.checked : i.value);
@@ -239,12 +260,16 @@ function drawStaged() {
   $$("[data-x]", box).forEach(b => b.onclick = () => { api("discard", {ids: [b.dataset.x]}); staged = staged.filter(s => s.id !== b.dataset.x); drawStaged(); drawDrop(); });
   $("#no").onclick = () => { api("discard", {ids: good.map(s => s.id)}); staged = []; drawStaged(); drawDrop(); };
   if (good.length) $("#go").onclick = attempt(async e => {
-    e.target.disabled = true;
+    e.target.disabled = true; e.target.textContent = "يضيف الكتب…";
     const r = await api("add", {books: good.map(({problem, swap, ...s}) => ({...s, replace: swap ? older(s)?.id : null}))}).finally(() => e.target.disabled = false);
     for (const x of r.added) { const s = staged.find(s => s.id === x.id); if (x.error) s.problem = x.error; else staged = staged.filter(t => t !== s); }
-    staged = staged.filter(s => s.id); drawStaged(); await refresh(); drawDrop();
+    staged = staged.filter(s => s.id); drawStaged(); if (staged.some(s => s.problem)) faulty(); else sp = 0; await refresh(); drawDrop();
     const only = r.added.filter(x => x.verse_only); if (only.length) say(`${only.length > 1 ? "هذه الكتب" : "هذا الكتاب"} في مكتبتك من قبل، فأضفنا إليه شعره فقط ولم نُعِد تحليله: ${only.map(x => "«" + x.title + "»").join("، ")}`);
   });
+}
+function faulty() {                                      // to the first book that could not be added
+  const good = staged.filter(s => s.id), i = good.findIndex(s => s.problem); if (i < 0) return;
+  sp = Math.floor(i / PER); drawStaged(); const tr = $(`#staged [data-id="${good[i].id}"]`); tr.scrollIntoView({block: "center"}); $("[name=title]", tr).focus({preventScroll: true});
 }
 function inherit(s) {                                    // a book that is here already: its details need not be typed again
   const o = s.id && older(s); if (!o) return;
@@ -259,19 +284,46 @@ function read(tr) {
   $$("[name]", tr).forEach(i => s[i.name] = i.type === "checkbox" ? i.checked : i.value);
 }
 const ticked = new Set();
+let tab = "books", bp = 0, find = "";                 // the library's tab, the page of its list, what is searched for
+function drawTabs() {
+  const box = $("#tabs"); if (!box) return;
+  if (!state.books.length) { box.innerHTML = ""; return; }
+  const T = [["books", "الكتب", state.books.length], ["groups", "المجموعات", groups.length]];
+  const had = box.contains(document.activeElement);
+  box.innerHTML = `<div class="tabs" role="tablist" aria-label="المكتبة">${T.map(([k, t, n]) => `<button role="tab" id="t-${k}" aria-controls="${k}" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}">${t} <small>${num(n)}</small></button>`).join("")}</div>`;
+  for (const [k] of T) { const p = $("#" + k); p.hidden = tab !== k; p.setAttribute("role", "tabpanel"); p.setAttribute("aria-labelledby", "t-" + k); $("#t-" + k).onclick = () => { tab = k; drawTabs(); $("#t-" + k).focus(); }; }
+  $(".tabs", box).onkeydown = e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { tab = tab === "books" ? "groups" : "books"; drawTabs(); $("#t-" + tab).focus(); } };
+  if (had) $("#t-" + tab).focus();
+}
 function drawBooks() {
   const box = $("#books"); if (!box) return;
+  drawTabs();
   if (!state.books.length) { box.innerHTML = ""; return; }
-  const top = Math.max(...state.books.map(b => b.words)), words = state.books.reduce((n, b) => n + b.words, 0);
-  box.innerHTML = `<p class="lede">${nBooks(state.books.length)}، ${num(words)} كلمة</p><div class="scroll"><table class="lib"><thead><tr><th><input type="checkbox" id="every" aria-label="اختر الكتب كلها" title="اختر الكتب كلها"></th><th>الكتاب</th><th>النوع</th><th>الطول</th><th>التحليل</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>`
-    + state.books.map(b => `<tr><td><input type="checkbox" data-t="${b.id}" ${ticked.has(b.id) ? "checked" : ""} aria-label="اختر ${esc(b.title)}"></td><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
+  if (!$("#list")) {
+    box.innerHTML = `<div class="row find"><input type="search" id="fd" placeholder="ابحث بالعنوان أو المؤلف أو النوع" aria-label="ابحث في كتب مكتبتك" value="${esc(find)}"><span id="fn" role="status"></span></div><div id="list"></div>`;
+    $("#fd").oninput = e => { find = e.target.value; bp = 0; drawList(); };
+  }
+  drawList();
+}
+function drawList() {
+  const box = $("#list"), w = fold(find.trim().toLowerCase()).split(/\s+/).filter(Boolean);
+  for (const i of ticked) if (!state.books.some(b => b.id === i)) ticked.delete(i);
+  const on = w.length ? state.books.filter(b => { const t = fold(`${b.title} ${b.author} ${b.genre}`.toLowerCase()); return w.every(x => t.includes(x)); }) : state.books;
+  bp = Math.min(bp, pages(on.length) - 1);
+  const top = Math.max(...state.books.map(b => b.words)), words = on.reduce((n, b) => n + b.words, 0), here = on.slice(bp * PER, (bp + 1) * PER), pg = pager(on.length, bp, "كتب المكتبة");
+  $("#fn").textContent = on.length ? `${nBooks(on.length)}، ${num(words)} كلمة` : "لا كتاب بهذا الاسم.";
+  box.innerHTML = (on.length ? `${pg}<div class="scroll"><table class="lib"><thead><tr><th><input type="checkbox" id="every" aria-label="${w.length ? "اختر كل ما وجده البحث" : "اختر الكتب كلها"}" title="${w.length ? "اختر كل ما وجده البحث" : "اختر الكتب كلها"}${on.length > PER ? "، في الصفحات كلها" : ""}"></th><th>الكتاب</th><th>النوع</th><th>الطول</th><th>التحليل</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>`
+    + here.map(b => `<tr><td><input type="checkbox" data-t="${b.id}" ${ticked.has(b.id) ? "checked" : ""} aria-label="اختر ${esc(b.title)}"></td><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
     <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}${b.doubtful ? `<button class="tag" data-q="${b.id}">كلمات كثيرة غير معروفة (${Math.round(100 * b.unknown)}٪)</button>` : ""}</td>
-    <td>${b.done === b.passages ? "اكتمل" : Math.floor(100 * b.done / b.passages) + "٪"}</td>
-    <td class="acts">${b.done < b.passages || b.review === 0 ? "" : `<button class="btn quiet small" data-s="${b.id}">${b.review ? "أكمل المراجعة" : "راجع عيّنة"}</button> `}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div><div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-m>عدّل بياناتها</button><button class="btn danger small" data-d>احذفها</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
-  const bulk = () => { const n = state.books.filter(b => ticked.has(b.id)).length; $(".bulk", box).hidden = !n; $(".bulk span", box).textContent = n === state.books.length ? `اخترت الكتب كلها (${num(n)}).` : "اخترت " + ofBooks(n) + ".";
-    const e = $("#every"); e.checked = n === state.books.length; e.indeterminate = n > 0 && !e.checked; }; bulk();
-  $("#every").onchange = e => { state.books.forEach(b => ticked[e.target.checked ? "add" : "delete"](b.id)); $$("[data-t]", box).forEach(x => x.checked = e.target.checked); bulk(); };
+    <td data-p="${b.id}">${share(b)}</td>
+    <td class="acts">${b.done < b.passages || b.review === 0 ? "" : `<button class="btn quiet small" data-s="${b.id}">${b.review ? "أكمل المراجعة" : "راجع عيّنة"}</button> `}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div>${pg}` : "") + `<div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-m>عدّل بياناتها</button><button class="btn danger small" data-d>احذفها</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
+  const bulk = () => {
+    const n = ticked.size, off = [...ticked].filter(i => !here.some(b => b.id === i)).length, k = on.filter(b => ticked.has(b.id)).length;
+    $(".bulk", box).hidden = !n; $(".bulk span", box).textContent = (n === state.books.length ? `اخترت الكتب كلها (${num(n)}).` : "اخترت " + ofBooks(n) + ".") + (off && off < n ? ` منها ${nBooks(off)} في غير هذه الصفحة.` : off ? " ليست في هذه الصفحة." : "");
+    const e = $("#every"); if (e) { e.checked = k > 0 && k === on.length; e.indeterminate = k > 0 && k < on.length; } }; bulk();
+  if (on.length) $("#every").onchange = e => { on.forEach(b => ticked[e.target.checked ? "add" : "delete"](b.id)); $$("[data-t]", box).forEach(x => x.checked = e.target.checked); bulk(); };
   $$("[data-t]", box).forEach(x => x.onchange = () => { ticked[x.checked ? "add" : "delete"](+x.dataset.t); bulk(); });
+  turn(box, i => { bp = i; drawList(); });
   const these = () => state.books.filter(b => ticked.has(b.id));
   $("[data-m]", box).onclick = () => editMany(these());
   $("[data-d]", box).onclick = attempt(async () => {
@@ -295,9 +347,10 @@ function drawBooks() {
 }
 function drawGroups() {
   const box = $("#groups"); if (!box) return;
-  box.innerHTML = state.books.length < 2 ? "" : `<h3 class="t">مجموعاتي</h3>` + (groups.length ? `<div class="scroll"><table class="lib"><thead><tr><th>المجموعة</th><th>معادلتها</th><th>كتبها الآن</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>${groups.map(g =>
+  drawTabs();
+  box.innerHTML = !state.books.length ? "" : state.books.length < 2 ? `<p class="lede">تحتاج المجموعة إلى كتابين على الأقل.</p>` : `<div class="row"><button class="btn" data-new>كوّن مجموعة</button></div>` + (groups.length ? `<div class="scroll"><table class="lib"><thead><tr><th>المجموعة</th><th>معادلتها</th><th>كتبها الآن</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>${groups.map(g =>
     `<tr><td><b>${esc(g.name)}</b></td><td><bdi>${esc(g.formula)}</bdi></td><td>${num(g.books)}</td><td class="acts"><button class="btn quiet small" data-ge="${g.id}">عدّل</button> <button class="btn danger small" data-gr="${g.id}">احذف</button></td></tr>`).join("")}</tbody></table></div>`
-    : `<p class="lede">اختر كتبًا من القائمة أعلاه واجعلها مجموعة، أو كوّن مجموعة بالقرن أو النوع أو المؤلف.</p>`) + `<div class="row"><button class="btn quiet" data-new>كوّن مجموعة</button></div>`;
+    : `<p class="lede">اختر كتبًا من قائمة الكتب واجعلها مجموعة، أو كوّن مجموعة بالقرن أو النوع أو المؤلف.</p>`);
   $$("[data-ge]", box).forEach(x => x.onclick = () => { const g = groups.find(g => g.id == x.dataset.ge); keep(structuredClone(g.expr), g.name, g.id); });
   $$("[data-gr]", box).forEach(x => x.onclick = attempt(async () => { const g = groups.find(g => g.id == x.dataset.gr);
     if (await ask(`حذف مجموعة «${g.name}»`, "تُحذف المجموعة وحدها، وتبقى كتبها في مكتبتك.", "احذف المجموعة", true)) { await api("drop_group", {id: g.id}); await loadSets(); drawGroups(); } }));
