@@ -57,12 +57,13 @@ class Program:
         speed = settings.load()["speed"]
         seen = review.progress(self.lib)
         books = [{k: v for k, v in b.items() if k != "added"} | {"review": seen.get(b["id"])} for b in self.lib.books()]
-        out = {"worker": w, "speed": speed, "waiting": sum(b["passages"] - b["done"] for b in books)}
-        moves = ("done", "unknown", "doubtful")
-        still = [b if b["done"] == b["passages"] else {k: v for k, v in b.items() if k not in moves} for b in books]
+        out = {"worker": w, "speed": speed, "waiting": sum(b["passages"] - b["done"] + b["again"] for b in books)}
+        moves = ("done", "again", "old", "unknown", "doubtful")
+        busy = lambda b: b["done"] < b["passages"] or b["again"]
+        still = [b if not busy(b) else {k: v for k, v in b.items() if k not in moves} for b in books]
         out["stamp"] = hashlib.sha1(json.dumps(still, ensure_ascii=False, default=float).encode()).hexdigest()[:16]
         if q.get("have") == out["stamp"]:
-            return out | {"moving": {b["id"]: {k: b[k] for k in moves} for b in books if b["done"] < b["passages"]}}
+            return out | {"moving": {b["id"]: {k: b[k] for k in moves} for b in books if busy(b)}}
         return out | {"books": books}
 
     def about(self, _):
@@ -82,6 +83,7 @@ class Program:
         p = self.stage / i / re.sub(r'[<>:"|?*\x00-\x1f]', "_", name)
         p.parent.mkdir()
         p.write_bytes(data)
+        b = None
         try:
             b = readers.read(p)
         except readers.Unreadable as e:
@@ -90,10 +92,11 @@ class Program:
             traceback.print_exc()
             return {"name": name, "error": "تعذرت قراءة هذا الملف. قد يكون تالفًا أو محميًّا بكلمة سر."}
         finally:
-            shutil.rmtree(p.parent, ignore_errors=True)
+            if b is None or b.words < SHORT:
+                shutil.rmtree(p.parent, ignore_errors=True)
         if b.words < SHORT:
             return {"name": name, "error": f"فيه {b.words} كلمة عربية فقط، والبرنامج يحتاج إلى {SHORT} على الأقل."}
-        self.staged[i] = b
+        self.staged[i], b.path = b, p                  # the file waits too: it is kept with the book
         return {"id": i, "name": name, "title": b.title, "author": b.author, "death": b.death, "genre": b.genre,
                 "source": b.source, "words": b.words, "verses": sum(p["type"] == "poetry" for p in b.paras), "notes": b.notes}
 
@@ -106,16 +109,28 @@ class Program:
                 continue
             try:
                 meta = self._meta(m)
-                had = {x["id"] for x in self.lib.books()}
-                n = self.lib.add(b, **meta, verses=m.get("verses", "auto"), replace=int(m["replace"]) if m.get("replace") else None)
-                self.staged.pop(m["id"])
-                out.append({"id": m["id"], "book": n, "verse_only": n in had, "title": self.lib.book(n)["title"]})
+                n, how = self.lib.add(b, **meta, verses=m.get("verses", "auto"), file=b.path, replace=int(m["replace"]) if m.get("replace") else None)
+                self._unstage(m["id"])
+                now = self.lib.book(n)
+                out.append({"id": m["id"], "book": n, "how": how, "title": now["title"], "again": bool(now["again"])})
             except (TooShort, ValueError, Problem) as e:
                 out.append({"id": m["id"], "error": str(e)})
         if any("book" in x for x in out):
             self.worker.start()
             threading.Thread(target=quotes.fill, args=(self.lib,), daemon=True).start()
         return {"added": out}
+
+    def _unstage(self, i):
+        b = self.staged.pop(i, None)
+        if b is not None:
+            shutil.rmtree(b.path.parent, ignore_errors=True)
+
+    def reanalyse(self, q):
+        """«أعد التحليل»: the books keep their details, groups and present results until the new ones are ready."""
+        ids = [int(b) for b in q["books"]]
+        self.lib.refresh(ids)
+        self.worker.start()
+        return {"books": len(ids)}
 
     def library_file(self, name, stream, size):
         """A library from the page, written to the disk as it comes → its books."""
@@ -178,7 +193,7 @@ class Program:
 
     def discard(self, q):
         for i in q["ids"]:
-            self.staged.pop(i, None)
+            self._unstage(i)
         return {}
 
     @staticmethod
@@ -363,18 +378,26 @@ def calculate(lib, q, progress=lambda d, t: None):
     k = q["kind"]
     info = {x["id"]: x for x in lib.books()}
 
-    waiting = []
+    waiting, used = [], set()
 
     def side(x):
         """A list of books' numbers, or an equation → (ids, name, formula)."""
         if isinstance(x, list):
+            used.update(int(b) for b in x)
             return [int(b) for b in x], "", ""
         r = groups.resolve(lib, x)
         waiting.extend(r["waiting"])
+        used.update(r["ids"])
         if not r["ids"]:
             raise Problem("لا كتاب في هذه المجموعة" + (" اكتمل تحليله." if r["waiting"] else ": " + r["formula"] + "."))
         return r["ids"], r["name"] if r["recipe"] else "", r["formula"] if r["recipe"] else ""
-    late = lambda r: r["warnings"].insert(0, "لم يدخل في هذا التقرير ما لم يكتمل تحليله: " + "، ".join(f"«{t}»" for t in waiting) + ".") if waiting else None
+
+    def late(r):
+        if waiting:
+            r["warnings"].insert(0, "لم يدخل في هذا التقرير ما لم يكتمل تحليله: " + "، ".join(f"«{t}»" for t in waiting) + ".")
+        half = [f"«{b['title']}»" for b in info.values() if b["id"] in used and 0 < b["again"] < b["passages"]]
+        if half:
+            r["warnings"].insert(0, "تُعاد الآن كتب من هذا التقرير، فبعض مقاطعها بالتحليل الجديد وبعضها بالقديم: " + "، ".join(half) + ". أعد التقرير بعد أن تكتمل.")
     if k == "describe":
         ids, name, formula = side(q["books"])
         r = measures.describe(lib, ids)
@@ -441,7 +464,7 @@ def css():
 
 def handler(prog):
     get = {"state": prog.state, "about": prog.about, "job": prog.job, "review": prog.review, "sample": prog.sample, "sets": prog.sets}
-    post = {"add": prog.add, "ready": prog.ready, "bring": prog.bring, "forget_library": prog.forget_library, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "work": prog.work,
+    post = {"add": prog.add, "ready": prog.ready, "bring": prog.bring, "forget_library": prog.forget_library, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "reanalyse": prog.reanalyse, "work": prog.work,
             "settings": prog.save_settings, "problem": prog.problem, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "forget": prog.forget,
             "update_many": prog.update_many, "remove_many": prog.remove_many, "resolve": prog.resolve, "save_group": prog.save_group, "drop_group": prog.drop_group}
 

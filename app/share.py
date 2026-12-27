@@ -12,7 +12,7 @@ import sqlite3
 import time
 import zlib
 
-from app.library import AR, FEATS_VERSION, GENRES, SHORT, now_called, pack, unknown, unpack
+from app.library import ANALYSIS, AR, FEATS_VERSION, GENRES, SHORT, now_called, pack, unknown, unpack
 
 MANY = 3_000_000                     # values in one part of a passage; a real one has some 50,000
 NEED = {"books": {"id", "title", "author", "genre", "death"}, "passages": {"book", "n", "text"}}
@@ -202,7 +202,7 @@ def _book(lib, db, cols, b):
     rows, words, crc, anew, first = [], 0, 0, False, True
     ns = [r["n"] for r in db.execute("select n from passages where book=? order by n", (b["id"],))]
     for n, old in enumerate(ns):
-        p = _some(db, cols, "passages", ("page_from", "page_to", "text", "tokens", "irab", "feats", "version", "verse", "awzan"),
+        p = _some(db, cols, "passages", ("page_from", "page_to", "text", "tokens", "irab", "feats", "version", "verse", "awzan", "made"),
                   "where book=? and n=?", b["id"], old)[0]
         parts = _parts(unpack(p["text"]))
         for _, t in parts:                         # the same sum as Library.add makes of the whole text
@@ -210,12 +210,12 @@ def _book(lib, db, cols, b):
             first = False
         k = sum(len(AR.findall(t)) for _, t in parts)
         words += k
-        done = (None,) * 6
+        done = (None,) * 7
         if p["version"] == FEATS_VERSION and p["feats"] is not None:
             try:
                 a = unpack(p["tokens"]), unpack(p["irab"]), unpack(p["feats"])
                 _analysis(*a, k)
-                done = (*map(pack, a), FEATS_VERSION, unknown(a[0]), 1 if p["awzan"] == 1 else None)
+                done = (*map(pack, a), FEATS_VERSION, unknown(a[0]), 1 if p["awzan"] == 1 else None, _whole(p["made"], 1, ANALYSIS))
             except (Bad, ValueError, TypeError, KeyError, AttributeError, EOFError, IndexError, OverflowError, zlib.error):
                 pass
         anew |= done[0] is None
@@ -229,6 +229,6 @@ def _book(lib, db, cols, b):
     with lib.lock, lib.db:
         c = lib.db.execute(f"insert into books({', '.join(meta)}, added, words, fingerprint) values({', '.join('?' * (len(meta) + 3))})",
                            (*meta.values(), time.time(), words, str(crc)))
-        lib.db.executemany("insert into passages(book, n, page_from, page_to, words, text, verse, tokens, irab, feats, version, unknown, awzan) "
-                           "values(?,?,?,?,?,?,?,?,?,?,?,?,?)", [(c.lastrowid, *r) for r in rows])
+        lib.db.executemany("insert into passages(book, n, page_from, page_to, words, text, verse, tokens, irab, feats, version, unknown, awzan, made) "
+                           "values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [(c.lastrowid, *r) for r in rows])
     return "anew" if anew else "added"

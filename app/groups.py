@@ -204,16 +204,6 @@ def remove(lib, i):
     lib.run("delete from groups where id=?", i)
 
 
-def renumber(lib, old, new):
-    """A book was replaced by a newer copy: its place in the groups goes to the copy."""
-    def swap(x):
-        if "op" in x:
-            return {**x, "of": [swap(y) for y in x["of"]]}
-        return {**x, "v": new} if x["kind"] == "book" and x["v"] == old else x
-    for g in saved(lib):
-        lib.run("update groups set expr=? where id=?", json.dumps(swap(g["expr"]), ensure_ascii=False), g["id"])
-
-
 # ------------------------------------------------------------------ equations typed at the command line
 def read(lib, text):
     """«(وفيات القرن الثالث الهجري ∪ 12) − الجاحظ» → an expression. A number is a book's number."""

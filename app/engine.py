@@ -441,6 +441,11 @@ class Worker:
                         self.taken.discard(k)
                     self.state.update(at_once=1, alone="لأن نظام التشغيل أغلق التحليل الثاني، ولعل الذاكرة لم تكفه")
                     return
+                if self.lib.text(*k) != parts:            # the book got another text meanwhile, or was deleted
+                    with self.lk:
+                        self.taken.discard(k)
+                        self.habits.pop(k[0], None)
+                    continue
                 self.lib.save(*k, *out)
                 with self.lk:
                     self.taken.discard(k)

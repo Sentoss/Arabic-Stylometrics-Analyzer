@@ -32,7 +32,7 @@ def draw(lib, book, what, seed=None):
     rng = random.Random(seed)
     ns = [r["n"] for r in lib.q("select n from passages where book=? and tokens is not null and version=? order by n",
                                 book, FEATS_VERSION)]
-    seen = {(p["passage"], w["i"]) for r in rows(lib, book) for p in unpack(r["data"]) for w in p["words"] if w.get("judge")}
+    seen = {(p["passage"], w["i"]) for r in rows(lib, book) if r["version"] == FEATS_VERSION for p in unpack(r["data"]) for w in p["words"] if w.get("judge")}
     pieces, cache = [], {}
     for z in range(PIECES):
         for _ in range(40):                      # a place that no sample has touched, if there is one

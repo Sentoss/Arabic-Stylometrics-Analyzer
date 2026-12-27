@@ -83,7 +83,7 @@ function drawWork() {
     $("button", box).onclick = () => { seen = f.seconds; drawWork(); };
     return;
   }
-  const left = state.books.reduce((n, b) => n + b.words * (1 - b.done / b.passages), 0);
+  const left = state.books.reduce((n, b) => n + b.words * (1 - ready(b) / b.passages), 0);
   const min = w.words_per_second ? Math.ceil(left / w.words_per_second / 60) : 0;
   const b = state.books.find(x => x.id === w.book);
   const alone = w.running && !w.loading && w.alone ? `يحلّل مقطعًا واحدًا في كل مرة لا مقطعين، وهو أبطأ، ${w.alone}.` : "";
@@ -107,11 +107,12 @@ async function refresh() {
   if (anew) { state = s; stamp = s.stamp; }
   else { for (const b of state.books) if (s.moving[b.id]) Object.assign(b, s.moving[b.id]); state = {...s, books: state.books}; }
   drawWork();
-  if (!anew) { $$("#books [data-p]").forEach(c => { const m = s.moving[c.dataset.p], b = m && state.books.find(b => b.id == c.dataset.p); if (b) c.textContent = share(b); }); return; }
+  if (!anew) { $$("#books [data-p]").forEach(c => { const m = s.moving[c.dataset.p], b = m && state.books.find(b => b.id == c.dataset.p); if (b) c.innerHTML = share(b) + note(b); }); return; }
   { await loadSets(); if (route() === "library" && !dlg.open) { drawBooks(); drawGroups(); } $$(".pick").forEach(p => p.redraw()); if (route() === "who") whoList(); }
 }
 setInterval(refresh, 2500);
-const share = b => b.done === b.passages ? "اكتمل" : Math.floor(100 * b.done / b.passages) + "٪";
+const ready = b => b.done - (b.again || 0);                  // passages that wait for nothing
+const share = b => ready(b) === b.passages ? "اكتمل" : `${b.again ? "يُعاد: " : ""}${Math.floor(100 * ready(b) / b.passages)}٪`;
 
 // ---------------------------------------------------------------- long lists: fifty at a time
 const PER = 50;
@@ -176,6 +177,7 @@ async function upload(files) {
   for (const f of files) {
     try { staged.push(f.size > 200 * 2 ** 20 ? {name: f.name, error: "الملف أكبر من 200 ميغابايت."} : await api("upload", f, {"X-Name": encodeURIComponent(f.name)})); }
     catch (e) { staged.push({name: f.name, error: e.message}); }
+    { const s = staged.at(-1); if (s.id && older(s)) s.swap = !older(s).verse_saved; }      // a book that needs its file again: this is it
     inherit(staged.at(-1)); knownDeath(staged.at(-1)); uploads.done++; drawDrop();
   }
   uploads = null; drawDrop(); drawStaged();
@@ -279,7 +281,10 @@ function drawStaged() {
     const r = await api("add", {books: good.map(({problem, swap, ...s}) => ({...s, replace: swap ? older(s)?.id : null}))}).finally(() => e.target.disabled = false);
     for (const x of r.added) { const s = staged.find(s => s.id === x.id); if (x.error) s.problem = x.error; else staged = staged.filter(t => t !== s); }
     staged = staged.filter(s => s.id); left = []; drawStaged(); if (staged.some(s => s.problem)) faulty(); else sp = 0; await refresh(); drawDrop();
-    const only = r.added.filter(x => x.verse_only); if (only.length) say(`${only.length > 1 ? "هذه الكتب" : "هذا الكتاب"} في مكتبتك من قبل، فأضفنا إليه شعره فقط ولم نُعِد تحليله: ${only.map(x => "«" + x.title + "»").join("، ")}`);
+    const names = l => l.slice(0, 8).map(x => "«" + x.title + "»").join("، ") + (l.length > 8 ? `، وغيرها (${num(l.length - 8)})` : ""), same = r.added.filter(x => x.how === "same"), anew = same.filter(x => x.again), told = [];
+    if (anew.length) told.push(`نص ${anew.length > 1 ? "هذه الكتب" : "هذا الكتاب"} لم يتغير، وتحليله من إصدار أقدم فيُعاد الآن: ${names(anew)}.`);
+    if (same.length > anew.length) told.push(`نص ${same.length - anew.length > 1 ? "هذه الكتب" : "هذا الكتاب"} في مكتبتك كما هو، فلم نُعِد تحليله: ${names(same.filter(x => !x.again))}.`);
+    if (told.length) say(told.join(" "));
   });
 }
 function faulty() {                                      // to the first book that could not be added
@@ -288,12 +293,15 @@ function faulty() {                                      // to the first book th
 }
 function inherit(s) {                                    // a book that is here already: its details need not be typed again
   const o = s.id && older(s); if (!o) return;
-  for (const k of ["genre", "source"]) s[k] ||= o[k];
+  for (const k of ["author", "genre", "source"]) s[k] ||= o[k];
   if (!s.death && o.death) { s.death = o.death; s.death_era = o.death_era; }
   if (!s.written && o.written) { s.written = o.written + (o.written_to ? "-" + o.written_to : ""); s.era = o.era; s.about = !!o.about; }
   s.disputed ||= !!o.disputed;
 }
-const older = s => state.books.find(b => fold(b.title) === fold(s.title || "") && fold(b.author) === fold(s.author || ""));
+const older = s => {                                     // by title and author; a file that names no author (txt): by title, when only one book has it
+  const on = state.books.filter(b => fold(b.title) === fold(s.title || "")), a = fold(s.author || "");
+  return on.find(b => fold(b.author) === a) || (!a && on.length === 1 ? on[0] : undefined);
+};
 function read(tr) {
   const s = staged.find(s => s.id === tr.dataset.id);
   $$("[name]", tr).forEach(i => s[i.name] = i.type === "checkbox" ? i.checked : i.value);
@@ -315,11 +323,28 @@ function drawBooks() {
   drawTabs();
   if (!state.books.length) { box.innerHTML = ""; return; }
   if (!$("#list")) {
-    box.innerHTML = `<div class="row find"><input type="search" id="fd" placeholder="ابحث بالعنوان أو المؤلف أو النوع" aria-label="ابحث في كتب مكتبتك" value="${esc(find)}"><span id="fn" role="status"></span></div><div id="list"></div>`;
+    box.innerHTML = `<div id="older"></div><div class="row find"><input type="search" id="fd" placeholder="ابحث بالعنوان أو المؤلف أو النوع" aria-label="ابحث في كتب مكتبتك" value="${esc(find)}"><span id="fn" role="status"></span></div><div id="list"></div>`;
     $("#fd").oninput = e => { find = e.target.value; bp = 0; drawList(); };
   }
-  drawList();
+  drawOlder(); drawList();
 }
+// books whose analysis was made by older rules: said once, above the list, and done only when the user asks
+let hushed = false;
+const its = (n, w) => w + (n === 1 ? "ه" : n === 2 ? "هما" : "ها");      // نتائجه، نتائجهما، نتائجها
+const note = b => b.verse_saved ? b.old && !b.again ? `<br><small>بإصدار أقدم</small>` : "" : `<br><small>أضف ملفه مرة أخرى</small>`;
+function drawOlder() {
+  const box = $("#older"), old = state.books.filter(b => b.old && !b.again), file = state.books.filter(b => !b.verse_saved); if (!box) return;
+  box.innerHTML = hushed || !old.length && !file.length ? "" : `<div class="notebox">${old.length ? `<p>${old.length === state.books.length && old.length > 1 ? "كتب مكتبتك كلها حلّلها" : `في مكتبتك ${nBooks(old.length)} ${its(old.length, "حلّل")}`} إصدار أقدم من البرنامج. ${its(old.length, "نتائج")} صالحة، وإعادة ${its(old.length, "تحليل")} تفيد${its(old.length, "")} بما تحسّن بعده.</p>` : ""}${file.length ? `<p>${nBooks(file.length)} من قبل الإصدار 0.3 قد ينقص${its(file.length, "")} بعض الحوار أو الشعر، ولا تردّه إعادة التحليل. أضف ${file.length === 2 ? "ملفيهما" : its(file.length, file.length > 2 ? "ملفات" : "ملف")} مرة أخرى.</p>` : ""}
+    <div class="row">${old.length ? `<button class="btn small" id="oa">أعد ${its(old.length, "تحليل")}…</button>` : ""}<button class="btn quiet small" id="oh">ليس الآن</button></div></div>`;
+  if ($("#oa")) $("#oa").onclick = () => reanalyse(old);
+  if ($("#oh")) $("#oh").onclick = () => { hushed = true; drawOlder(); };
+}
+const reanalyse = attempt(async bs => {
+  bs = bs.filter(b => b.done === b.passages); if (!bs.length) return say("لم يكتمل تحليل هذه الكتب بعد، فلا حاجة إلى إعادته.");
+  const words = bs.reduce((n, b) => n + b.words, 0), seen = bs.filter(b => b.review != null).length;
+  if (!await ask(`إعادة تحليل ${ofBooks(bs.length)}`, `يحلّل البرنامج ${num(words)} كلمة من جديد${state.speed ? `، في نحو ${took(Math.ceil(words / state.speed / 60) * 60)} على جهازك` : ""}. تبقى بيانات الكتب ومجموعاتها كما هي، وتبقى النتائج الحالية حتى تجهز الجديدة، ولك أن توقفه وتكمل بعد ذلك.${seen ? " والعيّنات التي راجعتها تبقى محفوظة، ولا تُحسب بعد ذلك في نسبة الصواب، لأنها حكم على التحليل القديم." : ""}`, "أعد التحليل")) return;
+  await api("reanalyse", {books: bs.map(b => b.id)}); ticked.clear(); await refresh(); drawBooks();
+});
 function drawList() {
   const box = $("#list"), w = fold(find.trim().toLowerCase()).split(/\s+/).filter(Boolean);
   for (const i of ticked) if (!state.books.some(b => b.id === i)) ticked.delete(i);
@@ -330,8 +355,8 @@ function drawList() {
   box.innerHTML = (on.length ? `${pg}<div class="scroll"><table class="lib"><thead><tr><th><input type="checkbox" id="every" aria-label="${w.length ? "اختر كل ما وجده البحث" : "اختر الكتب كلها"}" title="${w.length ? "اختر كل ما وجده البحث" : "اختر الكتب كلها"}${on.length > PER ? "، في الصفحات كلها" : ""}"></th><th>الكتاب</th><th>النوع</th><th>الطول</th><th>التحليل</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>`
     + here.map(b => `<tr><td><input type="checkbox" data-t="${b.id}" ${ticked.has(b.id) ? "checked" : ""} aria-label="اختر ${esc(b.title)}"></td><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
     <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}${b.doubtful ? `<button class="tag" data-q="${b.id}">كلمات كثيرة غير معروفة (${Math.round(100 * b.unknown)}٪)</button>` : ""}</td>
-    <td data-p="${b.id}">${share(b)}</td>
-    <td class="acts">${b.done < b.passages || b.review === 0 ? "" : `<button class="btn quiet small" data-s="${b.id}">${b.review ? "أكمل المراجعة" : "راجع عيّنة"}</button> `}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div>${pg}` : "") + `<div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-m>عدّل بياناتها</button><button class="btn danger small" data-d>احذفها</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
+    <td data-p="${b.id}">${share(b)}${note(b)}</td>
+    <td class="acts">${ready(b) < b.passages || b.review === 0 ? "" : `<button class="btn quiet small" data-s="${b.id}">${b.review ? "أكمل المراجعة" : "راجع عيّنة"}</button> `}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div>${pg}` : "") + `<div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-m>عدّل بياناتها</button><button class="btn quiet small" data-again>أعد تحليلها</button><button class="btn danger small" data-d>احذفها</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
   const bulk = () => {
     const n = ticked.size, off = [...ticked].filter(i => !here.some(b => b.id === i)).length, k = on.filter(b => ticked.has(b.id)).length;
     $(".bulk", box).hidden = !n; $(".bulk span", box).textContent = (n === state.books.length ? `اخترت الكتب كلها (${num(n)}).` : "اخترت " + ofBooks(n) + ".") + (off && off < n ? ` منها ${nBooks(off)} في غير هذه الصفحة.` : off ? " ليست في هذه الصفحة." : "");
@@ -341,6 +366,7 @@ function drawList() {
   turn(box, i => { bp = i; drawList(); });
   const these = () => state.books.filter(b => ticked.has(b.id));
   $("[data-m]", box).onclick = () => editMany(these());
+  $("[data-again]", box).onclick = () => reanalyse(these());
   $("[data-d]", box).onclick = attempt(async () => {
     const bs = these(), names = bs.slice(0, 5).map(b => `«${b.title}»`).join("، ") + (bs.length > 5 ? `، وغيرها (${num(bs.length - 5)})` : "");
     if (await ask(`حذف ${ofBooks(bs.length)}`, `${names}. تُحذف هي وتحليلها من مكتبة البرنامج. الملفات الأصلية على جهازك تبقى كما هي.`, "احذف الكتب", true)) {

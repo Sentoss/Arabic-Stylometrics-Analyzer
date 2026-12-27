@@ -5,6 +5,7 @@
   alqaif import FILE_OR_FOLDER… --genre G [--author A] [--title T] [--death 255AH] [--disputed] [--written 1926CE]
   alqaif books                        the library, with each book's number
   alqaif analyse                      analyse what is waiting (Ctrl-C stops; run again to go on)
+  alqaif analyse --again BOOK…|old    analyse these books again, or those that older rules analysed
   alqaif describe BOOK…               one style, from one book or several
   alqaif compare --a BOOK… --b BOOK…
   alqaif search (word|lemma|root|wazn|function) QUERY [--books BOOK…]
@@ -44,7 +45,7 @@ def main(argv=None):
     for x in ("genre", "author", "title", "source"):
         p.add_argument("--" + x)
     p.add_argument("--death"); p.add_argument("--disputed", action="store_true"); p.add_argument("--written")
-    S.add_parser("books"); S.add_parser("analyse")
+    S.add_parser("books"); p = S.add_parser("analyse"); p.add_argument("--again", nargs="+")
     p = S.add_parser("describe"); p.add_argument("books", nargs="+"); p.add_argument("-o")
     p = S.add_parser("compare"); p.add_argument("--a", nargs="+", required=True); p.add_argument("--keep", choices=("a", "b", "none"))
     p.add_argument("--b", nargs="+", required=True); p.add_argument("--name-a"); p.add_argument("--name-b"); p.add_argument("-o")
@@ -76,13 +77,20 @@ def main(argv=None):
     if a.cmd == "books":
         for b in lib.books():
             print(f"{b['id']:4}  {b['title']}  |  {b['author']}  |  {b['genre']}  |  {b['words']:,} words"
-                  + ("" if b["done"] == b["passages"] else f"  |  analysed {b['done']} of {b['passages']} passages"))
+                  + ("" if b["done"] == b["passages"] else f"  |  analysed {b['done']} of {b['passages']} passages")
+                  + (f"  |  {b['again']} passages to be analysed again" if b["again"] else "  |  analysed by older rules" if b["old"] else ""))
         return 0
     if a.cmd == "remove":
         for b in a.books:
             lib.remove(b)
         return 0
     if a.cmd == "analyse":
+        if a.again:
+            books = {b["id"]: b for b in lib.books()}
+            if a.again != ["old"] and (wrong := [x for x in a.again if not x.isdigit() or int(x) not in books]):
+                print("no such book: " + ", ".join(wrong), file=sys.stderr)
+                return 1
+            lib.refresh([i for i, b in books.items() if b["old"]] if a.again == ["old"] else [int(x) for x in a.again])
         return analyse(lib)
     from app import groups, report
     if a.cmd == "groups":
@@ -168,7 +176,7 @@ def import_(lib, a, genres):
     for f in files:
         try:
             b = readers.read(f)
-            i = lib.add(b, genre=a.genre, author=a.author, disputed=a.disputed, source=a.source, **when, **{k: v for k, v in died.items() if a.death},
+            i, _ = lib.add(b, file=f, genre=a.genre, author=a.author, disputed=a.disputed, source=a.source, **when, **{k: v for k, v in died.items() if a.death},
                         title=a.title if len(files) == 1 else None)
             print(f"{i:4}  {b.title}  ({lib.book(i)['words']:,} words)")
         except (readers.Unreadable, ValueError) as e:

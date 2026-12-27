@@ -8,8 +8,11 @@
 - **تقرير عن مشكلة:** زر في الإعدادات يكتب ملفًا فيه ما يعيننا على فهم البطء أو العطل: الجهاز والذاكرة وعدد الكتب وما تأخر في الصفحة. ليس فيه أسماء كتبك ولا نصوصها، تقرؤه وترسله أنت، والبرنامج لا يرسل شيئًا.
 - **من الكاتب؟** إذا كان أقرب الكتّاب إلى النص ممن جعلته «للمقارنة فقط» سمّاه التقرير، وعرض درجاته تحت المرشحين.
 - **الأمثال:** لم يعد البرنامج يعدّ عناوين الأبواب، مثل «الباب التاسع عشر»، أمثالًا. وتُصحَّح كتبك وحدها حين تطلب تقريرًا.
-- **تصحيح الإملاء (في الكتب التي تضيفها بعد التحديث):** لم يعد البرنامج يقسم الكلمة كلمتين. وصار ينظر في إملاء الكتاب كله لا في كل مقطع وحده، ويكتب «شىء» «شيء». وإذا لم تُقرأ الكلمة كما طُبعت، مثل «الاسلام» في كتاب يكتب الهمزات، صحّحها، إلا في الكتب السليمة الإملاء فلا يمسّها.
+- **تصحيح الإملاء (في الكتب التي تضيفها بعد التحديث، أو تعيد تحليلها):** لم يعد البرنامج يقسم الكلمة كلمتين. وصار ينظر في إملاء الكتاب كله لا في كل مقطع وحده، ويكتب «شىء» «شيء». وإذا لم تُقرأ الكلمة كما طُبعت، مثل «الاسلام» في كتاب يكتب الهمزات، صحّحها، إلا في الكتب السليمة الإملاء فلا يمسّها.
 - **الاقتباس:** حذفنا التفريق بين «صريح» و«منسوج» من التقرير، لأنه كان يتبع طول الاقتباس وعلامات الترقيم أكثر مما يتبع طريقة الكاتب، **فلا تعتمد عليه في تقاريرك القديمة.** والأعداد نفسها باقية.
+- **أعد التحليل:** زر جديد في مكتبتي يحلّل كتبك من جديد إذا تحسّن البرنامج، بلا حاجة إلى ملفاتها، وتبقى بياناتها ومجموعاتها. لا يبدأ وحده، وتبقى النتائج القديمة حتى تجهز الجديدة. **الذي تستفيده كتبك منه الآن هو تصحيح الإملاء.**
+- **إضافة ملف الكتاب مرة أخرى** تضع نصه مكان القديم، ولا تحذف عيّناتك المراجَعة كما كان يحدث. والكتب التي أضفتها قبل 0.3 يقول البرنامج أيها يحتاج إلى ذلك.
+- **الملفات الأصلية:** يحفظ البرنامج نسخة مضغوطة من نص كل ملف تضيفه، في جهازك وحده، فلا يطلبه منك مرة أخرى إذا تحسّنت قراءة الملفات. وهي في ملف مستقل، فلا تخرج مع library.db إذا أرسلته.
 
 **الجديد في 0.3.1**
 
@@ -59,8 +62,11 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 - **Report a problem:** a button in the settings («تقرير عن مشكلة») writes a file that helps us understand a slow or broken program: the computer, its memory, the number of books, and what was slow in the page. It has no titles and no text from your books. You read it and send it yourself; the program sends nothing.
 - **Who wrote it?** If the writer closest to the text is one you set to comparison only, the report now names him, and shows his scores under the candidates.
 - **Proverbs:** chapter headings such as «الباب التاسع عشر» are no longer counted as proverbs. Your books are corrected by themselves when you ask for a report.
-- **Spelling (in books you add after the update):** the program no longer splits a word in two. It looks at the spelling of the whole book, not of each passage alone, and writes شىء as شيء. A word that cannot be read as printed, such as «الاسلام» in a book that writes its hamzas, is corrected, but not in books whose spelling is sound.
+- **Spelling (in books you add after the update, or analyse again):** the program no longer splits a word in two. It looks at the spelling of the whole book, not of each passage alone, and writes شىء as شيء. A word that cannot be read as printed, such as «الاسلام» in a book that writes its hamzas, is corrected, but not in books whose spelling is sound.
 - **Quotation:** the report no longer divides quotations into outright (صريح) and woven in (منسوج). The division followed length and punctuation more than the writer's manner, **so do not rely on it in your older reports.** The counts themselves stay.
+- **Analyse again («أعد التحليل»):** a new button in the library analyses your books anew when the program has got better, without their files, and keeps their details and groups. It never starts by itself, and the old results stay until the new ones are ready. **What your books gain from it now is the spelling corrections.**
+- **Adding a book's file again** puts its text in place of the old one and no longer deletes the samples you reviewed. The program says which books added before 0.3 need it.
+- **Original files:** the program keeps a compressed copy of the text of every file you add, on your computer only, so it need not ask for it again if it learns to read files better. It is a separate file, and does not go with library.db when you send it.
 
 **New in 0.3.1**
 

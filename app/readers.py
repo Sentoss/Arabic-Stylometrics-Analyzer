@@ -30,6 +30,9 @@ NOTE_LINE = re.compile(rf"^\s*[\(\[]\s*[{DIG}*]{{1,3}}\s*[\)\]]")
 TO_ASCII = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 
+READER = 1                    # raise it when files are read better: «أعد التحليل» then reads the kept files anew
+
+
 class Unreadable(Exception):
     """The file cannot be read; the message is for the user, in Arabic."""
 

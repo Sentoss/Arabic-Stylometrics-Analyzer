@@ -10,10 +10,12 @@ import io
 import pickle
 import re
 import sqlite3
+import sys
 import threading
 import time
 import zlib
 
+from app import originals
 from app.settings import data_dir
 from corpus.build import split_long
 from corpus.editorial import clean_editorial
@@ -55,6 +57,8 @@ create index if not exists p_words on passages(book, unknown, words);
 create index if not exists p_done on passages(book, version) where feats is not null;
 create index if not exists p_todo on passages(book, n) where feats is null;
 create index if not exists p_verse on passages(book) where verse is not null;
+create index if not exists p_state on passages(book, version, made, n) where feats is not null;
+create index if not exists p_again on passages(book, n) where again is not null;
 create index if not exists p_awzan on passages(book, n, version) where awzan is null and feats is not null;
 """
 # columns added after 0.1.0: a library made by an older version gets them when it is opened
@@ -64,7 +68,10 @@ ADDED = {"books": {"written": "integer", "written_to": "integer", "era": "text n
          # 0.3.0. verse: the lines left out of the counts, [(they stand before this part, page, text)];
          # null = added by an older version, which did not keep them. quotes: see app/quotes.py
          "passages": {"unknown": "integer", "verse": "blob", "quotes": "blob",
-                      "awzan": "integer"}}     # 0.3.1: null = counted by an older version (engine.repair)
+                      "awzan": "integer",      # 0.3.1: null = counted by an older version (engine.repair)
+                      # 0.3.2. made: the rules that made the analysis (ANALYSIS; null = 0.3.1 or before).
+                      # again: 1 = to be analysed again; until then its old analysis stays in use
+                      "made": "integer", "again": "integer"}}
 DOUBTFUL = 0.08               # share of unknown words above which the text itself is in doubt
 DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
@@ -229,13 +236,49 @@ class Library:
 
     # -------------------------------------------------------------- books
     def add(self, book, **meta):
-        """book: readers.Book; meta overrides its details. Returns the new book's id. A text that is
-        here already only gives the library the verse that an older version did not keep.
-        replace: the id of an older copy of the book, which goes when this one is in."""
+        """book: readers.Book; meta overrides its details. → (the book's id, what became of it): "new";
+        "same", the text is here already, and got only what an older version did not keep (its verse, its
+        file); "replaced". file: where the book was read from, kept in originals.db.
+        replace: the id of an older copy, which gets this text; its place in the groups and its reviewed samples stay."""
         m = {**{k: getattr(book, k) for k in ("title", "author", "genre", "death", "source")},
              **{k: v for k, v in meta.items() if v is not None}}
-        verses = m.get("verses", "auto")
-        stats, paras = {}, []
+        file, old = meta.get("file"), meta.get("replace")
+        rows, stats, words, print_ = self._rows(book, m.get("genre"), m.get("verses", "auto"))
+        same = self.q("select id, title from books where fingerprint=?", print_)
+        if old and self.book(old) and (not same or same[0]["id"] == old):
+            how = self.put_text(old, book, file, m.get("genre"))
+            self.update(old, title=m["title"].strip(), author=(m["author"] or "").strip(), genre=m["genre"] or "", death=m["death"],
+                        disputed=int(bool(m.get("disputed"))), source=m["source"] or "", **{k: m[k] for k in ADDED["books"] if m.get(k) is not None})
+            return old, how
+        if same:
+            i = same[0]["id"]
+            verse = self.keep_verse(i, rows, stats)
+            if verse or file and originals.key(self, i) not in originals.kept(self):
+                if file:
+                    originals.put(self, i, file)
+                self.again([i], old_only=True)
+                return i, "same"
+            raise ValueError(f"هذا النص موجود في مكتبتك بعنوان «{same[0]['title']}».")
+        with self.lock, self.db:
+            i = self.db.execute(
+                "insert into books(title,author,genre,death,disputed,source,added,words,verses,left_out,fingerprint)"
+                " values(?,?,?,?,?,?,?,?,?,?,?)",
+                (m["title"].strip(), (m["author"] or "").strip(), m["genre"] or "", m["death"],
+                 int(bool(m.get("disputed"))), m["source"] or "", time.time(), words, m.get("verses", "auto"),
+                 json.dumps(stats), print_)).lastrowid
+            self._passages(i, rows)
+        self.update(i, **{k: m[k] for k in ADDED["books"] if m.get(k) is not None})
+        if file:
+            originals.put(self, i, file)
+        return i, "new"
+
+    def _passages(self, book, rows):
+        self.db.executemany("insert into passages(book,n,page_from,page_to,words,text,verse) values(?,?,?,?,?,?,?)",
+                            [(book, i, r[0], r[1], r[2], pack(r[3]), pack(r[4])) for i, r in enumerate(rows)])
+
+    def _rows(self, book, genre, verses):
+        """A read file → (its passages, what was left out, words, the sum of its text)."""
+        paras = []
         from collections import Counter
         c = Counter()
         for p in book.paras:
@@ -244,33 +287,48 @@ class Library:
                 paras.append({**p, "text": t})
         stats = {"footnotes": book.notes, "verses": sum(p["type"] == "poetry" for p in paras),
                  "headings": sum(p["type"] == "heading" for p in paras)}
-        rows = list(passages_of(paras, verses=self.count_verses(m.get("genre"), verses)))
+        rows = list(passages_of(paras, verses=self.count_verses(genre, verses)))
         words = sum(r[2] for r in rows)
         if words < SHORT:
             raise TooShort(f"النص قصير جدًّا: {words} كلمة. يحتاج البرنامج إلى {SHORT} كلمة على الأقل.")
-        print_ = zlib.crc32(" ".join(t for r in rows for _, t in r[3]).encode())
-        same = self.q("select id, title from books where fingerprint=?", str(print_))
-        if same and self.keep_verse(same[0]["id"], rows, stats):
-            return same[0]["id"]
-        if same:
-            raise ValueError(f"هذا النص موجود في مكتبتك بعنوان «{same[0]['title']}».")
-        with self.lock, self.db:
-            cur = self.db.execute(
-                "insert into books(title,author,genre,death,disputed,source,added,words,verses,left_out,fingerprint)"
-                " values(?,?,?,?,?,?,?,?,?,?,?)",
-                (m["title"].strip(), (m["author"] or "").strip(), m["genre"] or "", m["death"],
-                 int(bool(m.get("disputed"))), m["source"] or "", time.time(), words, verses,
-                 json.dumps(stats), str(print_)))
-            self.db.executemany(
-                "insert into passages(book,n,page_from,page_to,words,text,verse) values(?,?,?,?,?,?,?)",
-                [(cur.lastrowid, i, r[0], r[1], r[2], pack(r[3]), pack(r[4])) for i, r in enumerate(rows)])
-        self.update(cur.lastrowid, **{k: m[k] for k in ADDED["books"] if m.get(k) is not None})
-        old = meta.get("replace")
-        if old and old != cur.lastrowid and self.book(old):
-            from app.groups import renumber
-            renumber(self, old, cur.lastrowid)
-            self.remove(old)
-        return cur.lastrowid
+        return rows, stats, words, str(zlib.crc32(" ".join(t for r in rows for _, t in r[3]).encode()))
+
+    def put_text(self, i, book, file=None, genre=None):
+        """Give a book of the library a text read anew. → "same": nothing in it had changed, and only an old
+        analysis is done again; "replaced": all of it is to be analysed. Its groups and samples stay."""
+        b, was = self.book(i), originals.key(self, i)
+        rows, stats, words, print_ = self._rows(book, genre or b["genre"], b["verses"])
+        if print_ == was[0]:
+            self.keep_verse(i, rows, stats)
+            self.again([i], old_only=True)
+        else:
+            with self.lock, self.db:
+                self.db.execute("delete from passages where book=?", (i,))
+                self._passages(i, rows)
+                self.db.execute("update books set words=?, left_out=?, fingerprint=? where id=?", (words, json.dumps(stats), print_, i))
+                self.db.execute("update reviews set version=0 where book=?", (i,))
+            originals.drop(self, was)
+        if file:
+            originals.put(self, i, file)
+        return "same" if print_ == was[0] else "replaced"
+
+    def again(self, books, old_only=False):
+        """Ask for these books to be analysed again, from their saved text."""
+        for i in books:
+            self.run("update passages set again=1 where book=? and feats is not null" + (" and ifnull(made, 1)<?" if old_only else " and ?"),
+                     i, ANALYSIS if old_only else 1)
+
+    def refresh(self, books):
+        """«أعد التحليل»: read the kept file anew where the reader is better now, and analyse again."""
+        for i in books:
+            if not self.book(i):
+                continue
+            if originals.outdated(self, i):
+                try:
+                    originals.read_again(self, i)
+                except Exception as e:                       # its saved text is there all the same
+                    print(f"a kept file could not be read again: {type(e).__name__}", file=sys.stderr, flush=True)
+            self.again([i])
 
     def keep_verse(self, book, rows, stats):
         """Give a book its verse, when it was added by a version that did not keep it."""
@@ -294,16 +352,21 @@ class Library:
                 self.run(f"update books set {k}=? where id=?", v, book)
 
     def remove(self, book):
+        k = originals.key(self, book)
         self.run("delete from books where id=?", book)
+        originals.drop(self, k)
 
     def books(self):
-        rows = self.q("select b.*, coalesce(p.n, 0) as passages, d.n as done, v.n as kept, p.bad, p.seen from books b "
+        rows = self.q("select b.*, coalesce(p.n, 0) as passages, d.n as done, v.n as kept, a.n as again, o.n as old, p.bad, p.seen from books b "
                       "left join (select book, count(*) as n, sum(unknown) as bad, sum(case when unknown is not null then words end) as seen "
                       "from passages group by book) p on p.book=b.id "
                       "left join (select book, count(*) as n from passages where feats is not null and version=? group by book) d on d.book=b.id "
                       "left join (select book, count(*) as n from passages where verse is not null group by book) v on v.book=b.id "
-                      "order by b.author, b.title", FEATS_VERSION)
+                      "left join (select book, count(*) as n from passages where again is not null group by book) a on a.book=b.id "
+                      "left join (select book, count(*) as n from passages where feats is not null and ifnull(made, 1)<? group by book) o on o.book=b.id "
+                      "order by b.author, b.title", FEATS_VERSION, ANALYSIS)
         return [{**{k: r[k] for k in r.keys() if k not in ("fingerprint", "bad", "seen", "kept")}, "done": r["done"] or 0,
+                 "again": r["again"] or 0, "old": r["old"] or 0,          # passages: to be done again; made by older rules
                  "verse_saved": (r["kept"] or 0) == r["passages"],
                  "unknown": r["bad"] / r["seen"] if r["seen"] else None,
                  "doubtful": bool(r["seen"] and r["seen"] >= SHORT / 2 and r["bad"] / r["seen"] > DOUBTFUL),
@@ -315,18 +378,25 @@ class Library:
     # -------------------------------------------------------------- analysis
     def waiting(self, books=None):
         """(book, n) of the passages still to analyse, shortest books first."""
-        rows = self.q("select p.book, p.n from (select book, n from passages where feats is null union all "
-                      "select book, n from passages where feats is not null and version<>?) p join books b on b.id=p.book "
-                      "order by b.words, p.book, p.n", FEATS_VERSION)
-        return [(r["book"], r["n"]) for r in rows if books is None or r["book"] in books]
+        # one index each: joined in one statement SQLite passes over the texts and analyses themselves
+        rows = {(r["book"], r["n"]) for r in [*self.q("select book, n from passages where feats is null"),
+                                              *self.q("select book, n from passages where feats is not null and version<>?", FEATS_VERSION),
+                                              *self.q("select book, n from passages where again is not null")]}
+        size = {r["id"]: r["words"] for r in self.q("select id, words from books")} if rows else {}
+        return sorted((k for k in rows if k[0] in size and (books is None or k[0] in books)), key=lambda k: (size[k[0]], *k))
 
     def text(self, book, n):
         r = self.q("select text from passages where book=? and n=?", book, n)
         return unpack(r[0]["text"]) if r else None
 
     def save(self, book, n, tokens, irab, feats):
-        self.run("update passages set tokens=?, irab=?, feats=?, version=?, unknown=?, awzan=1 where book=? and n=?",
-                 pack(tokens), pack(irab), pack(feats), FEATS_VERSION, unknown(tokens), book, n)
+        new = pack(tokens), pack(irab), pack(feats), FEATS_VERSION, unknown(tokens), ANALYSIS
+        with self.lock, self.db:
+            if self.db.execute("select 1 from passages where book=? and n=? and feats is not null", (book, n)).fetchone():
+                # a sample judged the analysis that goes now: it stays to be seen, and no longer speaks for the book
+                self.db.execute("update reviews set version=0 where book=?", (book,))
+            self.db.execute("update passages set tokens=?, irab=?, feats=?, version=?, unknown=?, made=?, awzan=1, again=null where book=? and n=?",
+                            (*new, book, n))
 
     def old_awzan(self):
         """(book, n) of the passages whose awzan an older version counted."""
@@ -335,8 +405,8 @@ class Library:
 
     def correct(self, book, n, awzan):
         """Work the awzan of a passage out again. Returns how many words had another one."""
-        r = self.q("select tokens, feats from passages where book=? and n=?", book, n)
-        if not r:
+        r = self.q("select tokens, feats from passages where book=? and n=? and feats is not null", book, n)
+        if not r:                                    # deleted, or given a new text, since the list was made
             return 0
         tokens, feats = unpack(r[0]["tokens"]), unpack(r[0]["feats"])
         words = [t for t in tokens if t["status"] != "not_word"]
@@ -344,7 +414,7 @@ class Library:
         feats["pattern"], feats["wazn_words"] = awzan.count(words)
         k = sum(a != t["wazn"] for a, t in zip(was, words))
         if k:
-            self.run("update passages set tokens=?, feats=?, awzan=1 where book=? and n=?", pack(tokens), pack(feats), book, n)
+            self.run("update passages set tokens=?, feats=?, awzan=1 where book=? and n=? and awzan is null and feats is not null", pack(tokens), pack(feats), book, n)
         else:
             self.run("update passages set awzan=1 where book=? and n=?", book, n)
         return k
@@ -353,7 +423,7 @@ class Library:
         """For passages analysed by 0.1.0, which did not count them."""
         for r in self.q("select book, n from passages where tokens is not null and unknown is null"):
             a = self.analysed(r["book"], r["n"])
-            if a:
+            if a and a[0] is not None:
                 self.run("update passages set unknown=? where book=? and n=?", unknown(a[0]), r["book"], r["n"])
 
     def feats(self, book):
@@ -366,4 +436,7 @@ class Library:
         return (unpack(r[0]["tokens"]), unpack(r[0]["irab"]), r[0]["page_from"], r[0]["page_to"]) if r else None
 
 
-FEATS_VERSION = 2             # raise it when the analysis or the counts change: books are analysed anew
+FEATS_VERSION = 2             # raise it when an old analysis can no longer be read or counted: books are analysed anew, without asking
+# Raise it when the models or the rules get better: the user is told, and «أعد التحليل» does it when he likes.
+# 1: 0.1.0 to 0.3.1. 2: the spelling rules of 0.3.2.
+ANALYSIS = 2
