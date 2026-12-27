@@ -297,13 +297,24 @@ def cores():
     return psutil.cpu_count(logical=False) or max(1, (os.cpu_count() or 2) // 2)
 
 
-def can_have_second(passages):
+def why_alone(passages):
+    """Why there is no second process: None when there can be one, else what the user is told ("" for a
+    text so short that it makes no difference)."""
     import psutil
     told = os.environ.get("ALQAIF_PROCESSES")         # for tests: 1 or 2
     if told in ("1", "2"):
-        return told == "2"
-    return (cores() >= 2 and passages >= SECOND_PASSAGES and settings.memory_limit() >= SECOND_LIMIT_MB
-            and psutil.virtual_memory().available / 2**20 >= SECOND_FREE_MB)
+        return None if told == "2" else ""
+    if passages < SECOND_PASSAGES:
+        return ""
+    if cores() < 2:
+        return "لأن في معالج جهازك نواة واحدة"
+    limit, free = settings.memory_limit(), int(psutil.virtual_memory().available / 2**20)
+    if limit < SECOND_LIMIT_MB:
+        return f"لأن حد الذاكرة في الإعدادات {limit:,} ميغابايت، والتحليل الأسرع يحتاج إلى {SECOND_LIMIT_MB:,}"
+    if free < SECOND_FREE_MB:
+        return (f"لأن المتاح من ذاكرة جهازك كان {free:,} ميغابايت حين بدأ، والتحليل الأسرع يحتاج إلى {SECOND_FREE_MB:,}. "
+                "أغلق ما لا تحتاج إليه من البرامج، ثم أوقف التحليل وتابعه")
+    return None
 
 
 class Worker:
@@ -314,13 +325,13 @@ class Worker:
         self.pipe = None
         self.thread, self.stop_flag = None, threading.Event()
         self.state = {"running": False, "loading": False, "repairing": False, "book": None, "done": 0, "total": 0,
-                      "words_per_second": 0, "error": "", "started": 0, "finished": None}
+                      "words_per_second": 0, "error": "", "started": 0, "finished": None, "at_once": 0, "alone": ""}
 
     def start(self, books=None):
         if self.thread and self.thread.is_alive():
             return
         self.stop_flag.clear()
-        self.state.update(running=True, error="", started=time.time(), finished=None, words_per_second=settings.load()["speed"])
+        self.state.update(running=True, error="", started=time.time(), finished=None, at_once=0, alone="", words_per_second=settings.load()["speed"])
         self.thread = threading.Thread(target=self._run, args=(books,), daemon=True)
         self.thread.start()
 
@@ -336,7 +347,10 @@ class Worker:
             todo = self.lib.waiting(books)
             if self.stop_flag.is_set() or not todo:
                 return
-            two = can_have_second(len(todo))
+            import psutil
+            alone, room = why_alone(len(todo)), int(psutil.virtual_memory().available / 2**20)
+            two = alone is None
+            self.state.update(at_once=2 if two else 1, alone=alone or "")
             from layer2.small_model import threads
             each = max(1, cores() // 2) if two else threads()
             if self.pipe is None:
@@ -370,7 +384,7 @@ class Worker:
                 if not self.stop_flag.is_set():
                     self.state["finished"] = {"words": self.words, "seconds": s}
                 print(f"analysed {self.words:,} words in {s / 60:.1f} minutes ({self.words / s:.0f} a second); "
-                      f"{'two processes' if two else 'one process'}, at most {guard.peak:.0f} MB, "
+                      f"{'two processes' if two else 'one process'} (limit {settings.memory_limit()} MB, {room} MB free at the start), at most {guard.peak:.0f} MB, "
                       f"memory emptied {guard.freed} times; full speed asked: {full}", file=sys.stderr, flush=True)
         except Exception as e:                      # shown to the user; the rest of the program lives on
             import traceback
@@ -417,6 +431,7 @@ class Worker:
                     print("the second process ended; going on with one", file=sys.stderr, flush=True)
                     with self.lk:
                         self.taken.discard(k)
+                    self.state.update(at_once=1, alone="لأن نظام التشغيل أغلق التحليل الثاني، ولعل الذاكرة لم تكفه")
                     return
                 self.lib.save(*k, *out)
                 with self.lk:

@@ -67,14 +67,19 @@ function drawWork() {
   const left = state.books.reduce((n, b) => n + b.words * (1 - b.done / b.passages), 0);
   const min = w.words_per_second ? Math.ceil(left / w.words_per_second / 60) : 0;
   const b = state.books.find(x => x.id === w.book);
-  let t = w.error ? "توقف التحليل بسبب خطأ: " + w.error : w.repairing ? `يصحّح البرنامج أوزان كتبك المحللة من قبل، مرة واحدة: ${num(w.done)} من ${num(w.total)}. لا يلزمك شيء.`
+  const alone = w.running && !w.loading && w.alone ? `يحلّل مقطعًا واحدًا في كل مرة لا مقطعين، وهو أبطأ، ${w.alone}.` : "";
+  let t = w.stopping ? (w.repairing || w.loading ? "يتوقف البرنامج…" : "يتوقف التحليل بعد إكمال المقطع الحالي. ما اكتمل محفوظ.") : w.error ? "توقف التحليل بسبب خطأ: " + w.error : w.repairing ? `يصحّح البرنامج أوزان كتبك المحللة من قبل، مرة واحدة: ${num(w.done)} من ${num(w.total)}. لا يلزمك شيء.`
     : w.loading ? "يستعد البرنامج للتحليل…"
     : w.running ? `يحلّل ${b ? "«" + b.title + "»" : "النصوص"}${` منذ ${took(w.elapsed)}`}${min ? `، والباقي نحو ${took(min * 60)}` : ""}. يمكنك أن تغلق هذه الصفحة ويستمر التحليل.`
     : "التحليل متوقف. ما اكتمل منه محفوظ.";
   const total = state.books.reduce((n, b) => n + b.passages, 0);
-  box.innerHTML = `<div><span>${esc(t)}</span><progress max="${w.repairing ? w.total : total}" value="${w.repairing ? w.done : total - state.waiting}"></progress></div>
-    <button class="btn quiet small">${w.repairing ? "أوقف" : w.running ? "أوقف التحليل" : "تابع التحليل"}</button>`;
-  $("button", box).onclick = attempt(async () => { await api("work", {run: !w.running}); setTimeout(refresh, 300); });
+  box.innerHTML = `<div><span role="status">${esc(t)}</span>${alone && !w.stopping ? `<br><small>${esc(alone)}</small>` : ""}<progress max="${w.repairing ? w.total : total}" value="${w.repairing ? w.done : total - state.waiting}"></progress></div>
+    <button class="btn quiet small" ${w.stopping ? "disabled" : ""}>${w.stopping ? "يتوقف…" : w.repairing ? "أوقف" : w.running ? "أوقف التحليل" : "تابع التحليل"}</button>`;
+  $("button", box).onclick = attempt(async () => {
+    const run = !w.running;
+    if (!run) { w.stopping = true; drawWork(); }               // seen at once; the passage in hand is finished first
+    await api("work", {run}); setTimeout(refresh, 300);
+  });
 }
 let sign = "";
 async function refresh() {
@@ -515,11 +520,13 @@ function search() {
   $("#p").append(builder("الكتب (وإن لم تختر بحث في الكل)", choice("search"), 0)); showLast("search");
 }
 let whoBook = "";
+const parts = {};                                              // what the user chose: {book: {writer: role}}
+const ROLES = [["candidate", "مرشح"], ["compare", "للمقارنة فقط"], ["out", "مستبعد"]];
 function who() {
   view.innerHTML = `<div class="noprint"><h2>من الكاتب؟</h2><p class="lede">اختر نصًّا في مكتبتك لا تعرف صاحبه، أو تشك في نسبته، ليقارنه البرنامج بكتّاب مكتبتك.</p>
     <select id="b" style="max-width:480px" aria-label="النص"></select><div id="c"></div><div class="row"><button class="btn" id="go" disabled>من كتبه؟</button></div></div><div id="out"></div>`;
   $("#b").onchange = e => { whoBook = e.target.value; checks(); };
-  $("#go").onclick = () => run("who", {kind: "who", book: whoBook}); whoList(); showLast("who");
+  $("#go").onclick = () => run("who", {kind: "who", book: whoBook, roles: parts[whoBook] || {}}); whoList(); showLast("who");
 }
 function whoList() {
   if (!$("#b")) return;
@@ -528,8 +535,16 @@ function whoList() {
 }
 const checks = attempt(async () => {
   if (!whoBook) { $("#c").innerHTML = ""; $("#go").disabled = true; return; }
-  const r = await api("ready?book=" + whoBook); if (!$("#c")) return;
-  $("#c").innerHTML = `<p><b>${r.ok ? "الشروط مكتملة." : "لا يجيب البرنامج عن هذا السؤال حتى تكتمل الشروط:"}</b></p><ul class="checks">${r.checks.map(([ok, t]) => `<li class="${ok ? "" : "no"}"><b>${ok ? "✓" : "✗"}</b>${esc(t)}</li>`).join("")}</ul>${r.ok ? `<p>المرشحون: ${esc(r.candidates.join("، "))}</p>` : ""}`;
+  const book = whoBook, r = await api("ready", {book, roles: parts[book] || {}}); if (!$("#c") || book !== whoBook) return;
+  const mine = parts[book] ||= {}, focus = document.activeElement?.dataset?.w;
+  const table = !r.writers.length ? "" : `<h3>الكتّاب</h3><p>المرشح قد يكون هو الجواب. ومن اخترته «للمقارنة فقط» يُقاس عليه ولا يُنسب إليه النص. والمستبعد لا يدخل في شيء، فاستبعد من بعُد عصره عن النص.</p>
+    <div class="scroll"><table class="writers"><thead><tr><th>الكاتب</th><th>كتبه</th><th>منها من نوع النص</th><th>دوره</th></tr></thead><tbody>${r.writers.map((w, i) => `<tr><td>${esc(w.author)}</td><td>${num(w.books)}</td><td>${num(w.same)}</td>
+      <td><select data-w="${i}" aria-label="دور ${esc(w.author)}">${ROLES.map(([v, t]) => `<option value="${v}" ${v === w.role ? "selected" : ""} ${v === "candidate" && !w.can ? "disabled" : ""}>${t}${v === "candidate" && !w.can ? " (يلزمه كتابان)" : ""}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>
+    ${r.writers.length > 6 ? `<p><label>من ليس مرشحًا، اجعلهم كلهم: <select id="rest" style="max-width:240px;display:inline-block"><option value="">كما هم</option><option value="compare">للمقارنة فقط</option><option value="out">مستبعدين</option></select></label></p>` : ""}`;
+  $("#c").innerHTML = `<p><b>${r.ok ? "الشروط مكتملة." : "لا يجيب البرنامج عن هذا السؤال حتى تكتمل الشروط:"}</b></p><ul class="checks">${r.checks.map(([ok, t]) => `<li class="${ok ? "" : "no"}"><b>${ok ? "✓" : "✗"}</b>${esc(t)}</li>`).join("")}</ul>${r.note ? `<p class="tag">${esc(r.note)}</p>` : ""}${table}`;
+  $$("[data-w]").forEach(s => s.onchange = () => { mine[r.writers[s.dataset.w].author] = s.value; checks(); });
+  if ($("#rest")) $("#rest").onchange = e => { if (!e.target.value) return; for (const w of r.writers) if (w.role !== "candidate") mine[w.author] = e.target.value; checks(); };
+  if (focus !== undefined) $(`[data-w="${focus}"]`)?.focus();
   $("#go").disabled = !r.ok;
 });
 

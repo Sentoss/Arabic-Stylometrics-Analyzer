@@ -511,37 +511,81 @@ def text_of(tokens):
 SPEC = [("lemma", 300), ("function", 150), ("pos", 300), ("pattern", 200), ("nfunc", 200), ("nlink", 150), ("nrole", 150)]
 
 
-def requirements(lib, book):
-    """(ok, [(met, sentence)], candidates) for asking who wrote `book`."""
-    books = [b for b in lib.books() if b["id"] != book]
-    target = lib.book(book)
-    ready = [b for b in books if b["done"] == b["passages"] and b["passages"] and not b["disputed"] and b["author"]
-             and b["words"] >= THIN]
-    by = defaultdict(list)
-    for b in ready:
-        by[b["author"]].append(b)
-    cands = sorted(a for a, bs in by.items() if len(bs) >= 2)
-    others = [b for b in ready if b["genre"] == target["genre"] and b["author"] not in cands]
+ROLES = ("candidate", "compare", "out")      # may be the answer; a rival only; takes no part
+FAR = 300                                     # years between a writer and the text, beyond which he is left out at first
+
+
+def _year(b):
+    """The book's year, or its author's death (CE); None when neither is known."""
+    n, era = (b["written"], b["era"]) if b["written"] else (b["death"], b["death_era"])
+    return None if n is None else n if era == "م" else round(622 + 0.97 * (n - 1))
+
+
+def roles(lib, book, chosen=None):
+    """[{author, books, same, can, role}]: the library's writers and the part each takes in asking who
+    wrote `book`. can: he may be a candidate, having two books, so that the program can hide one and
+    see whether it knows him by the other. chosen: {author: role}, the user's choice."""
+    target, by = lib.book(book), defaultdict(list)
+    for b in lib.books():
+        if (b["id"] != book and b["passages"] and b["done"] == b["passages"] and not b["disputed"] and b["author"]
+                and b["words"] >= THIN):
+            by[b["author"]].append(b)
+    when, out = _year(target), []
+    for a, bs in by.items():
+        years = [y for y in map(_year, bs) if y is not None]
+        same = sum(b["genre"] == target["genre"] != "" for b in bs)
+        # undated novels, say, beside a dated text of old adab
+        far = when is not None and (min(abs(y - when) for y in years) > FAR if years else not same)
+        role = "out" if far else "candidate" if len(bs) >= 2 else "compare"
+        mine = (chosen or {}).get(a)
+        if mine in ROLES and (mine != "candidate" or len(bs) >= 2):
+            role = mine
+        out.append({"author": a, "books": len(bs), "same": same,
+                    "can": len(bs) >= 2, "role": role})
+    return sorted(out, key=lambda w: (ROLES.index(w["role"]), w["author"]))
+
+
+def outsiders(writers):
+    """Writers of the text's genre who are not candidates: two of them show what belongs to the genre."""
+    return [w["author"] for w in writers if w["role"] == "compare" and w["same"]]
+
+
+def genre_note(writers):
+    """What to say when there are not two outsiders. In our tests (67 books) the correction helped when the
+    writer was known from other genres only (1 → 7 of 12), and not when he had a book in the genre (39 → 35 of 55)."""
+    if len(outsiders(writers)) >= 2:
+        return ""
+    s = "لا يُصحَّح أثر النوع، إذ ليس في المكتبة كاتبان من خارج المرشحين لهما كتب من نوع هذا النص. "
+    if all(w["same"] for w in writers if w["role"] == "candidate"):
+        return s + "وضرر ذلك يسير هنا، لأن لكل مرشح كتابًا من هذا النوع."
+    return s + "وبعض المرشحين ليس له كتاب من هذا النوع، فالجواب هنا أضعف كثيرًا."
+
+
+def requirements(lib, book, chosen=None):
+    """(ok, [(met, sentence)], the writers and their parts, a note or "") for asking who wrote `book`."""
+    target, writers = lib.book(book), roles(lib, book, chosen)
+    cands = [w for w in writers if w["role"] == "candidate"]
+    n = sum(w["role"] != "out" for w in writers)
     checks = [
         (target["done"] == target["passages"], "اكتمل تحليل النص المسؤول عنه."),
         (target["words"] >= THIN, f"النص المسؤول عنه لا يقل عن {THIN:,} كلمة (فيه {target['words']:,})."),
-        (len(cands) >= 2, "في المكتبة كاتبان أو أكثر لكل منهما كتابان على الأقل، لا يقل كل كتاب عن "
-                          f"{THIN:,} كلمة (عندك الآن: {'، '.join(cands) or 'لا أحد'})."),
-        (len({b["author"] for b in others}) >= 2, f"في المكتبة كتب من نوع النص نفسه ({target['genre'] or 'لم تحدد نوعه'}) لكاتبين "
-         f"آخرين على الأقل غير المرشحين (عندك الآن: {n_books(len(others)) if others else 'لا شيء'}). "
-         "بها يعرف البرنامج ما يرجع إلى النوع لا إلى الكاتب."),
-        (len(by) >= 6, f"في المكتبة ستة كتّاب على الأقل (عندك {len(by)}). بهم يعرف البرنامج متى يقول: ليس واحدًا من هؤلاء."),
+        (len(cands) >= 2, "مرشحان أو أكثر (عندك الآن: "
+                          f"{'، '.join(w['author'] for w in cands) or 'لا أحد'}). ولا يُرشَّح إلا من له في المكتبة كتابان، "
+                          f"لا يقل كل منهما عن {THIN:,} كلمة، ونسبتهما إليه غير مختلف فيها."),
+        (n >= 6, f"ستة كتّاب على الأقل غير المستبعدين (عندك {n}). بهم يعرف البرنامج متى يقول: ليس واحدًا من هؤلاء."),
     ]
-    return all(ok for ok, _ in checks), checks, cands
+    return all(ok for ok, _ in checks), checks, writers, genre_note(writers) if len(cands) >= 2 else ""
 
 
-def who(lib, book, progress=lambda done, total: None, seed=0):
-    ok, checks, cands = requirements(lib, book)
+def who(lib, book, progress=lambda done, total: None, seed=0, chosen=None):
+    ok, checks, writers, note = requirements(lib, book, chosen)
     if not ok:
         raise NotReady([s for met, s in checks if not met])
+    part = {w["author"]: w["role"] for w in writers}
+    cands = sorted(a for a, r in part.items() if r == "candidate")
     info = {b["id"]: b for b in lib.books()}
-    use = [b["id"] for b in info.values() if b["id"] != book and b["done"] == b["passages"] and not b["disputed"]
-           and b["author"] and b["words"] >= THIN]
+    use = [b["id"] for b in info.values() if b["id"] != book and b["passages"] and b["done"] == b["passages"]
+           and not b["disputed"] and b["words"] >= THIN and part.get(b["author"], "out") != "out"]
     metas, feats, _ = load(lib, [book] + use)
     keep = []                                       # at most MAX_PER_BOOK passages a book
     rows = defaultdict(list)
@@ -573,13 +617,14 @@ def who(lib, book, progress=lambda done, total: None, seed=0):
             m = LogisticRegression(C=0.1, max_iter=2000, class_weight="balanced").fit(Z[tr], ytr)
             dec = lambda R: (lambda s: np.stack([-s, s], 1) if s.ndim == 1 else s)(m.decision_function(R))
             s = dec(Z[te])
-            same = [i for i in out if metas[i]["author"] not in cs and metas[i]["genre"] == info[test_book]["genre"]]
+            same = [i for i in out if metas[i]["author"] not in cs
+                    and metas[i]["genre"] == info[test_book]["genre"] != ""]
             if len({metas[i]["author"] for i in same}) >= 2:   # how these candidates score strangers of the genre
                 ref = dec(Z[same])
                 s = (s - ref.mean(0)) / (ref.std(0) + 1e-9)
             for j in s.argmax(1):
                 votes[m.classes_[j]] += 1
-        prof = {a: Z[[i for i in out if metas[i]["author"] == a]].mean(0) for a in {metas[i]["author"] for i in out}}
+        prof = {a: Z[[i for i in out if metas[i]["author"] == a]].mean(0) for a in sorted({metas[i]["author"] for i in out})}
         like = {c: impostors_score(Z[te], prof[c], {a: p for a, p in prof.items() if a != c}, iters=100, rng=rng)
                 for c in cs}
         # how much closer the text is to each candidate than to the other writers on average
@@ -611,7 +656,9 @@ def who(lib, book, progress=lambda done, total: None, seed=0):
     v, l, near, n = judge(book)
     w = best(v, l, near, n)
     accepted = near[w] > limit
-    return {"book": info[book], "warnings": warnings([info[book]]), "candidates": sorted(
+    return {"book": info[book], "warnings": warnings([info[book]]), "note": note,
+            "compared": [a for a in part if part[a] == "compare"], "left_out": [a for a in part if part[a] == "out"],
+            "candidates": sorted(
                 [{"author": c, "books": sum(info[b]["author"] == c for b in use), "share": v[c] / n, "likeness": float(l[c]),
                   "near": near[c]} for c in l], key=lambda r: (-r["share"] - r["likeness"], -r["near"])),
             "answer": w if accepted else None, "nearest": w, "limit": limit, "tests": right,

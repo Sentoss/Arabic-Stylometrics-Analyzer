@@ -49,6 +49,7 @@ class Program:
     # ------------------------------------------------------------- what the page asks for
     def state(self, _):
         w = dict(self.worker.state)
+        w["stopping"] = w["running"] and self.worker.stop_flag.is_set()
         w["elapsed"] = time.time() - w["started"] if w["running"] else 0
         speed = settings.load()["speed"]
         seen = review.progress(self.lib)
@@ -281,8 +282,8 @@ class Program:
         return filename(title) + ".html", "text/html; charset=utf-8", html.encode()
 
     def ready(self, q):
-        ok, checks, cands = measures.requirements(self.lib, int(q["book"]))
-        return {"ok": ok, "checks": checks, "candidates": cands}
+        ok, checks, writers, note = measures.requirements(self.lib, int(q["book"]), q.get("roles"))
+        return {"ok": ok, "checks": checks, "writers": writers, "note": note}
 
     # ------------------------------------------------------------- the four functions, in the background
     def run(self, q):
@@ -404,7 +405,7 @@ def calculate(lib, q, progress=lambda d, t: None):
                             also=(q["also_by"], q["also"]) if q.get("also") else None,
                             limit=int(q.get("limit", 200)), offset=int(q.get("offset", 0)))
         return r, f"بحث عن {q['query']}"
-    r = measures.who(lib, int(q["book"]), progress)
+    r = measures.who(lib, int(q["book"]), progress, chosen=q.get("roles"))
     return r, f"من كاتب {r['book']['title']}؟"
 
 
@@ -425,8 +426,8 @@ def css():
 
 
 def handler(prog):
-    get = {"state": prog.state, "about": prog.about, "job": prog.job, "ready": prog.ready, "review": prog.review, "sample": prog.sample, "sets": prog.sets}
-    post = {"add": prog.add, "bring": prog.bring, "forget_library": prog.forget_library, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "work": prog.work,
+    get = {"state": prog.state, "about": prog.about, "job": prog.job, "review": prog.review, "sample": prog.sample, "sets": prog.sets}
+    post = {"add": prog.add, "ready": prog.ready, "bring": prog.bring, "forget_library": prog.forget_library, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "work": prog.work,
             "settings": prog.save_settings, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "forget": prog.forget,
             "update_many": prog.update_many, "remove_many": prog.remove_many, "resolve": prog.resolve, "save_group": prog.save_group, "drop_group": prog.drop_group}
 

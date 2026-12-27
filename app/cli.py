@@ -9,6 +9,8 @@
   alqaif compare --a BOOK… --b BOOK…
   alqaif search (word|lemma|root|wazn|function) QUERY [--books BOOK…]
   alqaif who BOOK                     which of the library's authors wrote it?
+      --candidates "الجاحظ" "المبرد"  only these can be the answer; the others are compared
+      --leave-out "نجيب محفوظ"        these take no part at all
   alqaif import library.db            the books of another library, with their analysis
   alqaif groups                       the ready-made groups (periods, genres, authors) and your own
   alqaif groups --save NAME EQUATION | --delete NAME
@@ -49,7 +51,7 @@ def main(argv=None):
     p = S.add_parser("search"); p.add_argument("by", choices=("word", "lemma", "root", "wazn", "function")); p.add_argument("query")
     p.add_argument("--books", nargs="+"); p.add_argument("-o")
     p = S.add_parser("groups"); p.add_argument("--save", nargs=2); p.add_argument("--delete")
-    p = S.add_parser("who"); p.add_argument("book", type=int); p.add_argument("-o")
+    p = S.add_parser("who"); p.add_argument("book", type=int); p.add_argument("--candidates", nargs="+"); p.add_argument("--leave-out", nargs="+"); p.add_argument("-o")
     p = S.add_parser("remove"); p.add_argument("books", nargs="+", type=int)
     p = S.add_parser("memory"); p.add_argument("mb", nargs="?")
     a = P.parse_args(argv)
@@ -100,6 +102,14 @@ def main(argv=None):
     from app.measures import NotReady
     from app.server import Problem, calculate, css
     q = {"kind": a.cmd, **{k: v for k, v in vars(a).items() if k not in ("cmd", "o", "help", "version")}, "limit": 100000}
+    if a.cmd == "who" and (a.candidates or a.leave_out):
+        from app.measures import roles
+        names = {w["author"] for w in roles(lib, a.book)}
+        if wrong := [x for x in (a.candidates or []) + (a.leave_out or []) if x not in names]:
+            print("no such writer among those who can take part: " + ", ".join(wrong) + "\nthey are: " + ", ".join(sorted(names)), file=sys.stderr)
+            return 1
+        q["roles"] = {w["author"]: "compare" for w in roles(lib, a.book) if w["role"] == "candidate"} if a.candidates else {}
+        q["roles"] |= dict.fromkeys(a.candidates or [], "candidate") | dict.fromkeys(a.leave_out or [], "out")
     try:
         for k in ("books", "a", "b"):                  # 3 5 8, or an equation
             if q.get(k):

@@ -6,6 +6,8 @@
 - **الأوزان:** الكلمة التي تكون اسمًا وفعلًا بضبط واحد، مثل «ردّ»، كانت قد تُحسب بوزن الأخرى. وقع هذا في نحو كلمة من كل 2,200، وأصلحناه. **عند أول تشغيل يصحّح البرنامج أوزان كتبك وحده، مرة واحدة،** في دقائق، ولا يُعاد تحليلها.
 - **أضف مكتبة:** زر في مكتبتي ينقل كتبًا من ملف library.db آخر مع تحليلها، ويبقى ما عندك كما هو. ولا يقرأ البرنامج من الملف إلا بيانات مجردة، فلا يستطيع ملف مصنوع للأذى أن يشغّل شيئًا في جهازك.
 - **النوع** بدل «الجنس الأدبي»، وفيه الآن: تاريخ، وتراجم وسير، وفكر، وفلسفة. ما كان «مقالة أدبية» صار «مجموع مقالات»، وما كان «تاريخ وتراجم» صار «تاريخ»، **فراجع كتب التراجم عندك.**
+- **من الكاتب؟** تختار دور كل كاتب: مرشح، أو للمقارنة فقط، أو مستبعد، فلا يدخل الروائي الحديث في السؤال عن كتاب قديم. ولم يعد البرنامج يمتنع إذا لم يكن في المكتبة كاتبان من نوع النص غير المرشحين، بل يجيب ويبيّن أن أثر النوع لم يُصحَّح.
+- **في أثناء التحليل** يقول البرنامج إن كان يحلّل مقطعًا واحدًا لا مقطعين، ولماذا. وإذا أوقفته أخبرك في الحال أنه يكمل المقطع الحالي ثم يتوقف.
 - **مراجعة العيّنة:** الزر في مكتبتي يصير «أكمل المراجعة» ما دامت العيّنة ناقصة، ويختفي إذا فرغت منها.
 - **التثبيت على لينكس:** يتأكد من سلامة الملفات ومن المساحة قبل أن يغيّر شيئًا.
 
@@ -44,6 +46,8 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 - **Awzān:** a word that can be a noun or a verb with the same vowels, such as ردّ, was sometimes counted under the wazn of the other. This touched about 1 word in 2,200, and is fixed. **The first time you open it, the program corrects the awzān of your books by itself, once,** in a few minutes, without analysing them again.
 - **Adding another library:** a button in مكتبتي brings books from another library.db with their analysis; your own books stay as they are. The program reads nothing but plain data from the file, so one made to do harm cannot run anything on your computer.
 - **Genres:** the list now has history, biography, thought and philosophy (تاريخ، تراجم وسير، فكر، فلسفة). What was «مقالة أدبية» is now «مجموع مقالات», and what was «تاريخ وتراجم» is now «تاريخ», **so check your books of biography.**
+- **Who wrote it?** You choose the part each writer takes: candidate, comparison only, or left out, so a modern novelist no longer enters a question about an old book. The program no longer refuses when your library lacks two writers of the text's genre who are not candidates; it answers, and says that the effect of genre was not corrected.
+- **During an analysis** the program says when it is working on one passage at a time instead of two, and why. When you stop it, it says at once that it is finishing the passage in hand.
 - **Reviewing a sample:** the button in مكتبتي reads «أكمل المراجعة» while a sample is unfinished, and goes away when you have finished it.
 - **Installing on Linux:** the installer checks the files and the free space before it changes anything.
 
