@@ -50,9 +50,9 @@ often its own analysis is right there.
 | 1. Spelling restoration | Undoes each edition's printing conventions (dropped hamza, ى for ي, ه for ة) while keeping real distinctions; strips apparatus; flags Qur'an quotations | ✅ working |
 | 2a. Classical morphology | Which word each word is (lemma, part of speech, clitics, internal vowels): a CAMeLBERT-CA disambiguator over CAMeL's analyzer plus words from Lane's Lexicon and Arramooz, trained on labels from vowelled text (Tashkeela) and on QAC's hand-checked Qur'an morphology. See [`layer2/README.md`](layer2/README.md) | ✅ working (`morph_v9`, with a stem-pattern head); words the dictionary lacks get 2a's own part of speech and features |
 | 2b. Classical syntax (iʿrāb) | Each word's function in the terms of naḥw (فاعل، مفعول به، اسم/خبر حرف ناسخ…) and the word it depends on, hidden subjects, the kind and meaning of particles, and the function of the clause a word opens (الحالة الإعرابية and the word's final vowel were relegated to the standalone مُعرِب on 7–8 Dec 2026). A CAMeLBERT-CA model trained on MASAQ's iʿrāb roles, the Quranic Arabic Corpus (morphology and treebank), Muḥyī al-Dīn's iʿrāb of the Alfiyya and its shawāhid; prose iʿrāb to come from hand-checked corpus sentences. See [`layer2b/README.md`](layer2b/README.md) | ⏳ working (`irab_v7`); iʿrāb measured on the Qur'an only |
-| 3. Stylometry | Delta, clustering and classifiers over lemmas, patterns, POS sequences and function words; Impostors verification | ✅ working (first results) |
+| 3. Stylometry | Style portraits, comparisons and attribution, from function words, lemmas, awzān, parts of speech and iʿrāb | ✅ working |
 | 4. Surface rhetoric | Rule-based سجع, جناس, طباق, repetition, parallelism | planned |
-| 5. Poetry | Metre (عروض) and rhyme (قافية); metre also constrains vowels for layer 2 | planned (on hold for al-Farāhīdī's MCP) |
+| 5. Poetry | Metre (عروض) and rhyme (قافية); metre also constrains vowels for layer 2 | planned |
 | 6. Semantics | How words are used: word senses (عين = eye / spring / notable), each author's usage of a word learned from its contexts across OpenITI, semantic fields drawn from Classical onomasiological works (Ibn Sīda's *al-Mukhaṣṣaṣ*, al-Thaʿālibī's *Fiqh al-lugha*), collocations; the basis for telling literal from figurative use in layer 7 | planned |
 | 7. Deep rhetoric | استعارة, كناية, تقديم وتأخير, حذف; literal vs figurative use built on layer 6; LLM-assisted with human review | planned |
 
@@ -123,6 +123,38 @@ which is what layer 2 addresses:
 - Verb forms VII/VIII with hamzat al-waṣl can be mistaken for form IV; imperatives in verse are often missed.
 - The frequency prior is built from only 2.1M words and has some noise of its own.
 
+## Layer 2: what each word is, and what it does in its sentence
+
+Two models read the restored text. Both are [CAMeLBERT-CA](https://huggingface.co/CAMeL-Lab/bert-base-arabic-camelbert-ca), a model of
+Classical Arabic, trained further on our own data. The program holds small copies of them (about 110 MB each) that need no graphics card.
+
+### 2a. Morphology: which word is it?
+Without vowels علم can be عِلْم, عَلَم, عَلِمَ, عَلَّمَ or عُلِمَ. Layer 2a chooses in two steps:
+1. **The dictionary lists the readings:** CAMeL's database of modern Arabic, with Classical words from Lane's *Lexicon* and Arramooz, and rules for forms
+   that modern Arabic seldom uses, such as the passive.
+2. **The model chooses** the reading that suits the sentence. It learnt from texts printed with their vowels (Tashkeela) and from the
+   hand-checked morphology of the Qur'an.
+
+It gives each word its lemma, root, wazn and part of speech, and separates what is attached to it (وكتابه: و + كتاب + ه). Without this وكتابه and بكتابهم
+would count as unrelated words. A word that the dictionary lacks gets only a predicted part of speech and features, with no lemma, root or wazn.
+
+### 2b. Iʿrāb: what does it do?
+Layer 2b gives each word its function in the terms of naḥw (فاعل، مفعول به، نعت، خبر كان…), the word it is linked to, the hidden subject of a verb, the kind of
+particle (ما النافية or ما الموصولة), and the function of a clause. It learnt from the iʿrāb of the Qur'an (MASAQ and the
+Quranic Arabic Corpus) and Muḥyī al-Dīn's iʿrāb of the Alfiyya. Rules then correct it where 2a is certain, for instance when 2a knows that a word is a verb.
+
+### Results
+
+| What was measured | Result |
+|---|---|
+| 2a: words right in all features except case and mood, sūras kept out of the training (8,440 words) | 92.6% (CAMeL's model for modern Arabic: 87.9%) |
+| 2a: internal vowels right, 400 passages of Classical prose from books kept out of the training | 93.4% (CAMeL: 87.4%) |
+| 2b: function right, Qur'an verses kept out of the training | 91.6% |
+| Modern prose, 374 words judged by the project's owner | readings 99%, functions about 92% |
+
+**Iʿrāb has not been measured on Classical prose.** «راجع عيّنة» in the program lets you measure both in your own book.
+Details, sources and known gaps: [`layer2/README.md`](layer2/README.md) and [`layer2b/README.md`](layer2b/README.md).
+
 ## The test books
 
 The program is tested on 78 books by 26 writers (d. 255–429 AH, 9.5 million words) from
@@ -133,9 +165,18 @@ older reports was cleaned and cut.
 
 ## Layer 3: stylometry
 
-The program counts function words and clitics, lemmas, parts of speech, awzān and iʿrāb (functions, links and
-roles) in passages of about 2,000 words. It compares two sides with logistic regression, and estimates who wrote a text with
-logistic regression, General Impostors and Cosine Delta. The manual explains each method.
+Each book is cut into passages of about 2,000 words. In each the program counts function words and attached pronouns, lemmas, parts of speech, awzān, and iʿrāb
+(functions, links and roles). Three of its functions are built on these counts:
+
+- **Style portrait (وصف الأسلوب): what marks this style?** It takes a book, a writer or a group, and shows what it uses more than the rest of the library does (Cohen's *d*), with
+  examples from the text; the commonest words, awzān and constructions; richness of vocabulary, sentence length and the tenses of verbs; and how often it
+  quotes the Qur'an, hadith, proverbs and verse. For a group it also tells whether its writers have something in common.
+- **Comparison (مقارنة): how do these two differ?** It shows what each side uses more, with examples, and tests whether the difference holds: a logistic regression learns
+  from some books and is asked about passages of a book that it has not seen.
+- **Who wrote it? (من الكاتب؟)** It estimates which of several candidates wrote a text, with logistic regression corrected for genre, General Impostors
+  and Cosine Delta, and may decline to name anyone.
+
+The [manual](docs/manual/AlQaif-0.3.2-Manual-English.pdf) explains each function and its statistics.
 
 Results of 28 December 2026, made with the program (version 0.3.2) on whole books, isnāds and quotations kept.
 
@@ -216,21 +257,22 @@ samples/             test passages from al-Maktaba al-Shāmila
 ```
 
 ## Roadmap
-1. ~~Layer 1: spelling restoration~~
-2. ~~Layer 3: stylometry~~ (re-run with 40 chunks per book; feature profiles by author/genre/book; next: syntactic features such as clause types, masking of content words, and a larger corpus with authors spanning several genres)
-   - Planned, after the layer 2 issues are settled: **cross-genre normalisation** re-test. The first genre-centring test failed because genre norms were built mostly from the candidates' own books. Next: norms from books by *other* authors only ([`corpus/normalization_books.tsv`](corpus/normalization_books.tsv): 6 each for law, criticism and history, the genres of 11 of the 12 cross-genre test books), compared in two ways: feature centring and distance-score normalisation (Barlas & Stamatatos's "normalization corpus"). These books are not downloaded or analysed yet.
-3. Layer 2a (working): Classical disambiguator, `morph_v9` (fused words such as إنّما; tanwīn counted in its labels; the predicted stem pattern used when choosing a reading; 92.6% on held-out sūras; internal vowels on unseen prose 93.4% vs 87.4% for CAMeL's MSA disambiguator). Done: a supplement to CAMeL's analyzer, whose rule-made forms (passives, imperatives, the interrogative أَ) are kept only if the full Tashkeela attests them; words from Lane's Lexicon (8,652 nouns, 1,403 verbs, 433 proper-noun twins) and Arramooz (1,244 nouns); the model trained on Tashkeela labels and QAC's hand-checked morphology: 92.4% of words right on all features except case and mood on held-out Qur'an sūras, against 87.9% for CAMeL's MSA disambiguator. Next: a candidate generator for words the dictionary lacks. See [`layer2/README.md`](layer2/README.md) and [`training/TRAINING.md`](training/TRAINING.md).
-4. Layer 2b (working, iʿrāb measured on the Qur'an only): the iʿrāb model, `irab_v7` (label scheme of 30 Nov). Done: the whole of QAC converted (case and mood, particle types, clause functions) with MASAQ and the Alfiyya; one label scheme shared by the model, the annotation pages and the planned expert site; the Qur'an split by sūra, the same as layer 2a (6 Dec). The final vowel, learned by prediction from Tashkeela up to `irab_v7` (case-vowel endings right on unseen Tashkeela lines 82% → 95%), was **relegated to the standalone مُعرِب on 7 Dec** (stylometry does not use it): no Tashkeela rows or `end` labels in the training set, `--endings` commented out; الحالة الإعرابية (`cm`) followed on 8 Dec ([`layer2b/IRAB_TOOL.md`](layer2b/IRAB_TOOL.md)). Next: prose test sentences (hand annotation), then an expert annotation site. Modern iʿrāb books under copyright are not used. See [`layer2b/README.md`](layer2b/README.md).
-5. Layers 4–5: rule-based rhetoric; metre and rhyme (layer 5 on hold until al-Farāhīdī's MCP server is available).
-6. Layer 6: semantics. Start with distributional usage profiles (how an author uses a word, compared with others) and semantic fields from *al-Mukhaṣṣaṣ*; then word senses. Semantic features follow topic closely, so they serve stylistic description more than attribution, and are compared within a genre.
-7. Layer 7 (deep rhetoric).
-8. Graphical interface: load a text, see its restored spelling and morphology,
-   its feature profile against the corpus, the closest authors and the
-   verification against a chosen candidate, without using the command line.
-9. Standalone offline package (target 250–500 MB, no GPU needed): the trained
-   disambiguator and the parser compressed by 8-bit quantization and run with
-   a light runtime (ONNX Runtime) instead of PyTorch; author profiles shipped
-   instead of the corpus; accuracy re-measured after compression.
+
+**Next, in the program**
+- Periods: comparing the stages of a writer's life, or one age with another.
+- Finding quotations better: sayings that are announced («وفي الحديث»), then sayings told in other words.
+- Taking the final vowel out of the dictionary forms that the program shows (عَبْدِهِ → عَبْد).
+
+**Known weaknesses being worked on**
+- Attribution across genres, and the program's estimate of its own wrong names, which is too low.
+- Regular words that the dictionary lacks, such as اضطجاع and استحباب.
+- Iʿrāb of Classical prose, which has to be annotated by hand before it can be measured.
+
+**Later layers**
+- Layer 4, surface rhetoric: سجع, جناس, طباق, repetition, parallelism.
+- Layer 5, metre and rhyme, through [al-Farāhīdī](https://www.faraheedy.com).
+- Layer 6, how words are used: senses, semantic fields, collocations. This serves description more than attribution, since it follows the topic.
+- Layer 7, deep rhetoric: استعارة, كناية, تقديم وتأخير, حذف.
 
 ## License
 
