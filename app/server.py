@@ -20,7 +20,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from app import __version__, groups, measures, quotes, report, review, settings
+from app import __version__, groups, measures, originals, quotes, report, review, settings
 from app.arabic import n_books
 from app.library import GENRES, Library, SHORT, TooShort, before_death, death, year
 
@@ -44,10 +44,12 @@ class Program:
         self.key = secrets.token_urlsafe(24)
         self.tidying = threading.Lock()
         self.staged, self.jobs, self.libraries = {}, {}, {}
+        self.reading, self.rereading, self.parcel = None, threading.Lock(), None
         self.stage = settings.data_dir() / "incoming"
         shutil.rmtree(self.stage, ignore_errors=True)
         self.stage.mkdir(parents=True, exist_ok=True)
         self.server = None
+        threading.Thread(target=originals.note, args=(self.lib,), daemon=True).start()      # files kept without their details
 
     # ------------------------------------------------------------- what the page asks for
     def state(self, q):
@@ -55,6 +57,7 @@ class Program:
         right the list stays out, and only the books under analysis are given: {id: what moves in them}."""
         w = dict(self.worker.state)
         w["stopping"] = w["running"] and self.worker.stop_flag.is_set()
+        w["reading"] = self.reading
         w["elapsed"] = time.time() - w["started"] if w["running"] else 0
         speed = settings.load()["speed"]
         seen = review.progress(self.lib)
@@ -131,9 +134,66 @@ class Program:
     def reanalyse(self, q):
         """«أعد التحليل»: the books keep their details, groups and present results until the new ones are ready."""
         ids = [int(b) for b in q["books"]]
-        self.lib.refresh(ids)
-        self.worker.start()
+
+        def go():
+            with self.rereading:                       # one request after another
+                try:
+                    self.lib.refresh(ids, lambda d, t: setattr(self, "reading", [d, t]))
+                except Exception:
+                    traceback.print_exc()
+                finally:
+                    self.reading = None
+            self.worker.start()
+        self.reading = [0, len(ids)]
+        threading.Thread(target=go, daemon=True).start()
         return {"books": len(ids)}
+
+    def weigh(self, q):
+        from app import share
+        return share.weigh(self.lib, [int(b) for b in q["books"]])
+
+    def send_books(self, q):
+        """«أرسلها»: a new file with these books, made in the background; the page then downloads it."""
+        from app import share
+        ids, full = [int(b) for b in q["books"]], bool(q.get("analysis"))
+        w = share.weigh(self.lib, ids)
+        if w["full" if full else "texts"] * 1.1 > shutil.disk_usage(self.stage).free - 200 * 2**20:
+            raise Problem("لا توجد مساحة كافية على القرص لهذا الملف.")
+        self._drop_parcel()
+        i = secrets.token_hex(8)
+        only = self.lib.book(ids[0])["title"] if len(ids) == 1 and self.lib.book(ids[0]) else "كتب من القائف"
+        job = self.jobs[i] = {"kind": "send", "done": False, "progress": None, "error": None, "html": None, "result": None, "title": only}
+        self.parcel = (i, self.stage / (i + "-out.db"))
+        threading.Thread(target=self._send, args=(job, self.parcel[1], ids, full), daemon=True).start()
+        return {"job": i}
+
+    def _send(self, job, path, ids, full):
+        from app import share
+        try:
+            if not share.send(self.lib, ids, path, full, lambda d, t: job.update(progress=[d, t])):
+                job["error"] = ["لم تعد هذه الكتب في مكتبتك."]
+        except Exception as e:
+            traceback.print_exc()
+            path.unlink(missing_ok=True)
+            job["error"] = ["لا توجد مساحة كافية على القرص لهذا الملف." if "full" in str(e) or getattr(e, "errno", 0) == errno.ENOSPC else
+                            "حدث خطأ في البرنامج. نص الخطأ محفوظ في الملف log.txt في مجلد البرنامج (انظر الإعدادات)."]
+        finally:
+            job["done"] = True
+
+    def _drop_parcel(self):
+        if self.parcel:
+            if not self.jobs[self.parcel[0]]["done"]:
+                raise Problem("يكتب البرنامج ملفًا آخر الآن. انتظر حتى ينتهي.")
+            try:
+                self.parcel[1].unlink(missing_ok=True)
+            except OSError:                            # still being downloaded; it goes when the program opens next
+                pass
+            self.parcel = None
+
+    def parcel_file(self, i):
+        if not self.parcel or self.parcel[0] != i or not self.jobs[i]["done"] or not self.parcel[1].exists():
+            raise Problem("هذا الملف لم يعد محفوظًا. أعد الطلب.")
+        return filename(self.jobs[i]["title"]) + ".db", self.parcel[1]
 
     def library_file(self, name, stream, size):
         """A library from the page, written to the disk as it comes → its books."""
@@ -243,8 +303,7 @@ class Program:
                     wrong.append(f"«{b['title']}»: {e}")
         if wrong:
             raise Problem("لم يتغير شيء. " + " ".join(wrong[:3]) + (f" وكتب أخرى ({len(wrong) - 3})." if len(wrong) > 3 else ""))
-        for i, meta in ready:
-            self.lib.update(i, **{k: v for k, v in meta.items() if k != "title"})
+        self.lib.update_all({i: {k: v for k, v in meta.items() if k != "title"} for i, meta in ready})
         return {"changed": len(ready)}
 
     def remove_many(self, q):
@@ -389,6 +448,8 @@ class Program:
         def end():
             time.sleep(0.4)                            # let the answer reach the page
             self.worker.stop(wait=True)
+            if self.parcel:
+                self.parcel[1].unlink(missing_ok=True)
             self.server.shutdown()
         threading.Thread(target=end, daemon=True).start()
         return {}
@@ -489,7 +550,7 @@ def css():
 
 def handler(prog):
     get = {"state": prog.state, "about": prog.about, "job": prog.job, "review": prog.review, "sample": prog.sample, "sets": prog.sets}
-    post = {"add": prog.add, "ready": prog.ready, "bring": prog.bring, "forget_library": prog.forget_library, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "reanalyse": prog.reanalyse, "work": prog.work,
+    post = {"add": prog.add, "weigh": prog.weigh, "send": prog.send_books, "ready": prog.ready, "bring": prog.bring, "forget_library": prog.forget_library, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "reanalyse": prog.reanalyse, "work": prog.work,
             "settings": prog.save_settings, "problem": prog.problem, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "forget": prog.forget,
             "update_many": prog.update_many, "remove_many": prog.remove_many, "resolve": prog.resolve, "save_group": prog.save_group, "drop_group": prog.drop_group}
 
@@ -503,14 +564,23 @@ def handler(prog):
         def send(self, code, data=b"", kind="application/json; charset=utf-8", **head):
             if not isinstance(data, bytes):
                 data = json.dumps(data, ensure_ascii=False, default=float).encode()
+            self.head(code, len(data), kind, head)
+            self.wfile.write(data)
+
+        def send_file(self, path, kind, **head):
+            """A file as large as it may be, a piece at a time."""
+            with open(path, "rb") as f:
+                self.head(200, path.stat().st_size, kind, head)
+                shutil.copyfileobj(f, self.wfile, 2**20)
+
+        def head(self, code, size, kind, head):
             self.send_response(code)
             self.send_header("Content-Type", kind)
-            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Content-Length", str(size))
             for k, v in {"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
                          "Cache-Control": "no-store", **{k.replace("_", "-"): v for k, v in head.items()}}.items():
                 self.send_header(k, v)
             self.end_headers()
-            self.wfile.write(data)
 
         def allowed(self):
             port = self.server.server_address[1]
@@ -546,6 +616,12 @@ def handler(prog):
             if not self.allowed():
                 return self.send(403, "<!DOCTYPE html><html lang=ar dir=rtl><meta charset=utf-8><p style='font:20px sans-serif;margin:3em'>"
                                  "افتح البرنامج من أيقونته. هذه الصفحة تعمل فقط إذا فتحها البرنامج نفسه.".encode(), TYPES[".html"])
+            if u.path == "/export" and q.get("parcel"):
+                try:
+                    name, p = prog.parcel_file(q["parcel"])
+                except Problem as e:
+                    return self.send(404, {"error": str(e)})
+                return self.send_file(p, "application/octet-stream", Content_Disposition="attachment; filename*=UTF-8''" + urllib.parse.quote(name))
             if u.path == "/export":
                 try:
                     name, kind, data = (prog.review_file(q["review"], q.get("as") != "light") if q.get("review", "").isdigit() else

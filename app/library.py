@@ -162,6 +162,10 @@ def unpack(b):
         raise ValueError(f"a value of the library cannot be read: {e}")
 
 
+class Here(ValueError):
+    """The text is in the library already."""
+
+
 class TooShort(ValueError):
     pass
 
@@ -282,10 +286,10 @@ class Library:
                     originals.put(self, i, file)
                 self.again([i], old_only=True)
                 return i, "same"
-            raise ValueError(f"هذا النص موجود في مكتبتك بعنوان «{same[0]['title']}».")
+            raise Here(f"هذا النص موجود في مكتبتك بعنوان «{same[0]['title']}».")
         with self.lock, self.db:
             if self.has(print_):                       # added by another request since we looked
-                raise ValueError(f"هذا النص موجود في مكتبتك بعنوان «{self.has(print_)}».")
+                raise Here(f"هذا النص موجود في مكتبتك بعنوان «{self.has(print_)}».")
             i = self.db.execute(
                 "insert into books(title,author,genre,death,disputed,source,added,words,verses,left_out,fingerprint)"
                 " values(?,?,?,?,?,?,?,?,?,?,?)",
@@ -329,7 +333,10 @@ class Library:
         analysis is done again; "replaced": all of it is to be analysed. Its groups and samples stay."""
         b, was = self.book(i), originals.key(self, i)
         rows, stats, words, print_ = self._rows(book, genre or b["genre"], b["verses"])
-        if print_ == was[0]:
+        here = self.q("select words, text from passages where book=? order by n", i)
+        same = print_ == was[0] and [r["words"] for r in here] == [r[2] for r in rows] and all(
+            [t for _, t in unpack(h["text"])] == [t for _, t in r[3]] for h, r in zip(here, rows))      # and divided as it was
+        if same:
             self.keep_verse(i, rows, stats)
             self.again([i], old_only=True)
         else:
@@ -338,11 +345,13 @@ class Library:
                 self._passages(i, rows)
                 self.db.execute("update books set words=?, left_out=?, fingerprint=? where id=?", (words, json.dumps(stats), print_, i))
                 self.db.execute("update reviews set version=0 where book=?", (i,))
-            originals.drop(self, was)
             self.settle()
         if file:
+            originals.drop(self, was)
             originals.put(self, i, file)
-        return "same" if print_ == was[0] else "replaced"
+        else:
+            originals.move(self, was, originals.key(self, i))
+        return "same" if same else "replaced"
 
     def again(self, books, old_only=False):
         """Ask for these books to be analysed again, from their saved text."""
@@ -350,17 +359,18 @@ class Library:
             self.run("update passages set again=1 where book=? and feats is not null" + (" and ifnull(made, 1)<?" if old_only else " and ?"),
                      i, ANALYSIS if old_only else 1)
 
-    def refresh(self, books):
-        """«أعد التحليل»: read the kept file anew where the reader is better now, and analyse again."""
-        for i in books:
-            if not self.book(i):
-                continue
-            if originals.outdated(self, i):
+    def refresh(self, books, tell=lambda done, total: None):
+        """«أعد التحليل»: from the book's own file where it is kept, read as this version reads (a second for some
+        300,000 words), and otherwise from the saved text. The books are marked first, then their files are read."""
+        self.again(books)
+        kept = originals.kept(self)
+        for k, i in enumerate(books):
+            tell(k, len(books))
+            if originals.key(self, i) in kept:
                 try:
                     originals.read_again(self, i)
                 except Exception as e:                       # its saved text is there all the same
                     print(f"a kept file could not be read again: {type(e).__name__}", file=sys.stderr, flush=True)
-            self.again([i])
 
     def keep_verse(self, book, rows, stats):
         """Give a book its verse, when it was added by a version that did not keep it."""
@@ -378,10 +388,17 @@ class Library:
         return genre in VERSE_GENRES if choice == "auto" else choice == "yes"
 
     def update(self, book, **changes):
+        self.update_all({book: changes})
+
+    def update_all(self, changes):
+        """{book: {detail: value}}. The copy of the details in originals.db follows."""
         ok = {"title", "author", "genre", "death", "disputed", "source", *ADDED["books"]}
-        for k, v in changes.items():
-            if k in ok:
-                self.run(f"update books set {k}=? where id=?", v, book)
+        with self.lock, self.db:
+            for i, c in changes.items():
+                for k, v in c.items():
+                    if k in ok:
+                        self.db.execute(f"update books set {k}=? where id=?", (v, i))
+        originals.note(self, set(changes))
 
     def remove(self, book):
         """Delete a book: its text, analyses, quotations and samples, and its file in originals.db."""

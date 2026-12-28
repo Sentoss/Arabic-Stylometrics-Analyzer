@@ -12,7 +12,9 @@
   alqaif who BOOK                     which of the library's authors wrote it?
       --candidates "الجاحظ" "المبرد"  only these can be the answer; the others are compared
       --leave-out "نجيب محفوظ"        these take no part at all
-  alqaif import library.db            the books of another library, with their analysis
+  alqaif send BOOK… [-o books.db]     write these books to a file for another library
+      --with-analysis                 with their analysis too (a larger file, ready at once)
+  alqaif import books.db              the books of such a file, of a library.db, or of an originals.db
   alqaif groups                       the ready-made groups (periods, genres, authors) and your own
   alqaif groups --save NAME EQUATION | --delete NAME
   alqaif remove BOOK…
@@ -53,6 +55,7 @@ def main(argv=None):
     p.add_argument("--books", nargs="+"); p.add_argument("-o")
     p = S.add_parser("groups"); p.add_argument("--save", nargs=2); p.add_argument("--delete")
     p = S.add_parser("who"); p.add_argument("book", type=int); p.add_argument("--candidates", nargs="+"); p.add_argument("--leave-out", nargs="+"); p.add_argument("-o")
+    p = S.add_parser("send"); p.add_argument("books", nargs="+", type=int); p.add_argument("--with-analysis", action="store_true"); p.add_argument("-o", default="books.db")
     p = S.add_parser("remove"); p.add_argument("books", nargs="+", type=int)
     p = S.add_parser("memory"); p.add_argument("mb", nargs="?")
     a = P.parse_args(argv)
@@ -79,6 +82,17 @@ def main(argv=None):
             print(f"{b['id']:4}  {b['title']}  |  {b['author']}  |  {b['genre']}  |  {b['words']:,} words"
                   + ("" if b["done"] == b["passages"] else f"  |  analysed {b['done']} of {b['passages']} passages")
                   + (f"  |  {b['again']} passages to be analysed again" if b["again"] else "  |  analysed by older rules" if b["old"] else ""))
+        return 0
+    if a.cmd == "send":
+        from app import share
+        out, have = Path(a.o), {b["id"] for b in lib.books()}
+        if wrong := [str(b) for b in a.books if b not in have]:
+            print("no such book: " + ", ".join(wrong), file=sys.stderr)
+            return 1
+        if out.exists():
+            print(f"{out} exists already; give another name with -o", file=sys.stderr)
+            return 1
+        print(f"{share.send(lib, list(dict.fromkeys(a.books)), out, a.with_analysis)} books written to {out}")
         return 0
     if a.cmd == "remove":
         for b in a.books:
@@ -145,6 +159,8 @@ def import_library(lib, path):
         print(f"\nnot imported: {path}: {e}", file=sys.stderr)
         return 1
     print(f"\n{r['added']} books added, {r['here']} were here already", file=sys.stderr)
+    if r["waiting"]:
+        print(f"{r['waiting']} came without an analysis: alqaif analyse")
     if r["anew"]:
         print("to be analysed (alqaif analyse):", *r["anew"], sep="\n  ")
     if r["refused"]:

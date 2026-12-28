@@ -1,4 +1,8 @@
-"""Books from another library file (library.db), with their analysis: «أضف مكتبة».
+"""Books that go from one library to another: «أرسلها» (send) and «أضف مكتبة» (contents, bring).
+
+The file is one of three, told apart by the tables in it: a library.db (texts, details, analyses); an originals.db
+(the books' files, with their details); or a file made by «أرسلها», which has either or both. What arrives goes to
+its own place: files to originals.db, the rest to library.db.
 
 The file may come from a stranger, so nothing in it is trusted. It is opened for reading only; its
 values are unpacked by a reader that knows plain data and nothing else (library.unpack: no code can
@@ -9,14 +13,20 @@ text that is not is refused. Groups and reviewed samples stay behind: they are t
 """
 import json
 import math
+import re
 import sqlite3
+import tempfile
 import time
 import zlib
+from collections import Counter
+from pathlib import Path
 
+from app import originals
 from app.library import ANALYSIS, AR, FEATS_VERSION, GENRES, SHORT, now_called, pack, unknown, unpack
 
 MANY = 3_000_000                     # values in one part of a passage; a real one has some 50,000
 NEED = {"books": {"id", "title", "author", "genre", "death"}, "passages": {"book", "n", "text"}}
+FILES = {"print", "words", "name", "data"}                # an originals table
 TOKEN = ("raw", "restored", "status", "lemma", "pos", "root", "pattern", "diac", "morph")
 
 
@@ -34,10 +44,17 @@ def _open(path):
         db.row_factory = sqlite3.Row
         db.execute("pragma trusted_schema=off")
         tables = {r["name"] for r in db.execute("select name from sqlite_master where type='table'")}
-        cols = {t: {r["name"] for r in db.execute(f"pragma table_info({t})")} for t in NEED if t in tables}
+        cols = {t: {r["name"] for r in db.execute(f"pragma table_info({t})")} for t in (*NEED, "originals") if t in tables}
     except (sqlite3.Error, ValueError):
         raise NotALibrary("هذا الملف ليس مكتبة من مكتبات القائف، أو أنه تالف.")
-    if set(cols) != set(NEED) or any(NEED[t] - cols[t] for t in NEED):
+    if set(NEED) - set(cols) or any(NEED[t] - cols[t] for t in NEED):
+        for t in NEED:                                  # no library in it: files alone, perhaps
+            cols.pop(t, None)
+    if FILES - cols.get("originals", set()):
+        cols.pop("originals", None)
+    else:
+        cols["originals"].add("rowid")
+    if not cols:
         db.close()
         raise NotALibrary("هذا الملف ليس مكتبة من مكتبات القائف.")
     return db, cols
@@ -146,26 +163,56 @@ def _counted(tokens, segs, old):
 
 # ------------------------------------------------------------------ the two steps
 def contents(lib, path):
-    """What the file holds: [{id, title, author, genre, words, here, analysed}]."""
+    """What the file holds: [{id, title, author, genre, words, here, analysed}]. A book that is there as a file
+    alone has a number below zero."""
     db, cols = _open(path)
     try:
         prints = {r["fingerprint"] for r in lib.q("select fingerprint from books")}
         names = {(b["title"], b["author"]) for b in lib.books()}
-        out = []
+        out, keys = [], set()
+        if "books" not in cols:
+            return _files(db, cols, prints, names, keys)
         ready = "sum(p.feats is not null and p.version=?)" if {"feats", "version"} <= cols["passages"] else "0 * ?"
         done = {r["book"]: (r["n"], r["k"]) for r in db.execute(f"select book, count(*) n, {ready} k from passages p group by book", (FEATS_VERSION,))}
         for b in _some(db, cols, "books", ("id", "title", "author", "genre", "words", "fingerprint"), "order by author, title"):
-            if type(b["id"]) is not int or b["id"] not in done:
+            keys.add((b["fingerprint"], b["words"]))
+            if type(b["id"]) is not int or b["id"] < 0 or b["id"] not in done:
                 continue
             n, k = done[b["id"]]
             t, a = _line(b["title"]) or "بلا عنوان", _line(b["author"], 120)
             out.append({"id": b["id"], "title": t, "author": a, "genre": _genre(b["genre"]), "words": _whole(b["words"], 0, 10**9) or 0,
                         "here": b["fingerprint"] in prints, "name": (t, a) in names, "analysed": bool(k) and k == n})
-        return out
+        return out + _files(db, cols, prints, names, keys)
     except (sqlite3.Error, Bad, OverflowError):
         raise NotALibrary("بيانات الكتب في هذا الملف تالفة.")
     finally:
         db.close()
+
+
+def _files(db, cols, prints, names, but):
+    """The books that are in the originals table alone."""
+    out = []
+    if "originals" in cols:
+        for r in _some(db, cols, "originals", ("rowid", "print", "words", "name", "details"), "order by rowid"):
+            if type(r["rowid"]) is not int or r["rowid"] < 1 or (r["print"], r["words"]) in but:
+                continue
+            d = _details(r["details"])
+            t, a = _line(d.get("title")) or _stem(r["name"]), _line(d.get("author"), 120)
+            out.append({"id": -r["rowid"], "title": t, "author": a, "genre": _genre(d.get("genre")), "words": _whole(r["words"], 0, 10**9) or 0,
+                        "here": r["print"] in prints, "name": (t, a) in names, "analysed": False})
+    return sorted(out, key=lambda b: (b["author"], b["title"]))
+
+
+def _stem(name):
+    return _line(re.sub("_+", " ", Path(_line(name)).stem)) or "بلا عنوان"
+
+
+def _details(x):
+    try:
+        d = json.loads(x) if type(x) is str and len(x) < 20_000 else {}
+    except (ValueError, RecursionError):
+        d = {}
+    return d if type(d) is dict else {}
 
 
 def _genre(g):
@@ -174,14 +221,25 @@ def _genre(g):
 
 
 def bring(lib, path, ids, tell=lambda done, total: None):
-    """Add these books of the file. → {added, here, refused: [title], anew: [title]} (anew: without a usable analysis)."""
+    """Add these books of the file. → {added, here, waiting, refused: [title], anew: [title]}.
+    waiting: how many came without an analysis; anew: those whose analysis is of no use."""
     db, cols = _open(path)
-    out = {"added": 0, "here": 0, "refused": [], "anew": []}
+    out = {"added": 0, "here": 0, "waiting": 0, "refused": [], "anew": []}
     try:
         for k, i in enumerate(ids):
             tell(k, len(ids))
+            if i < 0:
+                title, how = _alone(lib, db, cols, -i)
+                out["added"] += how == "raw"
+                out["waiting"] += how == "raw"
+                out["here"] += how == "here"
+                if how == "refused":
+                    out["refused"].append(title)
+                continue
+            if "books" not in cols:
+                continue
             b = _some(db, cols, "books", ("id", "title", "author", "genre", "death", "death_era", "disputed", "source", "verses", "left_out",
-                                          "written", "written_to", "era", "about"), "where id=?", i)
+                                          "written", "written_to", "era", "about", "fingerprint", "words"), "where id=?", i)
             if not b:
                 continue
             try:
@@ -197,6 +255,7 @@ def bring(lib, path, ids, tell=lambda done, total: None):
                 out["here"] += 1
                 continue
             out["added"] += 1
+            out["waiting"] += how == "raw"
             if how == "anew":
                 out["anew"].append(_line(b[0]["title"]))
         tell(len(ids), len(ids))
@@ -210,19 +269,101 @@ def _year(x, era, least=1):
     return _whole(x, least, 2100 if era == "م" else 1500)
 
 
-def _book(lib, db, cols, b):
+def _file(db, cols, where, *args):
+    """A row of the originals table; its file unpacked into `bytes`, within limits."""
+    if "originals" not in cols:
+        return None
+    r = _some(db, cols, "originals", ("rowid", "print", "words", "name", "reader", "details"), where, *args)
+    if not r:
+        return None
+    size = db.execute("select length(data), typeof(data) from originals where rowid=?", (r[0]["rowid"],)).fetchone()
+    if size[1] != "blob" or size[0] > originals.LARGEST:
+        raise Bad("size")
+    data = db.execute("select data from originals where rowid=?", (r[0]["rowid"],)).fetchone()[0]
+    return r[0] | {"bytes": originals.unpacked(data)}
+
+
+def _write(r, folder):
+    """The file in this folder, under a name made here; OpenITI's names say who wrote the book, and are kept."""
+    from app.readers import KINDS, OPENITI_NAME
+    name = r["name"] if type(r["name"]) is str else ""
+    if not (OPENITI_NAME.match(name) and re.fullmatch(r"[A-Za-z0-9.\-]{1,150}", name) and not name.endswith(".")):
+        s = Path(name).suffix.lower()
+        name = "book" + (s if s in KINDS else "")
+    p = Path(folder) / name
+    p.write_bytes(r["bytes"])
+    return p
+
+
+def _alone(lib, db, cols, i):
+    """A book that is in the file as its original alone: read here, and analysed here. → (title, what became of it)"""
+    from app import readers
+    from app.library import Here
+    title = "بلا عنوان"
+    try:
+        r = _file(db, cols, "where rowid=?", i)
+        if r is None:
+            return title, "none"
+        d = _details(r["details"])
+        title = _line(d.get("title")) or _stem(r["name"])
+        if lib.has(r["print"]) is not None:
+            return title, "here"
+        with tempfile.TemporaryDirectory() as folder:
+            p = _write(r, folder)
+            b = readers.read(p)
+            meta = _meta({**dict.fromkeys(originals.DETAILS), **d}) if d else {"title": title, "genre": b.genre or "نوع آخر"}
+            n, how = lib.add(b, file=p, **meta)
+        if how != "new":
+            return title, "here"
+        if d:
+            lib.update(n, **meta)                      # what the sender left empty stays empty, whatever the file says
+        return title, "raw"
+    except Here:
+        return title, "here"
+    except Exception as e:                             # a file made by anyone can be wrong in any way
+        print(f"a file of the other library was refused: {type(e).__name__}: {e}", flush=True)
+        return title, "refused"
+
+
+def _keep(lib, db, cols, b, i):
+    """The file of a book that has just come, kept for later readings, if it is really the file of this text."""
+    from app import readers
+    try:
+        r = _file(db, cols, "where print=? and words=?", b["fingerprint"], b["words"])
+        if r is None:
+            return
+        with tempfile.TemporaryDirectory() as folder:
+            p = _write(r, folder)
+            mine = lib.book(i)
+            rows, _, _, print_ = lib._rows(readers.read(p), mine["genre"], mine["verses"])
+            if print_ != originals.key(lib, i)[0]:     # another version's reader may differ a little
+                count = lambda parts: Counter(w for ps in parts for _, t in ps for w in AR.findall(t))
+                x, y = count(r[3] for r in rows), count(unpack(q["text"]) for q in lib.q("select text from passages where book=?", i))
+                if (x & y).total() < 0.9 * max(x.total(), y.total()):
+                    raise Bad("the file of another text")
+            originals.put(lib, i, p, _whole(r["reader"], 1, readers.READER))
+    except Exception as e:                             # the book is there without it
+        print(f"a file that came with a book was left out: {type(e).__name__}: {e}", flush=True)
+
+
+def _meta(b):
+    """The details of a book, each what it should be."""
     era = b["death_era"] if b["death_era"] in ("هـ", "م") else "هـ"
     y = b["era"] if b["era"] in ("هـ", "م") else ""
     written = _year(b["written"], y) if y else None
+    return {"title": _line(b["title"]) or "بلا عنوان", "author": _line(b["author"], 120), "genre": _genre(b["genre"]),
+            "death": _year(b["death"], era), "death_era": era, "disputed": int(b["disputed"] == 1), "source": _line(b["source"]),
+            "verses": b["verses"] if b["verses"] in ("auto", "yes", "no") else "auto", "written": written,
+            "written_to": _year(b["written_to"], y, written) if written else None, "era": y if written else "", "about": int(b["about"] == 1)}
+
+
+def _book(lib, db, cols, b):
     try:
         left = {k: v for k, v in json.loads(b["left_out"] or "{}").items() if k in ("footnotes", "verses", "headings") and type(v) is int and 0 <= v < 10**7}
     except (ValueError, AttributeError, TypeError, RecursionError):
         left = {}
-    meta = {"title": _line(b["title"]) or "بلا عنوان", "author": _line(b["author"], 120), "genre": _genre(b["genre"]),
-            "death": _year(b["death"], era), "death_era": era, "disputed": int(b["disputed"] == 1), "source": _line(b["source"]),
-            "verses": b["verses"] if b["verses"] in ("auto", "yes", "no") else "auto", "left_out": json.dumps(left), "written": written,
-            "written_to": _year(b["written_to"], y, written) if written else None, "era": y if written else "", "about": int(b["about"] == 1)}
-    rows, words, crc, anew, first = [], 0, 0, False, True
+    meta = _meta(b) | {"left_out": json.dumps(left)}
+    rows, words, crc, anew, claimed, first = [], 0, 0, False, False, True
     ns = [r["n"] for r in db.execute("select n from passages where book=? order by n", (b["id"],))]
     for n, old in enumerate(ns):
         p = _some(db, cols, "passages", ("page_from", "page_to", "text", "tokens", "irab", "feats", "version", "verse", "awzan", "made"),
@@ -234,6 +375,7 @@ def _book(lib, db, cols, b):
         k = sum(len(AR.findall(t)) for _, t in parts)
         words += k
         done = (None,) * 7
+        claimed |= p["feats"] is not None
         if p["version"] == FEATS_VERSION and p["feats"] is not None:
             try:
                 tokens, segs = unpack(p["tokens"]), unpack(p["irab"])
@@ -256,4 +398,69 @@ def _book(lib, db, cols, b):
                            (*meta.values(), time.time(), words, str(crc)))
         lib.db.executemany("insert into passages(book, n, page_from, page_to, words, text, verse, tokens, irab, feats, version, unknown, awzan, made) "
                            "values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [(c.lastrowid, *r) for r in rows])
-    return "anew" if anew else "added"
+    _keep(lib, db, cols, b, c.lastrowid)
+    return "added" if not anew else "anew" if claimed else "raw"
+
+
+# ------------------------------------------------------------------ sending
+ANALYSED = ("tokens", "irab", "feats", "version", "unknown", "awzan", "made")
+
+
+def weigh(lib, ids):
+    """What a file of these books would take: {texts, full: bytes, bare: how many have no file of their own}."""
+    marks, kept = ",".join("?" * len(ids)), originals.kept(lib)
+    keys = {r["id"]: (r["fingerprint"], r["words"]) for r in lib.q(f"select id, fingerprint, words from books where id in ({marks})", *ids)}
+    own = originals.sizes(lib)
+    texts = full = 0
+    for r in lib.q("select book, sum(length(text) + ifnull(length(verse), 0)) t, sum(ifnull(length(tokens), 0) + ifnull(length(irab), 0) + ifnull(length(feats), 0)) a "
+                   f"from passages where book in ({marks}) group by book", *ids):
+        file = own.get(keys[r["book"]], 0)
+        texts += file or r["t"]
+        full += file + r["t"] + r["a"]
+    return {"texts": texts, "full": full, "bare": sum(k not in kept for k in keys.values())}
+
+
+def send(lib, ids, path, analysis, tell=lambda done, total: None):
+    """Write these books to a new file: the file each came from, with its details; and with analysis the texts and
+    analyses too. A book that has no file goes with its text. No groups, samples, or other books. → how many"""
+    path = Path(path)
+    path.unlink(missing_ok=True)
+    out = sqlite3.connect(path)
+    sent = 0
+    try:
+        out.executescript("pragma journal_mode=off; pragma user_version=1; " + originals.TABLE)
+        out.execute("attach ? as lib", (str(lib.path),))
+        want = {t: [r[1] for r in out.execute(f"pragma lib.table_info({t})")] for t in NEED}
+        for t in NEED:
+            out.execute(out.execute("select sql from lib.sqlite_master where type='table' and name=?", (t,)).fetchone()[0])
+        skip = {"quotes", "again", *(() if analysis else ANALYSED)}
+        for k, i in enumerate(ids):
+            tell(k, len(ids))
+            b = lib.q("select * from books where id=?", i)
+            if not b:
+                continue
+            b = b[0]
+            r = originals.get(lib, (b["fingerprint"], b["words"]))
+            if r:
+                out.execute("insert or replace into originals(print, words, name, reader, data, details) values(?,?,?,?,?,?)",
+                            (b["fingerprint"], b["words"], _plain_name(r[0]), r[1], originals.cleaned(r[2]), originals.details(b)))
+            if analysis or not r:
+                for t, whose in (("books", "id"), ("passages", "book")):
+                    cols = ", ".join(c for c in want[t] if t == "books" or c not in skip)
+                    out.execute(f"insert into main.{t}({cols}) select {cols} from lib.{t} where {whose}=?", (i,))
+            out.commit()
+            sent += 1
+        if not out.execute("select 1 from main.books").fetchone():
+            out.execute("drop table main.passages")
+            out.execute("drop table main.books")
+        out.commit()
+        tell(len(ids), len(ids))
+        return sent
+    finally:
+        out.close()
+
+
+def _plain_name(name):
+    """A file's name can say more than its sender means to: only OpenITI's, and the ending, are of use."""
+    from app.readers import OPENITI_NAME
+    return name if OPENITI_NAME.match(name) else "book" + Path(name).suffix

@@ -76,8 +76,9 @@ function took(s) {                                        // «4 دقائق و20
 function drawWork() {
   const w = state.worker, box = $("#work");
   const f = !w.running && !state.waiting && !w.error && w.finished && w.finished.seconds !== seen ? w.finished : null;
-  box.hidden = !(w.running || state.waiting || w.error || f);
+  box.hidden = !(w.running || state.waiting || w.error || f || w.reading);
   if (box.hidden) return;
+  if (w.reading && !w.running) { box.innerHTML = `<div><span role="status">يقرأ البرنامج ملفات الكتب من جديد: ${num(w.reading[0])} من ${num(w.reading[1])}، ثم يحلّلها.</span><progress max="${w.reading[1]}" value="${w.reading[0]}"></progress></div>`; return; }
   if (f) {
     box.innerHTML = `<div><span>اكتمل التحليل: ${num(f.words)} كلمة في ${took(f.seconds)} (${num(Math.round(f.words / f.seconds))} كلمة في الثانية).</span></div><button class="btn quiet small">إخفاء</button>`;
     $("button", box).onclick = () => { seen = f.seconds; drawWork(); };
@@ -189,7 +190,7 @@ const otherLibrary = attempt(async file => {
   const free = l.books.filter(b => !b.here), on = new Set(free.map(b => b.id)), words = () => free.reduce((n, b) => n + (on.has(b.id) ? b.words : 0), 0);
   let sent = false;
   dlg.className = "wide";
-  dlg.innerHTML = `<h3>كتب المكتبة</h3><p>${free.length ? "تُضاف الكتب التي تختارها إلى مكتبتك مع تحليلها، ويبقى ما عندك كما هو. ولا تنتقل مجموعات المكتبة الأخرى ولا مراجعاتها." : "كل ما في هذه المكتبة موجود في مكتبتك."}</p>
+  dlg.innerHTML = `<h3>كتب المكتبة</h3><p>${free.length ? "تُضاف الكتب التي تختارها إلى مكتبتك ببياناتها، ومعها تحليلها إن كان في الملف، ويبقى ما عندك كما هو. ولا تنتقل مجموعات المكتبة الأخرى ولا مراجعاتها." : "كل ما في هذه المكتبة موجود في مكتبتك."}</p>
     <div class="scroll tall"><table class="lib"><thead><tr><th><input type="checkbox" id="la" aria-label="اختر الكتب كلها" ${free.length ? "checked" : "disabled"}></th><th>الكتاب</th><th>النوع</th><th>الطول</th></tr></thead><tbody>${l.books.map(b => `<tr><td><input type="checkbox" data-l="${b.id}" ${b.here ? "disabled" : "checked"} aria-label="اختر ${esc(b.title)}"></td>
     <td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.here ? ` <span class="tag">موجود في مكتبتك</span>` : (b.name ? ` <span class="tag">عندك كتاب بهذا العنوان، ونصه مختلف</span>` : "") + (b.analysed ? "" : ` <span class="tag">يحتاج إلى تحليل</span>`)}</td><td>${esc(b.genre)}</td><td>${num(b.words)}</td></tr>`).join("")}</tbody></table></div>
     <p id="lw" aria-live="polite"></p><div class="row"><button class="btn" id="lg">أضف</button><button class="btn quiet" id="lx">${free.length ? "إلغاء" : "أغلق"}</button></div>`;
@@ -205,7 +206,7 @@ const otherLibrary = attempt(async file => {
     if (j.error) return say(j.error.join(" "));
     const r = j.brought;
     if (r.refused.length || r.anew.length) say([`أُضيف: ${nBooks(r.added)}.`, r.anew.length && `ويحلّل البرنامج الآن ما لم نجد له تحليلًا صالحًا: ${r.anew.map(t => `«${t}»`).join("، ")}.`, r.refused.length && `ولم نستطع إضافة كتب بياناتها تالفة: ${r.refused.map(t => `«${t}»`).join("، ")}.`].filter(Boolean).join(" "));
-    else tell(`أُضيف إلى مكتبتك: ${nBooks(r.added)}.`);
+    else tell(`أُضيف إلى مكتبتك: ${nBooks(r.added)}.${r.waiting ? (r.waiting === r.added ? " ويبدأ تحليل ما أُضيف الآن." : ` ويبدأ الآن تحليل ما جاء بلا تحليل: ${nBooks(r.waiting)}.`) : ""}`);
   });
   draw(); dlg.showModal();
 });
@@ -342,8 +343,32 @@ function drawOlder() {
 const reanalyse = attempt(async bs => {
   bs = bs.filter(b => b.done === b.passages); if (!bs.length) return say("لم يكتمل تحليل هذه الكتب بعد، فلا حاجة إلى إعادته.");
   const words = bs.reduce((n, b) => n + b.words, 0), seen = bs.filter(b => b.review != null).length;
-  if (!await ask(`إعادة تحليل ${ofBooks(bs.length)}`, `يحلّل البرنامج ${num(words)} كلمة من جديد${state.speed ? `، في نحو ${took(Math.ceil(words / state.speed / 60) * 60)} على جهازك` : ""}. تبقى بيانات الكتب ومجموعاتها كما هي، وتبقى النتائج الحالية حتى تجهز الجديدة، ولك أن توقفه وتكمل بعد ذلك.${seen ? " والعيّنات التي راجعتها تبقى محفوظة، ولا تُحسب بعد ذلك في نسبة الصواب، لأنها حكم على التحليل القديم." : ""}`, "أعد التحليل")) return;
+  if (!await ask(`إعادة تحليل ${ofBooks(bs.length)}`, `يحلّل البرنامج ${num(words)} كلمة من جديد، ويقرأ أولًا ما حفظه من ملفاتها${state.speed ? `، في نحو ${took(Math.ceil(words / state.speed / 60) * 60)} على جهازك` : ""}. تبقى بيانات الكتب ومجموعاتها كما هي، وتبقى النتائج الحالية حتى تجهز الجديدة، إلا كتابًا تغيّر نصه بقراءته من جديد، فلا نتائج له حتى يكتمل تحليله. ولك أن توقف التحليل وتكمله بعد ذلك.${seen ? " والعيّنات التي راجعتها تبقى محفوظة، ولا تُحسب بعد ذلك في نسبة الصواب، لأنها حكم على التحليل القديم." : ""}`, "أعد التحليل")) return;
   await api("reanalyse", {books: bs.map(b => b.id)}); ticked.clear(); await refresh(); drawBooks();
+});
+// «أرسلها»: a new file with the ticked books alone, for «أضف مكتبة» in another library
+const megabytes = n => n < 2 ** 20 ? "أقل من ميغابايت" : n < 2 ** 30 ? `نحو ${num(Math.round(n / 2 ** 20))} ميغابايت` : `نحو ${(n / 2 ** 30).toFixed(1)} غيغابايت`;
+const sendBooks = attempt(async bs => {
+  const ids = bs.map(b => b.id), w = await api("weigh", {books: ids}), whole = bs.filter(b => b.done === b.passages).length;
+  dlg.innerHTML = `<h3>إرسال ${ofBooks(bs.length)}</h3><p>يكتب البرنامج ملفًا فيه هذه الكتب وحدها ببياناتها، لتنقلها إلى جهاز آخر أو ترسلها إلى زميل. يضيفها من يستقبلها بزر «أضف مكتبة». ولا تدخل فيه مجموعاتك ولا مراجعاتك.</p>
+    <form><p><label><input type="radio" name="full" value="" checked> <b>النصوص وبياناتها</b>، ${megabytes(w.texts)}</label><br><small>يحلّلها جهاز المستقبل.</small></p>
+    <p><label><input type="radio" name="full" value="1" ${whole ? "" : "disabled"}> <b>النصوص وبياناتها وتحليلها</b>، ${megabytes(w.full)}</label><br><small>${whole === bs.length ? "جاهزة للاستعمال فور إضافتها." : whole ? `اكتمل تحليل ${num(whole)} منها، ويحلّل جهاز المستقبل ما بقي.` : "لم يكتمل تحليل شيء منها بعد."}</small></p>
+    <p><small>في الملف نصوص الكتب كاملة، فلا ترسل كتبًا لا يحق لك أن توزعها.</small></p>
+    <p class="tag" id="ep" role="alert"></p><div class="row"><button class="btn">احفظ الملف</button><button type="button" class="btn quiet">إلغاء</button></div></form>`;
+  const go = $("form .btn", dlg), no = $("[type=button]", dlg); let shut = false;
+  no.onclick = () => dlg.close(); dlg.onclose = () => { dlg.onclose = null; shut = true; };
+  $("form", dlg).onsubmit = async e => {
+    e.preventDefault(); $("#ep").textContent = ""; go.disabled = true;
+    try {
+      const {job} = await api("send", {books: ids, analysis: !!$("[name=full]:checked", dlg).value}); let j;
+      while (!(j = await api("job?job=" + job)).done) { if (!shut) go.textContent = j.progress ? `يكتب الكتب: ${num(j.progress[0])} من ${num(j.progress[1])}` : "يكتب الكتب…"; await new Promise(r => setTimeout(r, 300)); }
+      if (j.error) throw new Error(j.error.join(" "));
+      if (shut) return;                               // cancelled meanwhile
+      const a = document.createElement("a"); a.href = "/export?parcel=" + job; a.download = ""; document.body.append(a); a.click(); a.remove();
+      dlg.close(); ticked.clear(); drawBooks(); tell("حُفظ الملف في مجلد التنزيلات.");
+    } catch (err) { if (shut) return say(err.message); $("#ep").textContent = err.message; go.disabled = false; go.textContent = "احفظ الملف"; }
+  };
+  dlg.showModal();
 });
 function drawList() {
   const box = $("#list"), w = fold(find.trim().toLowerCase()).split(/\s+/).filter(Boolean);
@@ -356,7 +381,7 @@ function drawList() {
     + here.map(b => `<tr><td><input type="checkbox" data-t="${b.id}" ${ticked.has(b.id) ? "checked" : ""} aria-label="اختر ${esc(b.title)}"></td><td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.death ? ` (ت ${b.death}${b.death_era})` : ""}${b.written ? `، كُتب ${b.about ? "نحو " : ""}${b.written_to ? `بين ${b.written} و${b.written_to}` : b.written}${b.era}` : ""}${b.disputed ? ` <span class="tag">نسبته مختلف فيها</span>` : ""}</td>
     <td>${esc(b.genre)}</td><td class="len">${num(b.words)}<span class="bar"><i style="width:${100 * b.words / top}%"></i></span>${b.thin ? `<span class="tag">قصير: نتائجه إشارات فقط</span>` : ""}${b.doubtful ? `<button class="tag" data-q="${b.id}">كلمات كثيرة غير معروفة (${Math.round(100 * b.unknown)}٪)</button>` : ""}</td>
     <td data-p="${b.id}">${share(b)}${note(b)}</td>
-    <td class="acts">${ready(b) < b.passages || b.review === 0 ? "" : `<button class="btn quiet small" data-s="${b.id}">${b.review ? "أكمل المراجعة" : "راجع عيّنة"}</button> `}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div>${pg}` : "") + `<div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-m>عدّل بياناتها</button><button class="btn quiet small" data-again>أعد تحليلها</button><button class="btn danger small" data-d>احذفها</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
+    <td class="acts">${ready(b) < b.passages || b.review === 0 ? "" : `<button class="btn quiet small" data-s="${b.id}">${b.review ? "أكمل المراجعة" : "راجع عيّنة"}</button> `}<button class="btn quiet small" data-e="${b.id}">عدّل</button> <button class="btn danger small" data-r="${b.id}">احذف</button></td></tr>`).join("") + `</tbody></table></div>${pg}` : "") + `<div class="bulk" hidden><span></span><button class="btn small" data-g>اجعلها مجموعة</button><button class="btn quiet small" data-m>عدّل بياناتها</button><button class="btn quiet small" data-again>أعد تحليلها</button><button class="btn quiet small" data-send>أرسلها</button><button class="btn danger small" data-d>احذفها</button><button class="btn quiet small" data-u>ألغِ الاختيار</button></div>`;
   const bulk = () => {
     const n = ticked.size, off = [...ticked].filter(i => !here.some(b => b.id === i)).length, k = on.filter(b => ticked.has(b.id)).length;
     $(".bulk", box).hidden = !n; $(".bulk span", box).textContent = (n === state.books.length ? `اخترت الكتب كلها (${num(n)}).` : "اخترت " + ofBooks(n) + ".") + (off && off < n ? ` منها ${nBooks(off)} في غير هذه الصفحة.` : off ? " ليست في هذه الصفحة." : "");
@@ -367,6 +392,7 @@ function drawList() {
   const these = () => state.books.filter(b => ticked.has(b.id));
   $("[data-m]", box).onclick = () => editMany(these());
   $("[data-again]", box).onclick = () => reanalyse(these());
+  $("[data-send]", box).onclick = () => sendBooks(these());
   $("[data-d]", box).onclick = attempt(async () => {
     const bs = these(), names = bs.slice(0, 5).map(b => `«${b.title}»`).join("، ") + (bs.length > 5 ? `، وغيرها (${num(bs.length - 5)})` : "");
     if (await ask(`حذف ${ofBooks(bs.length)}`, `${names}. تُحذف هي وتحليلها من مكتبة البرنامج. الملفات الأصلية على جهازك تبقى كما هي.`, "احذف الكتب", true)) {

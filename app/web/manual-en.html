@@ -32,7 +32,7 @@
 <li>The old results stay until the new ones are ready, passage by passage. You can stop the analysis and go on later.</li>
 <li>Samples you reviewed are kept, but no longer count in the share of right answers, because they judged the old analysis. Review a new one.</li>
 <li>When you compare books, it is better that one version analysed them all.</li></ul>
-<p><b>Your original files:</b> the program keeps a compressed copy of the text of every file you add, without pictures, in originals.db beside library.db. If it learns to read files better, it reads them anew by itself when you analyse again. They never leave your computer, and are not in the library.db that you send to others.</p>
+<p><b>Your original files:</b> the program keeps a compressed copy of the text of every file you add, without pictures, and with it the details you wrote, in originals.db beside library.db. Analysing again starts from it, and so does the file you make with «أرسلها». It is on your computer only, and leaves it only if you send it. If library.db is lost or damaged, add originals.db with «أضف مكتبة»: the books come back with their details, and the program analyses them.</p>
 <p><b>Deleting a book</b> erases its text, analysis and samples from library.db, and its file from originals.db; they cannot be recovered. The program then makes both files smaller if they hold much empty space, after any analysis that is running. Before version 0.3.2 what was deleted stayed inside the file, though the program did not show it. If you deleted books with an older version, open the program with this one before you send library.db to anyone, and leave it a few minutes to finish.</p>
 <p><b>The author's year of death</b> is optional, in AH or CE (255 AH or 2006 CE). The program picks the calendar from the number: above 1500 is CE, below it AH. Change it if it guesses wrong.</p>
 <p><b>The year of writing</b> is also optional: one year (1926) or a span (1920-1935), AH or CE, with «تقريبًا» if it is approximate. It appears in the reports, and from it and the year of death the program makes groups by century and decade. To give each essay of a collection its own year, add the essays as separate files.</p>
@@ -43,15 +43,22 @@
 <tr><td><bdi lang="ar">توفي 1937م</bdi></td><td>The author's year of death</td></tr></table>
 <p>The year needs <bdi lang="ar">م</bdi> (CE) or <bdi lang="ar">هـ</bdi> (AH) after it. Any other tag is ignored, and so is the file's own date, which is usually the day the copy was made and not the year of writing. Check the details before you add the books all the same.</p>
 <p><b>The library has two tabs:</b> books (الكتب) and groups (المجموعات). Above the books is a box that searches by title, author or genre, and the books are shown fifty to a page. So are the books you are adding: what you write in the row «للكتب كلها» goes to the books of every page, and the button adds them all.</p>
-<p><b>To edit or delete many books together,</b> tick them in the table, or tick them all with the box at its head, which takes the books of every page, or all that the search found. What you tick stays ticked when you turn the page or search. A bar appears under the table with «عدّل بياناتها» (edit their details) and «احذفها» (delete them), beside «اجعلها مجموعة» (make them a group). When editing, fill in only what you want to change.</p>
-<h3 id="other">Adding another library</h3>
-<p>The button «أضف مكتبة» brings books from another library: a colleague's, or your own on another computer. They come with their analysis, so it is not done again.</p>
-<ol><li>On the other computer close the program with «إغلاق البرنامج», then copy the file library.db. The settings say where it is.</li>
-<li>On yours, press «أضف مكتبة» and choose the file. You see its books; leave the tick on those you want.</li>
-<li>Press «أضف».</li></ol>
-<ul><li>Your own books stay as they are, and a text you already have is not added twice.</li>
-<li>Groups and reviewed samples do not come along: they belong to the owner of the other library.</li>
-<li>The program reads nothing but plain data from the file, and checks it before adding it, so a file made to do harm cannot run anything on your computer.</li>
+<p><b>To edit or delete many books together,</b> tick them in the table, or tick them all with the box at its head, which takes the books of every page, or all that the search found. What you tick stays ticked when you turn the page or search. A bar appears under the table with «عدّل بياناتها» (edit their details) and «أعد تحليلها» (analyse them again), «أرسلها» (send them) and «احذفها» (delete them), beside «اجعلها مجموعة» (make them a group). When editing, fill in only what you want to change.</p>
+<h3 id="other">Sending books, and adding a library</h3>
+<p>These two carry books between libraries: yours and a colleague's, or your own on two computers.</p>
+<p><b>To send books:</b></p>
+<ol><li>Tick the books in مكتبتي and press «أرسلها» (send them) in the bar that appears under the table.</li>
+<li>Choose what the file holds. Its size stands beside each choice:
+<ul><li><b>The texts and their details (النصوص وبياناتها):</b> a small file; the receiver's computer analyses the books. Good for moving your library to a newer version, or for a slow connection.</li>
+<li><b>The texts, their details and their analysis (النصوص وبياناتها وتحليلها):</b> a much larger file, whose books are ready as soon as they are added.</li></ul></li>
+<li>Press «احفظ الملف» (save the file), and send it as you would any file.</li></ol>
+<p><b>To add books that you received:</b> press «أضف مكتبة» (add a library) and choose the file. You see its books; leave the tick on those you want, and press «أضف».</p>
+<ul><li>Whoever receives the file needs version 0.3.2 or later.</li>
+<li>The file holds only the books you ticked, with their details as you wrote them: title, author, genre, years, source, and whether the authorship is disputed. Your groups and reviewed samples are not in it.</li>
+<li>If a book came from a Word file, the name of whoever wrote the file, the comments, and what was struck out under "track changes" are not sent.</li>
+<li>Your own books stay as they are, and a text you already have is not added twice.</li>
+<li>«أضف مكتبة» also takes the whole library.db of another library, or an originals.db alone. Close the program before you copy either; the settings say where they are. Do not send them to anyone unless you want them to have everything inside.</li>
+<li>The program reads nothing but plain data from the file, and checks it and its size before adding it, so a file made to do harm cannot run anything on your computer.</li>
 <li>The file holds the full text of the books. Do not send books that you have no right to distribute.</li></ul>
 <h3>If you see «كلمات كثيرة غير معروفة» (many unknown words)</h3>
 <p>The program counts the words it does not know in each book. In sound texts they are usually under 5%, and it warns you above 8%. There are two causes:</p>
@@ -243,7 +250,9 @@
   alqaif who BOOK                     which of the library&#x27;s authors wrote it?
       --candidates &quot;الجاحظ&quot; &quot;المبرد&quot;  only these can be the answer; the others are compared
       --leave-out &quot;نجيب محفوظ&quot;        these take no part at all
-  alqaif import library.db            the books of another library, with their analysis
+  alqaif send BOOK… [-o books.db]     write these books to a file for another library
+      --with-analysis                 with their analysis too (a larger file, ready at once)
+  alqaif import books.db              the books of such a file, of a library.db, or of an originals.db
   alqaif groups                       the ready-made groups (periods, genres, authors) and your own
   alqaif groups --save NAME EQUATION | --delete NAME
   alqaif remove BOOK…

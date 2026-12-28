@@ -2,6 +2,7 @@
 
 **الجديد في 0.3.2**
 
+- **أرسل كتبًا:** علّم على كتب في مكتبتي واضغط «أرسلها»، فيكتب البرنامج ملفًا فيه هذه الكتب وحدها ببياناتها، بلا مجموعاتك ولا مراجعاتك. وتختار: النصوص وحدها، وهو ملف صغير يحلّل كتبَه جهازُ من يستقبلها، أو النصوص مع تحليلها، وهو أكبر كثيرًا وكتبه جاهزة. ويضيفها المستقبل بزر «أضف مكتبة»، **ويحتاج إلى هذا الإصدار.**
 - **المكتبات الكبيرة:** تُعرض الكتب خمسين في كل صفحة، في مكتبتك وعند إضافة كتب جديدة، فلا تتأخر الكتابة إذا أضفت مئات الكتب معًا. وفي مكتبتي خانة بحث، وقسم للمجموعات وحدها.
 - **البرنامج أخف في أثناء العمل:** كان يقرأ ملف المكتبة كله تقريبًا كل ثانيتين ونصف ليعرف ما اكتمل. صار يقرأ فهرسًا صغيرًا، يضيفه مرة واحدة عند أول تشغيل. ولا يتغير شيء من كتبك ولا نتائجك.
 - **الملفات غير المقبولة:** كان البرنامج يقبل ملفات ليست نصوصًا، ككتب كيندل والصور والملفات المضغوطة، ويحللها كأنها كتب، فيطول التحليل بلا فائدة. صار ينظر في ما داخل الملف، فيرفضه ويقول ما هو وما تفعل. **إن كان في مكتبتك كتاب كلماته غير مفهومة فاحذفه.** ولم يعد يقبل صفحات الإنترنت (html).
@@ -12,10 +13,10 @@
 - **الأمثال:** لم يعد البرنامج يعدّ عناوين الأبواب، مثل «الباب التاسع عشر»، أمثالًا. وتُصحَّح كتبك وحدها حين تطلب تقريرًا.
 - **تصحيح الإملاء (في الكتب التي تضيفها بعد التحديث، أو تعيد تحليلها):** لم يعد البرنامج يقسم الكلمة كلمتين. وصار ينظر في إملاء الكتاب كله لا في كل مقطع وحده، ويكتب «شىء» «شيء». وإذا لم تُقرأ الكلمة كما طُبعت، مثل «الاسلام» في كتاب يكتب الهمزات، صحّحها، إلا في الكتب السليمة الإملاء فلا يمسّها.
 - **الاقتباس:** حذفنا التفريق بين «صريح» و«منسوج» من التقرير، لأنه كان يتبع طول الاقتباس وعلامات الترقيم أكثر مما يتبع طريقة الكاتب، **فلا تعتمد عليه في تقاريرك القديمة.** والأعداد نفسها باقية.
-- **أعد التحليل:** زر جديد في مكتبتي يحلّل كتبك من جديد إذا تحسّن البرنامج، بلا حاجة إلى ملفاتها، وتبقى بياناتها ومجموعاتها. لا يبدأ وحده، وتبقى النتائج القديمة حتى تجهز الجديدة. **الذي تستفيده كتبك منه الآن هو تصحيح الإملاء.**
+- **أعد التحليل:** زر جديد في مكتبتي يحلّل كتبك من جديد إذا تحسّن البرنامج، ولا يطلب ملفاتها، وتبقى بياناتها ومجموعاتها. يقرأ أولًا ما حفظه من ملفاتها، فإن تغيّر نص كتاب بذلك فلا نتائج له حتى يكتمل تحليله، وما عدا ذلك تبقى نتائجه القديمة حتى تجهز الجديدة. ولا يبدأ وحده. **الذي تستفيده كتبك منه الآن هو تصحيح الإملاء.**
 - **إضافة ملف الكتاب مرة أخرى** تضع نصه مكان القديم، ولا تحذف عيّناتك المراجَعة كما كان يحدث. والكتب التي أضفتها قبل 0.3 يقول البرنامج أيها يحتاج إلى ذلك.
 - **حذف الكتب:** كان حجم library.db لا ينقص بعد الحذف، ويبقى فيه نص الكتاب المحذوف وتحليله وإن لم يعرضهما البرنامج. صار المحذوف يُمحى من الملف نفسه ومن originals.db، ويصغر الملفان. ويُنظَّف ما بقي من حذف قديم مرة واحدة بعد أول تشغيل. **فإن حذفت كتبًا من قبل فافتح البرنامج بهذا الإصدار قبل أن ترسل مكتبتك إلى أحد.**
-- **الملفات الأصلية:** يحفظ البرنامج نسخة مضغوطة من نص كل ملف تضيفه، في جهازك وحده، فلا يطلبه منك مرة أخرى إذا تحسّنت قراءة الملفات. وهي في ملف مستقل، فلا تخرج مع library.db إذا أرسلته.
+- **الملفات الأصلية:** يحفظ البرنامج نسخة مضغوطة من نص كل ملف تضيفه، ومعها بيانات الكتاب، في جهازك وحده، في الملف originals.db. منها يعيد التحليل ومنها يرسل الكتب. وإن ضاع library.db فأضف originals.db بزر «أضف مكتبة» تعد كتبك ببياناتها.
 - **النوع والسنوات من الملف:** يقرأ البرنامج النوع وسنة التأليف وسنة وفاة المؤلف من وسوم EPUB وكلمات Word المفتاحية، مثل «رواية» و«كُتب 1926م» و«توفي 1937م»، فلا تكتبها كتابًا كتابًا. والتفصيل في الدليل.
 - **سنة لا تصلح** في كتاب واحد، مثل 1937هـ، لم تعد تمنع ظهور قائمة الأسماء في المقارنة والوصف.
 - **كتاب كُتب بين زمنين،** مثل 1790–1810م، يظهر الآن في مجموعات القرن الهجري والقرن الميلادي معًا. كان يظهر في الهجري وحده.
@@ -67,6 +68,7 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 
 **New in 0.3.2**
 
+- **Sending books:** tick books in the library and press «أرسلها». The program writes a file with those books alone and their details, without your groups or reviews. You choose the texts only, a small file whose books are analysed on the receiver's computer, or the texts with their analysis, a much larger file whose books are ready at once. The receiver adds it with «أضف مكتبة», **and needs this version.**
 - **Large libraries:** books are shown fifty to a page, in your library and while you add new ones, so typing no longer lags when you add hundreds together. The library has a search box, and a tab of its own for groups.
 - **Lighter while it works:** every two and a half seconds the program went through nearly the whole library file to see what was finished. It now reads a small index, added once when you first open it. Your books and results do not change.
 - **Files it cannot read:** the program used to accept files that are not text, such as Kindle books, images and compressed files, and analyse them as if they were books, a long analysis for nothing. It now looks at what is inside a file, refuses it, and says what it is and what to do. **If your library has a book of meaningless words, delete it.** Web pages (html) are no longer accepted.
@@ -75,9 +77,9 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 - **Proverbs:** chapter headings such as «الباب التاسع عشر» are no longer counted as proverbs. Your books are corrected by themselves when you ask for a report.
 - **Spelling (in books you add after the update, or analyse again):** the program no longer splits a word in two. It looks at the spelling of the whole book, not of each passage alone, and writes شىء as شيء. A word that cannot be read as printed, such as «الاسلام» in a book that writes its hamzas, is corrected, but not in books whose spelling is sound.
 - **Quotation:** the report no longer divides quotations into outright (صريح) and woven in (منسوج). The division followed length and punctuation more than the writer's manner, **so do not rely on it in your older reports.** The counts themselves stay.
-- **Analyse again («أعد التحليل»):** a new button in the library analyses your books anew when the program has got better, without their files, and keeps their details and groups. It never starts by itself, and the old results stay until the new ones are ready. **What your books gain from it now is the spelling corrections.**
+- **Analyse again («أعد التحليل»):** a new button in the library analyses your books anew when the program has got better. It does not ask for their files, and keeps their details and groups. It first reads the copies it kept of the files; if that changes a book's text, the book has no results until its analysis is finished. Otherwise the old results stay until the new ones are ready. It never starts by itself. **What your books gain from it now is the spelling corrections.**
 - **Adding a book's file again** puts its text in place of the old one and no longer deletes the samples you reviewed. The program says which books added before 0.3 need it.
-- **Original files:** the program keeps a compressed copy of the text of every file you add, on your computer only, so it need not ask for it again if it learns to read files better. It is a separate file, and does not go with library.db when you send it.
+- **Original files:** the program keeps a compressed copy of the text of every file you add, with the book's details, on your computer only, in originals.db. Analysing again and sending books start from it. If library.db is lost, add originals.db with «أضف مكتبة», and your books come back with their details.
 - **Genre and years from the file:** the program reads the genre, the year of writing and the author's year of death from the tags of an EPUB or the keywords of a Word file, such as «رواية», «كُتب 1926م» and «توفي 1937م», so you need not type them book by book. The manual has the details.
 - **An impossible year** in one book, such as 1937 AH, no longer empties the list of names in comparisons and descriptions.
 
