@@ -382,6 +382,13 @@ def search(r):
 
 
 # ------------------------------------------------------------------ attribution
+def likeness(x):
+    """The share of rounds in words: «100٪» reads as a judgement that he wrote it, and it only says that he
+    comes before the others in this library (user, 28 Dec 2026). The table for a spreadsheet keeps the figure."""
+    return ("أقرب من غيره" if x >= .9 else "أقرب في الغالب" if x >= .5 else "أقرب أحيانًا" if x >= .1 else "أقرب نادرًا" if x > 0
+            else "غيره أقرب")
+
+
 def who(r):
     n = len(r["tests"])
     near = next(c for c in r["candidates"] if c["author"] == r["nearest"])
@@ -404,12 +411,12 @@ def who(r):
                + f"ولو كان صاحب الكتاب غائبًا عن المكتبة لنسبه خطأ إلى غيره في {pct(r['accepted_strangers'])} من الحالات. "
                + f"وحين كان صاحب الكتاب في المكتبة سمّاه واطمأن إلى جوابه في {pct(r['accepted_genuine'])} من الحالات.</p></section>")
     out.append("<section><h3>المرشحون</h3>" + table(["الكاتب", "كتبه عندك", "مقاطع النص الأقرب إليه", "الشبه", "درجة القرب"],
-               [[f"<b>{e(c['author'])}</b>", c["books"], pct(c["share"]), bar(c["likeness"], 1) + " " + pct(c["likeness"]), score(c["near"])] for c in r["candidates"]]
-               + [[f"{e(c['author'])} <small>(للمقارنة فقط)</small>", c["books"], "—", bar(c["likeness"], 1) + " " + pct(c["likeness"]), score(c["near"])]
+               [[f"<b>{e(c['author'])}</b>", c["books"], pct(c["share"]), likeness(c["likeness"]), score(c["near"])] for c in r["candidates"]]
+               + [[f"{e(c['author'])} <small>(للمقارنة فقط)</small>", c["books"], "—", likeness(c["likeness"]), score(c["near"])]
                   for c in r["rivals"][:5]])
                + (f"<p class='note'>شاركوا في المقارنة وليسوا مرشحين: {e('، '.join(r['compared']))}.</p>" if r["compared"] else "")
                + (f"<p class='note'>مستبعدون من المقارنة: {e('، '.join(r['left_out']))}.</p>" if r["left_out"] else "")
-               + "<p class='note'>الشبه: لكل مرشح مئة جولة. في كل جولة نأخذ نصف الخصائص عشوائيًّا وعشرة كتّاب غيره على الأكثر، وننظر: هل هو أقرب إلى النص منهم جميعًا؟ والنسبة هي ما فاز به من الجولات، وليست احتمال أنه الكاتب. ودرجة القرب: كم يزيد قرب النص من المرشح على قربه من بقية الكتّاب في المتوسط، وبها نقبل الجواب أو نمتنع.</p></section>")
+               + "<p class='note'>الشبه: لكل مرشح مئة جولة. في كل جولة نأخذ نصف الخصائص عشوائيًّا وعشرة كتّاب غيره على الأكثر، وننظر: هل هو أقرب إلى النص منهم جميعًا؟ والوصف بحسب ما فاز به من الجولات: «أقرب من غيره» تسعون جولة فأكثر، و«في الغالب» خمسون فأكثر، و«أحيانًا» عشر فأكثر، و«نادرًا» دون ذلك، و«غيره أقرب» لم يفز بشيء. وهو ترتيب بين كتّاب مكتبتك وحدهم، وليس حكمًا بأنه الكاتب. ودرجة القرب: كم يزيد قرب النص من المرشح على قربه من بقية الكتّاب في المتوسط، وبها نقبل الجواب أو نمتنع.</p></section>")
     out.append("<section><h3>التجربة على كتب مكتبتك</h3>" + table(["الكتاب", "صاحبه", "جواب البرنامج"],
                [[e(t["title"]), e(t["truth"]), ("✓ " if t["ok"] else "✗ ") + e(t["answer"])] for t in r["tests"]]) + "</section>")
     out.append('<p class="warn">هذا قرينة من الأسلوب وليس دليلًا قاطعًا. لا تُبنى عليه نسبة كتاب وحده، بل يُضم إلى أدلة المخطوطات والأخبار.</p>')
@@ -442,7 +449,7 @@ def to_csv(kind, r):
             w.writerow([safe(x) for x in (r["titles"][h["book"]], h["page"] or f"المقطع {h['passage']}", h["before"], h["word"], h["after"],
                                           h["lemma"], h["root"], h["wazn"], h["function"])])
     elif kind == "who":
-        w.writerow(["الكاتب", "كتبه", "نسبة المقاطع", "الشبه", "درجة القرب", "الدور"])
+        w.writerow(["الكاتب", "كتبه", "نسبة المقاطع", "نسبة الجولات التي فاز بها", "درجة القرب", "الدور"])
         for c in r["candidates"]:
             w.writerow([safe(c["author"]), c["books"], round(c["share"], 3), round(c["likeness"], 3), round(100 * c["near"], 1), "مرشح"])
         for c in r["rivals"]:
