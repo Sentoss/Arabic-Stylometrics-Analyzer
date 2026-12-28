@@ -598,7 +598,7 @@ def who(lib, book, progress=lambda done, total: None, seed=0, chosen=None):
     known = [b for b in use if info[b]["author"] in cands]
     folds = known if len(known) <= 40 else [known[int(k * len(known) / 40)] for k in range(40)]
     rng = np.random.default_rng(seed)
-    right, genuine, strangers, total = [], [], [], len(folds) + 1
+    right, genuine, strangers, refused, total = [], [], [], [], len(folds) + 1
 
     def judge(test_book, exclude_author=None, rivals=None):
         """Scores of one book against the candidates, learnt from the other books."""
@@ -631,14 +631,16 @@ def who(lib, book, progress=lambda done, total: None, seed=0, chosen=None):
         names = list(prof)
         d = cosine_delta(Z[te].mean(0, keepdims=True), np.vstack([prof[a] for a in names]))[0]
         near = {c: float(np.delete(d, names.index(c)).mean() - d[names.index(c)]) for c in cs}
+        # is a writer who is no candidate nearer than all of them? Then none of them is named
+        beaten = min((x for a, x in zip(names, d) if a not in cs), default=np.inf) < min(d[names.index(c)] for c in cs)
         if rivals is not None:                            # the asked text only: how the other writers do, by the same measures
             for i, a in enumerate(names):
                 if a not in cs:
                     rivals.append({"author": a, "near": float(np.delete(d, i).mean() - d[i]), "likeness": float(impostors_score(
                         Z[te], prof[a], {x: p for x, p in prof.items() if x != a}, iters=100, rng=np.random.default_rng(seed + 1)))})
-        return votes, like, near, len(te)
+        return votes, like, near, len(te), bool(beaten)
 
-    def best(votes, like, near, n):
+    def best(votes, like, near, n, beaten):
         """The candidate with most passages and rounds; the nearness breaks a tie."""
         return max(like, key=lambda c: (votes[c] / n + like[c], near[c]))
 
@@ -648,20 +650,23 @@ def who(lib, book, progress=lambda done, total: None, seed=0, chosen=None):
         r = judge(b)
         w = best(*r)
         right.append({"title": info[b]["title"], "truth": a, "answer": w, "ok": w == a})
-        genuine.append(r[2][w] if w == a else -9.0)
+        genuine.append(r[2][w] if w == a and not r[4] else -9.0)
         r = judge(b, exclude_author=a)                 # the same book when its author is not in the library
         strangers.append(r[2][best(*r)])
+        refused.append(r[4])
     progress(total - 1, total)
 
     def limit_of(xs):
         """The nearness that nine strangers' books in ten do not pass (all of them, when they are few)."""
         return float(np.quantile(xs, 0.9)) if len(xs) >= 10 else max(xs)
     limit = limit_of(strangers)
-    wrong = np.mean([x > limit_of(strangers[:i] + strangers[i + 1:]) for i, x in enumerate(strangers)])
+    wrong = np.mean([x > limit_of(strangers[:i] + strangers[i + 1:]) and not refused[i] for i, x in enumerate(strangers)])
     others = []
-    v, l, near, n = judge(book, rivals=others)
-    w = best(v, l, near, n)
-    accepted = near[w] > limit
+    v, l, near, n, beaten = judge(book, rivals=others)
+    w = best(v, l, near, n, beaten)
+    first = max(others, key=lambda o: (o["likeness"], o["near"]), default=None)
+    closer = first["author"] if first and first["likeness"] > max(l.values()) else max(others, key=lambda o: o["near"])["author"] if beaten else None
+    accepted = near[w] > limit and not closer
     return {"book": info[book], "warnings": warnings([info[book]]), "note": note,
             "rivals": sorted(({**o, "books": sum(info[b]["author"] == o["author"] for b in use)} for o in others),
                              key=lambda o: (-o["likeness"], -o["near"])),
@@ -669,7 +674,7 @@ def who(lib, book, progress=lambda done, total: None, seed=0, chosen=None):
             "candidates": sorted(
                 [{"author": c, "books": sum(info[b]["author"] == c for b in use), "share": v[c] / n, "likeness": float(l[c]),
                   "near": near[c]} for c in l], key=lambda r: (-r["share"] - r["likeness"], -r["near"])),
-            "answer": w if accepted else None, "nearest": w, "limit": limit, "tests": right,
+            "closer": closer, "answer": w if accepted else None, "nearest": w, "limit": limit, "tests": right,
             "right": sum(r["ok"] for r in right), "accepted_genuine": float(np.mean([g > limit for g in genuine])),
             "accepted_strangers": float(wrong),
             "same_genre": all(any(info[b]["genre"] == info[book]["genre"] for b in use if info[b]["author"] == c) for c in l)}

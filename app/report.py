@@ -395,13 +395,11 @@ def who(r):
     head = (f"<h2>أقرب الكتّاب إلى «{e(r['book']['title'])}»: {e(r['answer'])}</h2>" if r["answer"] else
             f"<h2>«{e(r['book']['title'])}»: لا نستطيع أن ننسبه إلى أحد من هؤلاء</h2>")
     why = (f"أقربهم {e(r['nearest'])}، ودرجة قربه من النص {score(near['near'])}، والحد الذي لا نقبل دونه {score(r['limit'])}. "
-           + ("" if r["answer"] else "قد يكون لكاتب ليس في مكتبتك، أو يكون النص أقصر من أن يُحكم عليه."))
+           + ("" if r["answer"] or r["closer"] else "قد يكون لكاتب ليس في مكتبتك، أو يكون النص أقصر من أن يُحكم عليه."))
     out = [head, f"<p>{why}</p>", warn(r["warnings"])]
-    first, most = r["rivals"][0] if r["rivals"] else None, max(c["likeness"] for c in r["candidates"])
-    if first and first["likeness"] > most:
-        out.append(f"<p>أقرب الكتّاب كلهم إلى النص <b>{e(first['author'])}</b>، وليس من المرشحين، "
-                   + ("ولذلك لم يفز أحد منهم بجولة. " if not most else "ولذلك قلّ ما فازوا به من الجولات. ")
-                   + "وليس معنى هذا أنه كاتب النص، بل أن في المكتبة من هو أشبه به منهم.</p>")
+    if r["closer"]:
+        out.append(f"<p>أقرب الكتّاب كلهم إلى النص <b>{e(r['closer'])}</b>، وليس من المرشحين، ولذلك لا ننسب النص إلى أحد منهم. "
+                   "وليس معنى هذا أنه كاتب النص، بل أن في المكتبة من هو أشبه به منهم.</p>")
     if r["note"]:
         out.append(warn([r["note"]]) if not r["same_genre"] else f"<p class='note'>{e(r['note'])}</p>")
     elif not r["same_genre"]:
@@ -410,7 +408,7 @@ def who(r):
                f"أصاب في <b>{r['right']} من {n}</b>. "
                + f"ولو كان صاحب الكتاب غائبًا عن المكتبة لنسبه خطأ إلى غيره في {pct(r['accepted_strangers'])} من الحالات. "
                + f"وحين كان صاحب الكتاب في المكتبة سمّاه واطمأن إلى جوابه في {pct(r['accepted_genuine'])} من الحالات.</p></section>")
-    out.append("<section><h3>المرشحون</h3>" + table(["الكاتب", "كتبه عندك", "مقاطع النص الأقرب إليه", "الشبه", "درجة القرب"],
+    out.append("<section><h3>المرشحون</h3>" + table(["الكاتب", "كتبه عندك", "المقاطع الأقرب إليه من بين المرشحين", "الشبه", "درجة القرب"],
                [[f"<b>{e(c['author'])}</b>", c["books"], pct(c["share"]), likeness(c["likeness"]), score(c["near"])] for c in r["candidates"]]
                + [[f"{e(c['author'])} <small>(للمقارنة فقط)</small>", c["books"], "—", likeness(c["likeness"]), score(c["near"])]
                   for c in r["rivals"][:5]])
