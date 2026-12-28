@@ -8,7 +8,7 @@ counting surface words: features are computed over morphology (lemmas, roots,
 patterns, part of speech), and the analysis extends to the rhetorical devices of
 the Arabic tradition (بلاغة) and to metre and rhyme in poetry.
 
-> **Status (25 December 2026):** the program for users is published: Arabic screens, a Windows
+> **Status (28 December 2026):** the program for users is published: Arabic screens, a Windows
 > installer and a Linux package. Layers 1 to 3 work and are evaluated; layers 4 to 7 are planned. Scope is
 > Classical Arabic and MSA; dialects are deliberately out of scope.
 
@@ -123,182 +123,50 @@ which is what layer 2 addresses:
 - Verb forms VII/VIII with hamzat al-waṣl can be mistaken for form IV; imperatives in verse are often missed.
 - The frequency prior is built from only 2.1M words and has some noise of its own.
 
-## Benchmark corpus (for layer 3)
+## The test books
 
-Built from [OpenITI](https://github.com/OpenITI) by `python -m corpus.build DATA_DIR`
-(selection in `corpus/benchmark.py`). Texts are downloaded at build time, not
-stored in this repo; `corpus/books.tsv` and `corpus/manifest.tsv` record exactly
-which versions and chunks were used.
-
-| | |
-|---|---|
-| Authors | 26 (d. 255–429 AH), 19 with two or more secure books |
-| Books | 78 used: 67 secure, 4 disputed, 7 single-work authors (impostor pool); 3 excluded as uncorrected OCR |
-| Prose | 9.5M words in 4,638 chunks of ~2,000 words |
-| Poetry | 1.4M words, separated from prose and excluded from chunks |
-| Genres (chunks) | history 2,140 · adab 1,951 · criticism 332 · ethics 96 · law 60 · zuhd 59 |
-
-**Disputed test cases:** al-Jāḥiẓ, *al-Maḥāsin wa-l-aḍdād* and *al-Tāj*;
-Ibn Qutayba, *al-Imāma wa-l-siyāsa*; Abū l-Faraj al-Iṣfahānī, *Adab al-ghurabāʾ*.
-Natural impostors include al-Bayhaqī's *al-Maḥāsin wa-l-masāwī* and Ibn ʿAbd
-Rabbih's *al-ʿIqd al-farīd*.
-
-**Cleaning:** OpenITI headers, page markers, milestones, footnote markers and
-editorial tags are removed. Verses are split out of prose in all three notations
-found (`%~%`, `( a % b )`, `a ... b`). Very long paragraphs are split at sentence
-punctuation.
-
-**Editorial insertions** (`corpus/editorial.py`, counts per book in
-`corpus/editorial.tsv`). Brackets and quotation marks come from modern editors,
-and each edition uses its own system, so the cleaner removes what editors *added*
-and keeps what they only *marked*:
-- **Removed** (~13,500 items): metre labels such as `[من الخفيف]`; Qur'an
-  references such as `[النساء: 163]`; bare numbers; manuscript sigla such as
-  `«خ»`; editors' glosses of the form `(headword: explanation)`; item numbering.
-  Glosses introduced by أي, يعني or قال are kept, as they are usually the
-  author's own voice.
-- **Kept, re-marked:** Qur'an in `{ }` or `' '` becomes `﴿ ﴾` (a Qur'an hint);
-  text in `« » " " ( )` becomes `« »` (a quotation hint: proverb, ḥadīth, speech,
-  name or title, to be decided by reference matching); words restored by editors
-  in `[ ]` keep their text without the brackets. About 109,000 hint spans.
-- **Excluded books:** three versions are uncorrected OCR with the editor's
-  introduction, apparatus and indexes mixed into the text, and OpenITI has no
-  clean alternative: al-Ṣūlī's *Khilāfat al-Wāthiq*, Ḥamza al-Iṣfahānī's
-  *al-Durra al-fākhira*, Miskawayh's *al-Ḥikma al-khālida*. After exclusion,
-  paragraphs with editorial markers (في نسخة, page references, etc.) are a few
-  hundred words, some of them authorial (al-Masʿūdī's own "ووجدت في نسخة").
-
-After cleaning: 78 books, 4,638 chunks, 9.5M prose words; 19 authors still
-have two or more secure books.
-
-**Quotations** (`python -m corpus.quotations DATA_DIR REFS_DIR`; counts per book in
-`corpus/quotations.tsv`). Much of a Classical book is other people's words, so
-borrowed text is found and then classified by how the author uses it:
-
-| Found by | Kind |
-|---|---|
-| word 4-grams shared with the Qur'an (OpenITI *Muṣḥaf*, basmala excluded) | Q |
-| word 5-grams shared with nine ḥadīth collections (Bukhārī, Muslim, the four Sunan, Muwaṭṭaʾ, Musnad Aḥmad, Dārimī); isnād words and shared formulas (dates, piety, letter openings) are not indexed, phrases found in more than 10% of benchmark books are treated as common phrasing, and a match needs 6+ words | H |
-| 5,345 proverb headwords from al-Maydānī, Abū ʿUbayd and al-Zamakhsharī (explanations not indexed) | M |
-| *off by default since 23 Dec 2026* (`--isnads` turns it on): transmission chains by a hand-written rule, a transmission verb (حدثنا, أخبرني, سمعت…) linked by عن and name links (بن, أبي…) up to the reporter's قال / أنّ; a lone "سمعت أعرابيا" is not a chain | isnād |
-
-Each Q/H/M span is then either **reproduction** (12+ words, or its whole
-sentence apart from framing such as قال تعالى, وفي الحديث, وفي المثل) or
-**embedded** (woven into the author's sentence: اقتباس, a proverb in passing).
-Reproduced blocks are replaced by placeholders (`<Q-BLOCK>`, `<H-BLOCK>`,
-`<M-BLOCK>`, and `<ISNAD>` when the isnād rule is on); embedded quotations by
-`<Q>`, `<H>`, `<M>`.
-Their words stop counting as the author's, while the act of quoting stays
-countable as a feature. Chunks are then rebuilt from the author's own words
-(`python -m corpus.quotations DATA_DIR REFS_DIR --chunk 2000`: 4,566 chunks;
-`corpus/manifest_authorial.tsv` in the repo still lists the 4,378 chunks built
-with the isnād rule on, until the rebuilt corpus is uploaded; samples drawn with
-`corpus/samples.py`: up to 40 evenly spaced chunks per book, every chunk of a
-disputed book, and every chunk of the 12 comparison books).
-
-Result (since 23 Dec 2026, isnāds kept): 98.4% of prose words remain the
-authors' own. Removed or masked: Qur'an 90k (67k reproduced, 23k embedded),
-ḥadīth 46k, proverbs 12k. Extremes: *Taʾwīl mushkil al-Qurʾān* 81% own words;
-Ibn Abī l-Dunyā's zuhd works 93–97%; al-Jāḥiẓ 97–99%; Miskawayh 99.6–99.9%.
-(With the isnād rule on, as before 23 Dec: 94.3%, isnāds 391k words, Ibn Abī
-l-Dunyā 52–69%, *al-Aghānī* 89%.) A random sample of detected spans read in context showed
-correct matches throughout; one embedded proverb was classified as a block.
-
-Known limits: reported speech and quotations from sources not in the
-reference sets (letters, sermons, other prose works) stay in the author's text;
-shared narrative material (e.g. sīra episodes retold by historians) is
-caught only where it also appears in the ḥadīth collections; verse remaining
-in prose (unmarked editions) is not yet handled.
-
-**Known limits:**
-- **Unmarked verse.** 17 books (flag `verse_marked = no` in `books.tsv`) have
-  less than 1% detected poetry. In adab and history works this usually means the
-  edition's verses run on as ordinary lines, so some poetry remains in their
-  chunks. Detecting verses by metre (layer 5) would fix this.
-- **Isnāds are kept in the author's text (user, 23 Dec 2026).** The hand-written
-  rule was only partly right. Checked
-  against 100 passages marked by hand (Dec 2026): 36 of 45 detected chains are
-  real, only 21 of 35 have exactly the right boundaries, and roughly a quarter of
-  all chains are missed (those that do not open with حدثنا/أخبرنا: «روى عبد الرزاق
-  عن معمر…», «أبو الحسن عن…»). Keeping isnāds changed the results little: with
-  surface features, attribution rose by about 3 points, carried by transmission
-  verbs and informants' names, and the two-way comparisons moved by at most 2
-  points (`reports/quotation_ablation/report.md`). So the rule is switched off
-  until a trained isnād/matn detector exists.
-- **Scope: separating narration and poetry, not detecting text reuse.** The
-  program separates the author's own words from what can be recognised in the
-  text itself: Qur'an, ḥadīth and proverbs through the reference lists above, and
-  — planned, as a trained detector to replace the isnād rule — isnād, matn and
-  verse. It does **not** detect text an author took from earlier books without
-  saying so (al-Ṭabarī copying passages from Ibn Abī Ṭāhir Ṭayfūr, for example).
-  That needs a different kind of program, one that compares each book against a
-  whole library: text-reuse detection with
-  [passim](https://github.com/dasmiq/passim) over OpenITI, whose results the
-  KITAB project publishes as the
-  [KITAB text reuse data](https://zenodo.org/records/11501559). Such reuse
-  stays in the chunks as if it were the author's.
-- **Book sizes are very unequal.** Ṭabarī's *Tārīkh*, *al-Aghānī* and *Ansāb
-  al-ashrāf* contribute 400–700 chunks each, so analyses should cap chunks per
-  book.
+The program is tested on 78 books by 26 writers (d. 255–429 AH, 9.5 million words) from
+[OpenITI](https://github.com/OpenITI): 67 of secure authorship by 19 writers with two or more books, 7 by writers
+with one, and 4 of disputed authorship. They are not part of the program, whose library ships empty.
+The list, with editions and links, is [`corpus/books.tsv`](corpus/books.tsv); [`corpus/README.md`](corpus/README.md) tells how the corpus of the
+older reports was cleaned and cut.
 
 ## Layer 3: stylometry
 
-Full results, figures and caveats: [`reports/layer3/README.md`](reports/layer3/README.md).
+The program counts function words and clitics, lemmas, parts of speech, awzān and iʿrāb (functions, links and
+roles) in passages of about 2,000 words. It compares two sides with logistic regression, and estimates who wrote a text with
+logistic regression, General Impostors and Cosine Delta. The manual explains each method.
 
-**Pipeline.** The authorial chunks go through layer 1 (`stylometry/analyze_chunks.py`).
-Features are counted per chunk (`stylometry/features.py`): restored word forms,
-lemmas, function words and clitics, POS 1–3-grams, morphological patterns,
-character 3–4-grams and quoting rates. Methods (`stylometry/methods.py`):
-Burrows's and Cosine Delta, logistic regression and linear SVM, General
-Impostors verification, Zeta, bootstrap consensus clustering and PCA.
-Evaluation holds out whole books (`stylometry/evaluate.py`), and verification
-is calibrated on books of known authorship (`stylometry/verify.py`).
+Results of 28 December 2026, made with the program (version 0.3.2) on whole books, isnāds and quotations kept.
 
-**First results** (922 samples, 12 per book; 19 candidate authors; 67 held-out books):
-- **Attribution:** the best feature sets attribute 54% of held-out books
-  correctly (chance 5%). That is 62–65% for books whose genre the author also
-  wrote in, and almost none of the 12 books that are an author's only work in
-  their genre: genre is the main obstacle. Distinctive stylists are always
-  recognized (al-Jāḥiẓ 7/7, al-Tawḥīdī 5/5, Ibn Abī l-Dunyā 4/4); compilers
-  mostly are not.
-- **Verification:** AUC 0.83. At the calibrated threshold, 84% of true authors
-  pass on same-genre books and 15% of false candidates pass.
-- **Disputed works:** none is stylistically consistent with its traditional
-  author. *al-Maḥāsin wa-l-aḍdād* is closest to al-Bayhaqī (*al-Maḥāsin
-  wa-l-masāwī*), with which it also shares 10.9% of its text, and the
-  resemblance survives removing all shared passages. *al-Imāma wa-l-siyāsa*
-  sits among the historians, far from Ibn Qutayba. *al-Tāj* is closest to a
-  secretarial *adab* author. *Adab al-ghurabāʾ* is too short to judge.
+**Comparing two sides.** Each book is hidden in turn, or each of five consecutive parts when there is one book a side:
 
-**Analysing your own text** (plain text, Shamela copy, or an OpenITI file):
+| Comparison | Passages given to the right side (guessing: 50%) |
+|---|---|
+| [al-Jāḥiẓ and al-Tawḥīdī](reports/compare/jahiz_tawhidi/report.md), ten books | 87.4%, and 10 of 10 books |
+| [al-Kāmil (al-Mubarrad) and ʿUyūn al-akhbār (Ibn Qutayba)](reports/compare/kamil_uyun/report.md) | 98.8% |
+| Control: [two works by al-Jāḥiẓ](reports/compare/ctl_bayan_hayawan/report.md) | 92.1% |
+| Control: [two works by al-Tawḥīdī](reports/compare/ctl_imta_basair/report.md) | 84.2% |
 
-```bash
-python analyze.py mytext.txt --data DATA_DIR --refs REFS_DIR [--candidate 0255Jahiz]
-```
+The controls show that two works by *one* author can be told apart nearly as well. So a high figure for two single works does
+not show that their authors differ; that takes several books on each side.
 
-The command removes editorial insertions, quotations and isnāds, runs layer 1,
-ranks the benchmark authors by stylistic distance, and, with `--candidate`,
-gives the calibrated Impostors verdict with the features and Zeta words that
-separate the text from that author. Output goes to `out/<name>/report.md`.
-Candidate IDs are the OpenITI author IDs in `corpus/books.tsv`. Verdicts on
-fewer than three ~2,000-word chunks are weak.
+**Who wrote it?** ([full report](reports/attribution/report.md))
 
+| | Right author comes first | Named, right | Named, wrong | Nobody named |
+|---|---|---|---|---|
+| All writers as candidates, 53 books | 64% | 32% | 6% | 62% |
+| Five candidates, 53 books | 75% | 42% | 9% | 49% |
 
-### Date as a confound
+- **When the author is not in the library, a wrong name is given for 18% of 67 books (24% with five candidates).** The program's own
+  estimate, shown in its reports, was lower: 12% and 9%.
+- **Genre is the main obstacle.** With all writers as candidates the right author came first for 24 of 26 books of adab, 3 of 10 of criticism and none of 7 of history.
+  al-Jāḥiẓ, al-Tawḥīdī, Ibn Abī l-Dunyā, al-Mubarrad and al-Tanūkhī were always first.
+- **Disputed works:** nobody was named for any of the four. The closest writer to *al-Maḥāsin wa-l-aḍdād* is al-Bayhaqī; al-Jāḥiẓ is 13th of 19.
 
-Do wrong attributions go to the true author's contemporaries? If so, part of what the features pick up is the language of a period, not of a person. `python -m stylometry.date_confound EVALUATION_JSON DATA_DIR` compares, for every wrongly attributed book, the gap in death dates between the true and the chosen author with what a random wrong choice would give: among all other candidates, and among other candidates who wrote in the same genre (the fair baseline). Results in [`reports/date_confound/`](reports/date_confound/).
-
-**First result (2 Dec 2026):** no period effect for the classifiers. With logistic regression, wrong attributions are as far apart in date as chance would make them, in every feature set (40 chunks per book: e.g. combined 56.9 vs 60.2 years, p = 0.32; the 574-chunk run with iʿrāb features: no set below p = 0.05). A mild one for the distance measures on vocabulary: with Burrows's and Cosine Delta on lemmas, wrong authors are nearer in date (48–50 vs ~60 years, p ≈ 0.02–0.03), and 5 of the 28 method × feature tests are below p = 0.05 (about 1.4 expected by chance). Reading: lemma frequencies carry some period vocabulary, which the classifiers do not lean on.
-
-### Feature profiles
-
-Which features characterise an author, a genre or a book, compared with the rest of the corpus:
-
-```
-python -m stylometry.profile DATA_DIR --by author        # or genre, book; --only 0255Jahiz
-```
-
-Writes `reports/profiles/profiles_<by>.md` (the most over- and under-used function words and clitics, lemmas, POS sequences and patterns, written as فَعَلَ / فاعِل, with how steady each habit is across the group's books) and a full `.tsv`. `analyze.py` now also writes `features.tsv` for any text and lists its most distinctive features in `report.md`.
+**Older reports,** made with research scripts on the older corpus, are in [`reports/`](reports): the first results (`layer3`, `layer3_s40`),
+verification and the disputed works, whether wrong attributions go to contemporaries (`date_confound`), correcting for genre (`genre_norm`), the effect of removing
+quotations (`quotation_ablation`) and profiles of authors and genres (`profiles`). Their figures are superseded by those above.
 
 ## Installation
 
