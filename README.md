@@ -203,6 +203,8 @@ not show that their authors differ; that takes several books on each side.
   estimate, shown in its reports, was lower: 12% and 9%.
 - **Genre is the main obstacle.** With all writers as candidates the right author came first for 24 of 26 books of adab, 3 of 10 of criticism and none of 7 of history.
   al-Jāḥiẓ, al-Tawḥīdī, Ibn Abī l-Dunyā, al-Mubarrad and al-Tanūkhī were always first.
+- **Adding 16 outside books of law, criticism and history** left the right answers as they were (34 of 53). Correcting for genre helps with a writer's only work in a genre (the vote of
+  the passages alone: 1 → 5 of 12) and harms the others (38 → 34 of 55).
 - **Disputed works:** nobody was named for any of the four. The closest writer to *al-Maḥāsin wa-l-aḍdād* is al-Bayhaqī; al-Jāḥiẓ is 13th of 19.
 
 **Older reports,** made with research scripts on the older corpus, are in [`reports/`](reports): the first results (`layer3`, `layer3_s40`),

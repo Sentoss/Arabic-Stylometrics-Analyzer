@@ -80,7 +80,7 @@ The nearest thing in November was `reports/layer3_s40` (15 Nov): the same 67 boo
 | Morphology | Modern-Arabic model | Our Classical model (morph_v9) |
 | Features | Lemmas, function words, parts of speech, awzān | The same, and iʿrāb |
 | Choice of the author | Most passages | Most passages and rounds won together |
-| Genre | No correction | Corrected when two outside writers have the genre |
+| Genre | No correction | Votes corrected when two outside writers have the genre (since December; see the last section) |
 | Can it refuse? | No | Yes |
 
 So a better morphology, the iʿrāb and the rest have not made attribution more accurate on these books. An experiment in November had foretold it for the morphology: with a third of all words misread on purpose, the share of passages given to the right author fell by only 3.4 points. The obstacle is the same both times: genre, and compilers whose own voice is thin. All these things changed together, so the test cannot say what each did alone.
@@ -95,3 +95,43 @@ So a better morphology, the iʿrāb and the rest have not made attribution more 
 | al-Tāj | Ibn Wahb al-Kātib | Ibn Wahb al-Kātib |
 | Adab al-ghurabāʾ | al-Tanūkhī | al-Tanūkhī |
 | al-Imāma wa-l-siyāsa | Abū Ḥanīfa al-Dīnawarī (with 12 passages a book: al-Bayhaqī) | al-Bayhaqī |
+
+## Do outside books of the text's genre help? (28 Dec, evening)
+In December, correcting the votes for genre with 16 outside books took the writers' only works in a genre from 1 of 12 to 7 of 12, and the other books from 39 of 55 to 35. The program has had this correction since, for the votes of the passages and not for the rounds. This test asks what it gives a user. The rules were written first; the program was not changed.
+
+**What was added:** the same 16 books by 16 other writers, all «للمقارنة فقط»: law 5, criticism 6, history 5. The library had no outside writer of law, one of criticism and two of history, and the correction needs two. The 272 questions above were asked again with the same candidates.
+
+| | Books | Before | With the outside books |
+|---|---|---|---|
+| **All writers as candidates:** right author first | 53 | 34 | 34 |
+| named, right / wrong | 53 | 17 / 3 | 18 / 3 |
+| **Five candidates:** right author first | 53 | 40 | 39 |
+| named, right / wrong | 53 | 22 / 5 | 23 / 7 |
+| **Author missing:** a wrong name, all writers | 67 | 12 | 6 (p = 0.07) |
+| a wrong name, five candidates | 67 | 16 | 12 (p = 0.12) |
+| **Law, criticism, history,** all writers: right author first | 19 | 3 | 3 |
+| the same, five candidates | 19 | 10 | 9 |
+| **All 67 hidden in turn** (test A) | 67 | 38 | 38 |
+
+**In the program's answer the outside books changed almost nothing.** They may make a wrong name rarer when the author is missing (12 → 6, 16 → 12), but this could still be chance, and with the author present and five candidates the wrong names went from 5 to 7. The disputed books keep the answer «nobody».
+
+**The correction itself works as it did in December, but the rounds hide it.** This is the vote of the passages alone, on the 67 books:
+
+| Right author has most passages | Books | Not corrected | Corrected, with the outside books | December |
+|---|---|---|---|---|
+| His only work in the genre | 12 | 1 | **5** | 1 → 7 |
+| He has another book in the genre | 55 | 38 | **34** | 39 → 35 |
+| **All** | 67 | 39 | 39 | 40 → 42 |
+| history | 15 | 2 | 7 | |
+| criticism | 16 | 6 | 3 | |
+| adab | 26 | 22 | 21 | |
+| law, ethics, zuhd | 10 | 9 | 8 | |
+
+- **It gains what it loses.** It helps history and harms criticism, where most candidates have another book of criticism.
+- **The program adds the rounds to the votes, and the rounds are not corrected.** With both, the 12 books go from 0 right to 1, not from 1 to 5.
+- So neither «correct always» nor «correct the rounds too» can be recommended from this. One idea to try, on other books: correct only when a candidate has no book in the genre.
+- The table of passages alone was made after the main results were seen, to repeat December's measure. It is an observation on a few books.
+
+**Limits:** the genres are small (law 2 books, history 15, criticism 16), three of the outside writers are much earlier or later than the rest, and more writers also change the rounds.
+
+The rules: [`genre-plan.md`](genre-plan.md). Every answer: [`genre-results.jsonl`](genre-results.jsonl).
