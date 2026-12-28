@@ -46,6 +46,10 @@ class Book:
     source: str = ""
     paras: list = field(default_factory=list)
     notes: int = 0            # footnotes left out
+    death_era: str = "هـ"
+    written: str = ""         # as the user would type it: «1926», «1920-1935»
+    era: str = ""
+    about: int = 0
 
     @property
     def words(self):
@@ -73,6 +77,42 @@ def read(path):
     if not b.words:
         raise Unreadable("لم نجد في الملف نصًّا عربيًّا.")
     return b
+
+
+# ------------------------------------------------------------------ tags
+SAYS = re.compile(r"(?:(?P<w>كتبت?|سنة التأليف)|(?P<d>توفيت?|سنة الوفاة|ت(?=[\s\d:])))\s*:?\s*(?:(?:سنة|عام)\s+)?(?P<y>(?:نحو\s|حوالي\s)?.*)")
+
+
+def from_tags(b, texts):
+    """Genre and years from the tags of an EPUB or the keywords of a Word file, when they were written
+    for this program: a genre of its list to the letter, «كُتب 1926م», «توفي 1937م». A year needs its
+    calendar. Nothing else is guessed: a file's own date is the day the file was made."""
+    from app.library import GENRES, death, now_called, year
+    m = re.search(rf"\s*[\(\[]\s*(?:ت|المتوفى|توفي)\s*:?\s*(?:سنة\s+)?([{DIG}]{{2,4}})\s*(ه|م)[^)\]]*[\)\]]\s*$", b.author)      # after his name: (ت 255هـ)
+    if m:
+        try:
+            y = death(m[1], "م" if m[2] == "م" else "هـ")
+            b.death, b.death_era, b.author = y["death"], y["death_era"], b.author[:m.start()].strip()
+        except ValueError:
+            pass
+    for t in (x for text in texts for x in re.split(r"[,،;؛\n]", text or "")):
+        t = re.sub(r"\s+", " ", re.sub(r"[\u064B-\u0652\u0640\u200e\u200f]", "", t)).strip()
+        if now_called(t) in GENRES:
+            b.genre = b.genre or now_called(t)
+            continue
+        m = SAYS.fullmatch(t)
+        try:
+            if m and m["w"] and not b.written:
+                y = year(m["y"])
+                if y["written"]:
+                    b.written = f"{y['written']}" + (f"-{y['written_to']}" if y["written_to"] else "")
+                    b.era, b.about = y["era"], y["about"]
+            elif m and m["d"]:
+                y = death(m["y"])
+                if y["death"]:
+                    b.death, b.death_era = y["death"], y["death_era"]
+        except ValueError:
+            pass                                           # a tag that says something else
 
 
 # ------------------------------------------------------------------ plain text and OpenITI
@@ -169,7 +209,7 @@ W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
 def read_docx(path):
-    b = Book()
+    b, tags = Book(), []
     with zipfile.ZipFile(path) as z:
         root = ET.fromstring(z.read("word/document.xml"))
         names = set(z.namelist())
@@ -181,6 +221,8 @@ def read_docx(path):
                     b.title = el.text.strip()
                 if tag == "creator" and el.text and AR.search(el.text):
                     b.author = el.text.strip()
+                if tag in ("keywords", "subject", "category"):
+                    tags.append(el.text)
         if "word/footnotes.xml" in names:              # footnotes sit in a file of their own: left out
             notes = ET.fromstring(z.read("word/footnotes.xml"))
             b.notes = sum(1 for n in notes.iter(W + "footnote") if n.get(W + "type") is None)
@@ -201,6 +243,7 @@ def read_docx(path):
             else:
                 add(b, line.replace("\t", " ... ") if line.count("\t") == 1 else line, page,
                     "heading" if heading else None)
+    from_tags(b, tags)
     return b
 
 
@@ -277,7 +320,7 @@ def publishers(name, out):
 
 
 def read_epub(path):
-    b = Book()
+    b, tags = Book(), []
     with zipfile.ZipFile(path) as z:
         cont = ET.fromstring(z.read("META-INF/container.xml"))
         opf = next(e.get("full-path") for e in cont.iter() if e.tag.endswith("rootfile"))
@@ -288,6 +331,8 @@ def read_epub(path):
                 b.title = t
             if tag == "creator" and not b.author and AR.search(t):
                 b.author = t
+            if tag == "subject":
+                tags.append(t)
         items = {e.get("id"): e for e in pkg.iter() if e.tag.endswith("}item")}
         page, names = "", set(z.namelist())
         for ref in (e for e in pkg.iter() if e.tag.endswith("}itemref")):
@@ -317,10 +362,7 @@ def read_epub(path):
                         page = m
                     else:
                         add(b, line, page, kind)
-    m = re.search(rf"(?:ت|المتوفى|المتوفى:|ت:)\s*:?\s*([{DIG}]{{2,4}})\s*ه", b.author)
-    if m:
-        b.death = int(m.group(1).translate(TO_ASCII))
-        b.author = re.sub(r"\s*[\(\[][^)\]]*[\)\]]\s*$", "", b.author)
+    from_tags(b, tags)
     return b
 
 

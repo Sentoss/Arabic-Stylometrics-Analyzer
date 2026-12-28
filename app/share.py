@@ -187,18 +187,23 @@ def bring(lib, path, ids, tell=lambda done, total: None):
         db.close()
 
 
+def _year(x, era, least=1):
+    """A year of its calendar, or None: 0.1 kept every year of death as hijri, 1937 too."""
+    return _whole(x, least, 2100 if era == "م" else 1500)
+
+
 def _book(lib, db, cols, b):
     era = b["death_era"] if b["death_era"] in ("هـ", "م") else "هـ"
     y = b["era"] if b["era"] in ("هـ", "م") else ""
-    written = _whole(b["written"], 1, 2100) if y else None
+    written = _year(b["written"], y) if y else None
     try:
         left = {k: v for k, v in json.loads(b["left_out"] or "{}").items() if k in ("footnotes", "verses", "headings") and type(v) is int and 0 <= v < 10**7}
     except (ValueError, AttributeError, TypeError, RecursionError):
         left = {}
     meta = {"title": _line(b["title"]) or "بلا عنوان", "author": _line(b["author"], 120), "genre": _genre(b["genre"]),
-            "death": _whole(b["death"], 1, 2100), "death_era": era, "disputed": int(b["disputed"] == 1), "source": _line(b["source"]),
+            "death": _year(b["death"], era), "death_era": era, "disputed": int(b["disputed"] == 1), "source": _line(b["source"]),
             "verses": b["verses"] if b["verses"] in ("auto", "yes", "no") else "auto", "left_out": json.dumps(left), "written": written,
-            "written_to": _whole(b["written_to"], written, 2100) if written else None, "era": y if written else "", "about": int(b["about"] == 1)}
+            "written_to": _year(b["written_to"], y, written) if written else None, "era": y if written else "", "about": int(b["about"] == 1)}
     rows, words, crc, anew, first = [], 0, 0, False, True
     ns = [r["n"] for r in db.execute("select n from passages where book=? order by n", (b["id"],))]
     for n, old in enumerate(ns):

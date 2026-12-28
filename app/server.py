@@ -97,7 +97,8 @@ class Program:
         if b.words < SHORT:
             return {"name": name, "error": f"فيه {b.words} كلمة عربية فقط، والبرنامج يحتاج إلى {SHORT} على الأقل."}
         self.staged[i], b.path = b, p                  # the file waits too: it is kept with the book
-        return {"id": i, "name": name, "title": b.title, "author": b.author, "death": b.death, "genre": b.genre,
+        return {"id": i, "name": name, "title": b.title, "author": b.author, "death": b.death, "death_era": b.death_era if b.death else "",
+                "genre": b.genre, "written": b.written, "era": b.era, "about": bool(b.about),
                 "source": b.source, "words": b.words, "verses": sum(p["type"] == "poetry" for p in b.paras), "notes": b.notes}
 
     def add(self, q):
@@ -582,6 +583,8 @@ class Log:
         self.file, self.terminal = open(path, "w" if big else "a", encoding="utf-8", errors="replace"), terminal
 
     def write(self, s):
+        if s.startswith("Traceback (most recent call last):"):          # when, and by which version (app/problem.py)
+            self.file.write(f"[{time.strftime('%Y-%m-%d %H:%M')}, {__version__}]\n")
         self.file.write(s)
         self.file.flush()
         return self.terminal.write(s) if self.terminal else len(s)

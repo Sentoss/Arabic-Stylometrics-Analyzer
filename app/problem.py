@@ -25,13 +25,15 @@ def processor():
 
 
 def from_log(text):
-    """(lines about the analyses, errors) of the log, without the errors' messages and the folders' names."""
+    """(lines about the analyses, this version's errors, older ones) of the log, without the errors'
+    messages and the folders' names. Until 0.3.2 an error was logged without its time and version."""
     runs = [m[0] for m in re.finditer(r"^(?:analysed [\d,]+ words|the second process ended|awzan corrected in \d+).*$", text, re.M)]
-    errors = []
-    for m in re.finditer(r"^Traceback \(most recent call last\):\n((?:[ \t].*\n|\n)*)([\w.]+)", text, re.M):
-        where = [re.split(r"[/\\]", f)[-1] + ":" + n for f, n in re.findall(r'^\s*File "([^"\n]*)", line (\d+)', m[1], re.M)]
-        errors.append(f"{m[2]} ({' > '.join(where[-4:])})")
-    return runs[-8:], errors[-10:]
+    errors, old = [], []
+    for m in re.finditer(r"^(?:\[(\d{4}-\d\d-\d\d \d\d:\d\d), ([\w.]+)\]\n)?Traceback \(most recent call last\):\n((?:[ \t].*\n|\n)*)([\w.]+)", text, re.M):
+        where = [re.split(r"[/\\]", f)[-1] + ":" + n for f, n in re.findall(r'^\s*File "([^"\n]*)", line (\d+)', m[3], re.M)]
+        line = (f"{m[1]}، {m[2]}: " if m[1] else "") + f"{m[4]} ({' > '.join(where[-4:])})"
+        (errors if m[2] == __version__ else old).append(line)
+    return runs[-8:], errors[-10:], old[-10:]
 
 
 def report(prog, page):
@@ -52,9 +54,9 @@ def report(prog, page):
     failed = re.split(r"\W", w["error"])[0]
     try:
         with open(settings.data_dir() / "log.txt", encoding="utf-8", errors="replace") as f:
-            runs, errors = from_log(f.read()[-TAIL:])
+            runs, errors, old = from_log(f.read()[-TAIL:])
     except OSError:
-        runs, errors = [], []
+        runs, errors, old = [], [], []
     size = sum(p.stat().st_size for p in settings.data_dir().glob("library.db*"))
     out = [f"القائف {__version__}، تقرير عن مشكلة، {now:%Y-%m-%d %H:%M}", "",
            "== الجهاز ==",
@@ -66,13 +68,14 @@ def report(prog, page):
            "== البرنامج ==",
            f"ما يستعمله من الذاكرة: {mb(used)} ميغابايت، والحد {settings.memory_limit():,}",
            f"المكتبة: الكتب {len(books)}، الكلمات {sum(b['words'] for b in books):,}، المقاطع {sum(b['passages'] for b in books):,}، "
-           f"ينتظر التحليل منها {sum(b['passages'] - b['done'] for b in books):,}، وحجم ملفها {mb(size)} ميغابايت",
+           f"ينتظر التحليل منها {sum(b['passages'] - b['done'] + b['again'] for b in books):,}، وحجم ملفها {mb(size)} ميغابايت",
            f"قراءة قائمة الكتب: {1000 * took:.0f} مللي ثانية",
            f"كتب تنتظر الإضافة: {len(prog.staged)}",
            "التحليل: " + (f"يعمل، {w['at_once'] or 1} في كل مرة، {w['words_per_second']} كلمة في الثانية" if w["running"] else "متوقف")
            + (f"، آخر خطأ: {failed}" if failed else ""), "",
            "== آخر عمليات التحليل ==", *(runs or ["لا شيء"]), "",
-           "== أخطاء البرنامج المسجلة ==", *(errors or ["لا شيء"]), ""]
+           "== أخطاء البرنامج المسجلة ==", *(errors or ["لا شيء"]), "",
+           *(["== أخطاء أقدم، من إصدار سابق أو بلا تاريخ ==", *old, ""] if old else [])]
     # what the page noticed: only its known fields, as short text
     clean = lambda x: re.sub(r"[\x00-\x1f]", " ", str(x))[:200]
     out += ["== المتصفح ==", *[clean(x) for x in page.get("browser", [])[:12]], "",

@@ -36,9 +36,9 @@ def to_ce(n, era):
 
 def periods(a, b, era):
     """The periods that a year, or the years a–b, touch: «هـ3», or «م20» and «د1950»."""
-    if not a:
-        return []
     b = b or a
+    if not a or not 1 <= a <= b <= (2100 if era == "م" else 1500):        # no year, or one that cannot be: 1937هـ
+        return []
     if to_ce(a, era) >= MODERN:
         a, b = to_ce(a, era), to_ce(b, era)
         return [f"م{c}" for c in range((a - 1) // 100 + 1, (b - 1) // 100 + 2)] + [f"د{d}" for d in range(a // 10 * 10, b + 1, 10)]

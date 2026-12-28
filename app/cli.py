@@ -2,7 +2,7 @@
 
   alqaif                              open the program
   alqaif serve [--no-browser] [--port N]
-  alqaif import FILE_OR_FOLDER… --genre G [--author A] [--title T] [--death 255AH] [--disputed] [--written 1926CE]
+  alqaif import FILE_OR_FOLDER… [--genre G] [--author A] [--title T] [--death 255AH] [--disputed] [--written 1926CE]
   alqaif books                        the library, with each book's number
   alqaif analyse                      analyse what is waiting (Ctrl-C stops; run again to go on)
   alqaif analyse --again BOOK…|old    analyse these books again, or those that older rules analysed
@@ -155,10 +155,10 @@ def import_(lib, a, genres):
     if len(a.paths) == 1 and a.paths[0].lower().endswith(".db"):
         return import_library(lib, Path(a.paths[0]))
     from app.library import now_called
-    a.genre = now_called(a.genre)
+    a.genre = now_called(a.genre) if a.genre else None        # or what the file's tags say
     from app import readers
     from app.library import death, year
-    if a.genre not in genres:
+    if a.genre and a.genre not in genres:
         print("--genre must be one of:", *genres, sep="\n  ", file=sys.stderr)
         return 1
     try:
@@ -176,7 +176,10 @@ def import_(lib, a, genres):
     for f in files:
         try:
             b = readers.read(f)
-            i, _ = lib.add(b, file=f, genre=a.genre, author=a.author, disputed=a.disputed, source=a.source, **when, **{k: v for k, v in died.items() if a.death},
+            if not (a.genre or b.genre):
+                raise ValueError("no genre: give --genre, or write it in the file's tags")
+            i, _ = lib.add(b, file=f, genre=a.genre, author=a.author, disputed=a.disputed, source=a.source,
+                        **(when if a.written else year(b.written, b.era, b.about)), **(died if a.death else {"death_era": b.death_era}),
                         title=a.title if len(files) == 1 else None)
             print(f"{i:4}  {b.title}  ({lib.book(i)['words']:,} words)")
         except (readers.Unreadable, ValueError) as e:
