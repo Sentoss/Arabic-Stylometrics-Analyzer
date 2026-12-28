@@ -218,8 +218,11 @@ def distinctive(fams, idx, y, unit, sides, k=10, weight=None):
         ya = np.array([y[i] == sides[0] for i in idx])
         A, B = X[ya], X[~ya]
         ma, mb = np.average(A, axis=0, weights=w[ya]), np.average(B, axis=0, weights=w[~ya])
-        va, vb = np.average((A - ma) ** 2, axis=0, weights=w[ya]), np.average((B - mb) ** 2, axis=0, weights=w[~ya])
-        sd = np.sqrt((va * (len(A) - 1) + vb * (len(B) - 1)) / (len(A) + len(B) - 2))
+        # pooled standard deviation: the squares about each side's mean over the degrees of freedom, n - 1 a side
+        # (with weights, their sum less the sum of their squares over it, which is n - 1 when all weigh 1)
+        wa, wb = w[ya], w[~ya]
+        free = wa.sum() - (wa ** 2).sum() / wa.sum() + wb.sum() - (wb ** 2).sum() / wb.sum()
+        sd = np.sqrt((wa @ (A - ma) ** 2 + wb @ (B - mb) ** 2) / max(free, 1e-9))
         sd[sd == 0] = 1
         d = (ma - mb) / sd
         # agreement: share of a side's units whose mean lies beyond the other side's mean

@@ -2,9 +2,10 @@
 
 The file may come from a stranger, so nothing in it is trusted. It is opened for reading only; its
 values are unpacked by a reader that knows plain data and nothing else (library.unpack: no code can
-run); and every value is checked before it enters this library. An analysis that is not as it should
-be is left behind and the book is analysed here; a text that is not is refused. Groups and reviewed
-samples stay behind: they are the other user's.
+run); and every value is checked before it enters this library. The words of an analysis must be those
+of the text, and what is counted in them (all that the comparisons use) is counted again here, never taken
+from the file. An analysis that is not as it should be is left behind and the book is analysed here; a
+text that is not is refused. Groups and reviewed samples stay behind: they are the other user's.
 """
 import json
 import math
@@ -102,11 +103,11 @@ def _verse(x):
     return [(a, None if g is None else _line(str(g), 40), t) for a, g, t in x]
 
 
-def _analysis(tokens, segs, feats, words):
-    """Raise Bad unless the three have the shape that this version writes."""
-    for x in (tokens, segs, feats):
+def _analysis(tokens, segs, parts):
+    """Raise Bad unless the two have the shape that this version writes, and are the analysis of this text."""
+    for x in (tokens, segs):
         plain(x)
-    if type(tokens) is not list or type(segs) is not list or type(feats) is not dict:
+    if type(tokens) is not list or type(segs) is not list:
         raise Bad("shape")
     for t in tokens:
         if type(t) is not dict or any(k not in t for k in TOKEN) or type(t["raw"]) is not str or type(t["status"]) is not str:
@@ -118,12 +119,29 @@ def _analysis(tokens, segs, feats, words):
             raise Bad("segment")
         if any(not (v is None or type(v) in (str, int, float, bool)) for w in s for v in w.values()):
             raise Bad("segment")
-    for k in ("lemma", "function", "pos", "pattern", "wazn_words", "nfunc", "nlink", "nrole", "content"):
-        if type(feats.get(k)) is not dict or any(type(v) not in (int, float) or v < 0 for v in feats[k].values()):
-            raise Bad(k)
-    n = sum(t["status"] != "not_word" for t in tokens)
-    if feats.get("words") != n or type(feats.get("sentences")) is not list or "rich" not in feats or not 0.8 * words <= n <= 1.25 * words + 5:
+    text = [w for _, t in parts for w in AR.findall(t)]
+    # letter by letter, in the text's order (before 0.3.2 a word could be split in two); a few words may be left out
+    letters, mine = "".join(text), "".join(w for t in tokens for w in AR.findall(t["raw"]))
+    here = iter(letters)
+    if len(letters) - len(mine) > 50 + len(letters) // 50 or not all(c in here for c in mine):
+        raise Bad("the words of another text")
+    if not 0.8 * len(text) <= sum(t["status"] != "not_word" for t in tokens) <= 1.25 * len(text) + 5:
         raise Bad("words")
+
+
+def _counted(tokens, segs, old):
+    """The counts of a passage, made here. old: its awzan are from before 0.3.1; the worker puts them right from
+    the dictionary, and until then the file's own count serves, where the words do not have theirs."""
+    from app.engine import features, saved_awzan
+    words = [t for t in tokens if t["status"] != "not_word"]
+    if all("wazn" in t for t in words):
+        return features(tokens, segs, saved_awzan)
+    awzan = [old.get(k) if type(plain(old)) is dict else None for k in ("pattern", "wazn_words")]
+    if any(type(x) is not dict or any(type(v) is not int or not 0 < v <= len(words) for v in x.values()) for x in awzan):
+        raise Bad("awzan")
+    if any(type(k) is not str for k in awzan[0]) or any(type(k) is not tuple or len(k) != 2 for k in awzan[1]):
+        raise Bad("awzan")
+    return features(tokens, segs, lambda _: awzan)
 
 
 # ------------------------------------------------------------------ the two steps
@@ -218,10 +236,12 @@ def _book(lib, db, cols, b):
         done = (None,) * 7
         if p["version"] == FEATS_VERSION and p["feats"] is not None:
             try:
-                a = unpack(p["tokens"]), unpack(p["irab"]), unpack(p["feats"])
-                _analysis(*a, k)
-                done = (*map(pack, a), FEATS_VERSION, unknown(a[0]), 1 if p["awzan"] == 1 else None, _whole(p["made"], 1, ANALYSIS))
-            except (Bad, ValueError, TypeError, KeyError, AttributeError, EOFError, IndexError, OverflowError, zlib.error):
+                tokens, segs = unpack(p["tokens"]), unpack(p["irab"])
+                _analysis(tokens, segs, parts)
+                feats = _counted(tokens, segs, unpack(p["feats"]))
+                own = p["awzan"] == 1 and all("wazn" in t for t in tokens if t["status"] != "not_word")
+                done = (*map(pack, (tokens, segs, feats)), FEATS_VERSION, unknown(tokens), 1 if own else None, _whole(p["made"], 1, ANALYSIS))
+            except (Bad, ValueError, TypeError, KeyError, AttributeError, EOFError, IndexError, ArithmeticError, zlib.error):
                 pass
         anew |= done[0] is None
         verse = _verse(unpack(p["verse"]))

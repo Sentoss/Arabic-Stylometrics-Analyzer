@@ -49,11 +49,12 @@ def build(feats, train_idx, spec):
 
 class Families:
     """Relative-frequency matrices for every feature family, computed once.
-    select() then picks the n most frequent features of the training rows."""
+    select() then picks the n most frequent features of the training rows, among those that
+    min_docs of the training rows have: the hidden text has no say in what is measured."""
 
     def __init__(self, feats, families=FAMILIES, min_docs=2):
         from scipy.sparse import csr_matrix
-        self.n = len(feats)
+        self.n, self.min_docs = len(feats), min_docs
         self.mats, self.names = {}, {}
         for fam in families:
             df = Counter(k for f in feats for k in f[fam])
@@ -72,10 +73,13 @@ class Families:
 
     def select(self, spec, train_idx):
         blocks, names = [], []
+        least = min(self.min_docs, max(1, len(train_idx) // 2))
         for fam, n in spec:
             M = self.mats[fam]
-            mean = np.asarray(M[train_idx].mean(0)).ravel()
+            T = M[train_idx]
+            mean = np.where(T.getnnz(axis=0) >= least, np.asarray(T.mean(0)).ravel(), 0)
             top = np.argsort(-mean)[:n]
+            top = top[mean[top] > 0]
             blocks.append(M[:, top].toarray())
             names += [f"{fam}|{self.names[fam][j]}" for j in top]
         return np.hstack(blocks), names

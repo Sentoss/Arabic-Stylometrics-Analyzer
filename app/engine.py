@@ -136,29 +136,46 @@ class Pipeline:
             seen += len(re.findall("[ء-ي]", t["raw"]))
 
     def features(self, tokens, segs):
-        from stylometry.features import bare, chunk_features
-        from stylometry.irab_features import irab_features
-        from stylometry.richness import MEASURES, PIECE, units
-        words = [t for t in tokens if t["status"] != "not_word"]
-        f = chunk_features([known(t) for t in words])
-        out = {k: dict(f[k]) for k in ("lemma", "function", "pos")}
-        out["pattern"], out["wazn_words"] = self.awzan.count(words)
-        out.update({k: dict(v) for k, v in irab_features(segs).items()})
-        out["words"] = len(words)
-        u = units(words)
-        out["rich"] = {n: {m: g(s[:PIECE]) for m, g in MEASURES.items()} for n, s in u.items()} \
-            if min(len(s) for s in u.values()) >= PIECE else None
-        out["content"] = dict(Counter(
-            bare(t["lemma"]) for t in words if t["lemma"] and t["pos"] in ("noun", "verb", "adj")))
-        n, sent = 0, []
-        for t in tokens:                            # sentence lengths, by the text's own punctuation
-            if t["status"] != "not_word":
-                n += 1
-            elif t["raw"] in ".؟!?" and n:
-                sent.append(n)
-                n = 0
-        out["sentences"] = sent
-        return out
+        return features(tokens, segs, self.awzan.count)
+
+
+def features(tokens, segs, count):
+    """What is counted in a passage, from its words and constructions. count: Awzan.count, or saved_awzan."""
+    from stylometry.features import bare, chunk_features
+    from stylometry.irab_features import irab_features
+    from stylometry.richness import MEASURES, PIECE, units
+    words = [t for t in tokens if t["status"] != "not_word"]
+    f = chunk_features([known(t) for t in words])
+    out = {k: dict(f[k]) for k in ("lemma", "function", "pos")}
+    out["pattern"], out["wazn_words"] = count(words)
+    out.update({k: dict(v) for k, v in irab_features(segs).items()})
+    out["words"] = len(words)
+    u = units(words)
+    out["rich"] = {n: {m: g(s[:PIECE]) for m, g in MEASURES.items()} for n, s in u.items()} \
+        if min(len(s) for s in u.values()) >= PIECE else None
+    out["content"] = dict(Counter(
+        bare(t["lemma"]) for t in words if t["lemma"] and t["pos"] in ("noun", "verb", "adj")))
+    n, sent = 0, []
+    for t in tokens:                            # sentence lengths, by the text's own punctuation
+        if t["status"] != "not_word":
+            n += 1
+        elif t["raw"] in ".؟!?" and n:
+            sent.append(n)
+            n = 0
+    out["sentences"] = sent
+    return out
+
+
+def saved_awzan(words):
+    """Awzan.count from the awzan that are saved with the words, without the dictionary."""
+    from stylometry.compare import example_word
+    awzan, written = Counter(), Counter()
+    for t in words:
+        if t["wazn"]:
+            k = (t["pos"] or "UNK")[:4] + ":" + t["wazn"]
+            awzan[k] += 1
+            written[k, example_word(t)] += 1
+    return dict(awzan), dict(written)
 
 
 def tidy_wazn(w):

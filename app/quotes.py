@@ -98,7 +98,8 @@ def of_passage(lib, book, n):
     if old and old[0] == VERSION:
         return old[1]
     found = find(unpack(r[0]["text"]))
-    lib.run("update passages set quotes=? where book=? and n=?", pack((VERSION, found)), book, n)
+    # not when the book got another text meanwhile: these are not its quotations
+    lib.run("update passages set quotes=? where book=? and n=? and text=?", pack((VERSION, found)), book, n, r[0]["text"])
     return found
 
 
@@ -151,7 +152,10 @@ def measure(lib, books, examples=2):
             if k == "V":
                 c["examples"].append({"title": title, "page": q[1], "words": [(q[2], True)]})
             else:
-                page, text = lib.text(b, m)[q[2]]
+                parts = lib.text(b, m) or []
+                if q[2] >= len(parts) or q[4] > len(parts[q[2]][1]):      # the book got another text, or was deleted, meanwhile
+                    continue
+                page, text = parts[q[2]]
                 c["examples"].append({"title": title, "page": page, "words": around(text, q[3], q[4])})
     if not verse["counted_only"]:
         n["V"]["words"] = verse["words"]

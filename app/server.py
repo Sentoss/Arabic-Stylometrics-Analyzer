@@ -2,6 +2,7 @@
 happens here. It answers this computer only (127.0.0.1), and only the page it opened itself:
 the address carries a key that is new at every start, and other sites' requests are refused.
 """
+import errno
 import hashlib
 import hmac
 import json
@@ -136,20 +137,28 @@ class Program:
     def library_file(self, name, stream, size):
         """A library from the page, written to the disk as it comes → its books."""
         from app import share
-        if size > shutil.disk_usage(self.stage).free - 200 * 2**20:
-            while size > 0 and (x := stream.read(min(size, 2**20))):      # the page hears the answer after it has sent all
-                size -= len(x)
+        def no_room(left):
+            while left > 0 and (x := stream.read(min(left, 2**20))):      # the page hears the answer after it has sent all
+                left -= len(x)
             raise Problem("لا توجد مساحة كافية على القرص لهذه المكتبة.")
+        if size > shutil.disk_usage(self.stage).free - 200 * 2**20:
+            no_room(size)
         for old in self.libraries.values():                # one at a time
             old.unlink(missing_ok=True)
         self.libraries.clear()
         i = secrets.token_hex(8)
         p = self.stage / (i + ".db")
-        with open(p, "wb") as f:
-            left = size
-            while left and (x := stream.read(min(left, 2**20))):
-                f.write(x)
-                left -= len(x)
+        left = size
+        try:
+            with open(p, "wb") as f:
+                while left and (x := stream.read(min(left, 2**20))):
+                    left -= len(x)
+                    f.write(x)
+        except OSError as e:                               # the disk filled up meanwhile, or the page went away
+            p.unlink(missing_ok=True)
+            if e.errno != errno.ENOSPC:
+                raise
+            no_room(left)
         try:
             books = share.contents(self.lib, p)
             if left or not books:
