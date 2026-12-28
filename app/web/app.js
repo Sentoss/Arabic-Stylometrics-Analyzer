@@ -503,7 +503,8 @@ function builder(title, box, side, changed = () => {}) {
       + (full ? `<button data-clear>امسح</button>` : "");
     const names = f ? f.titles : [];
     foot.innerHTML = box.error ? `<span class="tag">${esc(box.error)}</span>` : !full ? "" : f ? `<div><details ${foot.dataset.open || ""}><summary>${names.length ? `${nBooks(names.length)} ${lam(plural(f.authors, "كاتب واحد", "كاتبين", "كتّاب", "كاتبًا"))}` : "لا كتاب فيها"}</summary><ul>${names.map(([t, a]) => `<li>${esc(t)} <small>${esc(a)}</small></li>`).join("")}</ul></details>
-      ${f.waiting.length ? `<small>ولا يدخل ما لم يكتمل تحليله: ${esc(f.waiting.join("، "))}.</small>` : ""}</div>${box.saving || !f.recipe && names.length < 2 ? "" : `<button class="btn quiet small" data-save>احفظها مجموعة</button>`}` : "";
+      ${f.waiting.length ? `<small>ولا يدخل ما لم يكتمل تحليله: ${esc(f.waiting.join("، "))}.</small>` : ""}
+      ${f.disputed && !box.saving && f.disputed < f.titles.length + f.waiting.length ? `<small>فيها ${f.disputed === 1 ? "كتاب مختلف في نسبته" : f.disputed === 2 ? "كتابان مختلف في نسبتهما" : nBooks(f.disputed) + " مختلف في نسبتها"}. <button class="link" data-sure>${f.disputed === 1 ? "استبعده" : f.disputed === 2 ? "استبعدهما" : "استبعدها"}</button></small>` : ""}</div>${box.saving || !f.recipe && names.length < 2 ? "" : `<button class="btn quiet small" data-save>احفظها مجموعة</button>`}` : "";
     $("details", foot)?.addEventListener("toggle", e => { foot.dataset.open = e.target.open ? "open" : ""; });
     offer();
   }
@@ -513,7 +514,7 @@ function builder(title, box, side, changed = () => {}) {
     const chip = s => `<button data-k="${s.kind}" data-v="${esc(s.v)}" class="${on.some(x => same(x, s)) ? "in" : ""}" aria-pressed="${on.some(x => same(x, s))}">${esc(s.name)} <small>${num(s.books)}</small></button>`;
     const strip = (h, rows) => rows.length ? `<h3>${h}</h3><div class="chips">${rows.map(chip).join("")}</div>` : "";
     const useful = rows => q ? rows : rows.filter(s => s.v !== "" || rows.length > 1);
-    let h = strip("مجموعاتي", hit("group")) + strip("زمن وفاة المؤلف", useful(hit("death"))) + strip("زمن الكتابة", useful(hit("written"))) + strip("النوع", hit("genre"));
+    let h = strip("مجموعاتي", hit("group")) + strip("زمن وفاة المؤلف", useful(hit("death"))) + strip("زمن الكتابة", useful(hit("written"))) + strip("النسبة إلى المؤلف", hit("disputed")) + strip("النوع", hit("genre"));
     const by = new Map(), au = new Set(hit("author").map(s => s.v)), bk = new Set(hit("book").map(s => s.v));
     for (const b of state.books) if (au.has(b.author) || bk.has(b.id)) by.set(b.author, [...(by.get(b.author) || []), b]);
     if (by.size) h += `<h3>المؤلفون والكتب</h3>` + [...by].map(([a, bs]) => {
@@ -535,6 +536,9 @@ function builder(title, box, side, changed = () => {}) {
     else if (d.b === "(") { const h = here(); h.of.push(blank()); h.ready = false; open = [...open, h.of.length - 1]; draw(); find.focus(); }
     else if (d.b === ")") { open = open.slice(0, -1); update(); }
     else if ("clear" in d) { box.tree = blank(); open = []; update(); }
+    else if ("sure" in d) {                                // these books, less the disputed ones
+      box.tree = {op: "−", of: [tidy(box.tree), {kind: "disputed", v: "1", name: "مختلف في نسبته"}], ready: false}; settle([]); await update(); find.focus();
+    }
     else if ("save" in d) await keep(tidy(box.tree), "");
   }));
   find.oninput = offer;

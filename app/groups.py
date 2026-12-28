@@ -73,6 +73,8 @@ def label(leaf, books, groups):
         return v or "بلا نوع"
     if k == "all":
         return "المكتبة كلها"
+    if k == "disputed":
+        return "مختلف في نسبته"
     if v == "":
         return "بلا تاريخ وفاة" if k == "death" else "بلا تاريخ تأليف"
     return ("وفيات " if k == "death" else "كُتبت في ") + period_name(v)
@@ -82,6 +84,7 @@ def label(leaf, books, groups):
 def tags(b):
     """The leaves that a book belongs to by itself."""
     out = [("book", b["id"]), ("author", b["author"]), ("genre", b["genre"]), ("all", None)]
+    out += [("disputed", "1")] if b["disputed"] else []
     out += [("death", p) for p in periods(b["death"], None, b["death_era"]) or [""]]
     out += [("written", p) for p in periods(b["written"], b["written_to"], b["era"]) or [""]]
     return out
@@ -114,7 +117,7 @@ def offer(lib):
             return (v == "", {"ه": 0, "م": 1, "د": 2}.get(v[:1], 3), int(re.sub(r"\D", "", v) or 0))
         return (0, 0, str(v))
     out = [row("group", g["id"], len(books_of(g["expr"], books, groups))) for g in groups]
-    for kind in ("death", "written", "genre", "author", "book"):
+    for kind in ("death", "written", "disputed", "genre", "author", "book"):
         out += [row(*t, count[t]) for t in sorted((t for t in count if t[0] == kind), key=order)]
     return out
 
@@ -127,10 +130,10 @@ def check(x, deep=0):
         if x["op"] not in SIGNS or not isinstance(x.get("of"), list) or not x["of"]:
             raise Wrong("المعادلة ناقصة.")
         return {"op": x["op"], "of": [check(y, deep + 1) for y in x["of"]]}
-    if x.get("kind") not in ("book", "author", "genre", "death", "written", "group", "all"):
+    if x.get("kind") not in ("book", "author", "genre", "death", "written", "disputed", "group", "all"):
         raise Wrong("المعادلة غير مفهومة.")
     v = x.get("v")
-    return {"kind": x["kind"], "v": int(v) if x["kind"] in ("book", "group") else None if x["kind"] == "all" else str(v or "")}
+    return {"kind": x["kind"], "v": int(v) if x["kind"] in ("book", "group") else None if x["kind"] == "all" else "1" if x["kind"] == "disputed" else str(v or "")}
 
 
 def books_of(x, books, groups, inside=()):
@@ -175,10 +178,13 @@ def resolve(lib, x):
         name = text
     elif all(y["kind"] == "book" for y in leaves(x)) and x["op"] == "∪":       # books one by one
         name = next(iter(authors)) if len(authors) == 1 and "" not in authors else ""
+    elif x["op"] == "−" and "op" not in x["of"][0] and all(y.get("kind") == "disputed" for y in x["of"][1:]):
+        name = label(x["of"][0], books, groups)                                 # «الجاحظ − مختلف في نسبته» is still الجاحظ
     else:
         name = text
     return {"ids": [b["id"] for b in on if b["done"] == b["passages"]], "waiting": [b["title"] for b in on if b["done"] < b["passages"]],
-            "titles": [[b["title"], b["author"]] for b in on if b["done"] == b["passages"]], "authors": len({b["author"] or b["title"] for b in on}),
+            "titles": [[b["title"], b["author"]] for b in on if b["done"] == b["passages"]], "disputed": sum(b["disputed"] for b in on),
+            "authors": len({b["author"] or b["title"] for b in on}),
             "name": name if "op" not in x or len(name) <= 30 else "", "formula": text, "recipe": "op" in x or x["kind"] != "book",
             "missing": [y for y in leaves(x) if not books_of(y, books, groups)]}
 
