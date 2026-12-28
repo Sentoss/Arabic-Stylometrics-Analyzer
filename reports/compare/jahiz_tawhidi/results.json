@@ -1,1395 +1,919 @@
 {
+ "program": "0.3.2",
  "sides": [
   "al-Jāḥiẓ",
   "al-Tawḥīdī"
  ],
  "books": {
   "al-Jāḥiẓ": [
-   "0255Jahiz.BayanWaTabyin",
-   "0255Jahiz.Bukhala",
-   "0255Jahiz.BursanWaCurjan",
-   "0255Jahiz.Cuthmaniyya",
-   "0255Jahiz.Hayawan",
-   "0255Jahiz.Rasail",
-   "0255Jahiz.TarbicWaTadwir"
+   {
+    "name": "al-Bayān wa-l-tabyīn",
+    "source": "OpenITI: 0255Jahiz.BayanWaTabyin.Shamela0010614-ara1.completed",
+    "words": 127825
+   },
+   {
+    "name": "al-Bukhalāʾ",
+    "source": "OpenITI: 0255Jahiz.Bukhala.Shamela0010501-ara1.mARkdown",
+    "words": 46666
+   },
+   {
+    "name": "al-Burṣān wa-l-ʿurjān",
+    "source": "OpenITI: 0255Jahiz.BursanWaCurjan.Shamela0010538-ara1.mARkdown",
+    "words": 27447
+   },
+   {
+    "name": "al-ʿUthmāniyya",
+    "source": "OpenITI: 0255Jahiz.Cuthmaniyya.Shia003459BK1-ara1.mARkdown",
+    "words": 51088
+   },
+   {
+    "name": "al-Ḥayawān",
+    "source": "OpenITI: 0255Jahiz.Hayawan.Shamela0023775-ara1.completed",
+    "words": 264104
+   },
+   {
+    "name": "Rasāʾil",
+    "source": "OpenITI: 0255Jahiz.Rasail.Hindawi047090584-ara1",
+    "words": 87706
+   },
+   {
+    "name": "al-Tarbīʿ wa-l-tadwīr",
+    "source": "OpenITI: 0255Jahiz.TarbicWaTadwir.Shamela0010670BK21-ara2.mARkdown",
+    "words": 14834
+   }
   ],
   "al-Tawḥīdī": [
-   "0414AbuHayyanTawhidi.AkhlaqWazirayn",
-   "0414AbuHayyanTawhidi.Basair",
-   "0414AbuHayyanTawhidi.Imtac"
+   {
+    "name": "Akhlāq al-wazīrayn",
+    "source": "OpenITI: 0414AbuHayyanTawhidi.AkhlaqWazirayn.Shamela0012541-ara1.mARkdown",
+    "words": 54061
+   },
+   {
+    "name": "al-Baṣāʾir wa-l-dhakhāʾir",
+    "source": "OpenITI: 0414AbuHayyanTawhidi.Basair.JK009288-ara1",
+    "words": 304780
+   },
+   {
+    "name": "al-Imtāʿ wa-l-muʾānasa",
+    "source": "OpenITI: 0414AbuHayyanTawhidi.Imtac.Shamela0010521-ara1.mARkdown",
+    "words": 108035
+   }
   ]
  },
- "chunks": {
-  "al-Jāḥiẓ": 296,
-  "al-Tawḥīdī": 219
+ "passages": {
+  "al-Jāḥiẓ": 306,
+  "al-Tawḥīdī": 223
  },
- "held_out": "each book",
+ "words": {
+  "al-Jāḥiẓ": 619644,
+  "al-Tawḥīdī": 466876
+ },
+ "by_features": {
+  "function words + clitics": [
+   0.7952094141094406,
+   0.8887350156804126
+  ],
+  "lemmas": [
+   0.8284240452533779,
+   0.8638075559072658
+  ],
+  "POS 1-3-grams": [
+   0.7577009877194525,
+   0.6192663911603505
+  ],
+  "awzān": [
+   0.713583340660629,
+   0.6528986781558662
+  ],
+  "iʿrāb (functions, links, roles)": [
+   0.7729783991324481,
+   0.7331545473196752
+  ],
+  "lemma + function + POS + awzān": [
+   0.8382279668220054,
+   0.8193821624314899
+  ],
+  "all of the above + iʿrāb": [
+   0.8669949295114159,
+   0.8194187989096984
+  ]
+ },
  "separability": {
-  "function words + clitics": {
-   "logreg": [
-    0.7811535850919412,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 30,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 22,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 24,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 124,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 37,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 7,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 24,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 88,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 40,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ],
-   "cosine": [
-    0.8835770702209058,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 21,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 20,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 24,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 126,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 36,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 6,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 25,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 139,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 41,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ]
-  },
-  "lemmas": {
-   "logreg": [
-    0.8155852770578798,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 26,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 21,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 24,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 120,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 38,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 7,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 25,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 103,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 45,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ],
-   "cosine": [
-    0.870842589164507,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 16,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 16,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 24,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 123,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 31,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 6,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 26,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 140,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 46,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ]
-  },
-  "POS 1-3-grams": {
-   "logreg": [
-    0.7794643959027521,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 37,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 21,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 22,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 120,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 37,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 6,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 23,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 86,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 43,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ],
-   "cosine": [
-    0.6213130939158336,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 10,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 18,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 12,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 23,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 79,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 35,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 7,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 19,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 89,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 28,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ]
-  },
-  "awzān": {
-   "logreg": [
-    0.6910712081944959,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 35,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 19,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 22,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 103,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 29,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 7,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 24,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 70,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 40,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ],
-   "cosine": [
-    0.6605346785141306,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 22,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 15,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 6,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 112,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 17,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 6,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 26,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 83,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 39,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ]
-  },
-  "iʿrāb (functions, links, roles)": {
-   "logreg": [
-    0.8057663828211774,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 37,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 22,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 23,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 114,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 38,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 7,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 24,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 95,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 46,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ],
-   "cosine": [
-    0.7588778847340492,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 25,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 18,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 23,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 112,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 36,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 6,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 22,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 107,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 31,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ]
-  },
-  "lemma + function + POS + awzān": {
-   "logreg": [
-    0.8268156855485622,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 29,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 22,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 24,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 125,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 37,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 7,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 26,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 99,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 47,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ],
-   "cosine": [
-    0.8177372578057509,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 11,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 19,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 24,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 122,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 35,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 6,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 26,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 126,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 36,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ]
-  },
-  "all of the above + iʿrāb": {
-   "logreg": [
-    0.8438001357521905,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 33,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 22,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 24,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 126,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 38,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 7,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 26,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 103,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 46,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ],
-   "cosine": [
-    0.8295615821300752,
-    {
-     "0255Jahiz.BayanWaTabyin": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 61,
-      "right": 18,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0255Jahiz.Bukhala": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 22,
-      "right": 19,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.BursanWaCurjan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 13,
-      "right": 13,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Cuthmaniyya": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 24,
-      "right": 24,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Hayawan": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 127,
-      "right": 121,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.Rasail": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 42,
-      "right": 35,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0255Jahiz.TarbicWaTadwir": {
-      "truth": "al-Jāḥiẓ",
-      "chunks": 7,
-      "right": 7,
-      "verdict": "al-Jāḥiẓ"
-     },
-     "0414AbuHayyanTawhidi.AkhlaqWazirayn": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 26,
-      "right": 26,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Basair": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 141,
-      "right": 124,
-      "verdict": "al-Tawḥīdī"
-     },
-     "0414AbuHayyanTawhidi.Imtac": {
-      "truth": "al-Tawḥīdī",
-      "chunks": 52,
-      "right": 38,
-      "verdict": "al-Tawḥīdī"
-     }
-    }
-   ]
-  }
+  "accuracy": 0.8669949295114159,
+  "by_book": true,
+  "folds": [
+   {
+    "truth": "al-Jāḥiẓ",
+    "chunks": 63,
+    "right": 35,
+    "verdict": "al-Jāḥiẓ",
+    "title": "البيان والتبيين"
+   },
+   {
+    "truth": "al-Jāḥiẓ",
+    "chunks": 23,
+    "right": 23,
+    "verdict": "al-Jāḥiẓ",
+    "title": "البخلاء"
+   },
+   {
+    "truth": "al-Jāḥiẓ",
+    "chunks": 14,
+    "right": 14,
+    "verdict": "al-Jāḥiẓ",
+    "title": "البرصان والعرجان والعميان والحولان"
+   },
+   {
+    "truth": "al-Jāḥiẓ",
+    "chunks": 25,
+    "right": 25,
+    "verdict": "al-Jāḥiẓ",
+    "title": "العثمانية"
+   },
+   {
+    "truth": "al-Jāḥiẓ",
+    "chunks": 131,
+    "right": 131,
+    "verdict": "al-Jāḥiẓ",
+    "title": "الحيوان"
+   },
+   {
+    "truth": "al-Jāḥiẓ",
+    "chunks": 43,
+    "right": 39,
+    "verdict": "al-Jāḥiẓ",
+    "title": "رسائل الجاحظ: وهي رسائل منتقاة من كتب للجاحظ لم تنشر قبل الآن"
+   },
+   {
+    "truth": "al-Jāḥiẓ",
+    "chunks": 7,
+    "right": 7,
+    "verdict": "al-Jāḥiẓ",
+    "title": "الرسائل الأدبية"
+   },
+   {
+    "truth": "al-Tawḥīdī",
+    "chunks": 26,
+    "right": 25,
+    "verdict": "al-Tawḥīdī",
+    "title": "أخلاق الوزيرين = مثالب الوزيرين = أخلاق الصاحب بن عباد وابن العميد"
+   },
+   {
+    "truth": "al-Tawḥīdī",
+    "chunks": 144,
+    "right": 112,
+    "verdict": "al-Tawḥīdī",
+    "title": "البصائر والذخائر"
+   },
+   {
+    "truth": "al-Tawḥīdī",
+    "chunks": 53,
+    "right": 50,
+    "verdict": "al-Tawḥīdī",
+    "title": "الإمتاع والمؤانسة"
+   }
+  ]
  },
  "consistency": {
   "units": [
-   "0255Jahiz.BayanWaTabyin",
-   "0255Jahiz.Bukhala",
-   "0255Jahiz.BursanWaCurjan",
-   "0255Jahiz.Cuthmaniyya",
-   "0255Jahiz.Hayawan",
-   "0255Jahiz.Rasail",
-   "0255Jahiz.TarbicWaTadwir",
-   "0414AbuHayyanTawhidi.AkhlaqWazirayn",
-   "0414AbuHayyanTawhidi.Basair",
-   "0414AbuHayyanTawhidi.Imtac"
+   "Rasāʾil",
+   "al-Bayān wa-l-tabyīn",
+   "al-Bukhalāʾ",
+   "al-Burṣān wa-l-ʿurjān",
+   "al-Tarbīʿ wa-l-tadwīr",
+   "al-ʿUthmāniyya",
+   "al-Ḥayawān",
+   "Akhlāq al-wazīrayn",
+   "al-Baṣāʾir wa-l-dhakhāʾir",
+   "al-Imtāʿ wa-l-muʾānasa"
   ],
   "side": {
-   "0255Jahiz.BayanWaTabyin": "al-Jāḥiẓ",
-   "0255Jahiz.Bukhala": "al-Jāḥiẓ",
-   "0255Jahiz.BursanWaCurjan": "al-Jāḥiẓ",
-   "0255Jahiz.Cuthmaniyya": "al-Jāḥiẓ",
-   "0255Jahiz.Hayawan": "al-Jāḥiẓ",
-   "0255Jahiz.Rasail": "al-Jāḥiẓ",
-   "0255Jahiz.TarbicWaTadwir": "al-Jāḥiẓ",
-   "0414AbuHayyanTawhidi.AkhlaqWazirayn": "al-Tawḥīdī",
-   "0414AbuHayyanTawhidi.Basair": "al-Tawḥīdī",
-   "0414AbuHayyanTawhidi.Imtac": "al-Tawḥīdī"
+   "Rasāʾil": "al-Jāḥiẓ",
+   "al-Bayān wa-l-tabyīn": "al-Jāḥiẓ",
+   "al-Bukhalāʾ": "al-Jāḥiẓ",
+   "al-Burṣān wa-l-ʿurjān": "al-Jāḥiẓ",
+   "al-Tarbīʿ wa-l-tadwīr": "al-Jāḥiẓ",
+   "al-ʿUthmāniyya": "al-Jāḥiẓ",
+   "al-Ḥayawān": "al-Jāḥiẓ",
+   "Akhlāq al-wazīrayn": "al-Tawḥīdī",
+   "al-Baṣāʾir wa-l-dhakhāʾir": "al-Tawḥīdī",
+   "al-Imtāʿ wa-l-muʾānasa": "al-Tawḥīdī"
   },
   "distance": [
    [
     0.0,
-    1.234,
-    0.511,
-    1.056,
-    1.468,
-    1.084,
-    1.37,
-    1.365,
-    0.743,
-    1.431
+    1.119,
+    1.055,
+    1.017,
+    0.49,
+    0.476,
+    1.059,
+    0.943,
+    1.442,
+    1.073
    ],
    [
-    1.234,
+    1.119,
     0.0,
-    1.254,
-    0.933,
-    0.789,
-    1.065,
-    0.901,
-    0.978,
-    1.192,
-    1.198
-   ],
-   [
-    0.511,
-    1.254,
-    0.0,
-    1.007,
-    0.937,
-    1.006,
-    1.262,
-    1.397,
-    1.165,
-    1.316
-   ],
-   [
-    1.056,
-    0.933,
-    1.007,
-    0.0,
-    1.036,
-    0.507,
-    0.923,
-    1.09,
-    1.364,
-    1.211
-   ],
-   [
-    1.468,
-    0.789,
-    0.937,
-    1.036,
-    0.0,
+    1.231,
+    0.494,
+    1.38,
     1.063,
-    0.892,
-    1.167,
-    1.711,
-    1.01
+    1.485,
+    1.371,
+    0.724,
+    1.446
    ],
    [
-    1.084,
-    1.065,
-    1.006,
-    0.507,
-    1.063,
+    1.055,
+    1.231,
     0.0,
-    0.517,
-    0.961,
-    1.435,
-    1.079
-   ],
-   [
-    1.37,
-    0.901,
-    1.262,
-    0.923,
-    0.892,
-    0.517,
-    0.0,
-    0.787,
-    1.287,
-    0.92
-   ],
-   [
-    1.365,
+    1.256,
+    0.936,
+    0.924,
+    0.761,
     0.978,
-    1.397,
-    1.09,
-    1.167,
-    0.961,
-    0.787,
-    0.0,
-    1.06,
-    0.472
+    1.2,
+    1.214
    ],
    [
-    0.743,
-    1.192,
-    1.165,
-    1.364,
-    1.711,
-    1.435,
-    1.287,
-    1.06,
+    1.017,
+    0.494,
+    1.256,
     0.0,
-    1.123
+    1.286,
+    1.008,
+    0.989,
+    1.402,
+    1.146,
+    1.314
    ],
    [
-    1.431,
-    1.198,
-    1.316,
-    1.211,
-    1.01,
-    1.079,
-    0.92,
-    0.472,
-    1.123,
+    0.49,
+    1.38,
+    0.936,
+    1.286,
+    0.0,
+    0.906,
+    0.887,
+    0.775,
+    1.289,
+    0.906
+   ],
+   [
+    0.476,
+    1.063,
+    0.924,
+    1.008,
+    0.906,
+    0.0,
+    1.04,
+    1.081,
+    1.376,
+    1.208
+   ],
+   [
+    1.059,
+    1.485,
+    0.761,
+    0.989,
+    0.887,
+    1.04,
+    0.0,
+    1.16,
+    1.709,
+    1.005
+   ],
+   [
+    0.943,
+    1.371,
+    0.978,
+    1.402,
+    0.775,
+    1.081,
+    1.16,
+    0.0,
+    1.061,
+    0.458
+   ],
+   [
+    1.442,
+    0.724,
+    1.2,
+    1.146,
+    1.289,
+    1.376,
+    1.709,
+    1.061,
+    0.0,
+    1.117
+   ],
+   [
+    1.073,
+    1.446,
+    1.214,
+    1.314,
+    0.906,
+    1.208,
+    1.005,
+    0.458,
+    1.117,
     0.0
    ]
   ],
-  "within": 0.9779327897138149,
-  "between": 1.1812173267064967,
+  "within": 0.9789985802681649,
+  "between": 1.1791343332331765,
   "nearer_own_side": {
-   "0255Jahiz.BayanWaTabyin": true,
-   "0255Jahiz.Bukhala": true,
-   "0255Jahiz.BursanWaCurjan": true,
-   "0255Jahiz.Cuthmaniyya": true,
-   "0255Jahiz.Hayawan": true,
-   "0255Jahiz.Rasail": true,
-   "0255Jahiz.TarbicWaTadwir": true,
-   "0414AbuHayyanTawhidi.AkhlaqWazirayn": true,
-   "0414AbuHayyanTawhidi.Basair": true,
-   "0414AbuHayyanTawhidi.Imtac": true
+   "Rasāʾil": true,
+   "al-Bayān wa-l-tabyīn": true,
+   "al-Bukhalāʾ": true,
+   "al-Burṣān wa-l-ʿurjān": true,
+   "al-Tarbīʿ wa-l-tadwīr": true,
+   "al-ʿUthmāniyya": true,
+   "al-Ḥayawān": true,
+   "Akhlāq al-wazīrayn": true,
+   "al-Baṣāʾir wa-l-dhakhāʾir": true,
+   "al-Imtāʿ wa-l-muʾānasa": true
   }
  },
- "distinctive": {
+ "features": {
   "function": {
    "al-Jāḥiẓ": [
     {
      "key": "W:ذلك",
      "feature": "ذلك",
-     "d": 1.67,
+     "d": 1.7,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 16.12,
-     "rate_b": 6.05,
-     "units_agree": 1.0
+     "rate_a": 15.9,
+     "rate_b": 6.01,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 305,
+     "first": [
+      5,
+      0.22
+     ],
+     "family": "function"
     },
     {
      "key": "W:أن",
      "feature": "أن",
-     "d": 0.94,
+     "d": 0.95,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 23.62,
-     "rate_b": 16.91,
-     "units_agree": 0.86
+     "rate_a": 23.72,
+     "rate_b": 16.83,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      4,
+      0.21
+     ],
+     "family": "function"
     },
     {
      "key": "W:إنما",
      "feature": "إنما",
-     "d": 0.89,
+     "d": 0.86,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 3.25,
-     "rate_b": 1.74,
-     "units_agree": 0.86
+     "rate_a": 3.24,
+     "rate_b": 1.76,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 294,
+     "first": [
+      3,
+      0.19
+     ],
+     "family": "function"
     },
     {
      "key": "W:الذي",
      "feature": "الذي",
-     "d": 0.79,
+     "d": 0.77,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 7.13,
-     "rate_b": 4.77,
-     "units_agree": 0.86
+     "rate_a": 7.42,
+     "rate_b": 5.0,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      3,
+      0.22
+     ],
+     "family": "function"
     },
     {
      "key": "W:إلا",
      "feature": "إلا",
-     "d": 0.72,
+     "d": 0.7,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 6.53,
-     "rate_b": 4.64,
-     "units_agree": 1.0
+     "rate_a": 6.69,
+     "rate_b": 4.8,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 305,
+     "first": [
+      7,
+      0.2
+     ],
+     "family": "function"
     },
     {
      "key": "W:لم",
      "feature": "لم",
-     "d": 0.71,
+     "d": 0.69,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 9.57,
-     "rate_b": 6.87,
-     "units_agree": 1.0
-    },
-    {
-     "key": "W:في",
-     "feature": "في",
-     "d": 0.66,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 37.53,
-     "rate_b": 32.96,
-     "units_agree": 1.0
+     "rate_a": 9.44,
+     "rate_b": 6.84,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      7,
+      0.19
+     ],
+     "family": "function"
     },
     {
      "key": "ENC:هم",
      "feature": "ـهم (suffix)",
-     "d": 0.65,
+     "d": 0.66,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 15.65,
-     "rate_b": 9.83,
-     "units_agree": 0.86
-    },
-    {
-     "key": "PRC:و",
-     "feature": "وـ (proclitic)",
-     "d": 0.62,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 187.9,
-     "rate_b": 172.22,
-     "units_agree": 1.0
+     "rate_a": 15.94,
+     "rate_b": 10.1,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      6,
+      0.21
+     ],
+     "family": "function"
     },
     {
      "key": "W:من",
      "feature": "من",
-     "d": 0.62,
+     "d": 0.65,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 47.11,
-     "rate_b": 42.26,
-     "units_agree": 0.86
+     "rate_a": 47.62,
+     "rate_b": 42.71,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      2,
+      0.15
+     ],
+     "family": "function"
+    },
+    {
+     "key": "W:في",
+     "feature": "في",
+     "d": 0.63,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 37.28,
+     "rate_b": 32.87,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      7,
+      0.16
+     ],
+     "family": "function"
+    },
+    {
+     "key": "PRC:و",
+     "feature": "وـ (proclitic)",
+     "d": 0.59,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 186.96,
+     "rate_b": 171.83,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      7,
+      0.16
+     ],
+     "family": "function"
     }
    ],
    "al-Tawḥīdī": [
     {
      "key": "PRC:ب",
      "feature": "بـ (proclitic)",
-     "d": -1.04,
+     "d": -0.97,
      "lead": "al-Tawḥīdī",
-     "rate_a": 23.15,
-     "rate_b": 28.93,
-     "units_agree": 1.0
+     "rate_a": 23.24,
+     "rate_b": 28.83,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      10,
+      0.34
+     ],
+     "family": "function"
     },
     {
      "key": "W:ب",
      "feature": "ب",
      "d": -0.95,
      "lead": "al-Tawḥīdī",
-     "rate_a": 6.29,
-     "rate_b": 8.86,
-     "units_agree": 1.0
-    },
-    {
-     "key": "W:إلى",
-     "feature": "إلى",
-     "d": -0.88,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 10.85,
-     "rate_b": 14.83,
-     "units_agree": 1.0
+     "rate_a": 6.3,
+     "rate_b": 8.87,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      8,
+      0.35
+     ],
+     "family": "function"
     },
     {
      "key": "W:هكذا",
      "feature": "هكذا",
-     "d": -0.85,
+     "d": -0.84,
      "lead": "al-Tawḥīdī",
      "rate_a": 0.16,
      "rate_b": 0.72,
-     "units_agree": 1.0
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 126,
+     "first": [
+      9,
+      0.41
+     ],
+     "family": "function"
     },
     {
      "key": "W:ما",
      "feature": "ما",
-     "d": -0.84,
+     "d": -0.83,
      "lead": "al-Tawḥīdī",
      "rate_a": 16.62,
-     "rate_b": 21.65,
-     "units_agree": 1.0
+     "rate_b": 21.84,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      8,
+      0.34
+     ],
+     "family": "function"
+    },
+    {
+     "key": "W:إلى",
+     "feature": "إلى",
+     "d": -0.82,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 11.09,
+     "rate_b": 14.79,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      9,
+      0.35
+     ],
+     "family": "function"
+    },
+    {
+     "key": "W:ذاك",
+     "feature": "ذاك",
+     "d": -0.81,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.24,
+     "rate_b": 0.75,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 147,
+     "first": [
+      8,
+      0.53
+     ],
+     "family": "function"
     },
     {
      "key": "W:هذا",
      "feature": "هذا",
      "d": -0.79,
      "lead": "al-Tawḥīdī",
-     "rate_a": 10.04,
-     "rate_b": 14.73,
-     "units_agree": 1.0
-    },
-    {
-     "key": "W:ذاك",
-     "feature": "ذاك",
-     "d": -0.78,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 0.24,
-     "rate_b": 0.76,
-     "units_agree": 1.0
+     "rate_a": 9.94,
+     "rate_b": 14.62,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      10,
+      0.39
+     ],
+     "family": "function"
     },
     {
      "key": "W:يا",
      "feature": "يا",
-     "d": -0.71,
+     "d": -0.72,
      "lead": "al-Tawḥīdī",
-     "rate_a": 1.68,
-     "rate_b": 3.55,
-     "units_agree": 1.0
+     "rate_a": 1.74,
+     "rate_b": 3.6,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 202,
+     "first": [
+      9,
+      0.48
+     ],
+     "family": "function"
     },
     {
      "key": "W:ل",
      "feature": "ل",
-     "d": -0.67,
+     "d": -0.68,
      "lead": "al-Tawḥīdī",
-     "rate_a": 12.25,
-     "rate_b": 15.52,
-     "units_agree": 1.0
+     "rate_a": 12.34,
+     "rate_b": 15.6,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      9,
+      0.36
+     ],
+     "family": "function"
     },
     {
      "key": "W:أنت",
      "feature": "أنت",
-     "d": -0.65,
+     "d": -0.66,
      "lead": "al-Tawḥīdī",
-     "rate_a": 1.06,
-     "rate_b": 2.05,
-     "units_agree": 1.0
+     "rate_a": 1.07,
+     "rate_b": 2.07,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 193,
+     "first": [
+      9,
+      0.39
+     ],
+     "family": "function"
     }
    ]
   },
   "lemma": {
    "al-Jāḥiẓ": [
     {
-     "key": "ذلك",
-     "feature": "ذلك",
-     "d": 1.57,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 13.44,
-     "rate_b": 5.01,
-     "units_agree": 1.0
-    },
-    {
      "key": "كان",
      "feature": "كان",
-     "d": 1.14,
+     "d": 1.11,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 21.02,
-     "rate_b": 14.46,
-     "units_agree": 1.0
+     "rate_a": 20.78,
+     "rate_b": 14.39,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      4,
+      0.19
+     ],
+     "family": "lemma"
+    },
+    {
+     "key": "زعم",
+     "feature": "زعم",
+     "d": 1.01,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 1.82,
+     "rate_b": 0.36,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 249,
+     "first": [
+      5,
+      0.22
+     ],
+     "family": "lemma"
     },
     {
      "key": "ذكر",
      "feature": "ذكر",
      "d": 0.99,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 3.73,
+     "rate_a": 3.67,
      "rate_b": 1.56,
-     "units_agree": 1.0
-    },
-    {
-     "key": "زعم",
-     "feature": "زعم",
-     "d": 0.99,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 1.87,
-     "rate_b": 0.37,
-     "units_agree": 1.0
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 301,
+     "first": [
+      5,
+      0.21
+     ],
+     "family": "lemma"
     },
     {
      "key": "جميع",
      "feature": "جميع",
-     "d": 0.89,
+     "d": 0.87,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 1.61,
+     "rate_a": 1.59,
      "rate_b": 0.62,
-     "units_agree": 1.0
-    },
-    {
-     "key": "أن",
-     "feature": "أن",
-     "d": 0.88,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 19.65,
-     "rate_b": 13.87,
-     "units_agree": 0.71
-    },
-    {
-     "key": "إنما",
-     "feature": "إنما",
-     "d": 0.88,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 2.69,
-     "rate_b": 1.42,
-     "units_agree": 0.86
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 257,
+     "first": [
+      7,
+      0.2
+     ],
+     "family": "lemma"
     },
     {
      "key": "موضع",
      "feature": "موضع",
-     "d": 0.83,
+     "d": 0.82,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 1.34,
-     "rate_b": 0.55,
-     "units_agree": 1.0
+     "rate_a": 1.3,
+     "rate_b": 0.54,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 253,
+     "first": [
+      5,
+      0.26
+     ],
+     "family": "lemma"
     },
     {
-     "key": "لم",
-     "feature": "لم",
-     "d": 0.75,
+     "key": "أكثر",
+     "feature": "أكثر",
+     "d": 0.76,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 7.9,
-     "rate_b": 5.53,
-     "units_agree": 1.0
+     "rate_a": 1.37,
+     "rate_b": 0.69,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 275,
+     "first": [
+      6,
+      0.17
+     ],
+     "family": "lemma"
     },
     {
-     "key": "الذي",
-     "feature": "الذي",
-     "d": 0.75,
+     "key": "ربما",
+     "feature": "ربما",
+     "d": 0.71,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 5.89,
-     "rate_b": 3.94,
-     "units_agree": 0.86
+     "rate_a": 0.95,
+     "rate_b": 0.24,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 188,
+     "first": [
+      2,
+      0.3
+     ],
+     "family": "lemma"
+    },
+    {
+     "key": "أشد",
+     "feature": "أشد",
+     "d": 0.69,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 0.72,
+     "rate_b": 0.3,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 209,
+     "first": [
+      4,
+      0.19
+     ],
+     "family": "lemma"
+    },
+    {
+     "key": "قط",
+     "feature": "قط",
+     "d": 0.66,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 0.62,
+     "rate_b": 0.23,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 194,
+     "first": [
+      2,
+      0.22
+     ],
+     "family": "lemma"
+    },
+    {
+     "key": "كثرة",
+     "feature": "كثرة",
+     "d": 0.64,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 0.55,
+     "rate_b": 0.22,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 187,
+     "first": [
+      4,
+      0.23
+     ],
+     "family": "lemma"
     }
    ],
    "al-Tawḥīdī": [
@@ -1399,461 +923,189 @@
      "d": -0.99,
      "lead": "al-Tawḥīdī",
      "rate_a": 0.27,
-     "rate_b": 1.08,
-     "units_agree": 1.0
-    },
-    {
-     "key": "إلى",
-     "feature": "إلى",
-     "d": -0.87,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 8.82,
-     "rate_b": 11.97,
-     "units_agree": 1.0
-    },
-    {
-     "key": "ب",
-     "feature": "ب",
-     "d": -0.87,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 5.16,
-     "rate_b": 7.18,
-     "units_agree": 1.0
-    },
-    {
-     "key": "هذا",
-     "feature": "هذا",
-     "d": -0.77,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 8.17,
-     "rate_b": 12.35,
-     "units_agree": 1.0
-    },
-    {
-     "key": "ما",
-     "feature": "ما",
-     "d": -0.76,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 13.65,
-     "rate_b": 17.49,
-     "units_agree": 1.0
-    },
-    {
-     "key": "يا",
-     "feature": "يا",
-     "d": -0.75,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 1.29,
-     "rate_b": 2.74,
-     "units_agree": 1.0
+     "rate_b": 1.07,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 162,
+     "first": [
+      9,
+      0.64
+     ],
+     "family": "lemma"
     },
     {
      "key": "فعل",
      "feature": "فعل",
-     "d": -0.72,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 0.71,
-     "rate_b": 1.42,
-     "units_agree": 1.0
-    },
-    {
-     "key": "ل",
-     "feature": "ل",
-     "d": -0.71,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 9.9,
-     "rate_b": 12.43,
-     "units_agree": 1.0
-    },
-    {
-     "key": "نفس",
-     "feature": "نفس",
      "d": -0.68,
      "lead": "al-Tawḥīdī",
-     "rate_a": 2.44,
-     "rate_b": 3.98,
-     "units_agree": 1.0
+     "rate_a": 0.73,
+     "rate_b": 1.4,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 194,
+     "first": [
+      9,
+      0.37
+     ],
+     "family": "lemma"
+    },
+    {
+     "key": "كتب",
+     "feature": "كتب",
+     "d": -0.64,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.49,
+     "rate_b": 1.17,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 169,
+     "first": [
+      9,
+      0.45
+     ],
+     "family": "lemma"
     },
     {
      "key": "عقل",
      "feature": "عقل",
-     "d": -0.68,
+     "d": -0.63,
      "lead": "al-Tawḥīdī",
-     "rate_a": 0.78,
-     "rate_b": 1.8,
-     "units_agree": 1.0
-    }
-   ]
-  },
-  "pos": {
-   "al-Jāḥiẓ": [
-    {
-     "key": "adv",
-     "feature": "ظرف",
-     "d": 0.82,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 2.03,
-     "rate_b": 1.28,
-     "units_agree": 1.0
+     "rate_a": 0.77,
+     "rate_b": 1.77,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 179,
+     "first": [
+      10,
+      0.5
+     ],
+     "family": "lemma"
     },
     {
-     "key": "conj_sub",
-     "feature": "أداة مصدرية أو شرطية (أنْ، أنّ، إنْ، لو)",
-     "d": 0.81,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 8.27,
-     "rate_b": 6.24,
-     "units_agree": 0.71
-    },
-    {
-     "key": "noun adv",
-     "feature": "اسم + ظرف",
-     "d": 0.74,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 1.13,
-     "rate_b": 0.66,
-     "units_agree": 1.0
-    },
-    {
-     "key": "noun conj_sub",
-     "feature": "اسم + أداة مصدرية أو شرطية",
-     "d": 0.67,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 2.96,
-     "rate_b": 2.19,
-     "units_agree": 0.71
-    },
-    {
-     "key": "conj_sub noun",
-     "feature": "أداة مصدرية أو شرطية + اسم",
-     "d": 0.67,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 1.97,
-     "rate_b": 1.29,
-     "units_agree": 0.86
-    },
-    {
-     "key": "pron_dem prep",
-     "feature": "اسم إشارة + حرف جر",
-     "d": 0.67,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 0.72,
-     "rate_b": 0.43,
-     "units_agree": 0.71
-    },
-    {
-     "key": "noun noun adv",
-     "feature": "اسم + اسم + ظرف",
-     "d": 0.67,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 0.48,
-     "rate_b": 0.26,
-     "units_agree": 1.0
-    },
-    {
-     "key": "part",
-     "feature": "حرف",
-     "d": 0.66,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 1.95,
-     "rate_b": 1.43,
-     "units_agree": 1.0
-    },
-    {
-     "key": "pron_dem prep noun",
-     "feature": "اسم إشارة + حرف جر + اسم",
-     "d": 0.66,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 0.48,
-     "rate_b": 0.28,
-     "units_agree": 0.71
-    },
-    {
-     "key": "part_verb verb",
-     "feature": "حرف داخل على الفعل + فعل",
-     "d": 0.64,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 2.79,
-     "rate_b": 2.22,
-     "units_agree": 1.0
-    }
-   ],
-   "al-Tawḥīdī": [
-    {
-     "key": "verb prep verb",
-     "feature": "فعل + حرف جر + فعل",
-     "d": -0.96,
+     "key": "دنيا",
+     "feature": "دنيا",
+     "d": -0.63,
      "lead": "al-Tawḥīdī",
-     "rate_a": 1.27,
-     "rate_b": 1.9,
-     "units_agree": 1.0
+     "rate_a": 0.52,
+     "rate_b": 1.2,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 179,
+     "first": [
+      9,
+      0.43
+     ],
+     "family": "lemma"
     },
     {
-     "key": "noun verb adj",
-     "feature": "اسم + فعل + صفة",
-     "d": -0.89,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 0.95,
-     "rate_b": 1.62,
-     "units_agree": 1.0
-    },
-    {
-     "key": "adj",
-     "feature": "صفة",
-     "d": -0.88,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 13.87,
-     "rate_b": 16.41,
-     "units_agree": 1.0
-    },
-    {
-     "key": "adj noun",
-     "feature": "صفة + اسم",
-     "d": -0.88,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 4.78,
-     "rate_b": 6.17,
-     "units_agree": 1.0
-    },
-    {
-     "key": "part_voc",
-     "feature": "حرف نداء",
-     "d": -0.87,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 0.48,
-     "rate_b": 1.08,
-     "units_agree": 1.0
-    },
-    {
-     "key": "prep noun verb",
-     "feature": "حرف جر + اسم + فعل",
-     "d": -0.86,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 4.26,
-     "rate_b": 5.44,
-     "units_agree": 0.67
-    },
-    {
-     "key": "adj noun noun",
-     "feature": "صفة + اسم + اسم",
-     "d": -0.81,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 1.74,
-     "rate_b": 2.42,
-     "units_agree": 1.0
-    },
-    {
-     "key": "noun prep verb",
-     "feature": "اسم + حرف جر + فعل",
-     "d": -0.8,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 1.04,
-     "rate_b": 1.43,
-     "units_agree": 1.0
-    },
-    {
-     "key": "noun verb",
-     "feature": "اسم + فعل",
-     "d": -0.76,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 22.78,
-     "rate_b": 26.99,
-     "units_agree": 0.67
-    },
-    {
-     "key": "part_voc noun",
-     "feature": "حرف نداء + اسم",
-     "d": -0.76,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 0.34,
-     "rate_b": 0.76,
-     "units_agree": 1.0
-    }
-   ]
-  },
-  "pattern": {
-   "al-Jāḥiẓ": [
-    {
-     "key": "noun:أَفْعَل",
-     "feature": "أَفْعَل (اسم)",
-     "d": 0.84,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 19.15,
-     "rate_b": 13.34,
-     "units_agree": 1.0
-    },
-    {
-     "key": "verb:يَفْعُل",
-     "feature": "يَفْعُل (فعل)",
-     "d": 0.7,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 33.76,
-     "rate_b": 28.04,
-     "units_agree": 1.0
-    },
-    {
-     "key": "noun:فِعال",
-     "feature": "فِعال (اسم)",
-     "d": 0.62,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 23.48,
-     "rate_b": 18.74,
-     "units_agree": 0.86
-    },
-    {
-     "key": "adj:أَفْعَل",
-     "feature": "أَفْعَل (صفة)",
-     "d": 0.62,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 5.71,
-     "rate_b": 3.85,
-     "units_agree": 1.0
-    },
-    {
-     "key": "noun:فِعْل",
-     "feature": "فِعْل (اسم)",
-     "d": 0.57,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 31.4,
-     "rate_b": 26.95,
-     "units_agree": 1.0
-    },
-    {
-     "key": "noun:أَفْعال",
-     "feature": "أَفْعال (اسم)",
-     "d": 0.55,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 17.3,
-     "rate_b": 13.55,
-     "units_agree": 1.0
-    },
-    {
-     "key": "verb:يَفُل",
-     "feature": "يَفُل (فعل)",
-     "d": 0.54,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 2.68,
-     "rate_b": 1.68,
-     "units_agree": 1.0
-    },
-    {
-     "key": "noun:أَفاعِيل",
-     "feature": "أَفاعِيل (اسم)",
-     "d": 0.54,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 0.65,
-     "rate_b": 0.23,
-     "units_agree": 1.0
-    },
-    {
-     "key": "adj:فاعِلِيّة",
-     "feature": "فاعِلِيّة (صفة)",
-     "d": 0.49,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 0.48,
-     "rate_b": 0.16,
-     "units_agree": 0.71
-    },
-    {
-     "key": "noun:مِفْعال",
-     "feature": "مِفْعال (اسم)",
-     "d": 0.48,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 1.63,
-     "rate_b": 0.83,
-     "units_agree": 0.86
-    }
-   ],
-   "al-Tawḥīdī": [
-    {
-     "key": "adj:فاعِل",
-     "feature": "فاعِل (صفة)",
-     "d": -0.91,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 7.58,
-     "rate_b": 11.19,
-     "units_agree": 1.0
-    },
-    {
-     "key": "noun:فَيْعَلُول",
-     "feature": "فَيْعَلُول (اسم)",
-     "d": -0.85,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 0.01,
-     "rate_b": 0.8,
-     "units_agree": 1.0
-    },
-    {
-     "key": "adj:مَفْعُول",
-     "feature": "مَفْعُول (صفة)",
-     "d": -0.77,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 3.48,
-     "rate_b": 5.56,
-     "units_agree": 1.0
-    },
-    {
-     "key": "noun:فاعِلة",
-     "feature": "فاعِلة (اسم)",
-     "d": -0.7,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 6.06,
-     "rate_b": 8.22,
-     "units_agree": 1.0
-    },
-    {
-     "key": "noun:فَعال",
-     "feature": "فَعال (اسم)",
-     "d": -0.67,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 17.9,
-     "rate_b": 22.34,
-     "units_agree": 1.0
-    },
-    {
-     "key": "verb:فُل",
-     "feature": "فُل (فعل)",
+     "key": "نفس",
+     "feature": "نفس",
      "d": -0.61,
      "lead": "al-Tawḥīdī",
-     "rate_a": 5.16,
-     "rate_b": 7.84,
-     "units_agree": 1.0
+     "rate_a": 2.46,
+     "rate_b": 3.96,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      10,
+      0.42
+     ],
+     "family": "lemma"
     },
     {
-     "key": "noun:فاعِل",
-     "feature": "فاعِل (اسم)",
+     "key": "قلب",
+     "feature": "قلب",
+     "d": -0.61,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.75,
+     "rate_b": 1.32,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 193,
+     "first": [
+      9,
+      0.4
+     ],
+     "family": "lemma"
+    },
+    {
+     "key": "أعرابي",
+     "feature": "أعرابي",
      "d": -0.6,
      "lead": "al-Tawḥīdī",
-     "rate_a": 21.41,
-     "rate_b": 25.5,
-     "units_agree": 1.0
+     "rate_a": 0.79,
+     "rate_b": 1.83,
+     "units_agree": 0.33,
+     "units": [
+      1,
+      3
+     ],
+     "seen": 152,
+     "first": [
+      9,
+      0.77
+     ],
+     "family": "lemma"
     },
     {
-     "key": "adj:أَفْعالِيّ",
-     "feature": "أَفْعالِيّ (صفة)",
+     "key": "زمان",
+     "feature": "زمان",
      "d": -0.57,
      "lead": "al-Tawḥīdī",
-     "rate_a": 1.24,
-     "rate_b": 2.75,
-     "units_agree": 0.33
+     "rate_a": 0.3,
+     "rate_b": 0.65,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 147,
+     "first": [
+      10,
+      0.38
+     ],
+     "family": "lemma"
     },
     {
-     "key": "verb:فُعِل",
-     "feature": "فُعِل (فعل)",
+     "key": "نعمة",
+     "feature": "نعمة",
      "d": -0.56,
      "lead": "al-Tawḥīdī",
-     "rate_a": 5.33,
-     "rate_b": 7.31,
-     "units_agree": 0.67
-    },
-    {
-     "key": "verb:تَفَعَّل",
-     "feature": "تَفَعَّل (فعل)",
-     "d": -0.56,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 3.44,
-     "rate_b": 4.63,
-     "units_agree": 1.0
+     "rate_a": 0.29,
+     "rate_b": 0.66,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 139,
+     "first": [
+      8,
+      0.4
+     ],
+     "family": "lemma"
     }
    ]
   },
@@ -1862,184 +1114,1624 @@
     {
      "key": "اسم مجرور>مضاف إليه",
      "feature": "اسم مجرور + مضاف إليه",
-     "d": 1.38,
+     "d": 1.36,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 12.19,
+     "rate_a": 12.13,
      "rate_b": 8.69,
-     "units_agree": 1.0
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      5,
+      0.16
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "وكان",
+         false
+        ],
+        [
+         "رجل",
+         false
+        ],
+        [
+         "من",
+         false
+        ],
+        [
+         "أهل",
+         true
+        ],
+        [
+         "الري",
+         true
+        ],
+        [
+         "يجالسنا",
+         false
+        ],
+        [
+         "فاحتبس",
+         false
+        ],
+        [
+         "عنا",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "وبكرت",
+         false
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "أبي",
+         true
+        ],
+        [
+         "رجاء",
+         true
+        ],
+        [
+         "إلى",
+         false
+        ],
+        [
+         "باب",
+         false
+        ],
+        [
+         "الجسر",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "مضاف إليه>حرف لا محل له",
      "feature": "مضاف إليه + حرف لا محل له",
-     "d": 1.15,
+     "d": 1.07,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 9.01,
+     "rate_a": 9.02,
      "rate_b": 6.77,
-     "units_agree": 1.0
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      7,
+      0.17
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "لو",
+         false
+        ],
+        [
+         "كنت",
+         false
+        ],
+        [
+         "جلدة",
+         false
+        ],
+        [
+         "استها",
+         true
+        ],
+        [
+         "لما",
+         true
+        ],
+        [
+         "شهدت",
+         false
+        ],
+        [
+         "بهذا",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "وبكرت",
+         false
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "أبي",
+         false
+        ],
+        [
+         "رجاء",
+         true
+        ],
+        [
+         "إلى",
+         true
+        ],
+        [
+         "باب",
+         false
+        ],
+        [
+         "الجسر",
+         false
+        ],
+        [
+         "أحدثه",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "F:مضاف إليه",
      "feature": "مضاف إليه",
-     "d": 1.11,
+     "d": 1.05,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 63.5,
-     "rate_b": 51.85,
-     "units_agree": 1.0
-    },
-    {
-     "key": "F:حرف لا محل له",
-     "feature": "حرف لا محل له",
-     "d": 1.02,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 90.04,
-     "rate_b": 79.8,
-     "units_agree": 0.71
+     "rate_a": 63.22,
+     "rate_b": 51.95,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      3,
+      0.18
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "قال",
+         false
+        ],
+        [
+         "أبو",
+         false
+        ],
+        [
+         "الحسن",
+         true
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "وبكرت",
+         false
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "أبي",
+         false
+        ],
+        [
+         "رجاء",
+         true
+        ],
+        [
+         "إلى",
+         false
+        ],
+        [
+         "باب",
+         false
+        ],
+        [
+         "الجسر",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "F:اسم فعل ناسخ",
      "feature": "اسم فعل ناسخ",
-     "d": 1.02,
+     "d": 0.98,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 5.2,
-     "rate_b": 3.45,
-     "units_agree": 1.0
+     "rate_a": 5.1,
+     "rate_b": 3.44,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      3,
+      0.18
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "وكان",
+         false
+        ],
+        [
+         "رجل",
+         true
+        ],
+        [
+         "من",
+         false
+        ],
+        [
+         "أهل",
+         false
+        ],
+        [
+         "الري",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "ليس",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "الحيوان",
+         false
+        ],
+        [
+         "شيء",
+         true
+        ],
+        [
+         "هو",
+         false
+        ],
+        [
+         "أصبر",
+         false
+        ],
+        [
+         "على",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "مضاف إليه>مضاف إليه",
      "feature": "مضاف إليه + مضاف إليه",
-     "d": 0.99,
+     "d": 0.97,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 8.51,
-     "rate_b": 5.02,
-     "units_agree": 0.86
+     "rate_a": 8.41,
+     "rate_b": 5.04,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      3,
+      0.23
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "هو",
+         false
+        ],
+        [
+         "زوج",
+         false
+        ],
+        [
+         "أخت",
+         true
+        ],
+        [
+         "خالتي",
+         true
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "الثوب",
+         false
+        ],
+        [
+         "أو",
+         false
+        ],
+        [
+         "خبر",
+         false
+        ],
+        [
+         "ابن",
+         true
+        ],
+        [
+         "المثنى",
+         true
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "سلامة",
+         false
+        ],
+        [
+         "الفروج",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
-     "key": "فعل ماض>اسم فعل ناسخ",
-     "feature": "فعل ماض + اسم فعل ناسخ",
-     "d": 0.82,
+     "key": "F:حرف لا محل له",
+     "feature": "حرف لا محل له",
+     "d": 0.95,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 3.06,
-     "rate_b": 2.07,
-     "units_agree": 1.0
+     "rate_a": 90.57,
+     "rate_b": 81.35,
+     "units_agree": 0.71,
+     "units": [
+      5,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      7,
+      0.16
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "شهد",
+         false
+        ],
+        [
+         "مجنون",
+         false
+        ],
+        [
+         "على",
+         true
+        ],
+        [
+         "امرأة",
+         false
+        ],
+        [
+         "ورجل",
+         false
+        ],
+        [
+         "بالزناء",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "وبكرت",
+         false
+        ],
+        [
+         "على",
+         true
+        ],
+        [
+         "أبي",
+         false
+        ],
+        [
+         "رجاء",
+         false
+        ],
+        [
+         "إلى",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "F:اسم مجرور",
      "feature": "اسم مجرور",
      "d": 0.81,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 41.02,
-     "rate_b": 36.34,
-     "units_agree": 1.0
+     "rate_a": 41.0,
+     "rate_b": 36.32,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      7,
+      0.16
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "شهد",
+         false
+        ],
+        [
+         "مجنون",
+         false
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "امرأة",
+         true
+        ],
+        [
+         "ورجل",
+         false
+        ],
+        [
+         "بالزناء",
+         false
+        ],
+        [
+         "فقال",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "وبكرت",
+         false
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "أبي",
+         true
+        ],
+        [
+         "رجاء",
+         false
+        ],
+        [
+         "إلى",
+         false
+        ],
+        [
+         "باب",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "حرف لا محل له>اسم مجرور",
      "feature": "حرف لا محل له + اسم مجرور",
      "d": 0.81,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 40.91,
-     "rate_b": 36.19,
-     "units_agree": 1.0
+     "rate_a": 40.87,
+     "rate_b": 36.14,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      7,
+      0.16
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "شهد",
+         false
+        ],
+        [
+         "مجنون",
+         false
+        ],
+        [
+         "على",
+         true
+        ],
+        [
+         "امرأة",
+         true
+        ],
+        [
+         "ورجل",
+         false
+        ],
+        [
+         "بالزناء",
+         false
+        ],
+        [
+         "فقال",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "وبكرت",
+         false
+        ],
+        [
+         "على",
+         true
+        ],
+        [
+         "أبي",
+         true
+        ],
+        [
+         "رجاء",
+         false
+        ],
+        [
+         "إلى",
+         false
+        ],
+        [
+         "باب",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
+    },
+    {
+     "key": "فعل ماض>اسم فعل ناسخ",
+     "feature": "فعل ماض + اسم فعل ناسخ",
+     "d": 0.8,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 3.0,
+     "rate_b": 2.04,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      3,
+      0.18
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "وكان",
+         true
+        ],
+        [
+         "رجل",
+         true
+        ],
+        [
+         "من",
+         false
+        ],
+        [
+         "أهل",
+         false
+        ],
+        [
+         "الري",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "من",
+         false
+        ],
+        [
+         "أي",
+         false
+        ],
+        [
+         "شيء",
+         false
+        ],
+        [
+         "كان",
+         true
+        ],
+        [
+         "انتباهك",
+         true
+        ],
+        [
+         "تحت",
+         false
+        ],
+        [
+         "الشجرة",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "حرف لا محل له>حرف لا محل له",
      "feature": "حرف لا محل له + حرف لا محل له",
-     "d": 0.76,
+     "d": 0.73,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 5.0,
-     "rate_b": 3.79,
-     "units_agree": 1.0
+     "rate_a": 5.01,
+     "rate_b": 3.86,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      4,
+      0.18
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "والله",
+         false
+        ],
+        [
+         "إن",
+         true
+        ],
+        [
+         "لو",
+         true
+        ],
+        [
+         "كنت",
+         false
+        ],
+        [
+         "جلدة",
+         false
+        ],
+        [
+         "استها",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "إلا",
+         true
+        ],
+        [
+         "أن",
+         true
+        ],
+        [
+         "أحمد",
+         false
+        ],
+        [
+         "بن",
+         false
+        ],
+        [
+         "المثنى",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     }
    ],
    "al-Tawḥīdī": [
     {
      "key": "F:جار ومجرور",
      "feature": "جار ومجرور",
-     "d": -1.49,
+     "d": -1.44,
      "lead": "al-Tawḥīdī",
-     "rate_a": 46.9,
-     "rate_b": 56.07,
-     "units_agree": 1.0
+     "rate_a": 46.85,
+     "rate_b": 55.87,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      8,
+      0.35
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "عبدك",
+         false
+        ],
+        [
+         "كاذبا",
+         false
+        ],
+        [
+         "فسلط",
+         false
+        ],
+        [
+         "عليه",
+         true
+        ],
+        [
+         "كلبك",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "والحرارة",
+         false
+        ],
+        [
+         "وشهوة",
+         false
+        ],
+        [
+         "الإناث",
+         false
+        ],
+        [
+         "للسفاد",
+         true
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "F:خبر",
      "feature": "خبر",
-     "d": -1.25,
+     "d": -1.23,
      "lead": "al-Tawḥīdī",
-     "rate_a": 12.8,
-     "rate_b": 18.45,
-     "units_agree": 1.0
+     "rate_a": 12.79,
+     "rate_b": 18.33,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      9,
+      0.37
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "جليس",
+         true
+        ],
+        [
+         "الملوك",
+         false
+        ],
+        [
+         "ينبغي",
+         false
+        ],
+        [
+         "أن",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "مبطئا",
+         false
+        ],
+        [
+         "خطوه",
+         false
+        ],
+        [
+         "وهو",
+         false
+        ],
+        [
+         "ساكن",
+         true
+        ],
+        [
+         "سكت",
+         false
+        ],
+        [
+         "عنه",
+         false
+        ],
+        [
+         "فإن",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "F:مبتدأ",
      "feature": "مبتدأ",
      "d": -1.16,
      "lead": "al-Tawḥīdī",
-     "rate_a": 22.52,
-     "rate_b": 28.91,
-     "units_agree": 1.0
+     "rate_a": 22.48,
+     "rate_b": 28.77,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      9,
+      0.36
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "إلى",
+         false
+        ],
+        [
+         "الكوفة",
+         false
+        ],
+        [
+         "فبينما",
+         false
+        ],
+        [
+         "هو",
+         true
+        ],
+        [
+         "يدور",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "سككها",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "الفرس",
+         true
+        ],
+        [
+         "من",
+         false
+        ],
+        [
+         "طباعه",
+         false
+        ],
+        [
+         "الزهو",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "مبتدأ>جار ومجرور",
      "feature": "مبتدأ + جار ومجرور",
-     "d": -1.05,
+     "d": -1.04,
      "lead": "al-Tawḥīdī",
-     "rate_a": 1.55,
-     "rate_b": 2.57,
-     "units_agree": 1.0
+     "rate_a": 1.56,
+     "rate_b": 2.58,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 222,
+     "first": [
+      8,
+      0.34
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "الحمد",
+         true
+        ],
+        [
+         "لله",
+         true
+        ],
+        [
+         "الذي",
+         false
+        ],
+        [
+         "أنجزنا",
+         false
+        ],
+        [
+         "ما",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "البيت",
+         false
+        ],
+        [
+         "الذي",
+         false
+        ],
+        [
+         "فيه",
+         false
+        ],
+        [
+         "الحيات",
+         true
+        ],
+        [
+         "بدخان",
+         true
+        ],
+        [
+         "حريق",
+         false
+        ],
+        [
+         "قرن",
+         false
+        ],
+        [
+         "الأيل",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "مبتدأ>خبر",
      "feature": "مبتدأ + خبر",
-     "d": -0.97,
+     "d": -0.94,
      "lead": "al-Tawḥīdī",
-     "rate_a": 6.27,
-     "rate_b": 9.03,
-     "units_agree": 1.0
+     "rate_a": 6.28,
+     "rate_b": 8.95,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      9,
+      0.36
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "يا",
+         false
+        ],
+        [
+         "هذا",
+         false
+        ],
+        [
+         "ما",
+         true
+        ],
+        [
+         "أكثر",
+         true
+        ],
+        [
+         "عنايتك",
+         false
+        ],
+        [
+         "برفع",
+         false
+        ],
+        [
+         "سور",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "الإنسان",
+         false
+        ],
+        [
+         "مبطئا",
+         false
+        ],
+        [
+         "خطوه",
+         false
+        ],
+        [
+         "وهو",
+         true
+        ],
+        [
+         "ساكن",
+         true
+        ],
+        [
+         "سكت",
+         false
+        ],
+        [
+         "عنه",
+         false
+        ],
+        [
+         "فإن",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
+    },
+    {
+     "key": "جار ومجرور>خبر",
+     "feature": "جار ومجرور + خبر",
+     "d": -0.91,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 0.6,
+     "rate_b": 1.11,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 215,
+     "first": [
+      8,
+      0.37
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "أنت",
+         false
+        ],
+        [
+         "للأحرار",
+         true
+        ],
+        [
+         "غياث",
+         true
+        ],
+        [
+         "ومفزع",
+         false
+        ],
+        [
+         "ولأهل",
+         false
+        ],
+        [
+         "النعم",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "رأسها",
+         false
+        ],
+        [
+         "ثم",
+         false
+        ],
+        [
+         "يقطعه",
+         false
+        ],
+        [
+         "بأسنانه",
+         true
+        ],
+        [
+         "وأكبر",
+         true
+        ],
+        [
+         "من",
+         false
+        ],
+        [
+         "ذلك",
+         false
+        ],
+        [
+         "أنه",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "فعل ماض>جار ومجرور",
      "feature": "فعل ماض + جار ومجرور",
-     "d": -0.91,
+     "d": -0.89,
      "lead": "al-Tawḥīdī",
-     "rate_a": 10.43,
-     "rate_b": 13.12,
-     "units_agree": 1.0
-    },
-    {
-     "key": "جار ومجرور>جار ومجرور",
-     "feature": "جار ومجرور + جار ومجرور",
-     "d": -0.9,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 3.31,
-     "rate_b": 4.7,
-     "units_agree": 1.0
-    },
-    {
-     "key": "F:فعل أمر",
-     "feature": "فعل أمر",
-     "d": -0.9,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 2.52,
-     "rate_b": 4.65,
-     "units_agree": 1.0
+     "rate_a": 10.45,
+     "rate_b": 13.04,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      9,
+      0.35
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "واتصل",
+         false
+        ],
+        [
+         "خبره",
+         false
+        ],
+        [
+         "بجعفر",
+         false
+        ],
+        [
+         "فخر",
+         true
+        ],
+        [
+         "لله",
+         true
+        ],
+        [
+         "ساجدا",
+         false
+        ],
+        [
+         "وقال",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "خطوه",
+         false
+        ],
+        [
+         "وهو",
+         false
+        ],
+        [
+         "ساكن",
+         false
+        ],
+        [
+         "سكت",
+         true
+        ],
+        [
+         "عنه",
+         true
+        ],
+        [
+         "فإن",
+         false
+        ],
+        [
+         "رآه",
+         false
+        ],
+        [
+         "خاف",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "خبر>مبتدأ",
      "feature": "خبر + مبتدأ",
-     "d": -0.9,
+     "d": -0.89,
      "lead": "al-Tawḥīdī",
-     "rate_a": 0.84,
-     "rate_b": 2.0,
-     "units_agree": 1.0
+     "rate_a": 0.83,
+     "rate_b": 1.96,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 219,
+     "first": [
+      9,
+      0.37
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "الجاهل",
+         false
+        ],
+        [
+         "حصر",
+         true
+        ],
+        [
+         "والحكيم",
+         true
+        ],
+        [
+         "حاكم",
+         false
+        ],
+        [
+         "ولم",
+         false
+        ],
+        [
+         "يعرف",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "البوم",
+         false
+        ],
+        [
+         "مأواه",
+         true
+        ],
+        [
+         "ومحله",
+         true
+        ],
+        [
+         "الخراب",
+         false
+        ],
+        [
+         "يوافقه",
+         false
+        ],
+        [
+         "الليل",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "فعل ماض>فعل ماض",
      "feature": "فعل ماض + فعل ماض",
      "d": -0.86,
      "lead": "al-Tawḥīdī",
-     "rate_a": 3.69,
+     "rate_a": 3.67,
      "rate_b": 5.19,
-     "units_agree": 1.0
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      9,
+      0.37
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "نفسك",
+         false
+        ],
+        [
+         "راحلتك",
+         false
+        ],
+        [
+         "إن",
+         false
+        ],
+        [
+         "رفهتها",
+         true
+        ],
+        [
+         "اضطلعت",
+         true
+        ],
+        [
+         "وإن",
+         false
+        ],
+        [
+         "نفهتها",
+         false
+        ],
+        [
+         "انقطعت",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "أثر",
+         false
+        ],
+        [
+         "وطء",
+         false
+        ],
+        [
+         "الذئب",
+         false
+        ],
+        [
+         "ارتعد",
+         true
+        ],
+        [
+         "وخرج",
+         true
+        ],
+        [
+         "الدخان",
+         false
+        ],
+        [
+         "من",
+         false
+        ],
+        [
+         "جسده",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
+    },
+    {
+     "key": "F:فعل أمر",
+     "feature": "فعل أمر",
+     "d": -0.86,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 2.69,
+     "rate_b": 4.74,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 220,
+     "first": [
+      9,
+      0.44
+     ],
+     "family": "nfunc",
+     "examples": [
+      {
+       "words": [
+        [
+         "كان",
+         false
+        ],
+        [
+         "عبدك",
+         false
+        ],
+        [
+         "كاذبا",
+         false
+        ],
+        [
+         "فسلط",
+         true
+        ],
+        [
+         "عليه",
+         false
+        ],
+        [
+         "كلبك",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "احتل",
+         true
+        ],
+        [
+         "لصيدها",
+         false
+        ],
+        [
+         "بأن",
+         false
+        ],
+        [
+         "تعرض",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     }
    ]
   },
@@ -2048,1277 +2740,2507 @@
     {
      "key": "عطف→مضاف إليه",
      "feature": "عطف على «مضاف إليه»",
-     "d": 0.8,
+     "d": 0.77,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 8.37,
-     "rate_b": 5.35,
-     "units_agree": 1.0
+     "rate_a": 8.26,
+     "rate_b": 5.31,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 304,
+     "first": [
+      4,
+      0.19
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "قوة",
+         false
+        ],
+        [
+         "اليدين",
+         true
+        ],
+        [
+         "والرجلين",
+         true
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "كأنها",
+         false
+        ],
+        [
+         "مصابيح",
+         false
+        ],
+        [
+         "عيون",
+         false
+        ],
+        [
+         "الأسد",
+         true
+        ],
+        [
+         "والنمور",
+         true
+        ],
+        [
+         "والسنانير",
+         false
+        ],
+        [
+         "والأفاعي",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "عطف→مفعول به",
      "feature": "عطف على «مفعول به»",
      "d": 0.72,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 5.03,
-     "rate_b": 3.51,
-     "units_agree": 1.0
+     "rate_a": 5.05,
+     "rate_b": 3.5,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 305,
+     "first": [
+      2,
+      0.19
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "وقد",
+         false
+        ],
+        [
+         "أدركت",
+         false
+        ],
+        [
+         "رواة",
+         true
+        ],
+        [
+         "المسجديين",
+         false
+        ],
+        [
+         "والمربديين",
+         false
+        ],
+        [
+         "ومن",
+         true
+        ],
+        [
+         "لم",
+         false
+        ],
+        [
+         "يرو",
+         false
+        ],
+        [
+         "أشعار",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "من",
+         false
+        ],
+        [
+         "كان",
+         false
+        ],
+        [
+         "رأى",
+         false
+        ],
+        [
+         "تدليها",
+         true
+        ],
+        [
+         "عليه",
+         false
+        ],
+        [
+         "ثم",
+         false
+        ],
+        [
+         "تقلصها",
+         true
+        ],
+        [
+         "عنه",
+         false
+        ],
+        [
+         "وهروبها",
+         false
+        ],
+        [
+         "منه",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "عطف جملة→حرف لا محل له",
      "feature": "عطف جملة على «حرف لا محل له»",
      "d": 0.67,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 1.91,
-     "rate_b": 0.67,
-     "units_agree": 1.0
+     "rate_a": 1.93,
+     "rate_b": 0.7,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 243,
+     "first": [
+      7,
+      0.36
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "لا",
+         false
+        ],
+        [
+         "يقفون",
+         false
+        ],
+        [
+         "إلا",
+         false
+        ],
+        [
+         "على",
+         true
+        ],
+        [
+         "الألفاظ",
+         false
+        ],
+        [
+         "المتخيرة",
+         false
+        ],
+        [
+         "والمعاني",
+         false
+        ],
+        [
+         "المنتخبة",
+         false
+        ],
+        [
+         "وعلى",
+         true
+        ],
+        [
+         "الألفاظ",
+         false
+        ],
+        [
+         "العذبة",
+         false
+        ],
+        [
+         "والمخارج",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "وهي",
+         false
+        ],
+        [
+         "تعيش",
+         false
+        ],
+        [
+         "في",
+         true
+        ],
+        [
+         "الندى",
+         false
+        ],
+        [
+         "وفي",
+         true
+        ],
+        [
+         "الماء",
+         false
+        ],
+        [
+         "وفي",
+         false
+        ],
+        [
+         "البر",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "عطف:-1",
      "feature": "عطف, linked to the word right before",
-     "d": 0.62,
+     "d": 0.63,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 29.44,
-     "rate_b": 23.19,
-     "units_agree": 0.71
-    },
-    {
-     "key": "تعلق→حرف لا محل له",
-     "feature": "تعلق بـ«حرف لا محل له»",
-     "d": 0.61,
-     "lead": "al-Jāḥiẓ",
-     "rate_a": 2.94,
-     "rate_b": 1.76,
-     "units_agree": 1.0
+     "rate_a": 29.17,
+     "rate_b": 23.0,
+     "units_agree": 0.71,
+     "units": [
+      5,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      5,
+      0.18
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "شهد",
+         false
+        ],
+        [
+         "مجنون",
+         false
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "امرأة",
+         true
+        ],
+        [
+         "ورجل",
+         true
+        ],
+        [
+         "بالزناء",
+         false
+        ],
+        [
+         "فقال",
+         false
+        ],
+        [
+         "الحاكم",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "كأنها",
+         false
+        ],
+        [
+         "مصابيح",
+         false
+        ],
+        [
+         "عيون",
+         false
+        ],
+        [
+         "الأسد",
+         true
+        ],
+        [
+         "والنمور",
+         true
+        ],
+        [
+         "والسنانير",
+         false
+        ],
+        [
+         "والأفاعي",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "بدل→مضاف إليه",
      "feature": "بدل من «مضاف إليه»",
-     "d": 0.54,
+     "d": 0.55,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 4.04,
-     "rate_b": 2.08,
-     "units_agree": 0.71
+     "rate_a": 4.03,
+     "rate_b": 2.07,
+     "units_agree": 0.71,
+     "units": [
+      5,
+      7
+     ],
+     "seen": 285,
+     "first": [
+      3,
+      0.36
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "ما",
+         false
+        ],
+        [
+         "فعل",
+         false
+        ],
+        [
+         "ابن",
+         false
+        ],
+        [
+         "عمك",
+         true
+        ],
+        [
+         "فلان",
+         true
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "مشهور",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "أهل",
+         false
+        ],
+        [
+         "هذه",
+         true
+        ],
+        [
+         "الصناعة",
+         true
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
-     "key": "تعلق:-4-7",
-     "feature": "تعلق, linked to 4–7 words before",
-     "d": 0.52,
+     "key": "تعلق→حرف لا محل له",
+     "feature": "تعلق بـ«حرف لا محل له»",
+     "d": 0.55,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 16.75,
-     "rate_b": 14.9,
-     "units_agree": 1.0
+     "rate_a": 2.98,
+     "rate_b": 1.83,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 294,
+     "first": [
+      3,
+      0.24
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "وعلى",
+         true
+        ],
+        [
+         "الطبع",
+         false
+        ],
+        [
+         "المتمكن",
+         false
+        ],
+        [
+         "وعلى",
+         true
+        ],
+        [
+         "السبك",
+         false
+        ],
+        [
+         "الجيد",
+         false
+        ],
+        [
+         "وعلى",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "وفي",
+         true
+        ],
+        [
+         "صعودها",
+         false
+        ],
+        [
+         "وفي",
+         true
+        ],
+        [
+         "سعيها",
+         false
+        ],
+        [
+         "خلف",
+         false
+        ],
+        [
+         "الرجل",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "توكيد:+1",
      "feature": "توكيد, linked to the word right after",
-     "d": 0.52,
+     "d": 0.55,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 1.92,
-     "rate_b": 1.23,
-     "units_agree": 1.0
+     "rate_a": 1.97,
+     "rate_b": 1.21,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 267,
+     "first": [
+      4,
+      0.18
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "لأنهم",
+         true
+        ],
+        [
+         "إن",
+         true
+        ],
+        [
+         "قللوا",
+         false
+        ],
+        [
+         "من",
+         false
+        ],
+        [
+         "الترياق",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      },
+      {
+       "words": [
+        [
+         "غير",
+         false
+        ],
+        [
+         "أن",
+         true
+        ],
+        [
+         "خالدا",
+         true
+        ],
+        [
+         "كان",
+         false
+        ],
+        [
+         "قد",
+         false
+        ],
+        [
+         "جمع",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      }
+     ]
     },
     {
      "key": "عطف→اسم مجرور",
      "feature": "عطف على «اسم مجرور»",
-     "d": 0.5,
+     "d": 0.51,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 8.43,
-     "rate_b": 6.51,
-     "units_agree": 0.71
+     "rate_a": 8.38,
+     "rate_b": 6.38,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 305,
+     "first": [
+      4,
+      0.19
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "شهد",
+         false
+        ],
+        [
+         "مجنون",
+         false
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "امرأة",
+         true
+        ],
+        [
+         "ورجل",
+         true
+        ],
+        [
+         "بالزناء",
+         false
+        ],
+        [
+         "فقال",
+         false
+        ],
+        [
+         "الحاكم",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "عين",
+         false
+        ],
+        [
+         "غول",
+         false
+        ],
+        [
+         "أو",
+         false
+        ],
+        [
+         "بعض",
+         true
+        ],
+        [
+         "أولاء",
+         false
+        ],
+        [
+         "السعالى",
+         false
+        ],
+        [
+         "وذهبت",
+         false
+        ],
+        [
+         "نفسي",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "ألوان",
+         true
+        ],
+        [
+         "من",
+         false
+        ],
+        [
+         "المعاني",
+         false
+        ],
+        [
+         "فقمت",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     },
     {
      "key": "عطف→خبر فعل ناسخ",
      "feature": "عطف على «خبر فعل ناسخ»",
-     "d": 0.47,
+     "d": 0.5,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 1.3,
-     "rate_b": 0.71,
-     "units_agree": 1.0
+     "rate_a": 1.28,
+     "rate_b": 0.69,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 213,
+     "first": [
+      6,
+      0.21
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "التي",
+         false
+        ],
+        [
+         "لا",
+         false
+        ],
+        [
+         "تكون",
+         false
+        ],
+        [
+         "فاضلة",
+         true
+        ],
+        [
+         "ولا",
+         false
+        ],
+        [
+         "ناقصة",
+         true
+        ]
+       ],
+       "title": "الحيوان"
+      },
+      {
+       "words": [
+        [
+         "بن",
+         false
+        ],
+        [
+         "كسيب",
+         false
+        ],
+        [
+         "وكان",
+         false
+        ],
+        [
+         "شاعرا",
+         true
+        ],
+        [
+         "علامة",
+         false
+        ],
+        [
+         "وراوية",
+         true
+        ],
+        [
+         "نسابة",
+         false
+        ],
+        [
+         "وكانت",
+         false
+        ],
+        [
+         "له",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      }
+     ]
+    },
+    {
+     "key": "بدل:-2-3",
+     "feature": "بدل, linked to 2–3 words before",
+     "d": 0.44,
+     "lead": "al-Jāḥiẓ",
+     "rate_a": 2.2,
+     "rate_b": 1.26,
+     "units_agree": 0.71,
+     "units": [
+      5,
+      7
+     ],
+     "seen": 254,
+     "first": [
+      3,
+      0.3
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "أخطب",
+         false
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "عبد",
+         true
+        ],
+        [
+         "الملك",
+         false
+        ],
+        [
+         "ابن",
+         true
+        ],
+        [
+         "الحجاج",
+         false
+        ],
+        [
+         "امرأة",
+         false
+        ],
+        [
+         "جميلة",
+         false
+        ]
+       ],
+       "title": "البيان والتبيين"
+      },
+      {
+       "words": [
+        [
+         "وكنت",
+         false
+        ],
+        [
+         "يوما",
+         false
+        ],
+        [
+         "عند",
+         false
+        ],
+        [
+         "أبي",
+         true
+        ],
+        [
+         "عبد",
+         false
+        ],
+        [
+         "الله",
+         false
+        ],
+        [
+         "أحمد",
+         true
+        ],
+        [
+         "بن",
+         false
+        ],
+        [
+         "أبي",
+         false
+        ],
+        [
+         "دؤاد",
+         false
+        ]
+       ],
+       "title": "الحيوان"
+      }
+     ]
     }
    ],
    "al-Tawḥīdī": [
     {
      "key": "تعلق→فعل أمر",
      "feature": "تعلق بـ«فعل أمر»",
-     "d": -0.82,
+     "d": -0.76,
      "lead": "al-Tawḥīdī",
-     "rate_a": 3.28,
-     "rate_b": 6.23,
-     "units_agree": 1.0
-    },
-    {
-     "key": "تعلق:-1",
-     "feature": "تعلق, linked to the word right before",
-     "d": -0.67,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 97.57,
-     "rate_b": 104.8,
-     "units_agree": 1.0
+     "rate_a": 3.57,
+     "rate_b": 6.36,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 215,
+     "first": [
+      9,
+      0.45
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "كان",
+         false
+        ],
+        [
+         "عبدك",
+         false
+        ],
+        [
+         "كاذبا",
+         false
+        ],
+        [
+         "فسلط",
+         true
+        ],
+        [
+         "عليه",
+         true
+        ],
+        [
+         "كلبك",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "احتل",
+         true
+        ],
+        [
+         "لصيدها",
+         true
+        ],
+        [
+         "بأن",
+         false
+        ],
+        [
+         "تعرض",
+         false
+        ],
+        [
+         "لها",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "تعلق→حال",
      "feature": "تعلق بـ«حال»",
      "d": -0.67,
      "lead": "al-Tawḥīdī",
-     "rate_a": 0.88,
-     "rate_b": 1.93,
-     "units_agree": 1.0
+     "rate_a": 0.89,
+     "rate_b": 1.95,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 178,
+     "first": [
+      8,
+      0.43
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "لكازا",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "الصدور",
+         false
+        ],
+        [
+         "دفاعا",
+         true
+        ],
+        [
+         "في",
+         true
+        ],
+        [
+         "الظهور",
+         false
+        ],
+        [
+         "طراحا",
+         false
+        ],
+        [
+         "للقلانس",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "ثم",
+         false
+        ],
+        [
+         "سكت",
+         false
+        ],
+        [
+         "منصتا",
+         true
+        ],
+        [
+         "لأصوات",
+         true
+        ],
+        [
+         "الكلاب",
+         false
+        ],
+        [
+         "التي",
+         false
+        ],
+        [
+         "مع",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
+    },
+    {
+     "key": "تعلق:-1",
+     "feature": "تعلق, linked to the word right before",
+     "d": -0.63,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 97.76,
+     "rate_b": 104.67,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      8,
+      0.34
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "كان",
+         false
+        ],
+        [
+         "عبدك",
+         false
+        ],
+        [
+         "كاذبا",
+         false
+        ],
+        [
+         "فسلط",
+         true
+        ],
+        [
+         "عليه",
+         true
+        ],
+        [
+         "كلبك",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "خطوه",
+         false
+        ],
+        [
+         "وهو",
+         false
+        ],
+        [
+         "ساكن",
+         false
+        ],
+        [
+         "سكت",
+         true
+        ],
+        [
+         "عنه",
+         true
+        ],
+        [
+         "فإن",
+         false
+        ],
+        [
+         "رآه",
+         false
+        ],
+        [
+         "خاف",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "بدل→منادي",
      "feature": "بدل من «منادي»",
-     "d": -0.65,
+     "d": -0.6,
      "lead": "al-Tawḥīdī",
-     "rate_a": 0.74,
-     "rate_b": 1.57,
-     "units_agree": 1.0
+     "rate_a": 0.29,
+     "rate_b": 0.76,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 140,
+     "first": [
+      8,
+      0.44
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "إنك",
+         false
+        ],
+        [
+         "أيها",
+         true
+        ],
+        [
+         "الحارث",
+         true
+        ],
+        [
+         "لو",
+         false
+        ],
+        [
+         "ذقت",
+         false
+        ],
+        [
+         "حلاوة",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "بإصبعك",
+         false
+        ],
+        [
+         "يابن",
+         true
+        ],
+        [
+         "الخبيثة",
+         true
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "نعت→جار ومجرور",
      "feature": "نعت لـ«جار ومجرور»",
-     "d": -0.59,
+     "d": -0.58,
      "lead": "al-Tawḥīdī",
-     "rate_a": 3.1,
-     "rate_b": 4.43,
-     "units_agree": 1.0
+     "rate_a": 3.12,
+     "rate_b": 4.44,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 221,
+     "first": [
+      8,
+      0.37
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "الحمد",
+         false
+        ],
+        [
+         "لله",
+         true
+        ],
+        [
+         "الذي",
+         true
+        ],
+        [
+         "أنجزنا",
+         false
+        ],
+        [
+         "ما",
+         false
+        ],
+        [
+         "وعدنا",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "الثور",
+         false
+        ],
+        [
+         "دابة",
+         false
+        ],
+        [
+         "عمول",
+         false
+        ],
+        [
+         "كدود",
+         true
+        ],
+        [
+         "مقدر",
+         true
+        ],
+        [
+         "جسمه",
+         false
+        ],
+        [
+         "بقدر",
+         false
+        ],
+        [
+         "قوته",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "تعلق→خبر",
      "feature": "تعلق بـ«خبر»",
-     "d": -0.57,
+     "d": -0.53,
      "lead": "al-Tawḥīdī",
-     "rate_a": 8.98,
-     "rate_b": 11.53,
-     "units_agree": 1.0
+     "rate_a": 9.12,
+     "rate_b": 11.49,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      10,
+      0.38
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "أنت",
+         false
+        ],
+        [
+         "للأحرار",
+         true
+        ],
+        [
+         "غياث",
+         true
+        ],
+        [
+         "ومفزع",
+         false
+        ],
+        [
+         "ولأهل",
+         false
+        ],
+        [
+         "النعم",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "ثم",
+         false
+        ],
+        [
+         "يقطعه",
+         false
+        ],
+        [
+         "بأسنانه",
+         false
+        ],
+        [
+         "وأكبر",
+         true
+        ],
+        [
+         "من",
+         true
+        ],
+        [
+         "ذلك",
+         false
+        ],
+        [
+         "أنه",
+         false
+        ],
+        [
+         "يتعلق",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "عطف→مبتدأ",
      "feature": "عطف على «مبتدأ»",
-     "d": -0.53,
+     "d": -0.52,
      "lead": "al-Tawḥīdī",
-     "rate_a": 4.03,
-     "rate_b": 5.68,
-     "units_agree": 1.0
+     "rate_a": 4.05,
+     "rate_b": 5.57,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      9,
+      0.37
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "صفة",
+         false
+        ],
+        [
+         "المؤمن",
+         false
+        ],
+        [
+         "إيمان",
+         true
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "تقى",
+         false
+        ],
+        [
+         "وحزم",
+         true
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "يقين",
+         false
+        ],
+        [
+         "وقصد",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "الفرس",
+         false
+        ],
+        [
+         "من",
+         false
+        ],
+        [
+         "طباعه",
+         false
+        ],
+        [
+         "الزهو",
+         true
+        ],
+        [
+         "والحرارة",
+         true
+        ],
+        [
+         "وشهوة",
+         false
+        ],
+        [
+         "الإناث",
+         false
+        ],
+        [
+         "للسفاد",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "hidden:yes",
      "feature": "فعل فاعله ضمير مستتر",
-     "d": -0.45,
+     "d": -0.47,
      "lead": "al-Tawḥīdī",
-     "rate_a": 162.81,
-     "rate_b": 174.97,
-     "units_agree": 0.33
+     "rate_a": 162.45,
+     "rate_b": 175.01,
+     "units_agree": 0.33,
+     "units": [
+      1,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      9,
+      0.38
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "كان",
+         false
+        ],
+        [
+         "عبدك",
+         false
+        ],
+        [
+         "كاذبا",
+         false
+        ],
+        [
+         "فسلط",
+         true
+        ],
+        [
+         "عليه",
+         false
+        ],
+        [
+         "كلبك",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "أثر",
+         false
+        ],
+        [
+         "وطء",
+         false
+        ],
+        [
+         "الذئب",
+         false
+        ],
+        [
+         "ارتعد",
+         true
+        ],
+        [
+         "وخرج",
+         false
+        ],
+        [
+         "الدخان",
+         false
+        ],
+        [
+         "من",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
+    },
+    {
+     "key": "تعلق→صفة",
+     "feature": "تعلق بـ«صفة»",
+     "d": -0.47,
+     "lead": "al-Tawḥīdī",
+     "rate_a": 1.47,
+     "rate_b": 2.31,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 197,
+     "first": [
+      10,
+      0.46
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "يكون",
+         false
+        ],
+        [
+         "حافظا",
+         false
+        ],
+        [
+         "للسمر",
+         false
+        ],
+        [
+         "صابرا",
+         true
+        ],
+        [
+         "على",
+         true
+        ],
+        [
+         "السهر",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "الحريش",
+         false
+        ],
+        [
+         "دابة",
+         false
+        ],
+        [
+         "صغيرة",
+         true
+        ],
+        [
+         "في",
+         true
+        ],
+        [
+         "جرم",
+         false
+        ],
+        [
+         "الجدي",
+         false
+        ],
+        [
+         "ساكنة",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     },
     {
      "key": "نعت→خبر",
      "feature": "نعت لـ«خبر»",
-     "d": -0.44,
+     "d": -0.46,
      "lead": "al-Tawḥīdī",
-     "rate_a": 2.44,
-     "rate_b": 3.4,
-     "units_agree": 0.67
-    },
-    {
-     "key": "عطف جملة→فعل ماض",
-     "feature": "عطف جملة على «فعل ماض»",
-     "d": -0.43,
-     "lead": "al-Tawḥīdī",
-     "rate_a": 6.97,
-     "rate_b": 8.71,
-     "units_agree": 1.0
+     "rate_a": 2.42,
+     "rate_b": 3.45,
+     "units_agree": 0.67,
+     "units": [
+      2,
+      3
+     ],
+     "seen": 216,
+     "first": [
+      10,
+      0.46
+     ],
+     "family": "nlink",
+     "examples": [
+      {
+       "words": [
+        [
+         "غرة",
+         true
+        ],
+        [
+         "مباركة",
+         true
+        ],
+        [
+         "موصول",
+         false
+        ],
+        [
+         "بها",
+         false
+        ],
+        [
+         "الخصب",
+         false
+        ]
+       ],
+       "title": "البصائر والذخائر"
+      },
+      {
+       "words": [
+        [
+         "الحريش",
+         false
+        ],
+        [
+         "دابة",
+         true
+        ],
+        [
+         "صغيرة",
+         true
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "جرم",
+         false
+        ],
+        [
+         "الجدي",
+         false
+        ]
+       ],
+       "title": "الإمتاع والمؤانسة"
+      }
+     ]
     }
    ]
   },
-  "nrole": {
+  "pattern": {
    "al-Jāḥiẓ": [
     {
-     "key": "PREP_OBJ>GEN_CONS",
-     "feature": "PREP_OBJ + GEN_CONS",
-     "d": 1.11,
+     "key": "noun:أَفْعَل",
+     "feature": "أَفْعَل (اسم)",
+     "d": 0.82,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 16.65,
-     "rate_b": 13.48,
-     "units_agree": 1.0
+     "rate_a": 19.05,
+     "rate_b": 13.35,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      3,
+      0.26
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "آخر",
+       "أشد",
+       "أعظم",
+       "أحسن"
+      ],
+      "al-Tawḥīdī": [
+       "آخر",
+       "أحسن",
+       "أولى",
+       "أشد"
+      ]
+     }
     },
     {
-     "key": "R:GEN_CONS",
-     "feature": "GEN_CONS",
-     "d": 1.1,
+     "key": "verb:يَفْعُل",
+     "feature": "يَفْعُل (فعل)",
+     "d": 0.72,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 61.45,
-     "rate_b": 50.23,
-     "units_agree": 1.0
+     "rate_a": 33.76,
+     "rate_b": 27.93,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      5,
+      0.17
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "يكون",
+       "يقول",
+       "تكون",
+       "تقول"
+      ],
+      "al-Tawḥīdī": [
+       "يقول",
+       "يكون",
+       "تقول",
+       "تكون"
+      ]
+     }
     },
     {
-     "key": "R:SUBJ_COP_V",
-     "feature": "SUBJ_COP_V",
-     "d": 0.97,
+     "key": "noun:فِعال",
+     "feature": "فِعال (اسم)",
+     "d": 0.64,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 7.42,
-     "rate_b": 5.33,
-     "units_agree": 1.0
+     "rate_a": 23.59,
+     "rate_b": 18.69,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      5,
+      0.18
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "كتاب",
+       "رجال",
+       "نساء",
+       "خطاب"
+      ],
+      "al-Tawḥīdī": [
+       "كتاب",
+       "لسان",
+       "نساء",
+       "رجال"
+      ]
+     }
     },
     {
-     "key": "GEN_CONS>GEN_CONS",
-     "feature": "GEN_CONS + GEN_CONS",
-     "d": 0.94,
+     "key": "adj:أَفْعَل",
+     "feature": "أَفْعَل (صفة)",
+     "d": 0.61,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 8.68,
-     "rate_b": 5.16,
-     "units_agree": 0.86
+     "rate_a": 5.72,
+     "rate_b": 3.88,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 304,
+     "first": [
+      4,
+      0.19
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "أكثر",
+       "أول",
+       "أبعد",
+       "أفضل"
+      ],
+      "al-Tawḥīdī": [
+       "أول",
+       "أكثر",
+       "أفضل",
+       "أربع"
+      ]
+     }
     },
     {
-     "key": "R:SUBOR_ANN_CONJ",
-     "feature": "SUBOR_ANN_CONJ",
-     "d": 0.91,
+     "key": "noun:أَفْعال",
+     "feature": "أَفْعال (اسم)",
+     "d": 0.56,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 6.62,
-     "rate_b": 4.16,
-     "units_agree": 0.86
+     "rate_a": 17.26,
+     "rate_b": 13.56,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      5,
+      0.17
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "أصحاب",
+       "أعراب",
+       "أخبار",
+       "أصناف"
+      ],
+      "al-Tawḥīdī": [
+       "أصحاب",
+       "أصحابنا",
+       "أحوال",
+       "أخلاق"
+      ]
+     }
     },
     {
-     "key": "SUBOR_ANN_CONJ>SUBJ_COP_PART",
-     "feature": "SUBOR_ANN_CONJ + SUBJ_COP_PART",
-     "d": 0.87,
+     "key": "noun:فِعْل",
+     "feature": "فِعْل (اسم)",
+     "d": 0.54,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 3.56,
-     "rate_b": 2.04,
-     "units_agree": 0.86
+     "rate_a": 31.23,
+     "rate_b": 26.88,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 306,
+     "first": [
+      5,
+      0.16
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "عند",
+       "مثل",
+       "حين",
+       "علم"
+      ],
+      "al-Tawḥīdī": [
+       "عند",
+       "علم",
+       "مثل",
+       "عنده"
+      ]
+     }
     },
     {
-     "key": "R:PART_PREV",
-     "feature": "PART_PREV",
-     "d": 0.76,
+     "key": "verb:يَفُل",
+     "feature": "يَفُل (فعل)",
+     "d": 0.53,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 1.32,
-     "rate_b": 0.76,
-     "units_agree": 0.86
+     "rate_a": 2.66,
+     "rate_b": 1.69,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 277,
+     "first": [
+      4,
+      0.27
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "يكن",
+       "تكن",
+       "يقل",
+       "ليكن"
+      ],
+      "al-Tawḥīdī": [
+       "يكن",
+       "تكن",
+       "ليكن",
+       "تقل"
+      ]
+     }
     },
     {
-     "key": "SUBJ_COP_PART>GEN_CONS",
-     "feature": "SUBJ_COP_PART + GEN_CONS",
-     "d": 0.75,
+     "key": "noun:أَفاعِيل",
+     "feature": "أَفاعِيل (اسم)",
+     "d": 0.51,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 1.09,
-     "rate_b": 0.66,
-     "units_agree": 1.0
+     "rate_a": 0.64,
+     "rate_b": 0.24,
+     "units_agree": 1.0,
+     "units": [
+      7,
+      7
+     ],
+     "seen": 143,
+     "first": [
+      2,
+      0.18
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "أحاديث",
+       "أعاجيب",
+       "أقاويل",
+       "أعاجيبها"
+      ],
+      "al-Tawḥīdī": [
+       "أحاديث",
+       "أراجيف",
+       "أعاجيب",
+       "أحاديثه"
+      ]
+     }
     },
     {
-     "key": "NON_INFLECT>SUBJ_COP_V",
-     "feature": "NON_INFLECT + SUBJ_COP_V",
-     "d": 0.74,
+     "key": "adj:فَعْلِيّ",
+     "feature": "فَعْلِيّ (صفة)",
+     "d": 0.47,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 2.59,
-     "rate_b": 1.83,
-     "units_agree": 1.0
+     "rate_a": 1.5,
+     "rate_b": 0.85,
+     "units_agree": 0.57,
+     "units": [
+      4,
+      7
+     ],
+     "seen": 217,
+     "first": [
+      1,
+      0.23
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "شعبي",
+       "كلبي",
+       "نحوي",
+       "عبدي"
+      ],
+      "al-Tawḥīdī": [
+       "شعبي",
+       "نحوي",
+       "ثوري",
+       "كلبي"
+      ]
+     }
     },
     {
-     "key": "GEN_CONS>CONJ_N",
-     "feature": "GEN_CONS + CONJ_N",
-     "d": 0.71,
+     "key": "noun:فَعالِيل",
+     "feature": "فَعالِيل (اسم)",
+     "d": 0.46,
      "lead": "al-Jāḥiẓ",
-     "rate_a": 6.75,
-     "rate_b": 4.76,
-     "units_agree": 0.86
+     "rate_a": 0.86,
+     "rate_b": 0.22,
+     "units_agree": 0.86,
+     "units": [
+      6,
+      7
+     ],
+     "seen": 135,
+     "first": [
+      5,
+      0.33
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "خنازير",
+       "عصافير",
+       "براذين",
+       "براغيث"
+      ],
+      "al-Tawḥīdī": [
+       "خنازير",
+       "براغيث",
+       "عصافير",
+       "تفاريق"
+      ]
+     }
     }
    ],
    "al-Tawḥīdī": [
     {
-     "key": "R:PRED",
-     "feature": "PRED",
-     "d": -1.27,
+     "key": "adj:فاعِل",
+     "feature": "فاعِل (صفة)",
+     "d": -0.9,
      "lead": "al-Tawḥīdī",
-     "rate_a": 11.05,
-     "rate_b": 16.09,
-     "units_agree": 1.0
+     "rate_a": 7.55,
+     "rate_b": 11.19,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      10,
+      0.34
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "واحد",
+       "سائر",
+       "ثابت",
+       "ثاني"
+      ],
+      "al-Tawḥīdī": [
+       "كامل",
+       "ثاني",
+       "وافر",
+       "جاهل"
+      ]
+     }
     },
     {
-     "key": "R:SUBJ",
-     "feature": "SUBJ",
-     "d": -1.16,
+     "key": "noun:فَيْعَلُول",
+     "feature": "فَيْعَلُول (اسم)",
+     "d": -0.82,
      "lead": "al-Tawḥīdī",
-     "rate_a": 21.69,
-     "rate_b": 28.55,
-     "units_agree": 1.0
+     "rate_a": 0.01,
+     "rate_b": 0.79,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 81,
+     "first": [
+      9,
+      0.79
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "فيلسوف",
+       "فيلسوفا"
+      ],
+      "al-Tawḥīdī": [
+       "فيلسوف",
+       "لفيلسوف",
+       "فيلسوفا",
+       "خيتعور"
+      ]
+     }
     },
     {
-     "key": "SUBJ>PRED",
-     "feature": "SUBJ + PRED",
-     "d": -1.02,
+     "key": "noun:فَعال",
+     "feature": "فَعال (اسم)",
+     "d": -0.67,
      "lead": "al-Tawḥīdī",
-     "rate_a": 6.12,
-     "rate_b": 8.97,
-     "units_agree": 1.0
+     "rate_a": 17.92,
+     "rate_b": 22.35,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      10,
+      0.34
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "كلام",
+       "سلام",
+       "طعام",
+       "زمان"
+      ],
+      "al-Tawḥīdī": [
+       "كلام",
+       "سلام",
+       "زمان",
+       "جواب"
+      ]
+     }
     },
     {
-     "key": "R:CV",
-     "feature": "CV",
-     "d": -0.91,
+     "key": "noun:فاعِلة",
+     "feature": "فاعِلة (اسم)",
+     "d": -0.67,
      "lead": "al-Tawḥīdī",
-     "rate_a": 2.38,
-     "rate_b": 4.38,
-     "units_agree": 1.0
+     "rate_a": 6.08,
+     "rate_b": 8.2,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      10,
+      0.41
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "واحدة",
+       "عامة",
+       "جارية",
+       "آخرة"
+      ],
+      "al-Tawḥīdī": [
+       "جارية",
+       "آخرة",
+       "فائدة",
+       "واحدة"
+      ]
+     }
     },
     {
-     "key": "SUBJ>PREP_OBJ",
-     "feature": "SUBJ + PREP_OBJ",
-     "d": -0.89,
+     "key": "adj:مَفْعُول",
+     "feature": "مَفْعُول (صفة)",
+     "d": -0.67,
      "lead": "al-Tawḥīdī",
-     "rate_a": 0.8,
-     "rate_b": 1.4,
-     "units_agree": 1.0
+     "rate_a": 3.44,
+     "rate_b": 5.52,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 221,
+     "first": [
+      8,
+      0.38
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "معروف",
+       "مكروه",
+       "مشهور",
+       "معلوم"
+      ],
+      "al-Tawḥīdī": [
+       "معروف",
+       "مكروه",
+       "مشهور",
+       "مظلوم"
+      ]
+     }
     },
     {
-     "key": "PRED>SUBJ",
-     "feature": "PRED + SUBJ",
-     "d": -0.86,
+     "key": "noun:فاعِل",
+     "feature": "فاعِل (اسم)",
+     "d": -0.61,
      "lead": "al-Tawḥīdī",
-     "rate_a": 0.78,
-     "rate_b": 1.87,
-     "units_agree": 1.0
+     "rate_a": 21.47,
+     "rate_b": 25.59,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      8,
+      0.34
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "صاحب",
+       "شاعر",
+       "واحد",
+       "صاحبه"
+      ],
+      "al-Tawḥīdī": [
+       "شاعر",
+       "صاحب",
+       "كاتب",
+       "واحد"
+      ]
+     }
     },
     {
-     "key": "R:VOC_PART",
-     "feature": "VOC_PART",
-     "d": -0.77,
+     "key": "verb:فُل",
+     "feature": "فُل (فعل)",
+     "d": -0.61,
      "lead": "al-Tawḥīdī",
-     "rate_a": 0.98,
-     "rate_b": 2.02,
-     "units_agree": 1.0
+     "rate_a": 5.21,
+     "rate_b": 7.9,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 220,
+     "first": [
+      8,
+      0.39
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "قلت",
+       "كنت",
+       "قلنا",
+       "كنا"
+      ],
+      "al-Tawḥīdī": [
+       "قلت",
+       "كنت",
+       "كنا",
+       "قل"
+      ]
+     }
     },
     {
-     "key": "NON_INFLECT>AGNT",
-     "feature": "NON_INFLECT + AGNT",
-     "d": -0.75,
+     "key": "verb:فُعِل",
+     "feature": "فُعِل (فعل)",
+     "d": -0.57,
      "lead": "al-Tawḥīdī",
-     "rate_a": 6.79,
-     "rate_b": 9.62,
-     "units_agree": 0.33
+     "rate_a": 5.25,
+     "rate_b": 7.25,
+     "units_agree": 0.67,
+     "units": [
+      2,
+      3
+     ],
+     "seen": 221,
+     "first": [
+      9,
+      0.44
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "قيل",
+       "قتل",
+       "سئل",
+       "ذكر"
+      ],
+      "al-Tawḥīdī": [
+       "قيل",
+       "سئل",
+       "أتي",
+       "قتل"
+      ]
+     }
     },
     {
-     "key": "PREP_OBJ>CONJ",
-     "feature": "PREP_OBJ + CONJ",
-     "d": -0.75,
+     "key": "adj:أَفْعالِيّ",
+     "feature": "أَفْعالِيّ (صفة)",
+     "d": -0.56,
      "lead": "al-Tawḥīdī",
-     "rate_a": 2.81,
-     "rate_b": 3.81,
-     "units_agree": 1.0
+     "rate_a": 1.25,
+     "rate_b": 2.7,
+     "units_agree": 0.33,
+     "units": [
+      1,
+      3
+     ],
+     "seen": 151,
+     "first": [
+      9,
+      0.76
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "أعرابي",
+       "لأعرابي",
+       "أعرابيا",
+       "أنصاري"
+      ],
+      "al-Tawḥīdī": [
+       "أعرابي",
+       "لأعرابي",
+       "أعرابيا",
+       "أعرابيك"
+      ]
+     }
     },
     {
-     "key": "AGNT>PREP_OBJ",
-     "feature": "AGNT + PREP_OBJ",
-     "d": -0.73,
+     "key": "verb:فَعِل",
+     "feature": "فَعِل (فعل)",
+     "d": -0.55,
      "lead": "al-Tawḥīdī",
-     "rate_a": 1.44,
-     "rate_b": 2.06,
-     "units_agree": 1.0
+     "rate_a": 11.04,
+     "rate_b": 13.54,
+     "units_agree": 1.0,
+     "units": [
+      3,
+      3
+     ],
+     "seen": 223,
+     "first": [
+      9,
+      0.38
+     ],
+     "family": "pattern",
+     "words": {
+      "al-Jāḥiẓ": [
+       "سمعت",
+       "شاء",
+       "سمع",
+       "رضي"
+      ],
+      "al-Tawḥīdī": [
+       "سمعت",
+       "رضي",
+       "سمع",
+       "شاء"
+      ]
+     }
     }
    ]
   }
  },
- "examples": {
-  "nfunc": {
-   "F:مضاف إليه": {
-    "al-Jāḥiẓ": [
-     "… فذو **الركبة** الذي يقول …",
-     "… والعظايا تألف **المزابل** والخرابات …"
-    ],
-    "al-Tawḥīdī": [
-     "… بسؤال من غير **العالم** جئتك بجواب من …",
-     "… فما أسهل مطالبة **السائل** بهذا الأمر الصعب …"
-    ]
-   },
-   "مبتدأ>خبر": {
-    "al-Jāḥiẓ": [
-     "… **أنا** **راعي** ضأن والضأن آكل …",
-     "… **والوزغ** **قريبة** من الناس …"
-    ],
-    "al-Tawḥīdī": [
-     "… **ما** **هذا** يا رسول الله …",
-     "… **وما** **المعاد** …"
-    ]
-   },
-   "فعل ماض>جار ومجرور": {
-    "al-Jāḥiẓ": [
-     "… **وقيل** **لأعرابي** …",
-     "… ولكنه يزاق الحية **فتميره** **مما** عندها …"
-    ],
-    "al-Tawḥīdī": [
-     "… **جئتني** **بسؤال** من غير العالم …",
-     "… عنه يصرح وكل **كان** **عنه** يكني وكل مترنم …"
-    ]
-   },
-   "F:اسم فعل ناسخ": {
-    "al-Jāḥiẓ": [
-     "… وكان **معاذ** أمة وكان يشبه …",
-     "… كان **الحظ** الأوفر لكل شيء …"
-    ],
-    "al-Tawḥīdī": [
-     "… الله امرأة كان **زمامها** بيدي وكنت بعلا …",
-     "… فإن كان **هذا** التمثيل واقعا وهذا …"
-    ]
-   },
-   "خبر>مبتدأ": {
-    "al-Jāḥiẓ": [
-     "… **ومثله** **ما** خبرني به أبو …",
-     "… خلق الشيطان وهو **إبليس** **وهو** أهر من …"
-    ],
-    "al-Tawḥīdī": [
-     "… ويلك **مجهول** **والاستواء** غير معقول والإيمان …",
-     "… أنه يقال له **حي** **وهذا** وقف على الأسماء …"
-    ]
-   },
-   "مضاف إليه>حرف لا محل له": {
-    "al-Jāḥiẓ": [
-     "… ولغلظ **مؤونتها** **على** الراعي قالوا …",
-     "… ليست من ذوات **السموم** **وأن** سام أبرص من …"
-    ],
-    "al-Tawḥīdī": [
-     "… فقد **من** **قد** رزئته الإعدام كان …",
-     "… إن عود **النفس** **إنما** هو تخليتها للبدن …"
-    ]
-   },
-   "F:مبتدأ": {
-    "al-Jāḥiẓ": [
-     "… **فذو** الركبة الذي يقول …",
-     "… **والحيات** تألفها كما تألف …"
-    ],
-    "al-Tawḥīdī": [
-     "… رجل على امرأته **وهي** على فاحشة فطلقها …",
-     "… **وما** المعاد …"
-    ]
-   },
-   "فعل ماض>فعل ماض": {
-    "al-Jāḥiẓ": [
-     "… عرج فكان إذا **صلى** **قدم** إحدى رجليه …",
-     "… وسام أبرص ربما **قتل** **أكله** وليس يؤكل إلا …"
-    ],
-    "al-Tawḥīdī": [
-     "… وهي على فاحشة **فطلقها** **فاجتمع** أهلها إليه وقالوا …",
-     "… فإن عينك إذا **بقيت** **أبصرت** العالم بعدك كما …"
-    ]
-   },
-   "F:اسم مجرور": {
-    "al-Jāḥiẓ": [
-     "… ولغلظ مؤونتها على **الراعي** قالوا …",
-     "… والوزغ قريبة من **الناس** …"
-    ],
-    "al-Tawḥīdī": [
-     "… جئتني بسؤال من **غير** العالم جئتك بجواب …",
-     "… ونرجع فنقول على **العي** والبيان وعلى الزحف …"
-    ]
-   },
-   "F:خبر": {
-    "al-Jāḥiẓ": [
-     "… فذو الركبة **الذي** يقول …",
-     "… والوزغ **قريبة** من الناس …"
-    ],
-    "al-Tawḥīdī": [
-     "… ما **هذا** يا رسول الله …",
-     "… وأما **قوله** …"
-    ]
-   },
-   "حرف لا محل له>اسم مجرور": {
-    "al-Jāḥiẓ": [
-     "… ولغلظ مؤونتها **على** **الراعي** قالوا …",
-     "… والوزغ قريبة **من** **الناس** …"
-    ],
-    "al-Tawḥīdī": [
-     "… جئتني بسؤال **من** **غير** العالم جئتك بجواب …",
-     "… يطرب ونرجع فنقول **على** **العي** والبيان وعلى الزحف …"
-    ]
-   },
-   "فعل ماض>اسم فعل ناسخ": {
-    "al-Jāḥiẓ": [
-     "… **وكان** **معاذ** أمة وكان يشبه …",
-     "… **كان** **الحظ** الأوفر لكل شيء …"
-    ],
-    "al-Tawḥīdī": [
-     "… سبحان الله امرأة **كان** **زمامها** بيدي وكنت بعلا …",
-     "… فإن **كان** **هذا** التمثيل واقعا وهذا …"
-    ]
-   },
-   "مبتدأ>جار ومجرور": {
-    "al-Jāḥiẓ": [
-     "… وقال **الصحيح** **للأعرج** …",
-     "… تلك الوقفة إنما **هي** **لما** يعرض لها من …"
-    ],
-    "al-Tawḥīdī": [
-     "… تطيل الهم والحزن **والزهد** **فيها** راحة القلب والبدن …",
-     "… بل أتمنى هذا **ومن** **لي** به أي إن …"
-    ]
-   },
-   "اسم مجرور>مضاف إليه": {
-    "al-Jāḥiẓ": [
-     "… آكل الدواب فعلى **حساب** **ذلك** يزيد أكلها إذا …",
-     "… العظايا ليست من **ذوات** **السموم** وأن سام أبرص …"
-    ],
-    "al-Tawḥīdī": [
-     "… جئتني بسؤال من **غير** **العالم** جئتك بجواب من …",
-     "… نصيب الإنسان من **عود** **النفس** الذي هو تخليتها …"
-    ]
-   },
-   "حرف لا محل له>حرف لا محل له": {
-    "al-Jāḥiẓ": [
-     "… ويقال **إنه** **لو** جمع أكل المرأة …",
-     "… **لأنها** **لولا** إفراط طباعها في …"
-    ],
-    "al-Tawḥīdī": [
-     "… خفض عليك **فما** **من** قوم فيهم غرة …",
-     "… حان وقت التخلية **إما** **لأن** البدن غير محتمل …"
-    ]
-   },
-   "جار ومجرور>جار ومجرور": {
-    "al-Jāḥiẓ": [
-     "… قدم بهم سجدوا **للنبي** **عليه** السلام …",
-     "… العظام والأرباض الواسعة **بما** **فيها** من الناس والحيوان …"
-    ],
-    "al-Tawḥīdī": [
-     "… سلقني ابن عم **لي** **بلسانه** فقال …",
-     "… أتمنى هذا ومن **لي** **به** أي إن أعطيت …"
-    ]
-   },
-   "F:جار ومجرور": {
-    "al-Jāḥiẓ": [
-     "… وهي لا تبرك **كبروك** الإبل فيستريح الراعي …",
-     "… والحيات تألفها **كما** تألف العقارب الخنافس …"
-    ],
-    "al-Tawḥīdī": [
-     "… جئتني **بسؤال** من غير العالم …",
-     "… أسهل مطالبة السائل **بهذا** الأمر الصعب الهائل …"
-    ]
-   },
-   "F:فعل أمر": {
-    "al-Jāḥiẓ": [
-     "… **اسجدوا** لربكم وأكرموا أخاكم …",
-     "… **عجل** عليها قبل أن …"
-    ],
-    "al-Tawḥīdī": [
-     "… **صف** لي الجنة …",
-     "… فيه كل الرضا **فقل** له عند ذلك …"
-    ]
-   },
-   "مضاف إليه>مضاف إليه": {
-    "al-Jāḥiẓ": [
-     "… وكان عند **رسول** **الله** وجيها وفي عيون …",
-     "… البحر لقتل عشرة **آلاف** **سمكة** …"
-    ],
-    "al-Tawḥīdī": [
-     "… الغزو في فناء **دار** **الرشيد** بالرقة وطرحت امرأة …",
-     "… مطردا في بقاء **نفس** **الإنسان** التي بها كان …"
-    ]
-   },
-   "F:حرف لا محل له": {
-    "al-Jāḥiẓ": [
-     "… رغبة وأكلا وهي **لا** تبرك كبروك الإبل …",
-     "… والوزغ قريبة **من** الناس …"
-    ],
-    "al-Tawḥīdī": [
-     "… جئتني بسؤال **من** غير العالم جئتك …",
-     "… يطرب ونرجع فنقول **على** العي والبيان وعلى …"
-    ]
-   }
+ "richness": {
+  "mattr": {
+   "al-Jāḥiẓ": [
+    0.4973662350938099,
+    0.004542322789482569
+   ],
+   "al-Tawḥīdī": [
+    0.56283329226827,
+    0.005817072059164939
+   ],
+   "usual": 0.043280911881952454,
+   "beyond": true
   },
-  "nlink": {
-   "تعلق→حال": {
-    "al-Jāḥiẓ": [
-     "… مشهورة في الأخبار **منوها** **بها** في الأشعار …",
-     "… فقال **مجيبة** **له** …"
-    ],
-    "al-Tawḥīdī": [
-     "… **شاملا** أشياء **في** الخلق أتى بها …",
-     "… بها للآجل وعاش **عاشقا** **لفضله** محجوبا عن الله …"
-    ]
-   },
-   "عطف→مبتدأ": {
-    "al-Jāḥiẓ": [
-     "… وكذلك **الحجر** **والفرس** …",
-     "… وهضمه وأنه له **غذاء** **وقوام** …"
-    ],
-    "al-Tawḥīdī": [
-     "… فيها **فاكهة** **ونخل** ورمان …",
-     "… من هذا العجيب **عقل** لا يعلق به **وروح** لا يهش لسماعه …"
-    ]
-   },
-   "hidden:yes": {
-    "al-Jāḥiẓ": [
-     "… فذو الركبة الذي **يقول** …",
-     "… والحيات **تألفها** كما تألف العقارب …"
-    ],
-    "al-Tawḥīdī": [
-     "… وهي على فاحشة **فطلقها** فاجتمع أهلها إليه …",
-     "… وكل إنسان به **يهيم** وكل مصرح عنه …"
-    ]
-   },
-   "عطف جملة→فعل ماض": {
-    "al-Jāḥiẓ": [
-     "… الزهاد الستة وقد **شهد** المشاهد **وولي** للنبي الولايات وقبض …",
-     "… عنها السنانير وقد **جلا** عنها قوم **وكرهها** آخرون لمكان جرذانها …"
-    ],
-    "al-Tawḥīdī": [
-     "… كان منها فلما **بانت** مني **وصارت** غريبة أفضحها …",
-     "… أن تصف الله **جل** **وعلا** بشيء من ذلك …"
-    ]
-   },
-   "تعلق:-1": {
-    "al-Jāḥiẓ": [
-     "… ولغلظ **مؤونتها** **على** الراعي قالوا …",
-     "… والحيات **تألفها** **كما** تألف العقارب الخنافس …"
-    ],
-    "al-Tawḥīdī": [
-     "… **جئتني** **بسؤال** من غير العالم …",
-     "… الذي كل أمر **متعلق** **به** وكل رجاء حائم …"
-    ]
-   },
-   "بدل→مضاف إليه": {
-    "al-Jāḥiẓ": [
-     "… السلمي في تعيير **الربيع** **بن** أبي الحقيق …",
-     "… **خوص** **المقل** …"
-    ],
-    "al-Tawḥīdī": [
-     "… كنت عند **عبد** الملك **بن** مروان فدخل عليه …",
-     "… فإنما الفرق بين **هذه** **الأنفس** بقدر قسط كل …"
-    ]
-   },
-   "عطف→مفعول به": {
-    "al-Jāḥiẓ": [
-     "… وأنا غلام أشتهي **الصعترية** **والمواثبة** والتكاتف والتشال وتعقيف …",
-     "… المصباح فتحرق بذلك **البيت** **والقبائل** الكثيرة والمدن العظام …"
-    ],
-    "al-Tawḥīdī": [
-     "… في الدنيا تطيل **الهم** **والحزن** والزهد فيها راحة …",
-     "… الداهية فإنا نعلم **حقا** **وعيانا** أنه يقول …"
-    ]
-   },
-   "تعلق→خبر": {
-    "al-Jāḥiẓ": [
-     "… والنعجة **موصوفة** **بشدة** الأكل ودوامه وهي …",
-     "… والوزغ **قريبة** **من** الناس …"
-    ],
-    "al-Tawḥīdī": [
-     "… يا هذا **خندق** **على** وجهك لا يتحول …",
-     "… الذي كل أمر **متعلق** **به** وكل رجاء حائم …"
-    ]
-   },
-   "عطف:-1": {
-    "al-Jāḥiẓ": [
-     "… آكل شيء وأدومه **رغبة** **وأكلا** وهي لا تبرك …",
-     "… والعظايا تألف **المزابل** **والخرابات** …"
-    ],
-    "al-Tawḥīdī": [
-     "… فيها **فاكهة** **ونخل** ورمان …",
-     "… ونرجع فنقول على **العي** **والبيان** وعلى الزحف والعدوان …"
-    ]
-   },
-   "عطف→خبر فعل ناسخ": {
-    "al-Jāḥiẓ": [
-     "… أثاثة فقد كان **ربيبه** **وابن** خالته وعلى يده …",
-     "… وكان **أعلاهم** في العلم **ومن** ضرب به المثل …"
-    ],
-    "al-Tawḥīdī": [
-     "… دفع إليها جعفر **أغلظ** **وأعظم** …",
-     "… وكان **عنوان** النعمة **وترجمان** المروءة وواسطة القلادة …"
-    ]
-   },
-   "توكيد:+1": {
-    "al-Jāḥiẓ": [
-     "… السلف أحسن جردة **ولا** **أنعم** بدنا من معاذ …",
-     "… ليس يقتل بالحرارة **ولا** **بالبرودة** إذا كان باردا …"
-    ],
-    "al-Tawḥīdī": [
-     "… ولا قشف الشعر **ولا** **قحل** الجلد ولكنه ظلف …",
-     "… إنك لم تطيبه **ولا** **الخباز** ولكن العافية طيبته …"
-    ]
-   },
-   "عطف→مضاف إليه": {
-    "al-Jāḥiẓ": [
-     "… وكان صعتريا صاحب **نيزكية** وتخلع وكان يتشال **وإذا** تكلم عقف أصابعه …",
-     "… والعظايا تألف **المزابل** **والخرابات** …"
-    ],
-    "al-Tawḥīdī": [
-     "… علي قاسم **الجنة** **والنار** قال …",
-     "… اللذيذة من ناحية **العقل** **والحس** وبها كان يتمنى …"
-    ]
-   },
-   "بدل→منادي": {
-    "al-Jāḥiẓ": [
-     "… **يا** **محمد** لقد اغتررت بقتال …",
-     "… أو كذلك أنت **يا** **سويد** …"
-    ],
-    "al-Tawḥīdī": [
-     "… الهمم فإن استطعتم **أيها** **المرتحلون** عن قريب أن …",
-     "… **أيها** **الوزير** قال أبو سليمان …"
-    ]
-   },
-   "عطف جملة→حرف لا محل له": {
-    "al-Jāḥiẓ": [
-     "… **لا** حول **ولا** قوة إلا بالله …",
-     "… ولو كان انصداعها **من** جهة الأسر **ومن** قوة الآلة ومن …"
-    ],
-    "al-Tawḥīdī": [
-     "… رأيت **في** النوم كأني … الله عليه **وعلى** آله فسألت …",
-     "… يطرب ونرجع فنقول **على** العي والبيان **وعلى** الزحف والعدوان …"
-    ]
-   },
-   "نعت→خبر": {
-    "al-Jāḥiẓ": [
-     "… خليفة إلا وهو **فارس** **صبور** على شدة الركض …",
-     "… وأن نصيب الوزغ **نصيب** **وسط** قصد لا يكمل …"
-    ],
-    "al-Tawḥīdī": [
-     "… **مولعة** منها بجولانها مفصوة الأجزاع **مجهولة** …",
-     "… الحصافة سيئ النظر **حيوان** **خسيس** في مسك إنسان …"
-    ]
-   },
-   "تعلق→حرف لا محل له": {
-    "al-Jāḥiẓ": [
-     "… وهو فارس صبور **على** شدة الركض **وعلى** طول السرى …",
-     "… التغذي بما لا **يتغذي** **به** …"
-    ],
-    "al-Tawḥīdī": [
-     "… والله ما هو **من** خشونة المطعم ولا **من** خشونة الملبس ولا …",
-     "… **إن** عود النفس إنما هو تخليتها للبدن **إذا** حان وقت التخلية …"
-    ]
-   },
-   "عطف→اسم مجرور": {
-    "al-Jāḥiẓ": [
-     "… لكان أكثر من **غداء** الرجل **وعشائه** …",
-     "… جعلت وجهها إلى **الخرابات** **والمزابل** فإذا رأيت العظاية …"
-    ],
-    "al-Tawḥīdī": [
-     "… صلى الله عليه **وآله** في **صلاته** …",
-     "… ونرجع فنقول على **العي** **والبيان** وعلى الزحف والعدوان …"
-    ]
-   },
-   "تعلق→فعل أمر": {
-    "al-Jāḥiẓ": [
-     "… **اسجدوا** **لربكم** وأكرموا أخاكم …",
-     "… **عجل** **عليها** قبل أن تنضج …"
-    ],
-    "al-Tawḥīdī": [
-     "… **صف** **لي** الجنة …",
-     "… **انظر** **إلى** وجهك ثم اعشق …"
-    ]
-   },
-   "تعلق:-4-7": {
-    "al-Jāḥiẓ": [
-     "… بطنه أسود وقد **ذكر** خلف بن خليفة **بذلك** وقال عبيد الراعي …",
-     "… منه السم القاتل **أسرع** من سم البيش **ومن** لعاب الأفاعي فأما …"
-    ],
-    "al-Tawḥīdī": [
-     "… **سلقني** ابن عم لي **بلسانه** فقال …",
-     "… وكل لحن إليه **يشير** وكل سامع إليه يطرب ونرجع فنقول **على** العي والبيان وعلى …"
-    ]
-   },
-   "نعت→جار ومجرور": {
-    "al-Jāḥiẓ": [
-     "… إخواني من النحويين **الثقات** **لبعض** الأعراب يخاطب امرأة …",
-     "… فالحمد **لله** **الذي** كان هذا مقدار …"
-    ],
-    "al-Tawḥīdī": [
-     "… **بيلسان** **عربي** ميبن …",
-     "… أو **باتفاق** **رديء** عليك من عشى …"
-    ]
-   }
+  "mtld": {
+   "al-Jāḥiẓ": [
+    61.598235968257825,
+    1.9335589620009137
+   ],
+   "al-Tawḥīdī": [
+    88.02372615450169,
+    3.732300134373088
+   ],
+   "usual": 22.250107351563628,
+   "beyond": true
   },
-  "pattern": {
-   "verb:تَفَعَّل": {
-    "al-Jāḥiẓ": [
-     "تكلم",
-     "تقدم",
-     "تزوج",
-     "تأمل"
-    ],
-    "al-Tawḥīdī": [
-     "تقدم",
-     "تكلم",
-     "تزوج",
-     "تولى"
-    ]
-   },
-   "verb:يَفْعُل": {
-    "al-Jāḥiẓ": [
-     "يكون",
-     "يقول",
-     "يذكر",
-     "يزعمون"
-    ],
-    "al-Tawḥīdī": [
-     "يقول",
-     "يكون",
-     "ينظر",
-     "يأخذ"
-    ]
-   },
-   "noun:أَفْعال": {
-    "al-Jāḥiẓ": [
-     "أصحاب",
-     "أعراب",
-     "أشباه",
-     "أولاد"
-    ],
-    "al-Tawḥīdī": [
-     "أصحاب",
-     "أخلاق",
-     "أحوال",
-     "أسباب"
-    ]
-   },
-   "noun:فَعال": {
-    "al-Jāḥiẓ": [
-     "كلام",
-     "سلام",
-     "طعام",
-     "زمان"
-    ],
-    "al-Tawḥīdī": [
-     "كلام",
-     "سلام",
-     "زمان",
-     "جواب"
-    ]
-   },
-   "adj:أَفْعَل": {
-    "al-Jāḥiẓ": [
-     "أكثر",
-     "أول",
-     "أبعد",
-     "أفضل"
-    ],
-    "al-Tawḥīdī": [
-     "أول",
-     "أكثر",
-     "أفضل",
-     "أعلى"
-    ]
-   },
-   "adj:مَفْعُول": {
-    "al-Jāḥiẓ": [
-     "معروف",
-     "مكروه",
-     "مشهور",
-     "مذكور"
-    ],
-    "al-Tawḥīdī": [
-     "معروف",
-     "مكروه",
-     "مشهور",
-     "مظلوم"
-    ]
-   },
-   "adj:فاعِلِيّة": {
-    "al-Jāḥiẓ": [
-     "جاهلية",
-     "فارسية",
-     "هاشمية",
-     "خارجية"
-    ],
-    "al-Tawḥīdī": [
-     "جاهلية",
-     "فارسية",
-     "عامية",
-     "رافضية"
-    ]
-   },
-   "adj:فاعِل": {
-    "al-Jāḥiẓ": [
-     "واحد",
-     "سائر",
-     "ثابت",
-     "جاهل"
-    ],
-    "al-Tawḥīdī": [
-     "كامل",
-     "ثاني",
-     "وافر",
-     "جاهل"
-    ]
-   },
-   "verb:يَفُل": {
-    "al-Jāḥiẓ": [
-     "يكن",
-     "يقل",
-     "يقم",
-     "يمت"
-    ],
-    "al-Tawḥīdī": [
-     "يكن",
-     "تقل",
-     "يحك",
-     "يقم"
-    ]
-   },
-   "noun:أَفْعَل": {
-    "al-Jāḥiẓ": [
-     "آخر",
-     "أشد",
-     "أعظم",
-     "أحسن"
-    ],
-    "al-Tawḥīdī": [
-     "آخر",
-     "أحسن",
-     "أشد",
-     "أولى"
-    ]
-   },
-   "adj:أَفْعالِيّ": {
-    "al-Jāḥiẓ": [
-     "أعرابي",
-     "أنصاري"
-    ],
-    "al-Tawḥīdī": [
-     "أعرابي",
-     "أنصاري"
-    ]
-   },
-   "noun:فاعِلة": {
-    "al-Jāḥiẓ": [
-     "واحدة",
-     "عامة",
-     "جارية",
-     "عائشة"
-    ],
-    "al-Tawḥīdī": [
-     "جارية",
-     "آخرة",
-     "فائدة",
-     "واحدة"
-    ]
-   },
-   "noun:أَفاعِيل": {
-    "al-Jāḥiẓ": [
-     "أحاديث",
-     "أعاجيب",
-     "أقاويل",
-     "أسانيد"
-    ],
-    "al-Tawḥīdī": [
-     "أحاديث",
-     "أعاجيب",
-     "أراجيف",
-     "أكاذيب"
-    ]
-   },
-   "noun:فِعال": {
-    "al-Jāḥiẓ": [
-     "كتاب",
-     "لسان",
-     "رجال",
-     "نساء"
-    ],
-    "al-Tawḥīdī": [
-     "كتاب",
-     "لسان",
-     "نساء",
-     "رجال"
-    ]
-   },
-   "verb:فُعِل": {
-    "al-Jāḥiẓ": [
-     "قيل",
-     "قتل",
-     "سئل",
-     "ذكر"
-    ],
-    "al-Tawḥīdī": [
-     "قيل",
-     "سئل",
-     "قتل",
-     "أتي"
-    ]
-   },
-   "noun:فاعِل": {
-    "al-Jāḥiẓ": [
-     "صاحب",
-     "شاعر",
-     "واحد",
-     "ظاهر"
-    ],
-    "al-Tawḥīdī": [
-     "صاحب",
-     "شاعر",
-     "واحد",
-     "كاتب"
-    ]
-   },
-   "noun:مِفْعال": {
-    "al-Jāḥiẓ": [
-     "مقدار",
-     "مرداس",
-     "منقار",
-     "ميزان"
-    ],
-    "al-Tawḥīdī": [
-     "مقدار",
-     "ميراث",
-     "ميزان",
-     "مفتاح"
-    ]
-   },
-   "noun:فَيْعَلُول": {
-    "al-Jāḥiẓ": [
-     "فيلسوف"
-    ],
-    "al-Tawḥīdī": [
-     "فيلسوف",
-     "خيتعور"
-    ]
-   },
-   "verb:فُل": {
-    "al-Jāḥiẓ": [
-     "قلت",
-     "كنت",
-     "قمت",
-     "مت"
-    ],
-    "al-Tawḥīdī": [
-     "قلت",
-     "كنت",
-     "قمت",
-     "عدت"
-    ]
-   },
-   "noun:فِعْل": {
-    "al-Jāḥiẓ": [
-     "عند",
-     "مثل",
-     "حين",
-     "ذكر"
-    ],
-    "al-Tawḥīdī": [
-     "عند",
-     "مثل",
-     "علم",
-     "ذكر"
-    ]
-   }
+  "yule_k": {
+   "al-Jāḥiẓ": [
+    97.18319675156884,
+    2.76486224845307
+   ],
+   "al-Tawḥīdī": [
+    82.1202590931739,
+    2.198944408828632
+   ],
+   "usual": 24.06286204425208,
+   "beyond": false
+  },
+  "hapax": {
+   "al-Jāḥiẓ": [
+    0.2567751937984496,
+    0.004236300578286198
+   ],
+   "al-Tawḥīdī": [
+    0.32462481315396113,
+    0.005545151330847032
+   ],
+   "usual": 0.03922332639301941,
+   "beyond": true
   }
  },
- "awzan": {
-  "kind": "traditional",
-  "words": 674269,
-  "no_wazn": 15434
- },
- "profiles": {
-  "richness": {
-   "lemma/mattr": {
-    "al-Jāḥiẓ": [
-     0.5004,
-     0.0043,
-     296
-    ],
-    "al-Tawḥīdī": [
-     0.5636,
-     0.0059,
-     218
-    ],
-    "p": 3.724819475513106e-45
+ "quotes": {
+  "al-Jāḥiẓ": {
+   "Q": {
+    "n": 828,
+    "words": 8238,
+    "per_1000": 1.3361950715703519
    },
-   "lemma/mtld": {
-    "al-Jāḥiẓ": [
-     63.7979,
-     1.7593,
-     296
-    ],
-    "al-Tawḥīdī": [
-     92.4001,
-     3.6541,
-     218
-    ],
-    "p": 3.902252976916907e-37
+   "H": {
+    "n": 240,
+    "words": 2188,
+    "per_1000": 0.38730291929575417
    },
-   "lemma/yule_k": {
-    "al-Jāḥiẓ": [
-     93.4271,
-     2.7583,
-     296
-    ],
-    "al-Tawḥīdī": [
-     77.3958,
-     2.0571,
-     218
-    ],
-    "p": 9.73361723281164e-24
-   },
-   "lemma/hapax": {
-    "al-Jāḥiẓ": [
-     0.2585,
-     0.0043,
-     296
-    ],
-    "al-Tawḥīdī": [
-     0.3256,
-     0.0056,
-     218
-    ],
-    "p": 3.561598102101561e-50
-   },
-   "lemma_nn/mattr": {
-    "al-Jāḥiẓ": [
-     0.4984,
-     0.0042,
-     296
-    ],
-    "al-Tawḥīdī": [
-     0.5631,
-     0.0058,
-     218
-    ],
-    "p": 3.232860944000829e-47
-   },
-   "lemma_nn/mtld": {
-    "al-Jāḥiẓ": [
-     61.1892,
-     1.7502,
-     296
-    ],
-    "al-Tawḥīdī": [
-     88.474,
-     3.5591,
-     218
-    ],
-    "p": 1.0263841545595388e-36
-   },
-   "lemma_nn/yule_k": {
-    "al-Jāḥiẓ": [
-     98.2569,
-     3.03,
-     296
-    ],
-    "al-Tawḥīdī": [
-     81.73,
-     2.1561,
-     218
-    ],
-    "p": 2.311363458586785e-20
-   },
-   "lemma_nn/hapax": {
-    "al-Jāḥiẓ": [
-     0.2577,
-     0.0042,
-     296
-    ],
-    "al-Tawḥīdī": [
-     0.3252,
-     0.0055,
-     218
-    ],
-    "p": 2.6101207400399347e-51
-   },
-   "form/mattr": {
-    "al-Jāḥiẓ": [
-     0.6688,
-     0.0042,
-     296
-    ],
-    "al-Tawḥīdī": [
-     0.7186,
-     0.0049,
-     218
-    ],
-    "p": 1.0539935506156302e-39
-   },
-   "form/mtld": {
-    "al-Jāḥiẓ": [
-     247.5215,
-     11.3334,
-     296
-    ],
-    "al-Tawḥīdī": [
-     426.3874,
-     23.9679,
-     218
-    ],
-    "p": 3.6590412150695057e-33
-   },
-   "form/yule_k": {
-    "al-Jāḥiẓ": [
-     41.8652,
-     1.6318,
-     296
-    ],
-    "al-Tawḥīdī": [
-     32.1722,
-     0.9741,
-     218
-    ],
-    "p": 4.571903430456174e-34
-   },
-   "form/hapax": {
-    "al-Jāḥiẓ": [
-     0.4488,
-     0.0052,
-     296
-    ],
-    "al-Tawḥīdī": [
-     0.5214,
-     0.0062,
-     218
-    ],
-    "p": 2.6830925835316055e-47
+   "M": {
+    "n": 211,
+    "words": 799,
+    "per_1000": 0.3405038165475172
    }
   },
-  "richness_by_unit": {
-   "0255Jahiz.BayanWaTabyin": [
-    0.5151,
-    61
-   ],
-   "0255Jahiz.Bukhala": [
-    0.5096,
-    22
-   ],
-   "0255Jahiz.BursanWaCurjan": [
-    0.5013,
-    13
-   ],
-   "0255Jahiz.Cuthmaniyya": [
-    0.4504,
-    24
-   ],
-   "0255Jahiz.Hayawan": [
-    0.4903,
-    127
-   ],
-   "0255Jahiz.Rasail": [
-    0.5139,
-    42
-   ],
-   "0255Jahiz.TarbicWaTadwir": [
-    0.5286,
-    7
-   ],
-   "0414AbuHayyanTawhidi.AkhlaqWazirayn": [
-    0.576,
-    26
-   ],
-   "0414AbuHayyanTawhidi.Basair": [
-    0.5707,
-    140
-   ],
-   "0414AbuHayyanTawhidi.Imtac": [
-    0.5363,
-    52
-   ]
-  },
-  "quoting": {
-   "al-Jāḥiẓ": {
-    "Q": 0.28,
-    "Q-BLOCK": 1.1,
-    "H": 0.22,
-    "H-BLOCK": 0.17,
-    "M": 0.11,
-    "M-BLOCK": 0.25,
-    "ISNAD": 0.47
+  "al-Tawḥīdī": {
+   "Q": {
+    "n": 548,
+    "words": 3831,
+    "per_1000": 1.1737591994448204
    },
-   "al-Tawḥīdī": {
-    "Q": 0.4,
-    "Q-BLOCK": 0.95,
-    "H": 0.19,
-    "H-BLOCK": 0.17,
-    "M": 0.12,
-    "M-BLOCK": 0.16,
-    "ISNAD": 0.65
+   "H": {
+    "n": 154,
+    "words": 1398,
+    "per_1000": 0.3298520378001868
+   },
+   "M": {
+    "n": 125,
+    "words": 525,
+    "per_1000": 0.26773704366898277
    }
   }
  }
