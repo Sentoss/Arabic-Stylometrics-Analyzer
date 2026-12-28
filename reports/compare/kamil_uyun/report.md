@@ -1,56 +1,59 @@
 # al-Kāmil (al-Mubarrad) vs ʿUyūn al-akhbār (Ibn Qutayba)
 
-> **Rebuilt 24 Dec 2026** with the program as it goes into release 0.1. **Verbs in the constructions:** the iʿrāb model used to call about one verb in eight a particle or a فاعل (لم يكن، رأيت); what the morphology is sure of now corrects it (`layer2b/morph_rules.py`). **Awzān:** the grammarians' own, from each word's full root, in place of CAMeL's notation (فالُوا، فَيْع). The awzān separate the two sides less strongly than the old notation did, because weak verbs such as قال and كان no longer have a "wazn" of their own. The texts are the same as before (quotations and isnads removed); they change when the corpus is rebuilt with isnads kept.
+> **Made again on 28 Dec 2026** with the program itself, version 0.3.2, in place of the page of 24 Dec, which came from a separate research script on texts with isnāds and quotations taken out. The earlier figure was 98.1%. The comparison was run on two computers, with identical reports from the same build. **This does not show that the authors differ:** two works by one author can be told apart nearly as well, al-Bayān from al-Ḥayawān 92.1% (`ctl_bayan_hayawan`), al-Imtāʿ from al-Baṣāʾir 84.2% (`ctl_imta_basair`).
 
-68 chunks of al-Kāmil (al-Mubarrad) (0285IbnYazidMubarrad.KamilFiLugha), 81 chunks of ʿUyūn al-akhbār (Ibn Qutayba) (0276IbnQutaybaDinawari.CuyunAkhbar); about 2,000 of the authors' own words each (quotations and isnads removed). Pipeline of release 0.1: layer 1, 2a morph_v9, 2b irab_v7 with 2a's verb rule (`layer2b/morph_rules.py`), in their small copies.
+Made with the program itself (القائف 0.3.2, «مقارنة»). 70 passages of al-Kāmil (al-Mubarrad) (al-Kāmil fī l-lugha wa-l-adab) and 86 of ʿUyūn al-akhbār (Ibn Qutayba) (ʿUyūn al-akhbār), about 2,000 words each; 316,999 words in all. Isnāds and quotations count as the author's words; verse is left out.
 
-## 1. Can the system tell them apart?
+| book | OpenITI file | words |
+|---|---|---|
+| al-Kāmil fī l-lugha wa-l-adab | `0285IbnYazidMubarrad.KamilFiLugha.Shamela0008505-ara1` | 142,606 |
+| ʿUyūn al-akhbār | `0276IbnQutaybaDinawari.CuyunAkhbar.Shamela0023790-ara1` | 174,394 |
 
-Held out in turn: each of 5 consecutive blocks of both works. Balanced accuracy over chunks (chance 50%).
+## 1. Can the program tell them apart?
+
+Hidden in turn: each of 5 consecutive parts of both works. Share of passages given to the right side, both sides weighing the same (guessing gives 50%). The program reports the last row, by logistic regression.
 
 | features | logistic regression | Cosine Delta |
 |---|---|---|
-| function words + clitics | 94.7% | 91.0% |
-| lemmas | 100.0% | 95.8% |
-| POS 1-3-grams | 92.2% | 92.4% |
-| awzān | 93.1% | 93.0% |
-| iʿrāb (functions, links, roles) | 92.6% | 85.4% |
-| lemma + function + POS + awzān | 98.8% | 94.3% |
-| all of the above + iʿrāb | 98.1% | 92.9% |
+| function words + clitics | 96.2% | 92.8% |
+| lemmas | 100.0% | 96.7% |
+| POS 1-3-grams | 93.2% | 93.5% |
+| awzān | 96.8% | 93.8% |
+| iʿrāb (functions, links, roles) | 94.1% | 87.4% |
+| lemma + function + POS + awzān | 97.0% | 95.7% |
+| all of the above + iʿrāb | 98.8% | 93.7% |
 
-Verdicts per held-out unit (lemmas, logistic regression):
+All features, logistic regression:
 
-| held out | truth | chunks right | verdict |
+| hidden | side | passages right | verdict |
 |---|---|---|---|
-| block 1 (al-Kāmil (al-Mubarrad)) | al-Kāmil (al-Mubarrad) | 14/14 | al-Kāmil (al-Mubarrad) |
-| block 1 (ʿUyūn al-akhbār (Ibn Qutayba)) | ʿUyūn al-akhbār (Ibn Qutayba) | 17/17 | ʿUyūn al-akhbār (Ibn Qutayba) |
-| block 2 (al-Kāmil (al-Mubarrad)) | al-Kāmil (al-Mubarrad) | 14/14 | al-Kāmil (al-Mubarrad) |
-| block 2 (ʿUyūn al-akhbār (Ibn Qutayba)) | ʿUyūn al-akhbār (Ibn Qutayba) | 16/16 | ʿUyūn al-akhbār (Ibn Qutayba) |
-| block 3 (al-Kāmil (al-Mubarrad)) | al-Kāmil (al-Mubarrad) | 13/13 | al-Kāmil (al-Mubarrad) |
-| block 3 (ʿUyūn al-akhbār (Ibn Qutayba)) | ʿUyūn al-akhbār (Ibn Qutayba) | 16/16 | ʿUyūn al-akhbār (Ibn Qutayba) |
-| block 4 (al-Kāmil (al-Mubarrad)) | al-Kāmil (al-Mubarrad) | 14/14 | al-Kāmil (al-Mubarrad) |
-| block 4 (ʿUyūn al-akhbār (Ibn Qutayba)) | ʿUyūn al-akhbār (Ibn Qutayba) | 16/16 | ʿUyūn al-akhbār (Ibn Qutayba) |
-| block 5 (al-Kāmil (al-Mubarrad)) | al-Kāmil (al-Mubarrad) | 13/13 | al-Kāmil (al-Mubarrad) |
-| block 5 (ʿUyūn al-akhbār (Ibn Qutayba)) | ʿUyūn al-akhbār (Ibn Qutayba) | 16/16 | ʿUyūn al-akhbār (Ibn Qutayba) |
+| part 1 | al-Kāmil (al-Mubarrad) | 14/14 | al-Kāmil (al-Mubarrad) |
+| part 1 | ʿUyūn al-akhbār (Ibn Qutayba) | 18/18 | ʿUyūn al-akhbār (Ibn Qutayba) |
+| part 2 | al-Kāmil (al-Mubarrad) | 14/14 | al-Kāmil (al-Mubarrad) |
+| part 2 | ʿUyūn al-akhbār (Ibn Qutayba) | 15/17 | ʿUyūn al-akhbār (Ibn Qutayba) |
+| part 3 | al-Kāmil (al-Mubarrad) | 14/14 | al-Kāmil (al-Mubarrad) |
+| part 3 | ʿUyūn al-akhbār (Ibn Qutayba) | 17/17 | ʿUyūn al-akhbār (Ibn Qutayba) |
+| part 4 | al-Kāmil (al-Mubarrad) | 14/14 | al-Kāmil (al-Mubarrad) |
+| part 4 | ʿUyūn al-akhbār (Ibn Qutayba) | 17/17 | ʿUyūn al-akhbār (Ibn Qutayba) |
+| part 5 | al-Kāmil (al-Mubarrad) | 14/14 | al-Kāmil (al-Mubarrad) |
+| part 5 | ʿUyūn al-akhbār (Ibn Qutayba) | 17/17 | ʿUyūn al-akhbār (Ibn Qutayba) |
 
 ## 2. Is each side consistent?
 
-Mean cosine distance between unit profiles (all feature families): within a side 0.565, between the sides 1.713.
+Mean cosine distance between the halves (all features): 0.568 within a side, 1.713 between the sides.
 
-| unit | side | nearer its own side? |
+| | side | nearer its own side? |
 |---|---|---|
-| KamilFiLugha 1st half | al-Kāmil (al-Mubarrad) | yes |
-| KamilFiLugha 2nd half | al-Kāmil (al-Mubarrad) | yes |
-| CuyunAkhbar 1st half | ʿUyūn al-akhbār (Ibn Qutayba) | yes |
-| CuyunAkhbar 2nd half | ʿUyūn al-akhbār (Ibn Qutayba) | yes |
+| al-Kāmil fī l-lugha wa-l-adab, first half | al-Kāmil (al-Mubarrad) | yes |
+| al-Kāmil fī l-lugha wa-l-adab, second half | al-Kāmil (al-Mubarrad) | yes |
+| ʿUyūn al-akhbār, first half | ʿUyūn al-akhbār (Ibn Qutayba) | yes |
+| ʿUyūn al-akhbār, second half | ʿUyūn al-akhbār (Ibn Qutayba) | yes |
 
 ## 3. What separates them?
 
-d: difference in chunk means in standard deviations (|d| ≥ 0.8 is large); rates per 1,000 words or tokens of the family; agree: share of the leading side's units that lean the same way.
+d: difference of the means in standard deviations (0.8 or more is large). Rates per 1,000 words, or per 1,000 of the kind. Agree: how many of the leading side's halves lean the same way. The ten that separate most are shown, of those that recur in at least five passages; the lemma table leaves out the particles, which have their own. Every feature measured is in `tables.csv`.
 
-The tables show the ten features of each kind that separate the sides most. The test uses many more: the 300 commonest lemmas, 200 commonest awzān, 150 commonest function words and so on.
-
-> **Note on the constructions:** they come from layer 2b (irab_v7). On Qur'an verses it was not trained on, 92% of the functions are right (97% of the verbs); on 374 words of modern literature, about 93%. It has not been measured on Classical prose. Check each one against its examples.
+> **On the constructions:** the iʿrāb model is right about 92% of the time on unseen Qur'an verses and on 374 words of modern prose. It has not been measured on Classical prose. Check each one against its examples.
 
 ### Function words and clitics
 
@@ -58,31 +61,31 @@ The tables show the ten features of each kind that separate the sides most. The 
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree |
 |---|---|---|---|---|
-| هذا | +1.95 | 15.56 | 7.24 | 100% |
-| إنما | +1.81 | 5.18 | 1.47 | 100% |
-| كما | +1.46 | 3.63 | 1.03 | 100% |
-| هو | +1.38 | 9.22 | 5.01 | 100% |
-| أي | +1.31 | 4.51 | 1.31 | 100% |
-| ذلك | +1.09 | 11.07 | 6.79 | 100% |
-| كـ (proclitic) | +1.01 | 4.48 | 2.3 | 100% |
-| أما | +0.75 | 3.34 | 2.01 | 100% |
-| لكن | +0.67 | 1.89 | 1.18 | 100% |
-| أن | +0.64 | 20.87 | 17.58 | 100% |
+| هذا | +2.02 | 15.29 | 7.12 | 2 of 2 |
+| إنما | +1.82 | 5.08 | 1.48 | 2 of 2 |
+| كما | +1.47 | 3.58 | 0.99 | 2 of 2 |
+| أي | +1.41 | 4.45 | 1.28 | 2 of 2 |
+| هو | +1.39 | 9.15 | 4.95 | 2 of 2 |
+| ذلك | +1.11 | 11.02 | 6.69 | 2 of 2 |
+| كـ (proclitic) | +0.98 | 4.52 | 2.29 | 2 of 2 |
+| أما | +0.78 | 3.28 | 1.95 | 2 of 2 |
+| أن | +0.75 | 21.04 | 17.29 | 2 of 2 |
+| لكن | +0.69 | 1.9 | 1.14 | 2 of 2 |
 
 **Used more by ʿUyūn al-akhbār (Ibn Qutayba)**
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree |
 |---|---|---|---|---|
-| لا | -1.65 | 12.27 | 22.22 | 100% |
-| عن | -1.30 | 8.13 | 13.74 | 100% |
-| إن | -1.13 | 13.52 | 19.3 | 100% |
-| بـ (proclitic) | -1.01 | 21.0 | 26.66 | 100% |
-| هل | -0.89 | 0.19 | 0.97 | 100% |
-| ـك (suffix) | -0.75 | 29.41 | 42.81 | 100% |
-| ما | -0.64 | 15.76 | 19.24 | 100% |
-| أنا | -0.63 | 1.55 | 2.64 | 100% |
-| إلا | -0.62 | 3.92 | 5.33 | 100% |
-| إيا | -0.55 | 0.37 | 0.75 | 100% |
+| عن | -1.75 | 8.49 | 22.05 | 2 of 2 |
+| لا | -1.61 | 12.34 | 22.3 | 2 of 2 |
+| بـ (proclitic) | -1.02 | 21.01 | 26.3 | 2 of 2 |
+| إن | -1.01 | 13.95 | 19.33 | 2 of 2 |
+| ـنا (suffix) | -0.96 | 6.72 | 11.76 | 2 of 2 |
+| هل | -0.82 | 0.21 | 0.91 | 2 of 2 |
+| ـك (suffix) | -0.66 | 29.46 | 41.91 | 2 of 2 |
+| ما | -0.63 | 15.74 | 19.04 | 2 of 2 |
+| إلا | -0.62 | 4.11 | 5.56 | 2 of 2 |
+| أنا | -0.60 | 1.53 | 2.53 | 2 of 2 |
 
 ### Lemmas
 
@@ -90,31 +93,31 @@ The tables show the ten features of each kind that separate the sides most. The 
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree |
 |---|---|---|---|---|
-| قول | +2.15 | 13.0 | 1.98 | 100% |
-| هذا | +2.01 | 11.68 | 5.4 | 100% |
-| إنما | +1.79 | 3.91 | 1.11 | 100% |
-| جل | +1.63 | 2.29 | 0.42 | 100% |
-| هو | +1.44 | 6.92 | 3.74 | 100% |
-| كما | +1.44 | 2.74 | 0.79 | 100% |
-| عز | +1.41 | 2.14 | 0.54 | 100% |
-| معنى | +1.36 | 2.44 | 0.31 | 100% |
-| أي | +1.31 | 3.41 | 0.97 | 100% |
-| روى | +1.31 | 2.05 | 0.45 | 100% |
+| قول | +2.08 | 12.7 | 1.86 | 2 of 2 |
+| جل | +1.66 | 2.23 | 0.4 | 2 of 2 |
+| عز | +1.47 | 2.09 | 0.52 | 2 of 2 |
+| معنى | +1.40 | 2.39 | 0.31 | 2 of 2 |
+| أصل | +1.31 | 1.33 | 0.21 | 2 of 2 |
+| روى | +1.23 | 2.0 | 0.43 | 2 of 2 |
+| جاز | +1.21 | 0.82 | 0.1 | 2 of 2 |
+| أراد | +1.09 | 3.91 | 2.02 | 2 of 2 |
+| عباس | +1.03 | 2.46 | 0.88 | 2 of 2 |
+| ذكر | +0.96 | 3.57 | 1.92 | 2 of 2 |
 
 **Used more by ʿUyūn al-akhbār (Ibn Qutayba)**
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree |
 |---|---|---|---|---|
-| لا | -1.57 | 9.27 | 16.86 | 100% |
-| عن | -1.36 | 6.1 | 10.3 | 100% |
-| وجد | -1.18 | 0.49 | 1.34 | 100% |
-| إن | -1.05 | 10.23 | 14.64 | 100% |
-| بعض | -1.01 | 1.76 | 3.53 | 100% |
-| قدر | -0.92 | 0.33 | 1.02 | 100% |
-| أعرابي | -0.89 | 0.57 | 1.79 | 100% |
-| بلغ | -0.88 | 0.77 | 1.64 | 100% |
-| نفس | -0.87 | 1.43 | 2.88 | 100% |
-| هل | -0.86 | 0.17 | 0.72 | 100% |
+| حدث | -1.19 | 1.37 | 5.77 | 2 of 2 |
+| بعض | -0.93 | 1.74 | 3.4 | 2 of 2 |
+| حاتم | -0.89 | 0.16 | 0.87 | 2 of 2 |
+| بلغ | -0.88 | 0.75 | 1.56 | 2 of 2 |
+| قدر | -0.88 | 0.33 | 0.97 | 2 of 2 |
+| وجد | -0.85 | 0.51 | 1.28 | 2 of 2 |
+| أعرابي | -0.84 | 0.58 | 1.7 | 2 of 2 |
+| الأصمعي | -0.82 | 0.55 | 1.58 | 2 of 2 |
+| محمد | -0.79 | 1.11 | 2.3 | 2 of 2 |
+| أخبر | -0.78 | 0.34 | 0.97 | 2 of 2 |
 
 ### Constructions: iʿrāb functions (one word, or two neighbouring words)
 
@@ -122,31 +125,31 @@ The tables show the ten features of each kind that separate the sides most. The 
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree | examples |
 |---|---|---|---|---|---|
-| مبتدأ + خبر | +1.52 | 9.09 | 5.57 | 100% | … ضد البليد **وهو** **المتيقظ** الذي لا كسل … / … ما قد ذكرناه **وهو** **قول** أبي الطمحان القيني … |
-| بدل | +1.40 | 7.95 | 4.91 | 100% | … وجدتم وقرا **جمع** وقر … / … لآخر في هذه **الحال** … |
-| مضاف إليه + مضاف إليه | +1.32 | 10.88 | 6.78 | 100% | … نأتي عسكر **ابن** **مخنف** فإنه لا خندق … / … ذكرناه وهو قول **أبي** **الطمحان** القيني … |
-| مضاف إليه + بدل | +1.32 | 2.81 | 1.21 | 100% | … نفر من أصحاب **علي** **بن** أبي طالب صلوات … / … بن سليمان بن **يحيى** **بن** أبي حفصة قوما … |
-| خبر | +1.22 | 16.78 | 11.38 | 100% | … ضد البليد وهو **المتيقظ** الذي لا كسل … / … قد ذكرناه وهو **قول** أبي الطمحان القيني … |
-| خبر + فعل ماض | +1.20 | 1.55 | 0.76 | 100% | … فذاك **الذي** **نكره** منك ما كلنا … / … والمطلق هو **الذي** **ذكره** النابغة في قوله … |
-| خبر + صفة | +1.20 | 1.23 | 0.53 | 100% | … ضد البليد وهو **المتيقظ** **الذي** لا كسل عنده … / … فهذا **كلام** **جار** على الألسن … |
-| مضاف إليه + مبتدأ | +1.17 | 3.04 | 1.79 | 100% | … ضد **البليد** **وهو** المتيقظ الذي لا … / … ومثل **ذلك** **قول** الآخر … |
-| توكيد + اسم حرف ناسخ | +1.15 | 1.0 | 0.39 | 100% | … وكان سبب اختلافهم **أن** **رجلا** حدادا من الأزارقة … / … وطوراص تراجع وذاك **أن** **المنهوش** إذا ألح الوجع … |
-| مبتدأ | +1.09 | 28.27 | 21.23 | 100% | … **ضد** البليد وهو المتيقظ … / … المتجاوز الجيد النظم **ما** قد ذكرناه وهو … |
+| مبتدأ + خبر | +1.49 | 8.98 | 5.35 | 2 of 2 | … شحاج إنما **هو** **استعارة** في شدة الصوت … / … من **هو** **أقرب** إلينا على حال … |
+| خبر | +1.30 | 16.61 | 10.9 | 2 of 2 | … السمع في الأصل **مصدر** … / … هاهنا **رجلان** كلاهما إليك بغيض … |
+| مضاف إليه + مبتدأ | +1.30 | 3.0 | 1.67 | 2 of 2 | … استعارة في شدة **الصوت** **وأصله** للبغل والعرب تستعير … / … لرجل من بني **هاشم** **وهو** جعفر بن محمد … |
+| بدل | +1.26 | 7.95 | 5.28 | 2 of 2 | … بدئه أي وهذه **الحالة** والنصب على وجهين … / … الحنفية عبد الله **بن** الزبير فقال معاوية … |
+| مبتدأ | +1.23 | 27.97 | 20.14 | 2 of 2 | … شحاج إنما **هو** استعارة في شدة … / … هاهنا رجلان **كلاهما** إليك بغيض … |
+| مضاف إليه + بدل | +1.17 | 2.85 | 1.42 | 2 of 2 | … ويجوز في غير **هذا** **الموضع** أن تقع إما … / … بن الحنفية عبد **الله** **بن** الزبير فقال معاوية … |
+| خبر + فعل ماض | +1.16 | 1.5 | 0.72 | 2 of 2 | … ساج أي **ساكن** **قال** الله عز وجل … / … ابن السكة وهي **أمه** **وكانت** سوداء حبشية وكان … |
+| خبر + صفة | +1.16 | 1.24 | 0.52 | 2 of 2 | … **ضيق** **شديد** الضيق … / … المهيرات مهيرة وهي **الحرة** **الممهورة** و مفعول يخرج … |
+| توكيد + اسم حرف ناسخ | +1.14 | 0.95 | 0.34 | 2 of 2 | … رسول صاحب الثغر **فإن** **إبطاء** ساعة يفسد تدبير … / … بلال عند جرير **أن** **جريرا** في أول دخوله … |
+| مبتدأ + مبتدأ | +1.04 | 0.92 | 0.38 | 2 of 2 | … وعوده على بدئه **أي** **وهذه** الحالة والنصب على … / … **من** **هو** أقرب إلينا على … |
 
 **Used more by ʿUyūn al-akhbār (Ibn Qutayba)**
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree | examples |
 |---|---|---|---|---|---|
-| مفعول به + حرف لا محل له | -1.16 | 3.33 | 4.68 | 100% | … لمروان فربما ركب **حمارا** **قد** شد عليه برذعة … / … آخرتي ولو رجوت **غيره** **لا** نقطع رجائي … |
-| حرف لا محل له + فعل مضارع | -1.10 | 12.56 | 16.45 | 100% | … أما **أنت** **فتعرف** في منزلك أنك … / … لا ذنب لي **ولو** **يؤاخذني** لم يظلمني سيدي … |
-| مفعول به | -0.88 | 23.0 | 26.63 | 100% | … عائشة أنها سابقت **رسول** الله صلى الله … / … علمه وبلغ فيه **لطفه** … |
-| فعل أمر | -0.88 | 4.23 | 6.42 | 100% | … **دع** العراق للأمير فأنظر … / … **اجعل** لي فرجا ومخرجا … |
-| فعل أمر + مفعول به | -0.87 | 0.79 | 1.58 | 100% | … **دع** **العراق** للأمير فأنظر فإذا … / … لي فرجا ومخرجا **واقض** **حاجتي** … |
-| جار ومجرور + مفعول به | -0.82 | 2.23 | 3.32 | 100% | … حمارا قد شد **عليه** **برذعة** وفي رأسه حلية … / … فيه علمه وبلغ **فيه** **لطفه** … |
-| ظرف مكان + مضاف إليه | -0.80 | 2.03 | 2.83 | 100% | … أنه كان **مع** **ابن** عباس وهو محرم … / … يا عدتي **عند** **كربتي** ويا صاحبي في … |
-| حرف لا محل له | -0.78 | 77.36 | 82.71 | 100% | … أخبرتني عائشة **أنها** سابقت رسول الله … / … وكان **من** تحميده … |
-| مفعول به + فعل أمر | -0.77 | 0.19 | 0.49 | 100% | … دينار اشتريت بها **دينك** **فاقبض** المال واكتب إلي … / … فيما أبتغي فيه **الخيرة** **فيسره** لي وبارك لي … |
-| ظرف مكان | -0.72 | 4.27 | 5.38 | 100% | … إن كان **عندك** خيوط من ريح … / … أبواب الملوك مغلقة **دوني** وبابه مفتوح لكل … |
+| مضاف إليه + حرف لا محل له | -1.43 | 6.49 | 9.71 | 2 of 2 | … يا أهل **الإسلام** **إن** الصبر عز وإن … / … الأنصار فلامه عبد **الملك** **في** ذلك فكتب إليه … |
+| حرف لا محل له + فعل مضارع | -0.91 | 12.66 | 15.87 | 2 of 2 | … كنا مائة كالذهب **لم** **نكثر** فنتواكل ولم نقل … / … تسمع لأضراسها قعقعة **ولا** **تزال** جارتها مفزعة … |
+| اسم مجرور | -0.83 | 35.41 | 38.77 | 2 of 2 | … ومن **أحسن** ما قيل في … / … وعن **أنس** قال قال رسول … |
+| حرف لا محل له + اسم مجرور | -0.83 | 35.23 | 38.57 | 2 of 2 | … **ومن** **أحسن** ما قيل في … / … **وعن** **أنس** قال قال رسول … |
+| مفعول به + حرف لا محل له | -0.81 | 3.46 | 4.55 | 2 of 2 | … وهو بأنطاكية فدعا **رجالا** **من** عظمائهم فقال … / … من رجل أحفى **شعره** **ثم** أعفاه أو قصر … |
+| فعل أمر | -0.71 | 4.37 | 6.19 | 2 of 2 | … **احرص** على الموت توهب … / … **شمي** عوارضها وانظري إلى … |
+| اسم مجرور + حرف لا محل له | -0.71 | 4.14 | 5.16 | 2 of 2 | … بالمعروف وينهون عن **المنكر** **ولا** يظلمون أحدا ويتناصفون … / … وأكرم به من **اللؤم** **فلا** عار على مسلم … |
+| جار ومجرور + مفعول به | -0.70 | 2.26 | 3.21 | 2 of 2 | … على الموت توهب **لك** **الحياة** … / … الله قد رفع **بالإسلام** **الخسيسة** وأتم النقيصة وأكرم … |
+| ظرف مكان + مضاف إليه | -0.70 | 2.01 | 2.71 | 2 of 2 | … النصر **مع** **الصبر** … / … قبضها أمره يقسمها **بين** **جلسائه** … |
+| فعل أمر + مفعول به | -0.69 | 0.86 | 1.53 | 2 of 2 | … فإنه ظل الموت **واتق** **الرمح** فإنه رشاء المنية … / … **شمي** **عوارضها** وانظري إلى عقبها … |
 
 ### Constructions: links (what attaches to what)
 
@@ -154,106 +157,87 @@ The tables show the ten features of each kind that separate the sides most. The 
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree | examples |
 |---|---|---|---|---|---|
-| بدل من «مضاف إليه» | +1.55 | 9.51 | 2.44 | 100% | … نفر من أصحاب **علي** **بن** أبي طالب صلوات … / … قال سراقة بن **مالك** **بن** جعشم … |
-| بدل, linked to the word right before | +1.52 | 15.34 | 8.86 | 100% | … وجدتم **وقرا** **جمع** وقر … / … وقيل لآخر في **هذه** **الحال** … |
-| تعلق بـ«محذوف خبر» | +1.18 | 13.6 | 9.12 | 100% | … سبعون من القراء **فيهم** نفر من أصحاب … / … **ومن** تشبيههم المتجاوز الجيد … |
-| بدل, linked to the word right after | +1.10 | 1.41 | 0.28 | 100% | … **الرقيق** **الممذوق** … / … الحارث بن نوفل **بن** **الحارث** بن عبد المطلب … |
-| نعت لـ«خبر» | +1.08 | 4.02 | 1.91 | 100% | … ضد البليد وهو **المتيقظ** **الذي** لا كسل عنده … / … فهذا **كلام** **جار** على الألسن … |
-| بدل من «اسم مجرور» | +0.88 | 3.41 | 2.02 | 100% | … فاقبضها وزدنا من **هذه** **النصال** فوقع الكتاب والدراهم … / … وقيل لآخر في **هذه** **الحال** … |
-| بدل, linked to 2–3 words before | +0.72 | 3.76 | 2.25 | 100% | … المهلب وجعفر بن **عبد** الرحمن **بن** مخنف عند المهلب … / … مروان بن سليمان **بن** يحيى **بن** أبي حفصة قوما … |
-| نعت لـ«مبتدأ» | +0.72 | 2.65 | 1.52 | 100% | … وأما **التشبيه** **البعيد** الذي لا يقوم … / … **والعيش** **السليم** فلن يرضى بها … |
-| بدل, linked to 4–7 words before | +0.72 | 1.6 | 0.71 | 100% | … قتل **رجل** في صلاح الناس **غير** منكر وللإمام أن … / … ومن **تشبيهه** الجيد في هذا **الشعر** الذي ذكرنا قوله … |
-| نعت, linked to 2–3 words before | +0.69 | 5.52 | 3.87 | 100% | … وقال **أبو** حرملة **العبدي** يهجو المهلب … / … ومن **التشبيه** القاصد **الصحيح** قول النابغة … |
+| بدل من «مضاف إليه» | +1.45 | 9.52 | 2.5 | 2 of 2 | … ويجوز في غير **هذا** **الموضع** أن تقع إما … / … إلى قيس بن **سعد** **بن** عبادة يعلمه فدخل … |
+| بدل, linked to the word right before | +1.33 | 15.5 | 9.29 | 2 of 2 | … على بدئه أي **وهذه** **الحالة** والنصب على وجهين … / … إلى قيس بن **سعد** **بن** عبادة يعلمه فدخل … |
+| تعلق بـ«محذوف خبر» | +1.08 | 12.98 | 9.01 | 2 of 2 | … يفعل فعلا فالاسم **منه** على فعل فرق … / … يومه فمات غريبا **بحوران** والسلام … |
+| نعت لـ«خبر» | +1.03 | 4.02 | 1.89 | 2 of 2 | … **ضيق** **شديد** الضيق … / … غربان العرب وهو **السليك** بن عمير **السعدي** … |
+| توكيد لـ«محذوف خبر» | +0.78 | 0.38 | 0.07 | 2 of 2 | … فيه إلا النصب **لأنك** لست تريد بايعته … / … أمي فتاة **فكأني** نقصت في عينه … |
+| بدل, linked to the word right after | +0.75 | 1.08 | 0.37 | 2 of 2 | … كعب بن ربيعة **بن** **عامر** بن صعصعة وهو … / … ابن عبد الله **بن** **عبد** المطلب بن هاشم … |
+| تعلق بـ«محذوف صفة» | +0.73 | 12.35 | 9.42 | 2 of 2 | … شدة الصوت وأصله **للبغل** والعرب تستعير من … / … احتجنا إلى رأيك **فيه** فقال … |
+| بدل من «مبتدأ» | +0.68 | 1.1 | 0.47 | 2 of 2 | … على بدئه أي **وهذه** **الحالة** والنصب على وجهين … / … **محمد** بن الحنفية عبد الله **بن** الزبير فقال معاوية … |
+| عطف على «خبر» | +0.66 | 3.97 | 2.5 | 2 of 2 | … فإنما هي **إقبال** **وإدبار** يجوز أن تكون … / … تدركوا شأوه ونحن **أنصار** الدين الذي خرجت منه **وأعداء** الدين الذي خرجت … |
+| حال من «فاعل» | +0.65 | 0.74 | 0.3 | 2 of 2 | … زيدت الهمزة **أولا** في أفعلت … اللص وعافاه **الله** … / … **عبيطا** **خرادله** فالعبيط الطري يقال … |
 
 **Used more by ʿUyūn al-akhbār (Ibn Qutayba)**
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree | examples |
 |---|---|---|---|---|---|
-| عطف, linked to 4–7 words before | -1.02 | 4.13 | 7.24 | 100% | … على النبي صلى **الله** عليه وسلم أخبروه فضحك هو **وأصحابه** منهما حولا … / … والحمد لله **عدد** أنفاس الخلق ولفظهم وطرفهم وظلالهم **وعدد** ما عن أيمانهم … |
-| عطف جملة, linked to 4–7 words before | -0.99 | 1.88 | 4.09 | 100% | … يخرج **إلى** الأنس من العبوس **وإلى** الاسترسال من القطوب … / … السحاب وعدد ما **يختلف** به الليل والنهار **وتسير** به الشمس والقمر … |
-| عطف جملة على «فعل مضارع» | -0.97 | 4.14 | 7.11 | 100% | … على رجل عملين **ليختار** أحدهما **فيوليه** فقال … / … لله عدد ما **تجري** به الرياح **وتحمله** السحاب وعدد ما … |
-| عطف جملة, linked to 2–3 words before | -0.96 | 6.77 | 9.95 | 100% | … عدي بن أرطاة **تزوج** بالكوفة **وشرط** لها دارها فأراد … / … وشمائلهم وعدد ما **قهره** ملكه **ووسعه** حفظه وأحاطت به … |
-| تعلق بـ«معطوف» | -0.90 | 1.91 | 4.35 | 100% | … التي قصدها شفاء **ومجاوزة** القدر **فيها** السم المميت … / … أنفاس الخلق ولفظهم **وطرفهم** وظلالهم وعدد ما **عن** أيمانهم وشمائلهم وعدد … |
-| تعلق, linked to 2–3 words before | -0.89 | 38.75 | 45.27 | 100% | … سابقت رسول الله **صلى** الله **عليه** وسلم في سفر … / … والحمد لله الذي **حلم** في الذنوب **عن** عقوبتي حتى كأني … |
-| عطف, linked to 8 or more words before | -0.89 | 0.84 | 2.45 | 100% | … فجزع واسترجع **فلما** رأى ابن … دن خل **فلما** رآه وضع … / … إلا فيها **ما** أخذ أهلها … حوسبوا به **وما** أخذ منها … |
-| عطف جملة, linked to 8 or more words before | -0.89 | 0.29 | 1.13 | 100% | … **أنظروا** قوما إذا … تكونوا منهم **وانظروا** قوما إذا … / … اللهم **احرسنا** بعينك التي … لا يرام **وارحمنا** بقدرتك علينا … |
-| تعلق, linked to 4–7 words before | -0.83 | 12.99 | 15.92 | 100% | … **دخل** رجل على الشعبي ومعه **في** البيت امرأة فقال … / … أنفاس الخلق ولفظهم **وطرفهم** وظلالهم وعدد ما **عن** أيمانهم وشمائلهم وعدد … |
-| تعلق بـ«فعل أمر» | -0.83 | 5.41 | 8.57 | 100% | … **دع** العراق **للأمير** فأنظر فإذا هو … / … **اجعل** **لي** فرجا ومخرجا واقض … |
+| تعلق, linked to 4–7 words before | -1.19 | 13.04 | 17.58 | 2 of 2 | … **وقال** أبو بكر الصديق رضي الله عنه **لخالد** بن الوليد حين … / … رفع بالإسلام الخسيسة **وأتم** النقيصة وأكرم به **من** اللؤم فلا عار … |
+| تعلق بـ«حرف لا محل له» | -1.09 | 2.34 | 6.11 | 2 of 2 | … **إذا** استمكن عدوي من ظهري **فلا** يبق … / … وكيف لا **أعجب** **بهن** وهن يأتين بمثلك … |
+| تعلق, linked to 2–3 words before | -0.97 | 39.15 | 45.91 | 2 of 2 | … أبو بكر الصديق **رضي** الله **عنه** لخالد بن الوليد … / … قال رسول الله **صلى** الله **عليه** وسلم وأم سليم … |
+| عطف, linked to 8 or more words before | -0.94 | 0.8 | 2.44 | 2 of 2 | … **وإقامته** ظهره وإدارته … إلى أذنه **ورفعه** بياض عينيه … / … نشأ فيهم **علي** بن الحسين … أبي بكر **وسالم** بن عبد … |
+| تعلق بـ«اسم مجرور» | -0.91 | 1.62 | 3.23 | 2 of 2 | … والترك للاستعانة في **ضرب** الكرة **بسوط** والتأثير في الأرض … / … وعن **الحسن** عن سمرة **عن** النبي صلى الله … |
+| تعلق بـ«معطوف» | -0.86 | 1.94 | 4.21 | 2 of 2 | … وكفه إلى صدره **وإلقاؤه** **ببصره** إلى معلم الرمي … / … **والحسب** **على** ما قد علمته … |
+| عطف جملة, linked to 8 or more words before | -0.86 | 0.33 | 1.12 | 2 of 2 | … بالليل ويوفون بالعهد **ويأمرون** بالمعروف وينهون عن المنكر ولا يظلمون أحدا **ويتناصفون** بينهم ومن أجل … / … **فكب** مجاشع على الكتابة إناء ثم أدخل كاتبا **فقرأه** فأخرج نصرا وطلقها … |
+| عطف جملة, linked to 4–7 words before | -0.85 | 2.07 | 4.1 | 2 of 2 | … لأن القوم **يصومون** بالنهار ويقومون بالليل **ويوفون** بالعهد ويأمرون بالمعروف … / … خير نسائكم التي **تدخل** قيسا وتخرج ميسا **وتملأ** بيتها أقطا وحيسا … |
+| عطف, linked to 4–7 words before | -0.83 | 4.28 | 7.0 | 2 of 2 | … جمعوا وكم من **ميتة** علتها طلب الحياة **وحياة** سببها التعرض للموت … / … بلى لا أريده **أخا** فلان ولا ابن فلان ولا **الظريف** المتظرف ولا السمين … |
+| عطف جملة, linked to 2–3 words before | -0.82 | 6.77 | 9.58 | 2 of 2 | … حملوا علينا صدقوا **ونحمل** عليهم **فنكذب** ويحملون علينا فلا … / … **شمي** عوارضها **وانظري** إلى عقبها … |
 
 ### Awzān
-
-The grammarians' awzān, from each word's full root: قال → فَعَل, يقول → يَفْعُل, شَدَّ → فَعَل, قُلْتُ → فُل. Person, number and gender endings and the final vowel are left off, and the imperfect is always written with ي. Proper names and الله are not counted; 97.8% of the other content words have a wazn.
-
-Examples: the commonest words of each side in the wazn, as they stand in the texts (قيل is فُعِل: the passive of قال, from قُوِلَ).
 
 **Used more by al-Kāmil (al-Mubarrad)**
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree | examples |
 |---|---|---|---|---|---|
-| مَفْعَل (اسم) | +1.55 | 9.83 | 4.11 | 100% | al-Kāmil (al-Mubarrad): معنى، مصدر، مطلب، مكان; ʿUyūn al-akhbār (Ibn Qutayba): مكان، معنى، مقام، مولى |
-| يُفْعَل (فعل) | +1.47 | 17.98 | 8.01 | 100% | al-Kāmil (al-Mubarrad): يقال، يروى، يضرب، يراد; ʿUyūn al-akhbār (Ibn Qutayba): يقال، يعرف، يلقى، يقطع |
-| فَعْل (اسم) | +1.03 | 146.29 | 126.09 | 100% | al-Kāmil (al-Mubarrad): عبد، قوله، بين، غير; ʿUyūn al-akhbār (Ibn Qutayba): بين، غير، نفسه، أهل |
-| تَفْعِيل (اسم) | +1.00 | 6.17 | 2.56 | 100% | al-Kāmil (al-Mubarrad): تأويله، تقديره، تفسير، توكيد; ʿUyūn al-akhbār (Ibn Qutayba): تقصير، تأويل، توفيق، تعظيم |
-| فَعْلَلة (اسم) | +0.86 | 1.34 | 0.38 | 100% | al-Kāmil (al-Mubarrad): عنترة، ثعلبة، حنظلة، علقمة; ʿUyūn al-akhbār (Ibn Qutayba): علقمة، حنظلة، عنترة، ثعلبة |
-| مُفَعَّل (اسم) | +0.77 | 5.62 | 0.96 | 100% | al-Kāmil (al-Mubarrad): مهلب، مذكر، مؤنث، مقدم; ʿUyūn al-akhbār (Ibn Qutayba): مهلب، مجرب، مدبرا، مقدم |
-| مُفْتَعَل (صفة) | +0.66 | 0.47 | 0.13 | 100% | al-Kāmil (al-Mubarrad): مقتضب، معتل، مختار، معترض; ʿUyūn al-akhbār (Ibn Qutayba): مغتر، محتملا، مختلف، محتقر |
-| فُعَلة (اسم) | +0.64 | 0.62 | 0.2 | 100% | al-Kāmil (al-Mubarrad): رواة، جفاة، قضاة، حماة; ʿUyūn al-akhbār (Ibn Qutayba): ولاة، قضاته، غزاة، وشاة |
-| مُفْعَل (صفة) | +0.59 | 1.61 | 0.77 | 100% | al-Kāmil (al-Mubarrad): محدثين، مضمر، معد، مضاف; ʿUyūn al-akhbār (Ibn Qutayba): محدثين، معد، منكرا، مصاب |
-| فَواعِل (اسم) | +0.58 | 3.49 | 1.42 | 100% | al-Kāmil (al-Mubarrad): خوارج، فوارس، دواب، جوانبها; ʿUyūn al-akhbār (Ibn Qutayba): دواب، عواقب، خوارج، عوام |
+| مَفْعَل (اسم) | +1.56 | 9.8 | 4.2 | 2 of 2 | al-Kāmil (al-Mubarrad): معنى، معناه، مصدر، مطلب; ʿUyūn al-akhbār (Ibn Qutayba): معنى، معمر، مكان، مقام |
+| يُفْعَل (فعل) | +1.45 | 17.68 | 7.84 | 2 of 2 | al-Kāmil (al-Mubarrad): يقال، يروى، يراد، ينشد; ʿUyūn al-akhbār (Ibn Qutayba): يقال، يعرف، يلقى، يعلى |
+| تَفْعِيل (اسم) | +1.04 | 6.08 | 2.55 | 2 of 2 | al-Kāmil (al-Mubarrad): تأويله، تفسير، تأويل، تقديره; ʿUyūn al-akhbār (Ibn Qutayba): تقصير، تأويل، تقدير، تدبير |
+| فَعْل (اسم) | +0.99 | 146.47 | 127.2 | 2 of 2 | al-Kāmil (al-Mubarrad): عبد، قوله، غير، بعد; ʿUyūn al-akhbār (Ibn Qutayba): عبد، بين، غير، يوم |
+| فَعْلَلة (اسم) | +0.79 | 1.3 | 0.42 | 2 of 2 | al-Kāmil (al-Mubarrad): عنترة، حنظلة، ثعلبة، علقمة; ʿUyūn al-akhbār (Ibn Qutayba): علقمة، حنظلة، حرملة، ثعلبة |
+| مُفَعَّل (اسم) | +0.78 | 5.49 | 0.94 | 2 of 2 | al-Kāmil (al-Mubarrad): مهلب، مؤنث، مذكر، مؤنثا; ʿUyūn al-akhbār (Ibn Qutayba): مهلب، مجرب، مدبرا، مدبر |
+| يَفْعُل (فعل) | +0.64 | 33.56 | 28.92 | 2 of 2 | al-Kāmil (al-Mubarrad): يقول، يكون، تقول، تكون; ʿUyūn al-akhbār (Ibn Qutayba): يقول، يكون، تقول، تكون |
+| فُعَلة (اسم) | +0.61 | 0.6 | 0.21 | 2 of 2 | al-Kāmil (al-Mubarrad): رواة، جفاة، قضاة، حماة; ʿUyūn al-akhbār (Ibn Qutayba): ولاة، قضاته، غزاة، وشاة |
+| مُفْعَل (صفة) | +0.58 | 1.59 | 0.77 | 2 of 2 | al-Kāmil (al-Mubarrad): محدثين، مضمر، معد، مضاف; ʿUyūn al-akhbār (Ibn Qutayba): محدثين، معد، مرسلين، مصاب |
+| مُفْتَعَل (صفة) | +0.57 | 0.46 | 0.14 | 2 of 2 | al-Kāmil (al-Mubarrad): مقتضب، معتل، مختار، معترض; ʿUyūn al-akhbār (Ibn Qutayba): مغتر، مختار، مختلف، محتملا |
 
 **Used more by ʿUyūn al-akhbār (Ibn Qutayba)**
 
 | feature | d | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | agree | examples |
 |---|---|---|---|---|---|
-| فُعَلاء (اسم) | -0.93 | 0.97 | 2.87 | 100% | al-Kāmil (al-Mubarrad): حكماء، شعراء، فقهاء، علماء; ʿUyūn al-akhbār (Ibn Qutayba): شعراء، حكماء، أمراء، علماء |
-| فَعْل (صفة) | -0.90 | 3.69 | 6.2 | 100% | al-Kāmil (al-Mubarrad): بعض، حيان، خمس، صعب; ʿUyūn al-akhbār (Ibn Qutayba): بعض، خمس، حيان، صعب |
-| يَفْعَل (فعل) | -0.88 | 13.36 | 18.51 | 100% | al-Kāmil (al-Mubarrad): يفعل، يعلم، أسمع، يجعل; ʿUyūn al-akhbār (Ibn Qutayba): أسأل، يعلم، يسمع، يمنع |
-| أَفْعالِيّ (صفة) | -0.83 | 0.95 | 2.7 | 100% | al-Kāmil (al-Mubarrad): أعرابي، أنصاري; ʿUyūn al-akhbār (Ibn Qutayba): أعرابي |
-| فِعَل (اسم) | -0.82 | 1.46 | 3.0 | 100% | al-Kāmil (al-Mubarrad): قبل، نعم، غنى، سوى; ʿUyūn al-akhbār (Ibn Qutayba): رضا، غنى، نعم، سوى |
-| مَفْعَلة (اسم) | -0.80 | 0.95 | 2.11 | 100% | al-Kāmil (al-Mubarrad): مسألة، مقالة، ميمنة، محبة; ʿUyūn al-akhbār (Ibn Qutayba): مودة، محبة، مسألة، مخافة |
-| فُعُول (اسم) | -0.79 | 7.12 | 10.46 | 100% | al-Kāmil (al-Mubarrad): حروف، أمور، خروج، وجوه; ʿUyūn al-akhbār (Ibn Qutayba): أمور، قلوب، ملوك، وجوه |
-| فَعْلان (صفة) | -0.74 | 0.05 | 0.44 | 100% | al-Kāmil (al-Mubarrad): عجلان، كسلان، غضبان; ʿUyūn al-akhbār (Ibn Qutayba): يقظان، غضبان، عجلان |
-| فَعال (اسم) | -0.68 | 13.96 | 18.24 | 100% | al-Kāmil (al-Mubarrad): كلام، سلام، طعام، نهار; ʿUyūn al-akhbār (Ibn Qutayba): سلام، كلام، طعام، نهار |
-| فُعْل (اسم) | -0.65 | 13.04 | 16.84 | 100% | al-Kāmil (al-Mubarrad): كل، أمه، عمرا، رمح; ʿUyūn al-akhbār (Ibn Qutayba): كل، أمه، حسن، سوء |
+| فُعَلاء (اسم) | -0.90 | 0.98 | 2.75 | 2 of 2 | al-Kāmil (al-Mubarrad): حكماء، شعراء، فقهاء، علماء; ʿUyūn al-akhbār (Ibn Qutayba): شعراء، حكماء، أمراء، علماء |
+| فَعْل (صفة) | -0.84 | 3.69 | 6.09 | 2 of 2 | al-Kāmil (al-Mubarrad): بعض، بعضهم، بعضه، لبعض; ʿUyūn al-akhbār (Ibn Qutayba): بعض، بعضهم، لبعض، ببعض |
+| فَعْلان (صفة) | -0.78 | 0.05 | 0.45 | 2 of 2 | al-Kāmil (al-Mubarrad): عجلان، كسلان، غضبان; ʿUyūn al-akhbār (Ibn Qutayba): يقظان، غضبان، عجلان |
+| أَفْعالِيّ (صفة) | -0.77 | 0.98 | 2.57 | 2 of 2 | al-Kāmil (al-Mubarrad): أعرابي، لأعرابي، أعرابيا، بأعرابي; ʿUyūn al-akhbār (Ibn Qutayba): أعرابي، لأعرابي، أعرابيا، بأعرابي |
+| مَفْعَلة (اسم) | -0.75 | 0.95 | 2.07 | 2 of 2 | al-Kāmil (al-Mubarrad): مسألة، ميمنة، مقالة، محالة; ʿUyūn al-akhbār (Ibn Qutayba): محبة، مسألة، مودة، مخافة |
+| يَفْعَل (فعل) | -0.72 | 13.86 | 18.29 | 2 of 2 | al-Kāmil (al-Mubarrad): يفعل، يمدح، يجعل، يعلم; ʿUyūn al-akhbār (Ibn Qutayba): يعلم، يذهب، تعلم، يفعل |
+| فِعَل (اسم) | -0.72 | 1.54 | 2.93 | 2 of 2 | al-Kāmil (al-Mubarrad): قبل، نعم، غنى، سوى; ʿUyūn al-akhbār (Ibn Qutayba): غنى، نعم، قبل، رضا |
+| فَعَّل (فعل) | -0.68 | 17.72 | 23.81 | 2 of 2 | al-Kāmil (al-Mubarrad): صلى، سلم، حدثني، فوجه; ʿUyūn al-akhbār (Ibn Qutayba): حدثني، صلى، سلم، حدثنا |
+| فُعُول (اسم) | -0.64 | 7.19 | 10.06 | 2 of 2 | al-Kāmil (al-Mubarrad): حروف، سيوف، ملوك، أمور; ʿUyūn al-akhbār (Ibn Qutayba): ملوك، أمور، عيون، قلوب |
+| فَعال (اسم) | -0.60 | 14.2 | 17.96 | 2 of 2 | al-Kāmil (al-Mubarrad): كلام، سلام، سماء، نهار; ʿUyūn al-akhbār (Ibn Qutayba): سلام، كلام، سماء، نهار |
 
-## 4. Profiles
+## 4. Vocabulary and quotation
 
-### Vocabulary richness (per 1,500-word piece; mean ± 95% interval)
+### Vocabulary richness
 
-MATTR (window 500) and MTLD: higher = richer; Yule's K: lower = richer; hapax: share of words used once.
+Measured on lemmas, in pieces of the same length; mean ± 95% interval. Higher is richer, except Yule's K. «Usual difference» is how far apart two sides of this size often are when nothing separates them.
 
-| unit / measure | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | p (Mann–Whitney) |
-|---|---|---|---|
-| lemma/mattr | 0.483 ± 0.006 | 0.506 ± 0.006 | 1.8e-06 |
-| lemma/mtld | 60.1 ± 2.3 | 63.3 ± 2.9 | 0.17 |
-| lemma/yule_k | 95.9 ± 3.1 | 109.4 ± 5.7 | 0.004 |
-| lemma/hapax | 0.233 ± 0.006 | 0.261 ± 0.006 | 1.3e-08 |
-| lemma_nn/mattr | 0.484 ± 0.006 | 0.503 ± 0.006 | 3.7e-05 |
-| lemma_nn/mtld | 58.7 ± 2.3 | 60.4 ± 3.3 | 0.71 |
-| lemma_nn/yule_k | 102.4 ± 3.6 | 120.0 ± 7.3 | 0.0027 |
-| lemma_nn/hapax | 0.238 ± 0.005 | 0.261 ± 0.005 | 7.1e-08 |
-| form/mattr | 0.657 ± 0.006 | 0.672 ± 0.007 | 0.0018 |
-| form/mtld | 222.1 ± 13.9 | 247.7 ± 20.6 | 0.16 |
-| form/yule_k | 38.8 ± 1.9 | 42.1 ± 2.0 | 0.012 |
-| form/hapax | 0.422 ± 0.007 | 0.456 ± 0.008 | 4.7e-08 |
+| measure | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) | usual difference | beyond it? |
+|---|---|---|---|---|
+| MATTR | 0.485 ± 0.006 | 0.501 ± 0.006 | 0.089 | no |
+| MTLD | 59.8 ± 2.6 | 58.8 ± 3.1 | 51.9 | no |
+| Yule's K | 101.1 ± 3.8 | 117.7 ± 6.5 | 70.1 | no |
+| words used once (share) | 0.240 ± 0.006 | 0.261 ± 0.006 | 0.080 | no |
 
-Per unit (MATTR on lemmas without names):
+### Quotation, per 1,000 words
 
-| unit | MATTR | pieces |
-|---|---|---|
-| CuyunAkhbar 1st half | 0.499 | 41 |
-| CuyunAkhbar 2nd half | 0.508 | 39 |
-| KamilFiLugha 1st half | 0.484 | 34 |
-| KamilFiLugha 2nd half | 0.484 | 34 |
-
-### Quoting (per 1,000 words)
+Near-exact wording only, so hadith are undercounted.
 
 | | al-Kāmil (al-Mubarrad) | ʿUyūn al-akhbār (Ibn Qutayba) |
 |---|---|---|
-| Qur'an, woven in | 0.3 | 0.47 |
-| Qur'an, quoted at length | 2.67 | 0.67 |
-| hadith, woven in | 0.18 | 0.47 |
-| hadith, quoted at length | 0.11 | 0.39 |
-| proverbs, woven in | 0.09 | 0.12 |
-| proverbs, quoted | 0.21 | 0.48 |
-| isnads | 0.62 | 3.68 |
+| Qur'an | 2.83 (404) | 0.95 (166) |
+| hadith | 0.23 (33) | 0.78 (136) |
+| proverbs | 0.30 (43) | 0.54 (94) |
+
+## 5. The passages
+
+![passages on the first two principal components](chunks.png)

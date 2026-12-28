@@ -124,7 +124,7 @@ def main():
             "features": r["features"], "richness": r["richness"],
             "quotes": {s: {k: {m: r["quotes"][s]["kinds"][k][m] for m in ("n", "words", "per_1000")} for k in QUOTES} for s in sides}}
     (out / "results.json").write_text(json.dumps(keep, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
-    C.plot(fams, idx, y, sides, out / "chunks.png", f"{a} vs {b}: passages on the first two principal components")
+    C.plot(fams, idx, y, sides, out / "chunks.png", f"{a} vs {b}")
     print("wrote", out, f"{r['separability']['accuracy']:.1%}")
 
 
