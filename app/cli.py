@@ -83,6 +83,7 @@ def main(argv=None):
     if a.cmd == "remove":
         for b in a.books:
             lib.remove(b)
+        lib.tidy()
         return 0
     if a.cmd == "analyse":
         if a.again:

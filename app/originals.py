@@ -35,6 +35,9 @@ def lean(path):
 
 def _open(lib):
     db = sqlite3.connect(lib.path.with_name("originals.db"), timeout=30)
+    db.execute("pragma secure_delete=on")            # as in library.db
+    if not db.execute("select 1 from sqlite_master").fetchone():
+        db.execute("pragma user_version=1")
     db.execute("create table if not exists originals(print text not null, words integer not null, name text not null, "
                "reader integer not null, data blob not null, primary key(print, words))")
     return db
@@ -80,6 +83,22 @@ def kept(lib):
 def drop(lib, k):
     if k and lib.path.with_name("originals.db").exists():
         _do(lib, lambda db: db.execute("delete from originals where print=? and words=?", k))
+
+
+def tidy(lib):
+    """Give the room of deleted files back to the disk."""
+    from app.library import shrink
+    p = lib.path.with_name("originals.db")
+    if p.exists():
+        try:
+            with lib.lock:
+                db = _open(lib)
+                try:
+                    shrink(db, p)
+                finally:
+                    db.close()
+        except sqlite3.Error as e:
+            print(f"originals.db: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
 
 
 def outdated(lib, book):

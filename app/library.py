@@ -9,6 +9,7 @@ import json
 import io
 import pickle
 import re
+import shutil
 import sqlite3
 import sys
 import threading
@@ -204,6 +205,26 @@ def passages_of(paras, size=PASSAGE, verses=False):
         yield parts[0][0], parts[-1][0], n, parts, verse
 
 
+ROOM = 4 * 2**20                # empty bytes in a file that are worth writing it anew for, if they are 1 in 20 or more; or half of it
+
+
+def shrink(db, path):
+    """Write the file anew without its empty room, when there is much of it; and once in any case: until 0.3.2
+    deleted texts stayed readable in it. → was it done"""
+    try:
+        size, pages, free, clean = (db.execute(f"pragma {x}").fetchone()[0] for x in ("page_size", "page_count", "freelist_count", "user_version"))
+        if clean and 2 * free < pages and (size * free < ROOM or 20 * free < pages):
+            return False
+        if shutil.disk_usage(path.parent).free < 2 * size * (pages - free) + 50 * 2**20:
+            return False                             # it needs room for a copy; another time
+        db.execute("vacuum")
+        db.execute("pragma user_version=1")
+        return True
+    except (sqlite3.Error, OSError) as e:            # in use by another window, say: the books are there all the same
+        print(f"{path.name}: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+        return False
+
+
 class Library:
     def __init__(self, path=None):
         self.path = path or data_dir() / "library.db"
@@ -213,6 +234,9 @@ class Library:
         self.db.row_factory = sqlite3.Row
         self.db.execute("pragma foreign_keys=on")
         self.db.execute("pragma journal_mode=wal")
+        self.db.execute("pragma secure_delete=on")          # what is deleted is overwritten: the file may be sent to others
+        if not self.db.execute("select 1 from sqlite_master").fetchone():
+            self.db.execute("pragma user_version=1")       # a new file: nothing was ever deleted from it (see shrink)
         with self.lock, self.db:
             self.db.executescript(SCHEMA)
             for table, cols in ADDED.items():
@@ -315,6 +339,7 @@ class Library:
                 self.db.execute("update books set words=?, left_out=?, fingerprint=? where id=?", (words, json.dumps(stats), print_, i))
                 self.db.execute("update reviews set version=0 where book=?", (i,))
             originals.drop(self, was)
+            self.settle()
         if file:
             originals.put(self, i, file)
         return "same" if print_ == was[0] else "replaced"
@@ -359,9 +384,27 @@ class Library:
                 self.run(f"update books set {k}=? where id=?", v, book)
 
     def remove(self, book):
+        """Delete a book: its text, analyses, quotations and samples, and its file in originals.db."""
         k = originals.key(self, book)
         self.run("delete from books where id=?", book)
         originals.drop(self, k)
+        self.settle()
+
+    def settle(self):
+        """Move what was written lately into library.db itself: until then a deleted text is still in it."""
+        try:
+            with self.lock:
+                self.db.execute("pragma wal_checkpoint(truncate)").fetchall()
+        except sqlite3.Error as e:
+            print(f"library.db: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+
+    def tidy(self):
+        """Give the room of deleted books back to the disk, in library.db and in originals.db. SQLite keeps it for
+        later books otherwise. Not during an analysis: the library waits meanwhile."""
+        with self.lock:
+            if shrink(self.db, self.path):
+                self.settle()
+        originals.tidy(self)
 
     def books(self):
         rows = self.q("select b.*, coalesce(p.n, 0) as passages, d.n as done, v.n as kept, a.n as again, o.n as old, p.bad, p.seen from books b "

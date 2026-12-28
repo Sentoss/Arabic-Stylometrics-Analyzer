@@ -42,6 +42,7 @@ class Program:
         self.lib = library or Library()
         self.worker = Worker(self.lib)
         self.key = secrets.token_urlsafe(24)
+        self.tidying = threading.Lock()
         self.staged, self.jobs, self.libraries = {}, {}, {}
         self.stage = settings.data_dir() / "incoming"
         shutil.rmtree(self.stage, ignore_errors=True)
@@ -249,11 +250,25 @@ class Program:
     def remove_many(self, q):
         for b in q["books"]:
             self.lib.remove(int(b))
+        self.tidy()
         return {}
 
     def remove(self, q):
         self.lib.remove(int(q["book"]))
+        self.tidy()
         return {}
+
+    def tidy(self):
+        """Give the room of deleted books back to the disk, in the background, once no analysis is running."""
+        def go():
+            if self.tidying.acquire(blocking=False):
+                try:
+                    while self.worker.state["running"]:
+                        time.sleep(3)
+                    self.lib.tidy()
+                finally:
+                    self.tidying.release()
+        threading.Thread(target=go, daemon=True).start()
 
     # ------------------------------------------------------------- groups
     def sets(self, _):
@@ -632,7 +647,7 @@ def serve(port=0, browser=True):
     print(f"Open in the browser: {url}", flush=True)
     if browser:
         threading.Timer(0.3, webbrowser.open, [url]).start()
-    threading.Thread(target=lambda: (prog.lib.count_unknown(), quotes.fill(prog.lib)), daemon=True).start()
+    threading.Thread(target=lambda: (prog.lib.count_unknown(), quotes.fill(prog.lib), prog.tidy()), daemon=True).start()
     if prog.lib.waiting() or prog.lib.old_awzan():
         prog.worker.start()                            # go on where the last session stopped
     try:
