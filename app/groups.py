@@ -39,6 +39,9 @@ def periods(a, b, era):
     b = b or a
     if not a or not 1 <= a <= b <= (2100 if era == "م" else 1500):        # no year, or one that cannot be: 1937هـ
         return []
+    if to_ce(a, era) < MODERN <= to_ce(b, era):                 # 1790–1810: hijri up to 1800, and from there on CE
+        last = MODERN - 1 if era == "م" else max(y for y in range(a, b) if to_ce(y, era) < MODERN)
+        return periods(a, last, era) + periods(MODERN, to_ce(b, era), "م")
     if to_ce(a, era) >= MODERN:
         a, b = to_ce(a, era), to_ce(b, era)
         return [f"م{c}" for c in range((a - 1) // 100 + 1, (b - 1) // 100 + 2)] + [f"د{d}" for d in range(a // 10 * 10, b + 1, 10)]

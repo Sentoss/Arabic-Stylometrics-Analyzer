@@ -229,9 +229,9 @@ def _book(lib, db, cols, b):
                      k, pack(parts), None if verse is None else pack(verse), *done))
     if words < SHORT:
         raise Bad("short")
-    if lib.q("select 1 from books where fingerprint=?", str(crc)):
-        return "here"
     with lib.lock, lib.db:
+        if lib.has(str(crc)) is not None:
+            return "here"
         c = lib.db.execute(f"insert into books({', '.join(meta)}, added, words, fingerprint) values({', '.join('?' * (len(meta) + 3))})",
                            (*meta.values(), time.time(), words, str(crc)))
         lib.db.executemany("insert into passages(book, n, page_from, page_to, words, text, verse, tokens, irab, feats, version, unknown, awzan, made) "

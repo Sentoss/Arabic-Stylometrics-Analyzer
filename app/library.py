@@ -260,6 +260,8 @@ class Library:
                 return i, "same"
             raise ValueError(f"هذا النص موجود في مكتبتك بعنوان «{same[0]['title']}».")
         with self.lock, self.db:
+            if self.has(print_):                       # added by another request since we looked
+                raise ValueError(f"هذا النص موجود في مكتبتك بعنوان «{self.has(print_)}».")
             i = self.db.execute(
                 "insert into books(title,author,genre,death,disputed,source,added,words,verses,left_out,fingerprint)"
                 " values(?,?,?,?,?,?,?,?,?,?,?)",
@@ -271,6 +273,11 @@ class Library:
         if file:
             originals.put(self, i, file)
         return i, "new"
+
+    def has(self, print_):
+        """The title of the book with this text, or None. Asked under the lock by whoever then inserts."""
+        r = self.q("select title from books where fingerprint=?", print_)
+        return r[0]["title"] if r else None
 
     def _passages(self, book, rows):
         self.db.executemany("insert into passages(book,n,page_from,page_to,words,text,verse) values(?,?,?,?,?,?,?)",
