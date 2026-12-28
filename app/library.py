@@ -18,8 +18,8 @@ import zlib
 
 from app import originals
 from app.settings import data_dir
-from corpus.build import split_long
 from corpus.editorial import clean_editorial
+from corpus.paragraphs import split_long
 
 AR = re.compile("[ء-ي]+")
 PASSAGE = 2000                # words in a passage

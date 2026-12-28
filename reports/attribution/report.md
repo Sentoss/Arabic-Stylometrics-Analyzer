@@ -50,3 +50,48 @@ This agrees with the test of November, made with other methods. al-Maḥāsin wa
 - Books by one writer in one genre are few (law 2, zuhd by one writer only).
 
 Every answer: [`results.jsonl`](results.jsonl).
+
+## Compared with November
+The nearest thing in November was `reports/layer3_s40` (15 Nov): the same 67 books hidden in turn, the same 19 writers, up to 40 passages a book, and the best of its feature sets with logistic regression. It stands beside test A here. November named a writer every time, so the refusals and wrong names of the B tests have nothing to be set against.
+
+| Right author comes first | Books | November | Now (test A) |
+|---|---|---|---|
+| **All** | 67 | **40 (60%)** | **38 (57%)** |
+| The writer has another book in the genre | 55 | 39 | 38 |
+| His only work in the genre | 12 | 1 | 0 |
+| adab | 26 | 22 | 24 |
+| history | 15 | 4 | 4 |
+| criticism | 16 | 6 | 3 |
+| zuhd | 4 | 3 | 4 |
+| ethics | 4 | 4 | 3 |
+| law | 2 | 1 | 0 |
+
+**There is no real difference.** 33 books are right both times and 22 wrong both times; 5 were gained and 7 lost, which chance alone would easily give (McNemar, p = 0.77).
+- **Gained:** both books of al-Balādhurī, al-Kāmil (al-Mubarrad), Makārim al-akhlāq (Ibn Abī al-Dunyā), Jamharat al-amthāl (al-ʿAskarī).
+- **Lost:** Adab al-kātib and Taʾwīl mukhtalif al-ḥadīth (Ibn Qutayba), al-Buldān (al-Yaʿqūbī), al-Muntakhab min Dhayl al-mudhayyal (al-Ṭabarī), al-Ṣināʿatayn (al-ʿAskarī), Fiqh al-lugha (al-Thaʿālibī), al-Hawāmil wa-l-shawāmil (Miskawayh).
+- **Always right, both times:** al-Jāḥiẓ 7, al-Tawḥīdī 5, al-Tanūkhī 3, al-Masʿūdī 2.
+- **Never right, both times:** al-Ṣūlī 4, Qudāma 2, Ibn al-Muʿtazz 2, Ḥamza al-Iṣfahānī 2, al-Marzubānī 2.
+
+**What changed in between:**
+
+| | November | Now |
+|---|---|---|
+| Text | Qur'an, hadith, proverbs and isnāds taken out | Everything kept |
+| Morphology | Modern-Arabic model | Our Classical model (morph_v9) |
+| Features | Lemmas, function words, parts of speech, awzān | The same, and iʿrāb |
+| Choice of the author | Most passages | Most passages and rounds won together |
+| Genre | No correction | Corrected when two outside writers have the genre |
+| Can it refuse? | No | Yes |
+
+So a better morphology, the iʿrāb and the rest have not made attribution more accurate on these books. An experiment in November had foretold it for the morphology: with a third of all words misread on purpose, the share of passages given to the right author fell by only 3.4 points. The obstacle is the same both times: genre, and compilers whose own voice is thin. All these things changed together, so the test cannot say what each did alone.
+
+**What is new is the refusal.** November gave a name for all 67 books, and 27 were wrong. Asked now about the 53 books it can be asked about, with all writers as candidates, the program names 20 and is wrong in 3.
+
+**Disputed books, both times the same answer:** none belongs with its traditional author.
+
+| Book | Closest writer, November | Closest writer, now |
+|---|---|---|
+| al-Maḥāsin wa-l-aḍdād | al-Bayhaqī | al-Bayhaqī |
+| al-Tāj | Ibn Wahb al-Kātib | Ibn Wahb al-Kātib |
+| Adab al-ghurabāʾ | al-Tanūkhī | al-Tanūkhī |
+| al-Imāma wa-l-siyāsa | Abū Ḥanīfa al-Dīnawarī (with 12 passages a book: al-Bayhaqī) | al-Bayhaqī |

@@ -7,7 +7,9 @@ The books listed here are the ones we test it on, because their authors are know
 Since 28 December 2026 the tests are made with the program itself, on whole books with isnāds and quotations
 kept (see [`reports/attribution`](../reports/attribution/report.md) and [`reports/compare`](../reports/compare)). The rest of this page
 describes the corpus of ready-cut passages that the older reports used (`reports/layer3`, `layer3_s40`,
-`genre_norm`, `quotation_ablation` and others). It is kept so that they can be checked.
+`genre_norm`, `quotation_ablation` and others). It is kept so that they can be checked. The scripts that built and used it, `corpus.build`,
+`analyze.py` and `stylometry.evaluate` among them, were removed on 28 December 2026; the last commit that has them is
+[`e0f8cf6`](https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/tree/e0f8cf6).
 The program still uses some of this code: reading OpenITI files, removing editorial insertions, dividing long
 paragraphs and recognising quotations.
 

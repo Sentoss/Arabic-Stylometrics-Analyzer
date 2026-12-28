@@ -13,7 +13,6 @@ Words, lemmas and particles are not used: the features describe construction.
 Words the model is unsure of (function probability below MIN_P) are left out of
 the function features, so guesses do not swamp them.
 """
-import json
 from collections import Counter
 
 MIN_P = 0.5
@@ -23,14 +22,6 @@ def dist_bin(d):
     a = abs(d)
     b = "1" if a == 1 else "2-3" if a <= 3 else "4-7" if a <= 7 else "8+"
     return ("+" if d > 0 else "-") + b
-
-
-def read_tagged(path):
-    """Tagged segments; files from before 4 Dec 2026 get the preposition labels renamed
-    (حرف لا محل له + اسم مجرور, layer2b/prep_labels.py; a no-op on newer files)."""
-    from layer2b.prep_labels import relabel_tagged
-    with open(path, encoding="utf-8") as f:
-        return [relabel_tagged(json.loads(l)) for l in f if l.strip()]
 
 
 def occurrences(segments, min_p=MIN_P):

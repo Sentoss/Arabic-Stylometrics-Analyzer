@@ -9,46 +9,13 @@ What is labelled, not removed: headings (often editorial), poetry (%~%
 hemistich separators), so later steps can decide what counts as the
 author's own prose.
 """
-import csv
-import json
 import re
-import time
-import urllib.request
-from pathlib import Path
-
-META_CSV = Path("/home/claude/data_ext/openiti/meta/output/OpenITI_Github_clone_metadata_light.csv")
 
 PAGE = re.compile(r"PageV(\d+)P(\d+)")
 MILESTONE = re.compile(r"\bms\d+\b")
 FOOTNOTE = re.compile(r"«\s*\d+\s*»|\(\s*\d+\s*\)|\[\s*\d+\s*\]")
 TAGS = re.compile(r"@[A-Z]{2,4}\d*@|@\w*\d+\b")
 SPACES = re.compile(r"[ \t ]+")
-
-
-def load_metadata(path=META_CSV):
-    with open(path, encoding="utf-8") as f:
-        return list(csv.DictReader(f, delimiter="\t"))
-
-
-def primary_version(rows, book_uri):
-    cands = [r for r in rows if r["book"] == book_uri]
-    pri = [r for r in cands if r["status"] == "pri"] or cands
-    return max(pri, key=lambda r: int(r["tok_length"] or 0)) if pri else None
-
-
-def download(url, dest, retries=3):
-    dest = Path(dest)
-    if dest.exists() and dest.stat().st_size > 0:
-        return dest
-    for i in range(retries):
-        try:
-            with urllib.request.urlopen(url, timeout=120) as r:
-                dest.write_bytes(r.read())
-            return dest
-        except Exception:
-            if i == retries - 1:
-                raise
-            time.sleep(3 * (i + 1))
 
 
 AR_WORD = re.compile(r"[ء-ي]+")
@@ -99,10 +66,6 @@ def verse_lines(lines):
             if level[i] == 1 and out[i - order.step]:
                 out[i] = True
     return out
-
-
-def is_verse(line: str) -> bool:
-    return verse_level(line) == 2
 
 
 def parse_markdown(raw: str):

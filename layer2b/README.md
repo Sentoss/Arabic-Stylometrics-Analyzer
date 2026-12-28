@@ -95,8 +95,7 @@ scored against the corrected answers:
 | hidden subject | 97.0% | 97.0% | 96.9% | 96.6% |
 
 (The 92.4% above was measured against the faulty answers.) On the five modern passages marked by the
-user (374 words) every change it made to a marked word was a correction. In a corpus run it is on
-whenever the analysed files have the `morph` column (`stylometry/analyze_chunks.py`, since 24 Dec).
+user (374 words) every change it made to a marked word was a correction. The program always applies it.
 
 **irab_v5** (1M Tashkeela words + Qur'an/Alfiyya), test set:
 role 94.1, func 92.2, rel 95.1, target 88.1, hidden 96.9, cm 97.5, ptype 99.3,
@@ -147,8 +146,7 @@ statement:
 - `make_dataset.py` builds no `end` labels and no Tashkeela rows, so models after irab_v7
   have no `end` head; training is on the Qur'an and the Alfiyya (and the hand
   annotations) only.
-- The `--endings` option of `restore_cli.py`, `analyze.py` and
-  `stylometry/analyze_chunks.py` is commented out. `Restorer(irab_model=…)` and
+- The `--endings` option of `restore_cli.py` is commented out. `Restorer(irab_model=…)` and
   `layer2/ending_from_irab.py` still work with irab_v7 or earlier, for the old
   evaluations; given a later model they stop with a clear error.
 - Whether the Tashkeela rows helped the other heads on prose was never measured.

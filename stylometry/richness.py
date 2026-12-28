@@ -23,7 +23,7 @@ from collections import Counter
 
 import numpy as np
 
-from stylometry.features import read_tokens, bare, AR_WORD
+from stylometry.features import bare, AR_WORD
 
 PIECE = 1500
 TTR_LIMIT = 0.72
@@ -89,11 +89,3 @@ def hapax(seq):
 
 
 MEASURES = {"mattr": mattr, "mtld": mtld, "yule_k": yule_k, "hapax": hapax}
-
-
-def chunk_richness(path, piece=PIECE):
-    """{unit: {measure: value}} for one analysed chunk, or None if too short."""
-    u = units(read_tokens(path))
-    if min(len(s) for s in u.values()) < piece:
-        return None
-    return {name: {m: f(seq[:piece]) for m, f in MEASURES.items()} for name, seq in u.items()}

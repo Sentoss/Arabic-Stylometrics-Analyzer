@@ -203,15 +203,15 @@ resources/           Classical form frequencies (from Tashkeela)
 layer2/              layer 2a: analyzer supplement, training labels from Tashkeela, the disambiguator,
                      endings from 2b (ending_from_irab.py; relegated to the مُعرِب, 7 Dec); lane/ (Lane and Arramooz words);
                      qac_eval/ (gold tests against QAC)
-app/                 the program (release 0.1, being built): settings and the memory limit
+app/                 the program: library, analysis, the functions and their reports, server and screens
 layer2b/             layer 2b: QAC/MASAQ/Alfiyya conversion, the training set (make_dataset.py),
                      the tagger (irab.py), hand annotations (annotations.py)
 training/            training scripts and Kaggle notebooks for both models (TRAINING.md)
-stylometry/          layer 3: chunk analysis, features, methods, evaluation, verification, figures
-analyze.py           analyse an outside text against the benchmark
-reports/layer3/      results report, figures, evaluation and verification data
-corpus/              benchmark selection, OpenITI download/cleaning, editorial cleanup,
-                     quotation and isnad handling, chunking, manifests
+stylometry/          layer 3: features, methods, comparison
+reports/             comparisons, the attribution test, and older reports
+corpus/              the list of test books; reading OpenITI files, removing editorial insertions, dividing
+                     long paragraphs, recognising quotations
+tools/               compare_page.py makes the pages of reports/compare
 samples/             test passages from al-Maktaba al-Shāmila
 ```
 

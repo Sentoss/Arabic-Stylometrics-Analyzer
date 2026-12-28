@@ -1,38 +1,16 @@
-"""Separate an author's own words from what he quotes.
+"""Recognising the Qur'an, hadith and proverbs in a text, by their wording. Used by app/quotes.py.
 
-Three kinds of borrowed text are found:
-  Q  Qur'an        - word 4-grams shared with the Qur'an
-  H  hadith        - word 5-grams shared with nine hadith collections
-                     (isnad and formula words are not indexed, only matn)
-  M  proverb       - whole proverbs from three proverb books
-  I  isnad         - chains of transmission (حدثنا فلان عن فلان ...), by a
-                     hand-written rule; OFF by default since 23 Dec 2026
-                     (user): checked against 100 hand-marked passages it found
-                     ~3/4 of chains with loose boundaries, and keeping isnads
-                     changed the results little (claude/quotation-ablation.md).
-                     `--isnads` turns the rule back on; a trained isnad/matn
-                     detector may replace it.
+  Q  Qur'an   word 4-grams shared with the Qur'an
+  H  hadith   word 5-grams shared with nine hadith collections (isnad and formula words are not indexed, only matn)
+  M  proverb  whole proverbs from three proverb books
 
-Each Q/H/M span is then classified:
-  block     reproduction: the author hands the floor to the source
-            (12+ words, or the span is its whole sentence apart from framing
-            words such as قال تعالى / وفي الحديث / وفي المثل)
-  embedded  the phrase is woven into the author's own sentence
-            (اقتباس, proverbs in passing)
-
-Output text keeps the author's words. Blocks and isnads are replaced by
-placeholders (<Q-BLOCK>, <H-BLOCK>, <M-BLOCK>, <ISNAD>) and embedded quotations
-by <Q>, <H>, <M>: their words no longer count as the author's, but the fact of
-quoting stays visible as a countable feature.
-
-usage: python -m corpus.quotations DATA_DIR REFS_DIR [--chunk 2000] [--isnads]
-  (the corpus is built with --chunk 2000)
+corpus/fingerprints.py packs these reference lists into app/quotes.bin.
+find_isnads, a hand-written rule for chains of transmission, is used by nothing now. Checked against 100 passages marked by
+hand it found about 3/4 of the chains, with loose boundaries; it stays until a trained detector replaces it.
 """
-import argparse
 import hashlib
-import json
 import re
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 from corpus.openiti import parse_markdown
@@ -41,9 +19,6 @@ from corpus.openiti import parse_markdown
 MARKS = re.compile(r"[ً-ْٰـ]")
 TOKEN = re.compile(r"[ء-يً-ْٰـ]+|[.؟?!:؛;\n«»﴿﴾]")
 BOUNDARY = set(".؟?!:؛;\n«»﴿﴾")
-ISNADS = False          # isnad rule off by default (23 Dec 2026); --isnads turns it on
-
-
 def norm_word(w):
     w = MARKS.sub("", w)
     w = re.sub("[أإآ]", "ا", w)
@@ -208,48 +183,6 @@ FRAMING = {norm_word(w) for w in """قال قالت فقال وقال يقول �
 لقوله وذلك فنزلت نزلت الآيه""".split()}
 
 
-def mark_spans(toks, quran, hadith, proverbs, hadith_df_ok):
-    """Return list of (kind, i, j) over word positions, and the word list."""
-    ws = [t[0] for t in toks if t[3]]
-    lab = [None] * len(ws)
-    for a, b in (find_isnads(ws) if ISNADS else ()):
-        for k in range(a, b):
-            lab[k] = "I"
-    for i, g in shingles(ws, Q_N):
-        if fp(g) in quran:
-            for k in range(i, i + Q_N):
-                if lab[k] is None:
-                    lab[k] = "Q"
-    for i, g in shingles(ws, H_N):
-        h = fp(g)
-        if h in hadith and hadith_df_ok(h):
-            for k in range(i, i + H_N):
-                if lab[k] is None:
-                    lab[k] = "H"
-    for i in range(len(ws) - 2):
-        for prov in proverbs.get((ws[i], ws[i + 1]), ()):
-            if tuple(ws[i:i + len(prov)]) == prov:
-                for k in range(i, i + len(prov)):
-                    if lab[k] is None:
-                        lab[k] = "M"
-    # merge into spans, bridging single-word gaps of the same kind
-    spans, k = [], 0
-    while k < len(lab):
-        if lab[k] is None:
-            k += 1
-            continue
-        kind, a = lab[k], k
-        while k < len(lab) and (lab[k] == kind or
-                                (lab[k] is None and k + 1 < len(lab) and lab[k + 1] == kind)):
-            k += 1
-        spans.append((kind, a, k))
-    # drop scraps left where a match overlapped a higher-priority span, and
-    # hadith overlaps of a single 5-gram, which can be chance phrasing
-    min_len = {"I": 2, "Q": Q_N, "H": H_N + 1, "M": 3}
-    spans = [s for s in spans if s[2] - s[1] >= min_len[s[0]]]
-    return spans, ws
-
-
 def classify(span, toks):
     kind, a, b = span
     if kind == "I":
@@ -268,116 +201,3 @@ def classify(span, toks):
     outside = [toks[i][0] for i in range(s, e + 1)
                if toks[i][3] and not (ta <= i <= tb) and toks[i][0] not in FRAMING]
     return "block" if len(outside) <= 2 else "embedded"
-
-
-PLACEHOLDER = {("Q", "block"): "<Q-BLOCK>", ("H", "block"): "<H-BLOCK>", ("M", "block"): "<M-BLOCK>",
-               ("Q", "embedded"): "<Q>", ("H", "embedded"): "<H>", ("M", "embedded"): "<M>",
-               ("I", "isnad"): "<ISNAD>"}
-
-
-def process_paragraph(text, quran, hadith, proverbs, hadith_df_ok, stats):
-    toks = tokenize(text)
-    spans, ws = mark_spans(toks, quran, hadith, proverbs, hadith_df_ok)
-    word_pos = [i for i, t in enumerate(toks) if t[3]]
-    out, cursor = [], 0
-    for sp in spans:
-        kind, a, b = sp
-        how = classify(sp, toks)
-        stats[f"{kind}_{how}_words"] += b - a
-        stats[f"{kind}_{how}_n"] += 1
-        cs, ce = toks[word_pos[a]][1], toks[word_pos[b - 1]][2]
-        out.append(text[cursor:cs])
-        out.append(f" {PLACEHOLDER[(kind, how)]} ")
-        cursor = ce
-    out.append(text[cursor:])
-    stats["words_total"] += len(ws)
-    stats["words_author"] += len(ws) - sum(b - a for _, a, b in spans)
-    return re.sub(r"[ \t]+", " ", "".join(out)).strip()
-
-
-# ---------------------------------------------------------------- driver
-def main():
-    from corpus.build import chunk_paragraphs, AR_WORD
-    ap = argparse.ArgumentParser()
-    ap.add_argument("data_dir")
-    ap.add_argument("refs_dir")
-    ap.add_argument("--chunk", type=int, default=2000)
-    ap.add_argument("--isnads", action="store_true",
-                    help="also remove isnads with the hand-written rule (off by default)")
-    ap.add_argument("--max-df", type=float, default=0.10,
-                    help="hadith shingles found in more than this share of books are "
-                         "treated as common phrasing, not quotation")
-    a = ap.parse_args()
-    root, refs = Path(a.data_dir), Path(a.refs_dir)
-    global ISNADS
-    ISNADS = a.isnads
-
-    print("indexing references ...")
-    quran = build_quran(refs)
-    hadith = build_hadith(refs)
-    proverbs, nprov = build_proverbs(refs)
-    print(f"  Qur'an {len(quran):,} 4-grams, hadith {len(hadith):,} 5-grams, {nprov:,} proverbs")
-
-    books = sorted(p.stem for p in (root / "clean").glob("*.jsonl"))
-    paras = {b: [json.loads(l) for l in open(root / "clean" / f"{b}.jsonl", encoding="utf-8")]
-             for b in books}
-
-    # document frequency of matched hadith shingles across benchmark books
-    df = Counter()
-    for b in books:
-        seen = set()
-        for p in paras[b]:
-            if p["type"] == "prose":
-                for _, g in shingles(words_of(p["text"]), H_N):
-                    h = fp(g)
-                    if h in hadith:
-                        seen.add(h)
-        df.update(seen)
-    limit = a.max_df * len(books)
-    common = {h for h, c in df.items() if c > limit}
-    print(f"  {len(common):,} hadith shingles dropped as common phrasing (in >{limit:.0f} books)")
-    ok = lambda h: h not in common
-
-    (root / "authorial").mkdir(exist_ok=True)
-    (root / "chunks_authorial").mkdir(exist_ok=True)
-    meta = {r.split("\t")[0]: r.rstrip("\n").split("\t")
-            for r in open(root / "books.tsv", encoding="utf-8")}
-    cols = ["words_total", "words_author", "I_isnad_words", "Q_block_words", "Q_embedded_words",
-            "H_block_words", "H_embedded_words", "M_block_words", "M_embedded_words",
-            "I_isnad_n", "Q_embedded_n", "H_embedded_n", "M_embedded_n"]
-    report = ["book\t" + "\t".join(cols) + "\tchunks"]
-    manifest = ["chunk_id\tbook\tauthor\tdeath_ah\tgenre\tstatus\tpage_from\tpage_to\twords\tpath"]
-    for b in books:
-        stats = Counter()
-        out = []
-        for p in paras[b]:
-            if p["type"] == "prose":
-                p = {**p, "text": process_paragraph(p["text"], quran, hadith, proverbs, ok, stats)}
-            out.append(p)
-        with open(root / "authorial" / f"{b}.jsonl", "w", encoding="utf-8") as f:
-            for p in out:
-                f.write(json.dumps(p, ensure_ascii=False) + "\n")
-        _, author, death, genre, status = meta[b][:5]
-        cdir = root / "chunks_authorial" / b
-        cdir.mkdir(exist_ok=True)
-        for old in cdir.glob("*.txt"):
-            old.unlink()
-        n = 0
-        for i, (p0, p1, words, text) in enumerate(chunk_paragraphs(out, a.chunk)):
-            path = cdir / f"{i:04d}.txt"
-            path.write_text(text, encoding="utf-8")
-            manifest.append(f"{b}.{i:04d}\t{b}\t{author}\t{death}\t{genre}\t{status}"
-                            f"\t{p0}\t{p1}\t{words}\t{path.relative_to(root)}")
-            n += 1
-        report.append(b + "\t" + "\t".join(str(stats[c]) for c in cols) + f"\t{n}")
-        own = stats["words_author"] / max(stats["words_total"], 1)
-        print(f"{b:48} own words {own:6.1%}  isnad {stats['I_isnad_words']:>7,}  "
-              f"Q {stats['Q_block_words']:>6,}/{stats['Q_embedded_n']:>4}  "
-              f"H {stats['H_block_words']:>6,}/{stats['H_embedded_n']:>4}  "
-              f"M {stats['M_block_words']:>5,}/{stats['M_embedded_n']:>4}  chunks {n}")
-    (root / "quotations.tsv").write_text("\n".join(report) + "\n", encoding="utf-8")
-    (root / "manifest_authorial.tsv").write_text("\n".join(manifest) + "\n", encoding="utf-8")
-
-
-if __name__ == "__main__":
-    main()

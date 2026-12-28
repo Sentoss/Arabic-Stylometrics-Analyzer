@@ -20,10 +20,8 @@ Each chunk becomes a dict of counters, one per feature family:
 Relative frequencies (per word, or per token for n-grams) are computed by
 the methods, so the raw counts here stay reusable.
 """
-import csv
 import re
 from collections import Counter
-from pathlib import Path
 
 MARKS = re.compile(r"[ً-ْٰـ]")
 CLOSED_POS = {"prep", "conj", "conj_sub", "part", "part_neg", "part_verb", "part_det",
@@ -112,11 +110,6 @@ def core_pattern(pattern, root=""):
     return pre + core + post
 
 
-def read_tokens(path):
-    with open(path, encoding="utf-8") as f:
-        return [r for r in csv.DictReader(f, delimiter="\t") if r["status"] != "not_word"]
-
-
 def chunk_features(tokens, chunk_text=""):
     f = {k: Counter() for k in ("surface", "lemma", "function", "pos", "pattern", "ptype",
                                 "char", "quoting")}
@@ -152,18 +145,3 @@ def chunk_features(tokens, chunk_text=""):
         f["quoting"][m.group(1)] += 1
     f["quoting"]["_words"] = sum(f["surface"].values())
     return f
-
-
-def load_sample(data_dir, analyzed="analyzed", manifest="sample.tsv"):
-    """Return (meta rows, feature dicts) for every analysed chunk."""
-    root = Path(data_dir)
-    rows = list(csv.DictReader(open(root / manifest, encoding="utf-8"), delimiter="\t"))
-    metas, feats = [], []
-    for r in rows:
-        p = root / analyzed / f"{r['chunk_id']}.tsv"
-        if not p.exists():
-            continue
-        text = (root / r["path"]).read_text(encoding="utf-8") if r.get("path") else ""
-        metas.append(r)
-        feats.append(chunk_features(read_tokens(p), text))
-    return metas, feats

@@ -45,8 +45,7 @@ option). Stylometry does not use it, so on 7 Dec 2026 it was set aside for this 
 - `layer2b/make_dataset.py` builds no `end` labels and no Tashkeela rows; the code is
   commented out, not deleted, with the options `--tashkeela`, `--tashkeela-books`,
   `--books-train-words` … Models after irab_v7 have no `end` head.
-- `--endings` is commented out in `restore_cli.py`, `analyze.py` and
-  `stylometry/analyze_chunks.py`; `Restorer(irab_model=…)` still runs with irab_v7 or
+- `--endings` is commented out in `restore_cli.py`; `Restorer(irab_model=…)` still runs with irab_v7 or
   earlier, and refuses a model without the head.
 - What was measured (`layer2b/README.md`, «Results»): endings with a case vowel or tanwīn
   right on 96.8% of 49 held-out Tashkeela books (irab_v5); in the full pipeline 82% → 95%
