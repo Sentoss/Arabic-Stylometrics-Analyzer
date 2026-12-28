@@ -30,6 +30,10 @@ SETS = {
 }
 BLOCKS = 5
 SLOTS = ["#2a78d6", "#eb6834"]           # the project's validated categorical palette
+LABEL = {"function": "Function words and clitics", "lemma": "Lemmas",
+         "pos": "Part-of-speech sequences (أقسام الكلم)", "pattern": "Awzān",
+         "nfunc": "Constructions: iʿrāb functions (one word, or two neighbouring words)",
+         "nlink": "Constructions: links (what attaches to what)", "nrole": "iʿrāb roles"}
 
 
 def example_word(t):
