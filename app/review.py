@@ -2,7 +2,8 @@
 
 A sample is eight short pieces drawn at random, one from each eighth of the book, about 130 words
 in all. The user marks what the program got wrong; the score and its margin follow. The marks
-measure the analysis, they do not change it. A finished sample can be saved as one readable page
+measure the analysis, they do not change it. Clauses have a sample of their own, twice as long, since only
+one word in ten opens one: what is judged is each place where the program, or the user, sees a clause. A finished sample can be saved as one readable page
 (its data is inside the page too), with the sentences or without them.
 """
 import json
@@ -16,11 +17,12 @@ from app.arabic import n_words, spell
 from app.library import FEATS_VERSION, died, pack, period, unpack
 from stylometry.profile import POS_AR
 
-PIECES, WORDS, LONGEST = 8, 12, 18       # pieces in a sample; words judged in each: at least, at most
+PIECES, WORDS, LONGEST = 8, 12, 18       # pieces in a sample; words judged in each: at least, at most (twice as many for clauses)
 ENOUGH = 50                             # judged words below which no percentage is shown in the reports
 EMAIL = "mustafamohmd42@gmail.com"
-KINDS = {"reading": "القراءة", "irab": "الإعراب"}
-WHAT = {"both": ("reading", "irab"), "reading": ("reading",), "irab": ("irab",)}
+KINDS = {"reading": "القراءة", "irab": "الإعراب", "clause": "إعراب الجمل"}
+WHAT = {"both": ("reading", "irab"), "reading": ("reading",), "irab": ("irab",), "clause": ("clause",)}
+NO_CLAUSE = "لا تبدأ بها جملة لها وظيفة"
 
 
 def pos_ar(pos):
@@ -41,7 +43,7 @@ def draw(lib, book, what, seed=None):
             if n not in cache:
                 cache = {n: lib.analysed(book, n)}
             tokens, segs = cache[n][:2]
-            p = piece(tokens, segs, (x % 1), rng, {i for k, i in seen if k == n})
+            p = piece(tokens, segs, (x % 1), rng, {i for k, i in seen if k == n}, 2 if what == "clause" else 1)
             if p:
                 p["passage"] = n
                 seen |= {(n, w["i"]) for w in p["words"] if w.get("judge")}
@@ -53,8 +55,9 @@ def draw(lib, book, what, seed=None):
                    book, what, time.time(), FEATS_VERSION, pack(pieces)).lastrowid
 
 
-def piece(tokens, segs, at, rng, used):
+def piece(tokens, segs, at, rng, used, times=1):
     """Whole sentences around a place in the passage; of a very long one only some words are judged."""
+    least, most = WORDS * times, LONGEST * times
     segs = [s for s in segs if s]
     total, k = sum(map(len, segs)), 0
     if not total:
@@ -65,16 +68,16 @@ def piece(tokens, segs, at, rng, used):
         k += 1
     a = b = k
     size = len(segs[k])
-    while size < WORDS and b + 1 < len(segs) and size + len(segs[b + 1]) <= 2 * LONGEST:
+    while size < least and b + 1 < len(segs) and size + len(segs[b + 1]) <= 2 * most:
         b += 1
         size += len(segs[b])
-    while size < WORDS and a and size + len(segs[a - 1]) <= 2 * LONGEST:
+    while size < least and a and size + len(segs[a - 1]) <= 2 * most:
         a -= 1
         size += len(segs[a])
     irab = {w["i"]: w for s in segs[a:b + 1] for w in s}
     where = sorted(irab)
-    first = rng.randrange(size - LONGEST + 1) if size > LONGEST else 0
-    judge = set(where[first:first + LONGEST])
+    first = rng.randrange(size - most + 1) if size > most else 0
+    judge = set(where[first:first + most])
     if judge & used:
         return None
     lo, hi = where[0], where[-1]
@@ -89,6 +92,8 @@ def piece(tokens, segs, at, rng, used):
         if i in judge:
             w.update(judge=1, diac=t["diac"], lemma=(t["lemma"] or "").replace("ٱ", "ا"), pos=t["pos"] or "",
                      root=t.get("full_root") or "", wazn=t.get("wazn") or "", func=spell(irab[i]["func"]))
+            opens = irab[i].get("clause")
+            w["says"] = spell(opens) if opens and opens != "none" else ""       # the function of the clause that begins here
         out.append(w)
     return {"page": tokens[lo].get("page"), "words": out, "done": False}
 
@@ -105,7 +110,7 @@ def get(lib, i):
     return r[0]
 
 
-def mark(lib, i, n, marks, done, functions):
+def mark(lib, i, n, marks, done, functions, clauses=()):
     """The user's marks on one piece. marks: {position: {reading|irab: "x"|"?", reading_right, irab_right}}"""
     r = get(lib, i)
     pieces = unpack(r["data"])
@@ -122,7 +127,8 @@ def mark(lib, i, n, marks, done, functions):
                 continue
             w[kind] = m[kind]
             right = str(m.get(kind + "_right") or "").strip()[:60]
-            if m[kind] == "x" and right and (kind == "reading" or right in functions or right == "غير ذلك"):
+            if m[kind] == "x" and right and (kind == "reading" or right in (clauses if kind == "clause" else functions) or right == "غير ذلك"
+                                              or kind == "clause" and right == NO_CLAUSE):
                 w[kind + "_right"] = right
     p["done"] = bool(done)
     lib.run("update reviews set data=? where id=?", pack(pieces), i)
@@ -135,6 +141,8 @@ def verdict(w, kind):
         return None
     if kind == "reading" and not w["diac"]:
         return 0
+    if kind == "clause" and not w.get("says") and w.get(kind) != "x":
+        return None                              # no clause here, and the user agrees
     return 0 if w.get(kind) == "x" else 1
 
 
@@ -214,12 +222,13 @@ def say(kind, s):
 
 def line(scores):
     """For the reports: what the user's own reviewing says of this book."""
-    good = [(k, s) for k, s in (scores or {}).items() if s["n"] >= ENOUGH]
+    good = [(k, s) for k, s in (scores or {}).items() if s["n"] >= ENOUGH and k != "clause"]      # clauses are in no report
     if not good:
         return ""
     return f"راجعت منه {n_words(max(s['n'] for _, s in good))}: " + "، و".join(say(k, s) for k, s in good)
 
 
+MISSED = "لم يذكر جملة"
 USE = ("نستعمل هذا الملف في اختبار القائف وتحسينه، ولا ننشره.")
 
 
@@ -239,6 +248,7 @@ def view(lib, i, sentences=True):
             "what": list(kinds), "with_sentences": sentences,
             "score": {k: {x: y for x, y in s.items() if x != "pieces"} for k, s in sc.items()},
             "irab_errors": [[*k, n] for k, n in Counter((w["func"], w.get("irab_right", "")) for w in wrong.get("irab", [])).most_common()],
+            "clause_errors": [[*k, n] for k, n in Counter((w.get("says", ""), w.get("clause_right", "")) for w in wrong.get("clause", [])).most_common()],
             "reading_errors": [[k, n] for k, n in Counter(pos_ar(w["pos"]) if w["diac"] else "كلمة لم يعرفها البرنامج"
                                                           for w in wrong.get("reading", [])).most_common()]}
     if sentences:
@@ -256,6 +266,10 @@ def view(lib, i, sentences=True):
         out.append("<section><h3>أخطاء الإعراب</h3>" + (table(["الكلمة", "قال البرنامج", "الصواب"],
                    [[f"<b>{e(w['t'])}</b>", e(w["func"]), e(w.get("irab_right") or "لم يُذكر")] for w in wrong["irab"]]) if sentences else
                    table(["قال البرنامج", "الصواب", "العدد"], [[e(a), e(c or "لم يُذكر"), n] for a, c, n in data["irab_errors"]])) + "</section>")
+    if wrong.get("clause"):
+        out.append("<section><h3>أخطاء إعراب الجمل</h3>" + (table(["أول الجملة", "قال البرنامج", "الصواب"],
+                   [[f"<b>{e(w['t'])}</b>", e(w["says"] or MISSED), e(w.get("clause_right") or "لم يُذكر")] for w in wrong["clause"]]) if sentences else
+                   table(["قال البرنامج", "الصواب", "العدد"], [[e(a or MISSED), e(c or "لم يُذكر"), n] for a, c, n in data["clause_errors"]])) + "</section>")
     if wrong.get("reading"):
         out.append("<section><h3>أخطاء القراءة</h3>" + (table(["الكلمة", "قرأها البرنامج", "الصواب"],
                    [[f"<b>{e(w['t'])}</b>", e(f"{w['diac']} ({pos_ar(w['pos'])})" if w["diac"] else "لم يعرفها"), e(w.get("reading_right") or "لم يُذكر")]
@@ -269,7 +283,7 @@ def view(lib, i, sentences=True):
 
 def facts(sc):
     return '<div class="facts">' + "".join(
-        f"<div><strong>{p100(s['rate'])}</strong><span>{KINDS[k]}: أصاب في {s['right']} من {s['n']}"
+        f"<div><strong>{p100(s['rate'])}</strong><span>{KINDS[k]}: أصاب في {s['right']} من {s['n']}" + (" موضعًا: ما ذكره وما فاته" if k == "clause" else "")
         + (f" (والمستبعد {n_words(s['unsure'])})" if s["unsure"] else "")
         + f". والأرجح أن دقته في الكتاب كله بين {p100(s['low'])} و{p100(s['high'])}.</span></div>" for k, s in sc.items() if s["n"]) + "</div>"
 
@@ -282,7 +296,7 @@ def piece_html(p, kinds):
             continue
         bad = any(verdict(w, k) == 0 for k in kinds)
         cls = "bad" if bad else "ask" if any(w.get(k) == "?" for k in kinds) else ""
-        says = [e((w["diac"] or "لم يعرفها") if k == "reading" else w["func"]) for k in kinds]
+        says = [e((w["diac"] or "لم يعرفها") if k == "reading" else w["func"] if k == "irab" else w.get("says") or "–") for k in kinds]
         fix = [e(w[k + "_right"]) for k in kinds if w.get(k + "_right")]
         out.append(f'<span class="w {cls}"><b>{e(w["t"])}</b>' + "".join(f"<small>{x}</small>" for x in says)
                    + "".join(f"<ins>{x}</ins>" for x in fix) + "</span>")

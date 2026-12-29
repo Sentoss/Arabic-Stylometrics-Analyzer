@@ -85,7 +85,7 @@ class Program:
         return {"version": __version__, "genres": GENRES, "memory_mb": s["memory_mb"],
                 "memory_limit": settings.memory_limit(), "memory_min": settings.MIN_MEMORY_MB,
                 "memory_total": int(psutil.virtual_memory().total / 2**20), "folder": str(settings.data_dir()),
-                "functions": measures.functions(), "short": SHORT, "email": review.EMAIL, "doubt": measures.DOUBT, "pos": {k: review.pos_ar(k) for k in review.POS_AR}}
+                "functions": measures.functions(), "clauses": measures.clauses(), "short": SHORT, "email": review.EMAIL, "doubt": measures.DOUBT, "pos": {k: review.pos_ar(k) for k in review.POS_AR}}
 
     def upload(self, name, data):
         """One file from the page → its details, for the user to confirm. A book's text waits here
@@ -385,7 +385,7 @@ class Program:
         return self._tell(lambda: review.sample(self.lib, review.draw(self.lib, b["id"], q["what"])))
 
     def mark(self, q):
-        return self._tell(review.mark, self.lib, int(q["id"]), int(q["piece"]), q["marks"], q["done"], set(measures.functions()))
+        return self._tell(review.mark, self.lib, int(q["id"]), int(q["piece"]), q["marks"], q["done"], set(measures.functions()), set(measures.clauses()))
 
     def forget(self, q):
         self.lib.run("delete from reviews where id=?", int(q["id"]))

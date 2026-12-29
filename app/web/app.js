@@ -769,21 +769,22 @@ $("#quit").onclick = attempt(async () => {
 
 // ---------------------------------------------------------------- reviewing a sample
 let rv = {book: "", open: null}, what = "both";
-const pc = x => Math.round(100 * x) + "٪", KIND = {reading: "القراءة", irab: "الإعراب"}, OF = {both: ["reading", "irab"], reading: ["reading"], irab: ["irab"]};
+const pc = x => Math.round(100 * x) + "٪", KIND = {reading: "القراءة", irab: "الإعراب", clause: "إعراب الجمل"}, OF = {both: ["reading", "irab"], reading: ["reading"], irab: ["irab"], clause: ["clause"]};
+const NO_CLAUSE = "لا تبدأ بها جملة لها وظيفة";
 const nWords = n => plural(n, "كلمة واحدة", "كلمتان", "كلمات", "كلمة");
-const scores = sc => Object.entries(sc).filter(([, s]) => s.n).map(([k, s]) => `<div><strong>${pc(s.rate)}</strong><span>${KIND[k]}: أصاب في ${num(s.right)} من ${num(s.n)}${s.unsure ? ` (والمستبعد ${nWords(s.unsure)})` : ""}. والأرجح أن دقته في الكتاب كله بين ${pc(s.low)} و${pc(s.high)}.</span></div>`).join("");
+const scores = sc => Object.entries(sc).filter(([, s]) => s.n).map(([k, s]) => `<div><strong>${pc(s.rate)}</strong><span>${KIND[k]}: أصاب في ${num(s.right)} من ${num(s.n)}${k === "clause" ? " موضعًا: ما ذكره وما فاته" : ""}${s.unsure ? ` (والمستبعد ${nWords(s.unsure)})` : ""}. والأرجح أن دقته في الكتاب كله بين ${pc(s.low)} و${pc(s.high)}.</span></div>`).join("");
 const reviewPage = attempt(async () => {
   const ready = state.books.filter(b => b.done === b.passages);
   if (rv.open) return drawSample();
-  view.innerHTML = `<h2>راجع عيّنة</h2><p class="lede">يخرج لك البرنامج ثماني قطع قصيرة من مواضع متفرقة في الكتاب (نحو 130 كلمة)، ومعها قراءته وإعرابه. علّم على ما أخطأ فيه، فتعرف كم يصيب في هذا الكتاب.</p>
+  view.innerHTML = `<h2>راجع عيّنة</h2><p class="lede">يخرج لك البرنامج ثماني قطع قصيرة من مواضع متفرقة في الكتاب (نحو 130 كلمة، وضعفها في إعراب الجمل)، ومعها قراءته أو إعرابه. علّم على ما أخطأ فيه، فتعرف كم يصيب في هذا الكتاب.</p>
     <select id="b" style="max-width:480px" aria-label="الكتاب"><option value="">اختر الكتاب…</option>${ready.map(b => `<option value="${b.id}" ${b.id == rv.book ? "selected" : ""}>${esc(b.title)}${b.author ? "، " + esc(b.author) : ""}</option>`).join("")}</select><div id="r"></div>`;
   if (!ready.length) $("#r").innerHTML = `<p>لا كتاب اكتمل تحليله بعد. <a href="#library">أضف كتبًا</a></p>`;
   $("#b").onchange = e => { rv.book = e.target.value; reviewPage(); };
   if (!rv.book) return;
   const r = await api("review?book=" + rv.book), b = state.books.find(b => b.id == rv.book); if (!$("#r") || !b) return;
   $("#r").innerHTML = (b.doubtful ? `<p class="warnbox">لم يعرف البرنامج ${Math.round(100 * b.unknown)}٪ من كلمات هذا الكتاب، والمعتاد دون 5٪. ${esc(about.doubt)}</p>` : "")
-    + (scores(r.score) ? `<h3 class="t">دقة البرنامج في هذا الكتاب</h3><div class="report"><div class="facts">${scores(r.score)}</div></div>${Object.values(r.score).some(s => s.n >= 50) ? `<p>تظهر هذه الأرقام في كل تقرير يدخل فيه الكتاب. وكل عيّنة أخرى تراجعها تضيّق المدى.</p>` : ""}` : "")
-    + `<h3 class="t">عيّنة جديدة</h3><fieldset class="what"><legend>ماذا تراجع؟</legend>${[["both", "القراءة والإعراب معًا"], ["reading", "القراءة: ضبط الكلمة ومعناها"], ["irab", "الإعراب: وظيفة الكلمة"]].map(([v, t]) => `<label><input type="radio" name="w" value="${v}" ${v === what ? "checked" : ""}> ${t}</label>`).join("")}</fieldset>
+    + (scores(r.score) ? `<h3 class="t">دقة البرنامج في هذا الكتاب</h3><div class="report"><div class="facts">${scores(r.score)}</div></div>${Object.entries(r.score).some(([k, s]) => k !== "clause" && s.n >= 50) ? `<p>تظهر دقة القراءة والإعراب في كل تقرير يدخل فيه الكتاب. وكل عيّنة أخرى تراجعها تضيّق المدى.</p>` : ""}` : "")
+    + `<h3 class="t">عيّنة جديدة</h3><fieldset class="what"><legend>ماذا تراجع؟</legend>${[["both", "القراءة والإعراب معًا"], ["reading", "القراءة: ضبط الكلمة ومعناها"], ["irab", "الإعراب: وظيفة الكلمة"], ["clause", "إعراب الجمل: وظيفة الجملة، عند أول كلمة منها"]].map(([v, t]) => `<label><input type="radio" name="w" value="${v}" ${v === what ? "checked" : ""}> ${t}</label>`).join("")}</fieldset>
     <div class="row"><button class="btn" id="new">أخرج عيّنة</button></div>`
     + (r.samples.length ? `<h3 class="t">عيّنات هذا الكتاب</h3><div class="scroll"><table class="lib"><tbody>${r.samples.map(s => `<tr><td>${new Date(s.created * 1000).toLocaleDateString("ar-EG-u-nu-latn", {day: "numeric", month: "long", year: "numeric"})}</td><td>${OF[s.what].map(k => KIND[k]).join(" و")}</td><td>${s.done === s.pieces ? "اكتملت" : `راجعت ${num(s.done)} من ${num(s.pieces)}`}${s.old ? ` <span class="tag">من تحليل قديم: لا تدخل في الحساب</span>` : ""}</td><td class="acts"><button class="btn quiet small" data-o="${s.id}">${s.done === s.pieces ? "افتح" : "أكمل"}</button> <button class="btn danger small" data-d="${s.id}">احذف</button></td></tr>`).join("")}</tbody></table></div>` : "");
   $$("[name=w]").forEach(i => i.onchange = () => what = i.value);
@@ -794,7 +795,7 @@ const reviewPage = attempt(async () => {
 function drawSample() {
   const s = rv.open, b = state.books.find(b => b.id == s.book), ks = OF[s.what];
   view.innerHTML = `<h2>مراجعة عيّنة من «${esc(b?.title)}»</h2><p class="lede">اضغط الكلمة التي أخطأ فيها البرنامج. وما لا تضغطه يُعدّ صوابًا. إذا فرغت من قطعة فاضغط «راجعت هذه القطعة»، ولا يدخل في الحساب غيرها. علاماتك تُحفظ وحدها.</p>
-    <details class="how"><summary>على أي شيء أحكم؟</summary><ul>${ks.includes("reading") ? `<li><b>القراءة</b> هي السطر الأول تحت الكلمة. أهي الكلمة المقصودة هنا؟ «عِلْم» في موضع «عَلَم» خطأ. لا تنظر إلى حركة آخرها، ولا إلى شكل ناقص لا يغيّر الكلمة.</li>` : ""}${ks.includes("irab") ? `<li><b>الإعراب</b> هو وظيفة الكلمة وحدها. «جار ومجرور» لما اتصل به حرف الجر (بالبيت)، و«اسم مجرور» لما سبقه حرف منفصل (في البيت). والفعل يُذكر نوعه، والحرف «لا محل له».</li>` : ""}<li>احكم بمذهبك في النحو. وما تحتمل فيه أكثر من وجه فاقبل ما يصح منه.</li><li>إن لم تكن متأكدًا فاختر «لست متأكدًا»، فلا تدخل الكلمة في الحساب.</li><li>والكلمة العامية، أو المحرّفة في النص نفسه، ليست خطأ في التحليل: اختر لها «لست متأكدًا» أيضًا.</li></ul></details>
+    <details class="how"><summary>على أي شيء أحكم؟</summary><ul>${ks.includes("reading") ? `<li><b>القراءة</b> هي السطر الأول تحت الكلمة. أهي الكلمة المقصودة هنا؟ «عِلْم» في موضع «عَلَم» خطأ. لا تنظر إلى حركة آخرها، ولا إلى شكل ناقص لا يغيّر الكلمة.</li>` : ""}${ks.includes("irab") ? `<li><b>الإعراب</b> هو وظيفة الكلمة وحدها. «جار ومجرور» لما اتصل به حرف الجر (بالبيت)، و«اسم مجرور» لما سبقه حرف منفصل (في البيت). والفعل يُذكر نوعه، والحرف «لا محل له».</li>` : ""}${ks.includes("clause") ? `<li><b>إعراب الجمل</b> مكتوب تحت أول كلمة من الجملة: في «زيدٌ يكتب» تحت «يكتب»: خبر. والشرطة معناها أن البرنامج لا يرى جملة تبدأ هنا.</li><li>إن فاتته جملة فاضغط أول كلمة منها، واختر «خطأ»، ثم وظيفتها. وإن ذكر جملة حيث لا جملة فالصواب «${NO_CLAUSE}».</li><li>تدخل هنا صلة الموصول وجملة الشرط وجوابه، والمصدر المؤول (أن يكتب). ولا تدخل الجملة الابتدائية ولا الاستئنافية ولا الاعتراضية، فلا يعرفها البرنامج: لا تحسبها خطأ. ولا يُحكم على ما لا جملة فيه، فالنتيجة من مواضع الجمل وحدها.</li>` : ""}<li>احكم بمذهبك في النحو. وما تحتمل فيه أكثر من وجه فاقبل ما يصح منه.</li><li>إن لم تكن متأكدًا فاختر «لست متأكدًا»، فلا تدخل الكلمة في الحساب.</li><li>والكلمة العامية، أو المحرّفة في النص نفسه، ليست خطأ في التحليل: اختر لها «لست متأكدًا» أيضًا.</li></ul></details>
     <div id="ps">${s.pieces.map((p, n) => `<section class="rev" data-n="${n}"></section>`).join("")}</div><div id="sum"></div>`;
   s.pieces.forEach((_, n) => drawPiece(n)); drawSum();
 }
@@ -803,7 +804,7 @@ function drawPiece(n, at) {
   const cls = w => ks.some(k => w[k] === "x") || (ks.includes("reading") && !w.diac && w.reading !== "?") ? "bad" : ks.some(k => w[k] === "?") ? "ask" : "";
   box.classList.toggle("ok", p.done);
   box.innerHTML = `<header><b>القطعة ${n + 1} من ${s.pieces.length}</b>${p.page ? `<small>ص ${esc(p.page)}</small>` : ""}</header><div class="piece">${p.words.map((w, i) => w.judge
-    ? `<button class="w ${cls(w)}" data-i="${i}" aria-expanded="${i === at}"><b>${esc(w.t)}</b>${ks.map(k => `<small>${esc(k === "reading" ? w.diac || "لم يعرفها" : w.func)}</small>`).join("")}${ks.map(k => w[k + "_right"] ? `<ins>${esc(w[k + "_right"])}</ins>` : "").join("")}</button>` : `<span class="w off">${esc(w.t)}</span>`).join("")}</div>
+    ? `<button class="w ${cls(w)}" data-i="${i}" aria-expanded="${i === at}"><b>${esc(w.t)}</b>${ks.map(k => `<small>${esc(k === "reading" ? w.diac || "لم يعرفها" : k === "irab" ? w.func : w.says || "–")}</small>`).join("")}${ks.map(k => w[k + "_right"] ? `<ins>${esc(w[k + "_right"])}</ins>` : "").join("")}</button>` : `<span class="w off">${esc(w.t)}</span>`).join("")}</div>
     ${at === undefined ? "" : panel(p.words[at], ks)}<label class="fin"><input type="checkbox" ${p.done ? "checked" : ""}> راجعت هذه القطعة</label>`;
   $$("[data-i]", box).forEach(x => x.onclick = () => { const i = +x.dataset.i, same = i === at; drawPiece(n, same ? undefined : i); $(`[data-n="${n}"] [data-i="${i}"]`).focus(); });
   $(".fin input", box).onchange = attempt(async e => { p.done = e.target.checked; await saveMarks(n); drawPiece(n); refresh(); });
@@ -818,14 +819,15 @@ function drawPiece(n, at) {
   $("[data-c]", pn).onclick = () => { drawPiece(n); $(`[data-n="${n}"] [data-i="${at}"]`).focus(); };
 }
 function panel(w, ks) {
-  const say = {reading: w.diac ? `<b>${esc(w.diac)}</b> <small>${[about.pos[w.pos] || w.pos, w.lemma && "من «" + w.lemma + "»", w.root && "الجذر " + w.root, w.wazn && "الوزن " + w.wazn].filter(Boolean).map(esc).join("، ")}</small>` : "لم يعرف البرنامج هذه الكلمة", irab: `<b>${esc(w.func)}</b>`};
+  const say = {reading: w.diac ? `<b>${esc(w.diac)}</b> <small>${[about.pos[w.pos] || w.pos, w.lemma && "من «" + w.lemma + "»", w.root && "الجذر " + w.root, w.wazn && "الوزن " + w.wazn].filter(Boolean).map(esc).join("، ")}</small>` : "لم يعرف البرنامج هذه الكلمة", irab: `<b>${esc(w.func)}</b>`, clause: w.says ? `<b>${esc(w.says)}</b>` : "لا يرى البرنامج جملة تبدأ هنا"};
   return `<div class="panel">${ks.map(k => `<fieldset><legend>${KIND[k]}: ${say[k]}</legend>${(k === "reading" && !w.diac ? [["", "احسبها خطأ"], ["?", "لا تحسبها: عامية أو محرّفة"]] : [["", "صواب"], ["x", "خطأ"], ["?", "لست متأكدًا"]]).map(([v, t]) => `<label><input type="radio" name="${k}" value="${v}" ${(w[k] || "") === v ? "checked" : ""}> ${t}</label>`).join("")}
     ${w[k] !== "x" ? "" : k === "irab" ? `<label>الصواب: <select name="irab_right"><option value="">لا أعرف</option>${[...about.functions, "غير ذلك"].filter(f => f !== w.func).map(f => `<option ${w.irab_right === f ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></label>`
+      : k === "clause" ? `<label>الصواب: <select name="clause_right"><option value="">لا أعرف</option>${[...(w.says ? [NO_CLAUSE] : []), ...about.clauses, "غير ذلك"].filter(f => f !== w.says).map(f => `<option ${w.clause_right === f ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></label>`
       : `<label>الصواب: <input type="text" name="reading_right" maxlength="60" placeholder="اكتبها مشكولة إن شئت" value="${esc(w.reading_right || "")}"></label>`}</fieldset>`).join("")}<button class="btn quiet small" data-c>أغلق</button></div>`;
 }
 async function saveMarks(n) {
   const s = rv.open, p = s.pieces[n], marks = {};
-  p.words.forEach((w, i) => { if (w.reading || w.irab) marks[i] = Object.fromEntries(["reading", "irab", "reading_right", "irab_right"].filter(k => w[k]).map(k => [k, w[k]])); });
+  p.words.forEach((w, i) => { if (w.reading || w.irab || w.clause) marks[i] = Object.fromEntries(["reading", "irab", "clause", "reading_right", "irab_right", "clause_right"].filter(k => w[k]).map(k => [k, w[k]])); });
   s.score = await api("mark", {id: s.id, piece: n, marks, done: p.done}); drawSum();
 }
 function drawSum() {

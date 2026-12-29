@@ -383,6 +383,14 @@ def functions(lib=None):
     return sorted({spell(f) for f in L["funcs"]} | {"اسم مجرور"})
 
 
+def clauses():
+    """The functions a clause can have, as the model names them."""
+    import json
+    from app.engine import model_dirs
+    L = json.load(open(model_dirs()[1] / "config.json", encoding="utf-8"))["labels"]
+    return [spell(c) for c in L.get("clause", []) if c != "none"]
+
+
 def matcher(kind, q):
     q = q.strip()
     if not q:

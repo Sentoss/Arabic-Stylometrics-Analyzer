@@ -8,6 +8,7 @@
 - **وصف الأسلوب** صار يصف الكاتب في نفسه، ولا يدخل فيه كتاب آخر من مكتبتك. حُذف منه «ما يميزه عن بقية مكتبتك» وموضعه من المكتبة في تنوّع المفردات ونسبة الاقتباس في بقية المكتبة، لأنها كانت تتغير بما تضيفه من كتب: أديب حديث أمام مكتبة أكثرها من التراث يظهر مختلفًا في كل شيء. **أما الأرقام التي بقيت فلم تتغير.**
 - **ما يميز الكاتب** تعرفه الآن من المقارنة وحدها، وأنت تختار بمن تقيسه. فوق كل وصف زر «قارنه بغيره» يفتح المقارنة وهو في طرفها الأول.
 - **طول الجملة** حُذف من البرنامج. كان يُحسب بعلامات الترقيم، وهي في كتب التراث من وضع المحقق، فلا يدل على أسلوب الكاتب.
+- **إعراب الجمل في «راجع عيّنة»:** ترى تحت أول كلمة من الجملة وظيفتها (خبر، صفة، حال…) وتحكم عليها. تعلّمه البرنامج من القرآن وحده ولم نقس دقته في النثر، فلا يدخل في التقارير، ومراجعاتكم تعيننا على قياسه.
 - **المكتبة كلها** صارت اسمًا في المعادلات، فتكتب: المكتبة كلها − طه حسين. وفي الدليل كيف تقارنه بكتّاب نوعه أو بمعاصريه.
 - **أكثر الأدوات والضمائر المتصلة** جدول جديد في الوصف. وأعدنا ترتيبه: الأسلوب أولًا، والمفردات التي تتبع الموضوع أخيرًا.
 - **هل تجمع المجموعةَ سمات مشتركة؟** انتقل هذا السؤال من وصف المجموعة إلى المقارنة، ويُجاب عنه بالقياس إلى كتّاب الطرف الآخر لا إلى المكتبة كلها، **فقد يختلف الجواب عن تقاريرك القديمة.**
@@ -67,6 +68,7 @@ The fifth release of **Al-Qaif** (القائف, “the tracker”), a program fo
 - **The style portrait** now describes a writer by himself; no other book of your library enters into it. «ما يميزه عن بقية مكتبتك» (what sets him apart from the rest of your library), his place in the library for variety of vocabulary, and the library's rates of quotation are gone. They changed with whatever books you added: a modern writer in a library of mostly classical books looked different in everything. **The figures that remain are the same as before.**
 - **What sets a writer apart** is now found by comparison alone, where you choose whom to measure him against. A button above every portrait, «قارنه بغيره», opens the comparison with him on its first side.
 - **Sentence length** is gone from the program. It was counted by the punctuation, which in classical books is the editor's, so it said little of the writer's style.
+- **Clauses in «راجع عيّنة»:** under the first word of a clause you see its function (خبر, صفة, حال…) and judge it. The program learnt this from the Qur'an alone, and its accuracy on prose has not been measured, so it does not enter the reports. Your reviews help us measure it.
 - **The whole library** («المكتبة كلها») is now a name in equations, so you can write «المكتبة كلها − طه حسين» (everyone except Ṭāhā Ḥusayn). The manual shows how to compare him with writers of his genre or his time.
 - **The commonest particles and attached pronouns** have a table of their own in the portrait. Its order is new too: style first, and the vocabulary that follows the subject last.
 - **Does the group have anything in common?** This question has moved from the portrait of a group to the comparison. It is now answered against the writers of the other side, not the whole library, **so the answer may differ from your older reports.**
