@@ -4,13 +4,16 @@
 
 **الجديد في 0.5.0**
 
-- **مقارنة وصفية:** نوع جديد من المقارنة يضع من كاتبين إلى خمسة في جدول واحد، والصفوف نفسها لهم جميعًا، فترى فيمَ يتفقون وفيمَ يختلفون. تحت كل رقم أقل ما بلغه وأكثره في كتب الكاتب، ولك أن تضيف كلمة أو جذرًا أو وزنًا أو وظيفة نحوية تعدّها في النصوص كلها. ولا يحكم البرنامج فيها على شيء. **والمقارنة القديمة كما هي، واسمها الآن «مقارنة تحليلية».**
-- **وصف الأسلوب** صار يصف الكاتب في نفسه، ولا يدخل فيه كتاب آخر من مكتبتك. حُذف منه «ما يميزه عن بقية مكتبتك» وموضعه من المكتبة في تنوّع المفردات ونسبة الاقتباس في بقية المكتبة، لأنها كانت تتغير بما تضيفه من كتب: أديب حديث أمام مكتبة أكثرها من التراث يظهر مختلفًا في كل شيء. **أما الأرقام التي بقيت فلم تتغير.**
+- **مقارنة وصفية:** نوع جديد من المقارنة يضع من كاتبين إلى خمسة في جدول واحد، والصفوف نفسها لهم جميعًا، فترى فيمَ يتفقون وفيمَ يختلفون. تحت كل رقم أقل ما بلغه وأكثره في كتب الكاتب، ولك أن تضيف كلمة أو جذرًا أو وزنًا أو وظيفة نحوية تعدّها في النصوص كلها. ولا يحكم البرنامج فيها على شيء. **والمقارنة القديمة اسمها الآن «مقارنة تحليلية».**
+- **وصف الأسلوب** صار يصف الكاتب في نفسه، ولا يدخل فيه كتاب آخر من مكتبتك. حُذف منه «ما يميزه عن بقية مكتبتك» وموضعه من المكتبة في تنوّع المفردات ونسبة الاقتباس في بقية المكتبة، لأنها كانت تتغير بما تضيفه من كتب: أديب حديث أمام مكتبة أكثرها من التراث يظهر مختلفًا في كل شيء. 
 - **ما يميز الكاتب** تعرفه الآن من المقارنة وحدها، وأنت تختار بمن تقيسه. فوق كل وصف زر «قارنه بغيره» يفتح المقارنة وهو في طرفها الأول.
 - **طول الجملة** حُذف من البرنامج. كان يُحسب بعلامات الترقيم، وهي في كتب التراث من وضع المحقق، فلا يدل على أسلوب الكاتب.
 - **إعراب الجمل في «راجع عيّنة»:** ترى تحت أول كلمة من الجملة وظيفتها (خبر، صفة، حال…) وتحكم عليها. تعلّمه البرنامج من القرآن وحده ولم نقس دقته في النثر، فلا يدخل في التقارير، ومراجعاتكم تعيننا على قياسه.
 - **المكتبة كلها** صارت اسمًا في المعادلات، فتكتب: المكتبة كلها − طه حسين. وفي الدليل كيف تقارنه بكتّاب نوعه أو بمعاصريه.
-- **أكثر الأدوات والضمائر المتصلة** جدول جديد في الوصف. وأعدنا ترتيبه: الأسلوب أولًا، والمفردات التي تتبع الموضوع أخيرًا.
+- **خمسة أنواع في كل تقرير:** الأدوات والضمائر، والأوزان، والوظائف النحوية، والتراكيب، والمفردات. وهي نفسها في الجداول والقوائم والاختبار و«من الكاتب؟». كانت سبعة يكرر بعضها بعضًا: الأدوات تُعدّ مرة أخرى في المفردات، والارتباط الواحد يُعدّ مرتين.
+- **الوظائف النحوية** جدول جديد، ويدخل فيه الضمير المتصل: هاء «رأيته» مفعول به. كان عدد المفعول به في التقارير نحو نصف الحقيقي. والفاعل ثلاثة صفوف: ظاهر ومتصل ومستتر.
+- **النسب في المقارنة و«من الكاتب؟» تختلف عن تقاريرك القديمة** بسبب ذلك، والكتب لا تحتاج إلى إعادة تحليل. فلا تقارن نسبة من 0.4.0 بنسبة من 0.5.0.
+- **ترتيب الوصف** جديد: الأسلوب أولًا، والمفردات التي تتبع الموضوع أخيرًا.
 - **هل تجمع المجموعةَ سمات مشتركة؟** انتقل هذا السؤال من وصف المجموعة إلى المقارنة، ويُجاب عنه بالقياس إلى كتّاب الطرف الآخر لا إلى المكتبة كلها، **فقد يختلف الجواب عن تقاريرك القديمة.**
 
 **الجديد في 0.4.0**
@@ -64,13 +67,16 @@ The fifth release of **Al-Qaif** (القائف, “the tracker”), a program fo
 
 **New in 0.5.0**
 
-- **Descriptive comparison («مقارنة وصفية»):** a new kind of comparison that sets two to five writers in one table, with the same rows for all, so you see in what they agree and in what they differ. Under each figure stand its lowest and highest in the writer's own books, and you can add a word, root, wazn or syntactic function to be counted in the whole of the texts. The program gives no verdict here. **The old comparison is unchanged, and is now called «مقارنة تحليلية» (analytical).**
-- **The style portrait** now describes a writer by himself; no other book of your library enters into it. «ما يميزه عن بقية مكتبتك» (what sets him apart from the rest of your library), his place in the library for variety of vocabulary, and the library's rates of quotation are gone. They changed with whatever books you added: a modern writer in a library of mostly classical books looked different in everything. **The figures that remain are the same as before.**
+- **Descriptive comparison («مقارنة وصفية»):** a new kind of comparison that sets two to five writers in one table, with the same rows for all, so you see in what they agree and in what they differ. Under each figure stand its lowest and highest in the writer's own books, and you can add a word, root, wazn or syntactic function to be counted in the whole of the texts. The program gives no verdict here. **The old comparison is now called «مقارنة تحليلية» (analytical).**
+- **The style portrait** now describes a writer by himself; no other book of your library enters into it. «ما يميزه عن بقية مكتبتك» (what sets him apart from the rest of your library), his place in the library for variety of vocabulary, and the library's rates of quotation are gone. They changed with whatever books you added: a modern writer in a library of mostly classical books looked different in everything.
 - **What sets a writer apart** is now found by comparison alone, where you choose whom to measure him against. A button above every portrait, «قارنه بغيره», opens the comparison with him on its first side.
 - **Sentence length** is gone from the program. It was counted by the punctuation, which in classical books is the editor's, so it said little of the writer's style.
 - **Clauses in «راجع عيّنة»:** under the first word of a clause you see its function (خبر, صفة, حال…) and judge it. The program learnt this from the Qur'an alone, and its accuracy on prose has not been measured, so it does not enter the reports. Your reviews help us measure it.
 - **The whole library** («المكتبة كلها») is now a name in equations, so you can write «المكتبة كلها − طه حسين» (everyone except Ṭāhā Ḥusayn). The manual shows how to compare him with writers of his genre or his time.
-- **The commonest particles and attached pronouns** have a table of their own in the portrait. Its order is new too: style first, and the vocabulary that follows the subject last.
+- **Five kinds in every report:** particles and pronouns, awzān, syntactic functions, constructions, and vocabulary, the same in the tables, the lists, the test and «من الكاتب؟». There were seven, which repeated each other: particles were counted again in the vocabulary, and every link twice.
+- **Syntactic functions** have a table of their own, which takes in attached pronouns: the هاء of «رأيته» is a مفعول به. Until now the reports counted only about half of the مفعول به. The فاعل has three rows: noun, attached pronoun and hidden pronoun.
+- **The percentages of comparisons and of «من الكاتب؟» differ from your older reports** for this reason. Books need no new analysis. Do not compare a percentage from 0.4.0 with one from 0.5.0.
+- **The portrait's order** is new: style first, and the vocabulary that follows the subject last.
 - **Does the group have anything in common?** This question has moved from the portrait of a group to the comparison. It is now answered against the writers of the other side, not the whole library, **so the answer may differ from your older reports.**
 
 **New in 0.4.0**

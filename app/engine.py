@@ -16,7 +16,6 @@ from app.memory import MemoryGuard
 from app.power import full_speed
 
 ROOT = Path(__file__).resolve().parent.parent
-FAMILIES = ("lemma", "function", "pos", "pattern", "nfunc", "nlink", "nrole")
 VOCATIVE = {"يا", "أيا", "هيا", "وا"}
 COLS = ("raw", "restored", "status", "lemma", "pos", "root", "pattern", "diac", "morph")
 
@@ -145,10 +144,13 @@ def features(tokens, segs, count):
     from stylometry.irab_features import irab_features
     from stylometry.richness import MEASURES, PIECE, units
     words = [t for t in tokens if t["status"] != "not_word"]
-    f = chunk_features([known(t) for t in words])
+    from app.scheme import extra
+    seen = [known(t) for t in words]
+    f = chunk_features(seen)
     out = {k: dict(f[k]) for k in ("lemma", "function", "pos")}
     out["pattern"], out["wazn_words"] = count(words)
     out.update({k: dict(v) for k, v in irab_features(segs).items()})
+    out |= extra(seen, segs)
     out["words"] = len(words)
     u = units(words)
     out["rich"] = {n: {m: g(s[:PIECE]) for m, g in MEASURES.items()} for n, s in u.items()} \

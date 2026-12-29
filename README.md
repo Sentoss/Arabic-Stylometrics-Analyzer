@@ -50,7 +50,7 @@ often its own analysis is right there.
 | 1. Spelling restoration | Undoes each edition's printing conventions (dropped hamza, ى for ي, ه for ة) while keeping real distinctions; strips apparatus; flags Qur'an quotations | ✅ working |
 | 2a. Classical morphology | Which word each word is (lemma, part of speech, clitics, internal vowels): a CAMeLBERT-CA disambiguator over CAMeL's analyzer plus words from Lane's Lexicon and Arramooz, trained on labels from vowelled text (Tashkeela) and on QAC's hand-checked Qur'an morphology. See [`layer2/README.md`](layer2/README.md) | ✅ working (`morph_v9`, with a stem-pattern head); words the dictionary lacks get 2a's own part of speech and features |
 | 2b. Classical syntax (iʿrāb) | Each word's function in the terms of naḥw (فاعل، مفعول به، اسم/خبر حرف ناسخ…) and the word it depends on, hidden subjects, the kind and meaning of particles, and the function of the clause a word opens (الحالة الإعرابية and the word's final vowel were relegated to the standalone مُعرِب on 7–8 Dec 2026). A CAMeLBERT-CA model trained on MASAQ's iʿrāb roles, the Quranic Arabic Corpus (morphology and treebank), Muḥyī al-Dīn's iʿrāb of the Alfiyya and its shawāhid; prose iʿrāb to come from hand-checked corpus sentences. See [`layer2b/README.md`](layer2b/README.md) | ⏳ working (`irab_v7`); iʿrāb measured on the Qur'an only |
-| 3. Stylometry | Style portraits, comparisons and attribution, from function words, lemmas, awzān, parts of speech and iʿrāb | ✅ working |
+| 3. Stylometry | Style portraits, comparisons and attribution, from particles, awzān, syntactic functions, constructions and vocabulary | ✅ working |
 | 4. Surface rhetoric | Rule-based سجع, جناس, طباق, repetition, parallelism | planned |
 | 5. Semantics | How words are used: word senses (عين = eye / spring / notable), each author's usage of a word learned from its contexts across OpenITI, semantic fields drawn from Classical onomasiological works (Ibn Sīda's *al-Mukhaṣṣaṣ*, al-Thaʿālibī's *Fiqh al-lugha*), collocations; the basis for telling literal from figurative use in layer 6 | planned |
 | 6. Deep rhetoric | استعارة, كناية, تقديم وتأخير, حذف; literal vs figurative use built on layer 5; LLM-assisted with human review | planned |
@@ -164,8 +164,9 @@ older reports was cleaned and cut.
 
 ## Layer 3: stylometry
 
-Each book is cut into passages of about 2,000 words. In each the program counts function words and attached pronouns, lemmas, parts of speech, awzān, and iʿrāb
-(functions, links and roles). Three of its functions are built on these counts:
+Each book is cut into passages of about 2,000 words. In each the program counts five kinds of features ([`app/scheme.py`](app/scheme.py)): particles and pronouns;
+awzān; syntactic functions, of words and of attached pronouns; constructions; and vocabulary (nouns, verbs and adjectives). The same five stand in the tables, the
+statistical test and the attribution. Three functions of the program are built on them:
 
 - **Style portrait (وصف الأسلوب): what is this style like?** It takes a book, a writer or a group, and describes it by itself: richness of vocabulary, the
   tenses of verbs, the commonest particles, awzān, constructions and words, with examples from the text, and how often it quotes the Qur'an, hadith, proverbs and

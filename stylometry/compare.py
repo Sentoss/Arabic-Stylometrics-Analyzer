@@ -47,12 +47,12 @@ def example_word(t):
     return w[2:] if len(w) > 4 and w.startswith("ال") and not (t["lemma"] or "").startswith("ال") else w
 
 
-def separability(fams, metas, idx, y, fold, families, weight=None, units=None):
+def separability(fams, metas, idx, y, fold, families, weight=None, units=None, sizes=FAMILIES):
     """weight: how much each chunk counts ({i: w}; without it, all the same). units: what gets a verdict
     of its own, when several of them are hidden in one fold."""
     units = units or fold
     from sklearn.linear_model import LogisticRegression
-    spec = [(f, FAMILIES[f]) for f in families]
+    spec = [(f, sizes[f]) for f in families]
     pred_lr, pred_cd = {}, {}
     folds = sorted(set(fold.values()))
     for fo in folds:
@@ -112,11 +112,11 @@ def consistency(fams, idx, unit, y):
             "between": float(np.mean(between)), "nearer_own_side": nearer}
 
 
-def distinctive(fams, idx, y, unit, sides, k=10, weight=None):
+def distinctive(fams, idx, y, unit, sides, k=10, weight=None, sizes=FAMILIES):
     """weight: how much each chunk counts in the means ({i: w}; without it, all the same)."""
     out = {}
     w = np.array([weight[i] if weight else 1.0 for i in idx])
-    for fam, n in FAMILIES.items():
+    for fam, n in sizes.items():
         if fam not in fams.mats:
             continue
         M = fams.mats[fam]

@@ -3,20 +3,12 @@ import re
 
 from stylometry.profile import POS_AR
 
-FAMILY = {"function": "الأدوات والضمائر المتصلة", "lemma": "المفردات", "pattern": "الأوزان",
-          "nfunc": "التراكيب: الوظائف النحوية (كلمة، أو كلمتان متجاورتان)",
-          "nlink": "التراكيب: ارتباط الكلمات بعضها ببعض", "pos": "أقسام الكلم المتتابعة", "nrole": "المواقع الإعرابية"}
-SETS = {"function words + clitics": "الأدوات والضمائر", "lemmas": "المفردات", "POS 1-3-grams": "تتابع أقسام الكلم",
-        "awzān": "الأوزان", "iʿrāb (functions, links, roles)": "الإعراب",
-        "lemma + function + POS + awzān": "المفردات والأدوات والأقسام والأوزان معًا",
-        "all of the above + iʿrāb": "كل ما سبق مع الإعراب"}
+FAMILY = {"function": "الأدوات والضمائر", "pattern": "الأوزان", "role": "الوظائف النحوية", "frame": "التراكيب",
+          "content": "المفردات: الأسماء والأفعال والصفات"}
+SUBJECT = {"فاعل:ظاهر": "فاعل: اسم ظاهر", "فاعل:متصل": "فاعل: ضمير متصل", "فاعل:مستتر": "فاعل: ضمير مستتر"}
 CLASS = {"noun": "اسم", "adj": "صفة", "verb": "فعل", "adv": "ظرف"}
 LINK = {"نعت": "نعت لـ", "تعلق": "متعلق بـ", "عطف": "معطوف على ", "عطف جملة": "جملة معطوفة على ",
         "بدل": "بدل من ", "عطف بيان": "عطف بيان لـ", "توكيد": "توكيد لـ", "حال": "حال من "}
-WHERE = {"-1": "الكلمة التي قبله مباشرة", "+1": "الكلمة التي بعده مباشرة", "-2-3": "كلمة قبله بكلمتين أو ثلاث",
-         "+2-3": "كلمة بعده بكلمتين أو ثلاث", "-4-7": "كلمة قبله بأربع كلمات إلى سبع",
-         "+4-7": "كلمة بعده بأربع كلمات إلى سبع", "-8+": "كلمة قبله بثماني كلمات أو أكثر",
-         "+8+": "كلمة بعده بثماني كلمات أو أكثر"}
 MEASURE = {
     "mattr": ("تنوّع المفردات", "نسبة الكلمات المختلفة في كل 500 كلمة متتابعة. الأعلى أغنى."),
     "mtld": ("طول التجدد", "متوسط عدد الكلمات التي يكتبها المؤلف قبل أن تبدأ مفرداته بالتكرار. الأعلى أغنى."),
@@ -24,21 +16,6 @@ MEASURE = {
     "hapax": ("ما ورد مرة واحدة", "نسبة الكلمات التي لم ترد إلا مرة في كل 1500 كلمة.")}
 
 
-ROLE = {
-    "PREP": "حرف جر", "PREP_OBJ": "اسم مجرور", "GEN_CONS": "مضاف إليه", "OBJ": "مفعول به", "AGNT": "فاعل",
-    "NON_INFLECT": "فعل ماض أو حرف لا محل له", "IV": "فعل مضارع", "CV": "فعل أمر", "CONJ": "معطوف أو مستأنف بحرف عطف",
-    "SUBJ": "مبتدأ", "CONJ_N": "اسم معطوف", "ADJ": "نعت", "PRED": "خبر", "ADV_TIME": "ظرف زمان", "ADV_PLCE": "ظرف مكان",
-    "APPOS": "بدل", "SUBJ_COP_V": "اسم فعل ناسخ", "V_COP_PRED": "خبر فعل ناسخ", "ANNUL_PART": "حرف ناسخ",
-    "SUBOR_ANN_CONJ": "أنّ المصدرية", "SUBJ_COP_PART": "اسم حرف ناسخ", "PART_COP_PRED": "خبر حرف ناسخ",
-    "PART_CONDITION": "حرف شرط أو تفصيل", "PASS_SUBJ": "نائب فاعل", "CERT_PART": "حرف تحقيق (قد)", "PART_JUSSIVE": "حرف جزم",
-    "SUBOR_CONJ": "أنْ المصدرية", "SUBJ_DELA": "مبتدأ مؤخر", "CIRCUM": "حال", "VOC_PART": "حرف نداء", "VOC": "منادى",
-    "COGN": "مفعول مطلق", "IV_PASS": "فعل مضارع مبني للمجهول", "IV_COP": "فعل مضارع ناسخ", "ACC_SPECIF": "تمييز",
-    "COMPL": "كما وما أشبهها", "SUBJ_NEG_CAT": "اسم لا النافية للجنس", "NEG_CAT": "لا النافية للجنس",
-    "PART_PREV": "إنما وكأنما (كافة ومكفوفة)", "PART_INTERROG": "حرف استفهام", "INTENCIF": "توكيد", "PURP": "مفعول لأجله",
-    "PART_EXCEPT": "أداة استثناء", "EXPLET": "ضمير فصل", "EXCP": "مستثنى", "SUBJUNC_PART": "حرف نصب", "NEG_MAA": "ما النافية",
-    "CV_COP": "فعل أمر ناسخ", "ACRON": "حروف مفردة", "INTERJ_CV": "اسم فعل أمر", "INTERJ_IV": "اسم فعل مضارع",
-    "INTERJ_PV": "اسم فعل ماض", "SUBS_COG_ACC": "نائب عن المفعول المطلق", "COMIT": "مفعول معه", "NEG": "حرف نفي",
-    "NOUN_CONS": "مضاف", "PART_INHIB": "حرف كاف", "NEG_PROH": "لا الناهية", "NUM_COMP": "عدد مركب"}
 SPELL = {"منادي": "منادى", "مستثني": "مستثنى"}         # as the grammarians write them
 
 
@@ -67,24 +44,16 @@ def _feature(fam, name):
         w = name[2:]
         return {"ب": "الباء مع ضمير (به، بها)", "ل": "اللام مع ضمير (له، لها)", "ك": "الكاف منفصلة", "و": "الواو منفصلة",
                 "ف": "الفاء منفصلة"}.get(w, w)
-    if fam == "nrole":
-        parts = [ROLE.get(x, x) for x in name.removeprefix("R:").split(">")]
-        return " + ".join(parts)
+    if fam == "content":
+        return name
+    if fam == "role":
+        return SUBJECT.get(name, name)
     if fam == "pattern" and ":" in name:
         pos, w = name.split(":", 1)
         return f"{w} ({CLASS.get(pos, re.sub(' .*', '', POS_AR.get(pos, pos)))})"
-    if fam == "pos":
-        return " + ".join(re.sub(r" \(.*\)", "", POS_AR.get(t, t)) for t in name.split())
-    if name.startswith(("F:", "R:")):
-        return name[2:]
-    if name.startswith("hidden:"):
-        return "فعل فاعله ضمير مستتر" if name.endswith("yes") else "فعل فاعله ظاهر"
     if "→" in name:
         rel, t = name.split("→", 1)
         return link(rel, f"«{t}»")
-    if fam == "nlink" and ":" in name:
-        rel, d = name.split(":", 1)
-        return link(rel, WHERE.get(d, d))
     return name.replace(">", " + ")
 
 

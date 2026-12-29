@@ -9,11 +9,10 @@ import numpy as np
 from app import quotes
 from app.arabic import bare, fold, spell, n_passages
 from app.library import THIN
+from app.scheme import GROUPS, SIZES, SPEC, TEST, grouped, occurrences, pronouns
 from stylometry import compare as C
 from stylometry.methods import Families, cosine_delta, impostors_score, zscore
 
-FAMS = ("lemma", "function", "pos", "pattern", "nfunc", "nlink", "nrole")
-SHOWN = ("function", "lemma", "nfunc", "nlink", "pattern")
 MIN_SIDE = 4                    # passages a side needs before a statistic is worth showing
 MAX_PER_BOOK = 40               # attribution: at most so many passages of one book, spread evenly
 
@@ -41,7 +40,7 @@ def load(lib, books):
         for n, f in lib.feats(b):
             metas.append({"book": b, "n": n, "chunk_id": f"{b:06d}.{n:05d}", "title": info[b]["title"],
                           "author": info[b]["author"], "genre": info[b]["genre"]})
-            feats.append(f)
+            feats.append(grouped(f))
     return metas, feats, info
 
 
@@ -74,8 +73,7 @@ def _marked(words, pos, a, b):
 
 
 def find_examples(lib, metas, y, sides, wanted, per_side=2, max_passages=60):
-    """{(family, feature, side): [snippet, …]} for iʿrāb features, from different passages."""
-    from stylometry.irab_features import occurrences
+    """{(group, feature, side): [snippet, …]} for functions and constructions, from different passages."""
     import random
     out, need = defaultdict(list), {(f, n, s) for f, ns in wanted.items() for n in ns for s in sides}
     order = list(range(len(metas)))
@@ -130,22 +128,20 @@ def voices(metas, y, sides):
 
 def contrast(lib, metas, feats, y, unit, sides, k=10, examples=True, weight=None):
     """What separates two sides, per family, with examples."""
-    fams = Families(feats, families=FAMS)
+    fams = Families(feats, families=GROUPS)
     idx = list(range(len(feats)))
-    whole = C.distinctive(fams, idx, y, unit, sides, k=10**6, weight=weight)      # every feature that was measured
+    whole = C.distinctive(fams, idx, y, unit, sides, k=10**6, weight=weight, sizes=SIZES)      # every feature that was measured
     # On the page: only what recurs. A word met two or three times in a whole book tells of a scene, not a style
     # (it stays in the full lists). Five passages, or half of a side that is shorter than ten.
     least = {s: min(5, (sum(y[i] == s for i in idx) + 1) // 2) for s in sides}
     often = {f: {s: [r for r in rows if r["seen"] >= least[s]] for s, rows in by.items()} for f, by in whole.items()}
     d = {f: {s: rows[:k] for s, rows in by.items()} for f, by in often.items()}
-    tools = set(fams.names["function"])             # the particles have a table of their own
-    d["lemma"] = {s: [r for r in rows if "W:" + r["key"] not in tools][:k] for s, rows in often["lemma"].items()}
     out = {}
-    wanted = {f: {r["key"] for s in sides for r in d[f][s]} for f in ("nfunc", "nlink")}
+    wanted = {f: {r["key"] for s in sides for r in d[f][s]} for f in ("role", "frame")}
     ex = find_examples(lib, metas, y, sides, wanted) if examples else {}
     ww = {s: wazn_words(feats, [i for i in idx if y[i] == s], {r["key"] for t in sides for r in d["pattern"][t]})
           for s in sides}
-    for f in SHOWN:
+    for f in GROUPS:
         out[f] = {}
         for s in sides:
             rows = []
@@ -155,7 +151,7 @@ def contrast(lib, metas, feats, y, unit, sides, k=10, examples=True, weight=None
                 r = dict(r, family=f)
                 if f == "pattern":
                     r["words"] = {t: ww[t].get(r["key"], []) for t in sides}
-                elif f in ("nfunc", "nlink"):
+                elif f in ("role", "frame"):
                     r["examples"] = ex.get((f, r["key"], s)) or ex.get((f, r["key"], next(t for t in sides if t != s)), [])[:1]
                 rows.append(r)
             out[f][s] = rows
@@ -195,12 +191,11 @@ def numbers(metas, feats, idx, weight, group):
     group: several authors, each weighing the same (weight: voices())."""
     words = sum(feats[i]["words"] * weight[i] for i in idx)
     out = {"richness": {m: interval(v) for m, v in (by_unit(feats, idx, lambda i: writer(metas[i])) if group else richness(feats, idx)).items()}}
-    tot = {f: Counter() for f in ("content", "pattern", "nfunc", "nlink", "function")}
+    tot = {f: Counter() for f in (*GROUPS, "nfunc", "nlink")}
     raw = {f: Counter() for f in tot}                # as many times as it stands in the texts
     for i in idx:
         for fam in tot:
             for w, n in feats[i][fam].items():
-                w = w.replace("ٱ", "ا") if fam == "content" else w      # ٱبن and ابن are one word for the reader
                 raw[fam][w] += n
                 tot[fam][w] += n * weight[i] if group else n            # so that every author weighs the same
     single = Counter({n: c for n, c in tot["nfunc"].items() if n.startswith("F:")})
@@ -230,16 +225,17 @@ def describe(lib, books, k=15):
     out["lemmas"] = [(w, 1000 * n / words) for w, n in tot["content"].most_common(k * 2)]
     out["tools"] = [(w, 1000 * n / words) for w, n in tot["function"].most_common(k * 2)]
     out["rates"] = {f: {w: 1000 * n / size[f] for w, n in tot[f].items()} for f in tot}
-    out["counts"] = {f: (sum(raw[f].values()) or 1, [(w, raw[f][w]) for w, _ in tot[f].most_common()] if group else raw[f].most_common()) for f in ("content", "function", "pattern", "nfunc", "nlink")}
+    out["counts"] = {f: (sum(raw[f].values()) or 1, [(w, raw[f][w]) for w, _ in tot[f].most_common()] if group else raw[f].most_common()) for f in GROUPS}
     ww = wazn_words(feats, idx, {w for w, _ in tot["pattern"].most_common(200)}, 5)
     out["awzan"] = {}
     for pos in ("verb", "noun", "adj"):
         rows = [(w, n) for w, n in tot["pattern"].most_common() if w.startswith(pos)]
         t = sum(n for _, n in rows) or 1
         out["awzan"][pos] = [(w.split(":", 1)[1], n / t, ww.get(w, [])) for w, n in rows[:k]]
-    pairs = [(n, c) for n, c in tot["nfunc"].most_common() if ">" in n][:k]
-    ex = find_examples(lib, metas, {i: "x" for i in idx}, ["x"], {"nfunc": {n for n, _ in pairs}}, per_side=2)
-    out["pairs"] = [(n, 1000 * c / words, ex.get(("nfunc", n, "x"), [])) for n, c in pairs]
+    frames = tot["frame"].most_common(k)
+    ex = find_examples(lib, metas, {i: "x" for i in idx}, ["x"], {"frame": {n for n, _ in frames}}, per_side=2)
+    out["frames"] = [(n, 1000 * c / words, ex.get(("frame", n, "x"), [])) for n, c in frames]
+    out["roles"] = [(n, 1000 * c / words) for n, c in tot["role"].most_common()]
     return out
 
 
@@ -325,7 +321,7 @@ def compare(lib, a, b, name_a, name_b, progress=lambda done, total: None):
                 rows = [i for i in idx if y[i] == s]
                 for k, i in enumerate(rows):
                     fold_[i] = k * C.BLOCKS // len(rows)
-        (bal, verdicts), _ = C.separability(fams, metas, idx, y, fold_, list(FAMS))
+        (bal, verdicts), _ = C.separability(fams, metas, idx, y, fold_, list(GROUPS), sizes=TEST)
         out["separability"] = {"accuracy": bal, "by_book": by_book, "folds": [
             {**v, "title": info[k]["title"] if by_book else None} for k, v in verdicts.items()]}
     out["quotes"] = {name_a: quotes.measure(lib, a, examples=1), name_b: quotes.measure(lib, b, examples=1)}
@@ -367,7 +363,7 @@ def apart(fams, metas, idx, y, sides, groups, weight, n):
     fold = {i: turn[units[i]] for i in idx}
     if any(len({y[i] for i in idx if fold[i] != f}) < 2 for f in set(fold.values())):
         return None
-    (bal, verdicts), _ = C.separability(fams, metas, idx, y, fold, list(FAMS), weight=weight, units=units)
+    (bal, verdicts), _ = C.separability(fams, metas, idx, y, fold, list(GROUPS), weight=weight, units=units, sizes=TEST)
     return {"accuracy": bal, "by_book": True, "by_author": True,
             "folds": [{**v, "title": k[2:], "author": k[0] == "a"} for k, v in verdicts.items()]}
 
@@ -410,7 +406,8 @@ def matcher(kind, q):
         w, exact = fold(q), bare(q) != q
         return lambda t, g: bool(t.get("wazn")) and fold(t["wazn"]) == w and (not exact or _vowels(q, t["wazn"]))
     if kind == "function":
-        return lambda t, g: g is not None and spell(g.get("func")) == spell(q)
+        q = spell(q)                               # the word itself, or a pronoun attached to it
+        return lambda t, g: g is not None and (spell(g.get("func")) == q or q in map(spell, pronouns(g)))
     raise NotReady(["نوع البحث غير معروف."])
 
 
@@ -462,9 +459,6 @@ def text_of(tokens):
 
 
 # ------------------------------------------------------------------ 4. who wrote it?
-SPEC = [("lemma", 300), ("function", 150), ("pos", 300), ("pattern", 200), ("nfunc", 200), ("nlink", 150), ("nrole", 150)]
-
-
 ROLES = ("candidate", "compare", "out")      # may be the answer; a rival only; takes no part
 FAR = 300                                     # years between a writer and the text, beyond which he is left out at first
 
@@ -548,7 +542,7 @@ def who(lib, book, progress=lambda done, total: None, seed=0, chosen=None):
     for b, r in rows.items():
         keep += r if len(r) <= MAX_PER_BOOK else [r[int(k * len(r) / MAX_PER_BOOK)] for k in range(MAX_PER_BOOK)]
     metas, feats = [metas[i] for i in keep], [feats[i] for i in keep]
-    fams = Families(feats, families=FAMS)
+    fams = Families(feats, families=GROUPS)
     known = [b for b in use if info[b]["author"] in cands]
     folds = known if len(known) <= 40 else [known[int(k * len(known) / 40)] for k in range(40)]
     rng = np.random.default_rng(seed)

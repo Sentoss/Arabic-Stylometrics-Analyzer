@@ -541,8 +541,37 @@ class Library:
 
     def feats(self, book):
         """[(n, feats)] of a book's analysed passages."""
-        return [(r["n"], unpack(r["feats"])) for r in
-                self.q("select n, feats from passages where book=? and feats is not null order by n", book)]
+        out = []
+        for r in self.q("select n, feats from passages where book=? and feats is not null order by n", book):
+            f = unpack(r["feats"])
+            out.append((r["n"], f if "attached" in f else self._complete(book, r["n"])))
+        return [x for x in out if x[1]]
+
+    def _complete(self, book, n):
+        """The counts that analyses made before 0.5.0 lack (app/scheme.py), from the words and iʿrāb that are saved."""
+        from app.engine import known
+        from app.scheme import extra
+        with self.lock, self.db:                     # so that nothing else writes its counts in between
+            r = self.db.execute("select tokens, irab, feats from passages where book=? and n=? and feats is not null", (book, n)).fetchone()
+            if not r:
+                return None
+            f = unpack(r["feats"])
+            if "attached" not in f:
+                f |= extra([known(t) for t in unpack(r["tokens"]) if t["status"] != "not_word"], unpack(r["irab"]))
+                self.db.execute("update passages set feats=? where book=? and n=?", (pack(f), book, n))
+        return f
+
+    def complete(self):
+        """_complete() for the whole library, once, when the program starts."""
+        with self.lock:
+            v = self.db.execute("pragma user_version").fetchone()[0]
+        if v & 4:
+            return
+        for r in self.q("select id from books"):
+            self.feats(r["id"])
+        with self.lock:
+            v = self.db.execute("pragma user_version").fetchone()[0]
+            self.db.execute(f"pragma user_version={v | 4}")
 
     def analysed(self, book, n):
         r = self.q("select tokens, irab, page_from, page_to from passages where book=? and n=?", book, n)

@@ -1,6 +1,7 @@
 """Several writers side by side (مقارنة وصفية): the same rows for all of them, and no verdict. A figure is the
 portrait's own (measures.numbers); under it stands how far the writer's books, or the group's writers, range."""
 from app import quotes
+from app.scheme import GROUPS
 from app.measures import NotReady, load, matcher, numbers, voices, warnings, writer
 
 MOST = 5                        # columns that can still be read next to each other
@@ -30,7 +31,7 @@ def values(got, metas, feats, idx, weight, found, n_own):
     out |= {("verb", "all"): fig["verbs"], ("verb", "hidden"): fig["hidden"], **{("verb", t): x for t, x in fig["tenses"].items()}}
     out |= {("function", w): 1000 * n / words for w, n in tot["function"].items()}
     out |= {("content", w): 1000 * n / words for w, n in tot["content"].items()}
-    out |= {("nfunc", w): 1000 * n / words for w, n in tot["nfunc"].items() if ">" in w}
+    out |= {(f, w): 1000 * n / words for f in ("role", "frame") for w, n in tot[f].items()}
     for p in POS:
         rows = {w: n for w, n in tot["pattern"].items() if w.startswith(p)}
         out |= {("pattern", w): n / sum(rows.values()) for w, n in rows.items()}
@@ -39,7 +40,7 @@ def values(got, metas, feats, idx, weight, found, n_own):
     return out
 
 
-ZERO = ("function", "content", "nfunc", "pattern", "own", "quote")      # here a missing figure means: not once
+ZERO = (*GROUPS, "own", "quote")      # here a missing figure means: not once
 
 
 def beside(lib, sides, names, own=(), progress=lambda d, t: None):
@@ -122,6 +123,6 @@ def beside(lib, sides, names, own=(), progress=lambda d, t: None):
             "richness": fixed("rich", ("mattr", "mtld", "yule_k", "hapax")),
             "verbs": fixed("verb", ("all", "فعل ماض", "فعل مضارع", "فعل أمر", "hidden")),
             "function": commonest("function", 15), "awzan": {p: commonest("pattern", 7, p) for p in POS},
-            "nfunc": commonest("nfunc", 8), "quotes": fixed("quote", quotes.KINDS), "content": commonest("content", 15),
-            "all": {f: commonest(f, 10 ** 6) for f in ("content", "function", "pattern", "nfunc")},
-            "raw": [{f: c["raw"][f] for f in ("content", "function", "pattern", "nfunc")} for c in cols]}
+            "role": commonest("role", 10 ** 6), "frame": commonest("frame", 12), "quotes": fixed("quote", quotes.KINDS), "content": commonest("content", 15),
+            "all": {f: commonest(f, 10 ** 6) for f in GROUPS},
+            "raw": [{f: c["raw"][f] for f in GROUPS} for c in cols]}
