@@ -218,7 +218,7 @@ def cohesion_html(c):
 def counts(r, top=300):
     """The commonest words, awzan and constructions of a portrait, well past those on the page."""
     out = ["<section class='all'><h3>القوائم الطويلة</h3><p class='note'>أكثر ما ورد في هذا الأسلوب، حتى 300 من كل نوع. أمام كل واحد عدد مراته في النص، "
-           "ثم عدده في كل ألف من نوعه. وملف «احفظ الأرقام» فيه كل ما ورد بلا حد.</p>"]
+           "ثم عدده في كل ألف من نوعه. " + ("والترتيب بحسب هذا المعدل، وفيه لكل كاتب وزن واحد، لا بحسب عدد المرات. " if len(r["authors"]) > 1 else "") + "وملف «احفظ الأرقام» فيه كل ما ورد بلا حد.</p>"]
     for fam, (_, rows) in r["counts"].items():
         rate = r["rates"][fam]
         name = "المفردات: الأسماء والأفعال والصفات" if fam == "content" else FAMILY[fam]

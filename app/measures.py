@@ -230,7 +230,7 @@ def describe(lib, books, k=15):
     out["hidden"] = tot["nlink"]["hidden:yes"] / hid if hid else None
     out["lemmas"] = [(w, 1000 * n / words) for w, n in tot["content"].most_common(k * 2)]
     out["rates"] = {f: {w: 1000 * n / size[f] for w, n in tot[f].items()} for f in tot}
-    out["counts"] = {f: (sum(raw[f].values()) or 1, raw[f].most_common()) for f in ("content", "function", "pattern", "nfunc", "nlink")}
+    out["counts"] = {f: (sum(raw[f].values()) or 1, [(w, raw[f][w]) for w, _ in tot[f].most_common()] if group else raw[f].most_common()) for f in ("content", "function", "pattern", "nfunc", "nlink")}
     ww = wazn_words(feats, idx, {w for w, _ in tot["pattern"].most_common(200)}, 5)
     out["awzan"] = {}
     for pos in ("verb", "noun", "adj"):
