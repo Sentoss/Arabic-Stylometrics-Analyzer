@@ -118,7 +118,7 @@ class Pipeline:
                 # the vocative particle is a particle; 2b gives it the function of the word it calls
                 if x.get("role") == "VOC_PART" and bare(tokens[i]["lemma"] or "") in VOCATIVE:
                     x["func"] = "حرف لا محل له"
-        return tokens, segs, self.features(tokens, segs)
+        return tokens, segs, self.features(tokens, segs, parts)
 
     @staticmethod
     def _pages(tokens, parts):
@@ -135,12 +135,14 @@ class Pipeline:
             t["page"] = parts[k][0]
             seen += len(re.findall("[ء-ي]", t["raw"]))
 
-    def features(self, tokens, segs):
-        return features(tokens, segs, self.awzan.count)
+    def features(self, tokens, segs, parts=()):
+        return features(tokens, segs, self.awzan.count, parts)
 
 
-def features(tokens, segs, count):
-    """What is counted in a passage, from its words and constructions. count: Awzan.count, or saved_awzan."""
+def features(tokens, segs, count, parts=()):
+    """What is counted in a passage, from its words and constructions. count: Awzan.count, or saved_awzan.
+    parts: the paragraphs, for the ends of sentences."""
+    from app.sentences import lengths
     from stylometry.features import bare, chunk_features
     from stylometry.irab_features import irab_features
     from stylometry.richness import MEASURES, PIECE, units
@@ -155,14 +157,7 @@ def features(tokens, segs, count):
         if min(len(s) for s in u.values()) >= PIECE else None
     out["content"] = dict(Counter(
         bare(t["lemma"]) for t in words if t["lemma"] and t["pos"] in ("noun", "verb", "adj")))
-    n, sent = 0, []
-    for t in tokens:                            # sentence lengths, by the text's own punctuation
-        if t["status"] != "not_word":
-            n += 1
-        elif t["raw"] in ".؟!?" and n:
-            sent.append(n)
-            n = 0
-    out["sentences"] = sent
+    out["sentences"] = lengths(tokens, parts)
     return out
 
 

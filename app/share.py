@@ -496,7 +496,7 @@ def send(lib, ids, path, analysis, tell=lambda done, total: None):
         want = {t: [r[1] for r in out.execute(f"pragma lib.table_info({t})")] for t in NEED}
         for t in NEED:
             out.execute(out.execute("select sql from lib.sqlite_master where type='table' and name=?", (t,)).fetchone()[0])
-        skip = {"quotes", "again", *(() if analysis else ANALYSED)}
+        skip = {"quotes", "again", "ends", *(() if analysis else ANALYSED)}
         for k, i in enumerate(ids):
             tell(k, len(ids))
             b = lib.q("select * from books where id=?", i)

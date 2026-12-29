@@ -36,6 +36,7 @@ def load(lib, books):
     wait = [info[b]["title"] for b in books if b in info and info[b]["done"] < info[b]["passages"]]
     if wait:
         raise NotReady([f"لم يكتمل تحليل: {'، '.join('«' + w + '»' for w in wait)}. انتظر حتى ينتهي ثم أعد المحاولة."])
+    lib.mend(books)
     metas, feats = [], []
     for b in books:
         for n, f in lib.feats(b):

@@ -745,7 +745,7 @@ def serve(port=0, browser=True):
     print(f"Open in the browser: {url}", flush=True)
     if browser:
         threading.Timer(0.3, webbrowser.open, [url]).start()
-    threading.Thread(target=lambda: (prog.lib.count_unknown(), quotes.fill(prog.lib), prog.tidy()), daemon=True).start()
+    threading.Thread(target=lambda: (prog.lib.count_unknown(), prog.lib.mend(), quotes.fill(prog.lib), prog.tidy()), daemon=True).start()
     if prog.lib.waiting() or prog.lib.old_awzan():
         prog.worker.start()                            # go on where the last session stopped
     try:
