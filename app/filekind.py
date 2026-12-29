@@ -5,6 +5,8 @@ import io
 import re
 import zipfile
 
+from corpus.openiti import words_in
+
 WORD = "احفظه بصيغة Word الحديثة ‏(docx) أو نصًّا عاديًّا ثم أضفه."
 WHAT = {
     "pdf": "هذا ملف PDF، والبرنامج لا يقرؤه. ابحث عن الكتاب بصيغة EPUB أو Word أو نصًّا عاديًّا.",
@@ -36,7 +38,7 @@ COMMON = {"من", "في", "فى", "على", "علي", "الى", "إلى", "إل�
 def common(text):
     """The share of the common words among the words of a text: 0.05 and more in real ones, near 0 when
     the letters are read by a wrong encoding."""
-    words = re.findall("[ء-ي]+", text)
+    words = words_in(text)
     return sum(w in COMMON for w in words) / max(1, len(words))
 
 
@@ -92,6 +94,6 @@ def decode(data):
         if text.count("\ufffd") > 0.01 * sum(c > "\x7f" for c in text):    # not UTF-8 with a few damaged letters
             # an old Arabic file (Windows, ISO, Mac), or no text at all: the encoding that gives real words
             text = max((data.decode(e, "replace") for e in ("cp1256", "iso8859-6", "mac_arabic")), key=lambda t: (common(t[:200_000]), -t.count("\ufffd")))
-            if common(text[:200_000]) < 0.02 and len(re.findall("[ء-ي]+", text[:20_000])) >= 100:
+            if common(text[:200_000]) < 0.02 and len(words_in(text[:20_000])) >= 100:
                 return None
     return None if len(CONTROL.findall(text)) > 0.001 * len(text) else text

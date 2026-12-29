@@ -19,6 +19,7 @@ import zlib
 from app import originals
 from app.settings import data_dir
 from corpus.editorial import clean_editorial
+from corpus.openiti import words_in
 from corpus.paragraphs import split_long
 
 AR = re.compile("[ء-ي]+")
@@ -192,7 +193,7 @@ def passages_of(paras, size=PASSAGE, verses=False):
         if p["type"] == "verse":
             verse.append((len(cur), p["page"], p["text"]))
             continue
-        w = len(AR.findall(p["text"]))
+        w = len(words_in(p["text"]))
         if w:
             cur.append((p["page"], p["text"]))
             n += w
@@ -217,12 +218,12 @@ def shrink(db, path):
     deleted texts stayed readable in it. → was it done"""
     try:
         size, pages, free, clean = (db.execute(f"pragma {x}").fetchone()[0] for x in ("page_size", "page_count", "freelist_count", "user_version"))
-        if clean and 2 * free < pages and (size * free < ROOM or 20 * free < pages):
+        if clean & 1 and 2 * free < pages and (size * free < ROOM or 20 * free < pages):
             return False
         if shutil.disk_usage(path.parent).free < 2 * size * (pages - free) + 50 * 2**20:
             return False                             # it needs room for a copy; another time
         db.execute("vacuum")
-        db.execute("pragma user_version=1")
+        db.execute(f"pragma user_version={clean | 1}")
         return True
     except (sqlite3.Error, OSError) as e:            # in use by another window, say: the books are there all the same
         print(f"{path.name}: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
@@ -240,7 +241,7 @@ class Library:
         self.db.execute("pragma journal_mode=wal")
         self.db.execute("pragma secure_delete=on")          # what is deleted is overwritten: the file may be sent to others
         if not self.db.execute("select 1 from sqlite_master").fetchone():
-            self.db.execute("pragma user_version=1")       # a new file: nothing was ever deleted from it (see shrink)
+            self.db.execute("pragma user_version=3")       # a new file: 1, nothing was ever deleted from it (see shrink); 2, its words are counted right (recount)
         with self.lock, self.db:
             self.db.executescript(SCHEMA)
             for table, cols in ADDED.items():
@@ -249,6 +250,8 @@ class Library:
                     if c not in has:
                         self.db.execute(f"alter table {table} add column {c} {kind}")
             self.db.executescript(INDEXES)
+            # until 0.3.2 the page's books got the number of their verse lines here, so that poems and plays lost their verse
+            self.db.execute("update books set verses='auto' where verses not in ('auto', 'yes', 'no')")
             for old, new in RENAMED.items():
                 self.db.execute("update books set genre=? where genre=?", (new, old))
                 self.db.execute("update groups set expr=replace(expr, ?, ?) where expr like '%\"genre\"%'",
@@ -317,7 +320,7 @@ class Library:
         from collections import Counter
         c = Counter()
         for p in book.paras:
-            t = p["text"] if p["type"] == "heading" else clean_editorial(p["text"], c)[0]
+            t = p["text"] if p["type"] == "heading" or book.cleaned else clean_editorial(p["text"], c)[0]
             if AR.search(t):
                 paras.append({**p, "text": t})
         stats = {"footnotes": book.notes, "verses": sum(p["type"] == "poetry" for p in paras),
@@ -359,6 +362,46 @@ class Library:
             self.run("update passages set again=1 where book=? and feats is not null" + (" and ifnull(made, 1)<?" if old_only else " and ?"),
                      i, ANALYSIS if old_only else 1)
 
+    def recount(self):
+        """Once, for a library from before 0.3.2: a vowelled word was counted as several. The numbers alone are put
+        right; the passages, which came out short, are divided anew when the book is analysed again."""
+        with self.lock:
+            v = self.db.execute("pragma user_version").fetchone()[0]
+        if v & 2:
+            return
+        for b in self.q("select id from books"):
+            i = b["id"]
+            with self.lock:
+                was, ws = originals.key(self, i), []
+                if was is None:
+                    continue
+                for r in self.q("select n, words, text from passages where book=? order by n", i):
+                    k = sum(len(words_in(t)) for _, t in unpack(r["text"]))
+                    ws.append((k, i, r["n"], r["words"]))
+                if any(w[0] != w[3] for w in ws):
+                    with self.db:
+                        self.db.executemany("update passages set words=? where book=? and n=?", [w[:3] for w in ws])
+                        self.db.execute("update books set words=? where id=?", (sum(w[0] for w in ws), i))
+                    originals.move(self, was, originals.key(self, i), read=False)
+        with self.lock:
+            v = self.db.execute("pragma user_version").fetchone()[0]
+            self.db.execute(f"pragma user_version={v | 2}")
+
+    def saved(self, book):
+        """The text that library.db has of a book, as if read from a file: its prose, and between it the verse that was
+        set apart. None: an older version did not keep the verse, so the text as it stands is all there is."""
+        from app.readers import Book
+        b, paras = self.book(book), []
+        for r in self.q("select text, verse from passages where book=? order by n", book):
+            if r["verse"] is None:
+                return None
+            verse = unpack(r["verse"])
+            for j, (page, t) in enumerate(unpack(r["text"])):
+                paras += [{"type": "poetry", "page": g, "text": v} for at, g, v in verse if at == j]
+                paras.append({"type": "prose", "page": page, "text": t})
+            paras += [{"type": "poetry", "page": g, "text": v} for at, g, v in verse if at > j]
+        return Book(title=b["title"], paras=paras, cleaned=True), b["left_out"]
+
     def refresh(self, books, tell=lambda done, total: None):
         """«أعد التحليل»: from the book's own file where it is kept, read as this version reads (a second for some
         300,000 words), and otherwise from the saved text. The books are marked first, then their files are read."""
@@ -366,11 +409,14 @@ class Library:
         kept = originals.kept(self)
         for k, i in enumerate(books):
             tell(k, len(books))
-            if originals.key(self, i) in kept:
-                try:
+            try:
+                if originals.key(self, i) in kept:
                     originals.read_again(self, i)
-                except Exception as e:                       # its saved text is there all the same
-                    print(f"a kept file could not be read again: {type(e).__name__}", file=sys.stderr, flush=True)
+                elif self.book(i) and (s := self.saved(i)):      # divided anew, with its verse if it is counted now
+                    self.put_text(i, s[0])
+                    self.run("update books set left_out=? where id=?", json.dumps(s[1]), i)
+            except Exception as e:                       # its saved text is there all the same
+                print(f"a text could not be read again: {type(e).__name__}", file=sys.stderr, flush=True)
 
     def keep_verse(self, book, rows, stats):
         """Give a book its verse, when it was added by a version that did not keep it."""

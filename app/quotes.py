@@ -10,6 +10,7 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
+from corpus.openiti import words_in
 from corpus.quotations import H_N, Q_N, classify, fp, norm_word, shingles, tokenize
 
 VERSION = 2                     # raise it when the rules change: the marks are made anew, in seconds
@@ -134,7 +135,7 @@ def measure(lib, books, examples=2):
                 pool[q[0]].append((b["id"], r["n"], q))
             if saved and not inside:
                 for v in unpack(r["verse"]) or []:
-                    verse["words"] += len(AR.findall(v[2]))
+                    verse["words"] += len(words_in(v[2]))
                     pool["V"].append((b["id"], r["n"], v))
         if lines:
             n["V"]["n"] += lines

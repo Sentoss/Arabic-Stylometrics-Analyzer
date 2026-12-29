@@ -16,7 +16,7 @@ from urllib.parse import unquote
 from xml.etree import ElementTree as ET
 
 from app import filekind
-from corpus.openiti import FOOTNOTE, parse_markdown, verse_lines
+from corpus.openiti import FOOTNOTE, parse_markdown, verse_lines, words_in
 
 AR = re.compile("[ء-ي]+")
 KINDS = {".txt", ".text", ".md", ".docx", ".epub", ".markdown", ".completed", ".inprogress"}
@@ -50,10 +50,11 @@ class Book:
     written: str = ""         # as the user would type it: «1926», «1920-1935»
     era: str = ""
     about: int = 0
+    cleaned: bool = False     # the editor's insertions are out of it already: a second time would take words with them
 
     @property
     def words(self):
-        return sum(len(AR.findall(p["text"])) for p in self.paras if p["type"] != "heading")
+        return sum(len(words_in(p["text"])) for p in self.paras if p["type"] != "heading")
 
 
 def read(path):
@@ -311,7 +312,7 @@ RIGHTS = re.compile(r"حقوق (?:النشر|الطبع)|الترقيم الدو
 
 def publishers(name, out):
     text = " ".join(t for k, t in out if k not in ("skip", "note"))
-    n = len(AR.findall(text))
+    n = len(words_in(text))
     if re.match(r"\s*بطاقة الكتاب", text):          # al-Shāmila's card and contents, as in Turath's files
         return True
     if n < 200 and re.search(r"المؤلف\s*:", text) and re.search(r"(?:الناشر|المحقق|الطبعة)\s*:", text):      # al-Shāmila's card of the book

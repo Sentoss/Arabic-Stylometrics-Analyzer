@@ -49,7 +49,15 @@ class Program:
         shutil.rmtree(self.stage, ignore_errors=True)
         self.stage.mkdir(parents=True, exist_ok=True)
         self.server = None
-        threading.Thread(target=originals.note, args=(self.lib,), daemon=True).start()      # files kept without their details
+        threading.Thread(target=self._mend, daemon=True).start()
+
+    def _mend(self):
+        """What an older version left to be put right, in the background."""
+        try:
+            self.lib.recount()
+            originals.note(self.lib)                   # files kept without their details
+        except Exception:
+            traceback.print_exc()
 
     # ------------------------------------------------------------- what the page asks for
     def state(self, q):
@@ -115,7 +123,7 @@ class Program:
                 continue
             try:
                 meta = self._meta(m)
-                n, how = self.lib.add(b, **meta, verses=m.get("verses", "auto"), file=b.path, replace=int(m["replace"]) if m.get("replace") else None)
+                n, how = self.lib.add(b, **meta, file=b.path, replace=int(m["replace"]) if m.get("replace") else None)
                 self._unstage(m["id"])
                 now = self.lib.book(n)
                 out.append({"id": m["id"], "book": n, "how": how, "title": now["title"], "again": bool(now["again"])})

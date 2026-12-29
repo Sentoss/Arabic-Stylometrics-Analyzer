@@ -19,6 +19,12 @@ SPACES = re.compile(r"[ \t ]+")
 
 
 AR_WORD = re.compile(r"[ء-ي]+")
+MARKS = re.compile("[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]")      # vowels and the signs of the Qur'an
+
+
+def words_in(text):
+    """The Arabic words of a text. The vowel marks go first: they stand between the letters, and «يُقرِّب» is one word."""
+    return AR_WORD.findall(MARKS.sub("", text))
 OLD_VERSE = re.compile(r"^\s*\(?([^%()]+)%([^%()]*)\)?\s*$")     # ( hemistich % hemistich )
 DOTS = re.compile(r"\s(?:\.\.\.|…)\s")
 
@@ -42,7 +48,7 @@ def verse_level(line: str) -> int:
     parts = DOTS.split(line)
     if len(parts) != 2 or DASH.match(line):
         return 0
-    a, b = (len(AR_WORD.findall(p)) for p in parts)
+    a, b = (len(words_in(p)) for p in parts)
     if not (2 <= a <= 12 and 0 <= b <= 12):
         return 0
     if re.match(r"\s*\([^()]*\)\s*$", line):

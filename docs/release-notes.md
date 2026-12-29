@@ -20,6 +20,8 @@
 - **الملفات الأصلية:** يحفظ البرنامج نسخة مضغوطة من نص كل ملف تضيفه، ومعها بيانات الكتاب، في جهازك وحده، في الملف originals.db. منها يعيد التحليل ومنها يرسل الكتب. وإن ضاع library.db فأضف originals.db بزر «أضف مكتبة» تعد كتبك ببياناتها.
 - **النوع والسنوات من الملف:** يقرأ البرنامج النوع وسنة التأليف وسنة وفاة المؤلف من وسوم EPUB وكلمات Word المفتاحية، مثل «رواية» و«كُتب 1926م» و«توفي 1937م»، فلا تكتبها كتابًا كتابًا. والتفصيل في الدليل.
 - **سنة لا تصلح** في كتاب واحد، مثل 1937هـ، لم تعد تمنع ظهور قائمة الأسماء في المقارنة والوصف.
+- **دواوين الشعر والمسرحيات:** كان خطأ منذ الإصدار الأول يُسقط أبياتها من العدّ، ويرفض الديوان بحجة أنه قصير. صُحّح، **فأعد تحليل ما عندك من نوع «شعر» و«مسرحية»، وأضف ما رُفض مرة أخرى.**
+- **عدد الكلمات في النصوص المشكولة:** كان البرنامج يعدّ الكلمة المشكولة كلمتين أو أكثر، فيزيد العدد نحو 12٪ في كتب هنداوي، وقد يبلغ ثلاثة أضعاف في النص المشكول كله. يُصحَّح العدد في مكتبتك وحده عند أول تشغيل. ولم تتأثر الأوزان ولا المفردات ولا المقارنات، أما الاقتباس في كل ألف كلمة فكان أقل من حقيقته في هذه الكتب. وكانت مقاطعها أقصر من المقصود، ويصلحها «أعد التحليل».
 - **كتاب كُتب بين زمنين،** مثل 1790–1810م، يظهر الآن في مجموعات القرن الهجري والقرن الميلادي معًا. كان يظهر في الهجري وحده.
 - **النصوص الخالية من علامات الترقيم،** كبعض الكتب الممسوحة ضوئيًّا: كانت الفقرة الطويلة منها تبقى مقطعًا واحدًا مهما طالت، وصارت تُقسم كغيرها. وهذا في الكتب التي تضيفها بعد التحديث.
 - **الكتاب نفسه** لا يُضاف مرتين إذا وصل طلبان في اللحظة نفسها.
@@ -84,6 +86,8 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 - **Original files:** the program keeps a compressed copy of the text of every file you add, with the book's details, on your computer only, in originals.db. Analysing again and sending books start from it. If library.db is lost, add originals.db with «أضف مكتبة», and your books come back with their details.
 - **Genre and years from the file:** the program reads the genre, the year of writing and the author's year of death from the tags of an EPUB or the keywords of a Word file, such as «رواية», «كُتب 1926م» and «توفي 1937م», so you need not type them book by book. The manual has the details.
 - **An impossible year** in one book, such as 1937 AH, no longer empties the list of names in comparisons and descriptions.
+- **Books of poetry and plays:** since the first version a fault left their lines of verse out of the counts, and refused a dīwān as too short. It is fixed. **Analyse your books of the genres «شعر» and «مسرحية» again, and add again any that were refused.**
+- **Word counts of vowelled texts:** a word with vowel marks was counted as two or more. The figure was about 12% too high in books from Hindawi, and could be three times too high in a fully vowelled text. The counts in your library are corrected by themselves when you first open it. Awzān, vocabulary and comparisons were not affected, but quotations per thousand words came out too low in these books. Their passages were also shorter than intended, which analysing again puts right.
 
 **New in 0.3.1**
 

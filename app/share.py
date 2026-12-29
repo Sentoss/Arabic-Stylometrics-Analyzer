@@ -22,12 +22,12 @@ from collections import Counter
 from pathlib import Path
 
 from app import originals
+from corpus.openiti import words_in
 from app.library import AR, FEATS_VERSION, GENRES, SHORT, now_called, pack, unknown, unpack
 
 MANY = 3_000_000                     # values in one part of a passage; a real one has some 50,000
 NEED = {"books": {"id", "title", "author", "genre", "death"}, "passages": {"book", "n", "text"}}
 FILES = {"print", "words", "name", "data"}                # an originals table
-MARKS = re.compile("[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]")
 TOKEN = ("raw", "restored", "status", "lemma", "pos", "root", "pattern", "diac", "morph")
 
 
@@ -143,7 +143,7 @@ def _analysis(tokens, segs, parts):
     here = iter(letters)
     if len(letters) - len(mine) > 50 + len(letters) // 50 or not all(c in here for c in mine):
         raise Bad("the words of another text")
-    n = sum(len(AR.findall(MARKS.sub("", t))) for _, t in parts)      # whole words: a vowel mark parts the letters around it
+    n = sum(len(words_in(t)) for _, t in parts)
     if not 0.8 * n <= sum(t["status"] != "not_word" for t in tokens) <= 1.25 * n + 5:
         raise Bad("words")
 
@@ -347,7 +347,7 @@ def _keep(lib, db, cols, b, i):
             mine = lib.book(i)
             rows, _, _, print_ = lib._rows(readers.read(p), mine["genre"], mine["verses"])
             if print_ != originals.key(lib, i)[0]:     # another version's reader may differ a little
-                count = lambda parts: Counter(w for ps in parts for _, t in ps for w in AR.findall(t))
+                count = lambda parts: Counter(w for ps in parts for _, t in ps for w in words_in(t))
                 x, y = count(r[3] for r in rows), count(unpack(q["text"]) for q in lib.q("select text from passages where book=?", i))
                 if (x & y).total() < 0.9 * max(x.total(), y.total()):
                     raise Bad("the file of another text")
@@ -383,7 +383,7 @@ def _read(db, cols, b):
         for _, t in parts:                         # the same sum as Library.add makes of the whole text
             crc = zlib.crc32((t if first else " " + t).encode(), crc)
             first = False
-        k = sum(len(AR.findall(t)) for _, t in parts)
+        k = sum(len(words_in(t)) for _, t in parts)
         words += k
         done = (None,) * 7
         if p["version"] == FEATS_VERSION and p["feats"] is not None:
@@ -432,9 +432,10 @@ def _update(lib, db, cols, b, left, rows, print_, broken):
         i = lib.q("select id from books where fingerprint=?", print_)[0]["id"]
         if not better(_mine(lib, i), (len(rows), len(rows), min(r[-1] or 1 for r in rows), 0)):
             return "here"
-        old = lib.q("select words, verse, feats is not null k from passages where book=? order by n", i)
+        old = lib.q("select text, verse, feats is not null k from passages where book=? order by n", i)
         if any(r[5] is None for r in rows) and all(r["verse"] is not None for r in old):      # its verse was not kept there, and is here
-            if [r["words"] for r in old] != [r[3] for r in rows]:
+            text = lambda x: [t for _, t in unpack(x)]
+            if [text(r["text"]) for r in old] != [text(r[4]) for r in rows]:
                 return "here"
             rows, left = [(*r[:5], o["verse"], *r[6:]) for r, o in zip(rows, old)], None
         lib.db.execute("delete from passages where book=?", (i,))

@@ -137,14 +137,14 @@ def cleaned(data):
     return data if new == raw else bz2.compress(new)
 
 
-def move(lib, was, now):
-    """The same file under the key that its text has now."""
+def move(lib, was, now, read=True):
+    """The same file under the key that its text has now. read: today's reader has just read it."""
     from app.readers import READER
 
     def go(db):
         if was != now:
             db.execute("delete from originals where print=? and words=?", now)
-        db.execute("update originals set print=?, words=?, reader=? where print=? and words=?", (*now, READER, *was))
+        db.execute("update originals set print=?, words=?, reader=case when ? then ? else reader end where print=? and words=?", (*now, read, READER, *was))
     if lib.path.with_name("originals.db").exists():
         _do(lib, go)
 
