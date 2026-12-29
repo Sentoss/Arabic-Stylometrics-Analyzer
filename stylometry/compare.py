@@ -88,8 +88,8 @@ def separability(fams, metas, idx, y, fold, families, weight=None, units=None, s
     return score(pred_lr), score(pred_cd)
 
 
-def consistency(fams, idx, unit, y):
-    spec = [(f, n) for f, n in FAMILIES.items() if f in fams.mats]
+def consistency(fams, idx, unit, y, sizes=FAMILIES):
+    spec = [(f, n) for f, n in sizes.items() if f in fams.mats]
     X, _ = fams.select(spec, idx)
     Z = zscore(X, idx)
     us = sorted(set(unit[i] for i in idx), key=lambda u: (y[next(i for i in idx if unit[i] == u)], u))
@@ -163,11 +163,11 @@ def distinctive(fams, idx, y, unit, sides, k=10, weight=None, sizes=FAMILIES):
     return out
 
 
-def plot(fams, idx, y, sides, path, title):
+def plot(fams, idx, y, sides, path, title, sizes=FAMILIES):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    spec = [(f, n) for f, n in FAMILIES.items() if f in fams.mats]
+    spec = [(f, n) for f, n in sizes.items() if f in fams.mats]
     X, _ = fams.select(spec, idx)
     Z = zscore(X, idx)[idx]
     P, _, var = pca(Z, 2)

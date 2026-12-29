@@ -1,4 +1,30 @@
-# «من الكاتب؟» tested on whole books (28 Dec 2026)
+# «من الكاتب؟» tested on whole books
+
+## Version 0.5.0 (30 Dec 2026)
+Version 0.5.0 (commit c83336f) counts five kinds of features in place of seven ([why, and what it costs](../scheme/report.md)). The 272 questions of 28 December and the trial on 67 books were asked again, with the same analyses, candidates and rules. 95% Wilson intervals in brackets.
+
+| | Books | 0.4.0 | 0.5.0 |
+|---|---|---|---|
+| The program's own trial, 19 writers: right writer first | 67 | 38 (57%) | 37 (55% [43–67]) |
+| **All writers as candidates:** right writer first | 53 | 34 (64%) | 33 (62% [49–74]) |
+| named, right / wrong | 53 | 17 / 3 | 19 / 2 |
+| **Five candidates:** right writer first | 53 | 40 (75%) | 39 (74% [60–84]) |
+| named, right / wrong | 53 | 22 / 5 | 20 / 3 |
+| **Writer missing:** a wrong name, all writers | 67 | 12 (18%) | 11 (16% [9–27]) |
+| a wrong name, five candidates | 67 | 16 (24%) | 12 (18% [11–29]) |
+| the program's own estimate of these, all / five | | 12% / 9% | 11% / 10% |
+
+- **No real difference:** every change is a few books. When a name is given it is right in 19 of 21 (all) and 20 of 23 (five).
+- **The program's own estimate of wrong names is still too low,** above all with five candidates.
+- By genre, right writer first, all writers / five: adab 22 / 23 of 26, criticism 3 / 4 of 10, history 1 / 4 of 7, ethics 3 / 3 of 4, zuhd 4 / 4 of 4, law 0 / 1 of 2.
+- Disputed books: nobody is named, as before. al-Maḥāsin wa-l-aḍdād: al-Jāḥiẓ is 16th of 19 and al-Bayhaqī the closest of all. al-Imāma wa-l-siyāsa: Ibn Qutayba 10th, al-Bayhaqī the closest. al-Tāj: al-Jāḥiẓ 2nd. Adab al-ghurabāʾ: Abū al-Faraj 2nd, al-Tanūkhī first.
+- The test with 16 outside books (below) was not repeated.
+
+Every answer: [`results-0.5.0.jsonl`](results-0.5.0.jsonl). What follows is the report on version 0.4.0.
+
+---
+
+# Version 0.4.0 (28 Dec 2026)
 
 Program 0.4.0 (numbered 0.3.2 when this was made) (commit 7c185d1), unchanged during and after the test. The rules were written down before any result was seen ([`plan.md`](plan.md)). 78 OpenITI books by 26 writers (d. 255–429 AH), 9.5M words; at most 40 passages of a book, as the program does (4.1M words analysed, 65 minutes). Isnāds and quotations kept. 95% Wilson intervals in brackets.
 

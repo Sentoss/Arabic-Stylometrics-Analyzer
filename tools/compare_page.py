@@ -14,12 +14,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import __version__, measures, report  # noqa: E402
+from app.arabic import feature  # noqa: E402
 from app.library import Library  # noqa: E402
+from app.scheme import GROUPS, TEST  # noqa: E402
 from app.settings import data_dir  # noqa: E402
 from stylometry import compare as C  # noqa: E402
 from stylometry.methods import Families  # noqa: E402
 
 RICH = {"mattr": "MATTR", "mtld": "MTLD", "yule_k": "Yule's K", "hapax": "words used once (share)"}
+LABEL = {"function": "Particles and pronouns", "pattern": "Awzān", "role": "Syntactic functions (of words and attached pronouns)",
+         "frame": "Constructions (two neighbours; what a word is linked to)", "content": "Vocabulary (nouns, verbs, adjectives)"}
+ALL = "all five"
+SETS = {**{LABEL[g]: [g] for g in GROUPS}, ALL: list(GROUPS)}
 QUOTES = {"Q": "Qur'an", "H": "hadith", "M": "proverbs"}
 
 
@@ -53,11 +59,10 @@ def main():
             t = name[metas[i]["book"]]
             unit[i] = t if by_book else f"{t}, {'first' if k < len(rows) / 2 else 'second'} half"
             fold[i] = t if by_book else k * C.BLOCKS // len(rows)
-    fams = Families(feats, families=measures.FAMS)
-    alone = {n: [x[0] for x in C.separability(fams, metas, idx, y, fold, fs)] for n, fs in C.SETS.items()}
-    whole = list(C.SETS)[-1]
-    assert abs(alone[whole][0] - r["separability"]["accuracy"]) < 1e-9, "not the figure that the program gives"
-    con = C.consistency(fams, idx, unit, y)
+    fams = Families(feats, families=GROUPS)
+    alone = {n: [x[0] for x in C.separability(fams, metas, idx, y, fold, fs, sizes=TEST)] for n, fs in SETS.items()}
+    assert abs(alone[ALL][0] - r["separability"]["accuracy"]) < 1e-9, "not the figure that the program gives"
+    con = C.consistency(fams, idx, unit, y, sizes=TEST)
 
     L = [f"# {a} vs {b}", ""]
     L += [f"> {q.note}", ""] if q.note else []
@@ -84,18 +89,18 @@ def main():
     L += ["", "## 3. What separates them?", "",
           "d: difference of the means in standard deviations (0.8 or more is large). Rates per 1,000 words, or per 1,000 of the kind. "
           f"Agree: how many of the leading side's {'books' if by_book else 'halves'} lean the same way. The ten that separate most are shown, "
-          "of those that recur in at least five passages; the lemma table leaves out the particles, which have their own. "
+          "of those that recur in at least five passages. "
           "Every feature measured is in `tables.csv`.", "",
           "> **On the constructions:** the iʿrāb model is right about 92% of the time on unseen Qur'an verses and on 374 words of modern "
           "prose. It has not been measured on Classical prose. Check each one against its examples.", ""]
-    for f in measures.SHOWN:
-        L += [f"### {C.LABEL[f]}", ""]
+    for f in GROUPS:
+        L += [f"### {LABEL[f]}", ""]
         for s in sides:
-            ex = f in ("nfunc", "nlink", "pattern")
+            ex = f in ("role", "frame", "pattern")
             L += [f"**Used more by {s}**", "", f"| feature | d | {a} | {b} | agree |" + (" examples |" if ex else ""),
                   "|---|---|---|---|---|" + ("---|" if ex else "")]
             for x in r["features"][f][s]:
-                row = f"| {x['feature']} | {x['d']:+.2f} | {x['rate_a']} | {x['rate_b']} | {x['units'][0]} of {x['units'][1]} |"
+                row = f"| {feature(f, x['key'])} | {x['d']:+.2f} | {x['rate_a']} | {x['rate_b']} | {x['units'][0]} of {x['units'][1]} |"
                 if f == "pattern":
                     row += " " + "; ".join(f"{t}: {'، '.join(x['words'][t]) or '–'}" for t in sides) + " |"
                 elif ex:
@@ -124,7 +129,7 @@ def main():
             "features": r["features"], "richness": r["richness"],
             "quotes": {s: {k: {m: r["quotes"][s]["kinds"][k][m] for m in ("n", "words", "per_1000")} for k in QUOTES} for s in sides}}
     (out / "results.json").write_text(json.dumps(keep, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
-    C.plot(fams, idx, y, sides, out / "chunks.png", f"{a} vs {b}")
+    C.plot(fams, idx, y, sides, out / "chunks.png", f"{a} vs {b}", sizes=TEST)
     print("wrote", out, f"{r['separability']['accuracy']:.1%}")
 
 

@@ -181,16 +181,17 @@ statistical test and the attribution. Three functions of the program are built o
 
 The [manual](docs/manual/AlQaif-0.5.0-Manual-English.pdf) explains each function and its statistics.
 
-Results of 28 December 2026, made with the program (version 0.4.0, then still numbered 0.3.2) on whole books, isnāds and quotations kept.
+Results of 30 December 2026, made with version 0.5.0 on whole books, isnāds and quotations kept. The five kinds of features replaced seven that repeated each other,
+at a cost of 0.6 points on average ([report](reports/scheme/report.md)).
 
 **Comparing two sides.** Each book is hidden in turn, or each of five consecutive parts when there is one book a side:
 
 | Comparison | Passages given to the right side (guessing: 50%) |
 |---|---|
-| [al-Jāḥiẓ and al-Tawḥīdī](reports/compare/jahiz_tawhidi/report.md), ten books | 87.4%, and 10 of 10 books |
-| [al-Kāmil (al-Mubarrad) and ʿUyūn al-akhbār (Ibn Qutayba)](reports/compare/kamil_uyun/report.md) | 98.8% |
+| [al-Jāḥiẓ and al-Tawḥīdī](reports/compare/jahiz_tawhidi/report.md), ten books | 83.5%, and 10 of 10 books |
+| [al-Kāmil (al-Mubarrad) and ʿUyūn al-akhbār (Ibn Qutayba)](reports/compare/kamil_uyun/report.md) | 99.3% |
 | Control: [two works by al-Jāḥiẓ](reports/compare/ctl_bayan_hayawan/report.md) | 92.1% |
-| Control: [two works by al-Tawḥīdī](reports/compare/ctl_imta_basair/report.md) | 84.2% |
+| Control: [two works by al-Tawḥīdī](reports/compare/ctl_imta_basair/report.md) | 82.6% |
 
 The controls show that two works by *one* author can be told apart nearly as well. So a high figure for two single works does
 not show that their authors differ; that takes several books on each side.
@@ -199,16 +200,16 @@ not show that their authors differ; that takes several books on each side.
 
 | | Right author comes first | Named, right | Named, wrong | Nobody named |
 |---|---|---|---|---|
-| All writers as candidates, 53 books | 64% | 32% | 6% | 62% |
-| Five candidates, 53 books | 75% | 42% | 9% | 49% |
+| All writers as candidates, 53 books | 62% | 36% | 4% | 60% |
+| Five candidates, 53 books | 74% | 38% | 6% | 57% |
 
-- **When the author is not in the library, a wrong name is given for 18% of 67 books (24% with five candidates).** The program's own
-  estimate, shown in its reports, was lower: 12% and 9%.
-- **Genre is the main obstacle.** With all writers as candidates the right author came first for 24 of 26 books of adab, 3 of 10 of criticism and none of 7 of history.
-  al-Jāḥiẓ, al-Tawḥīdī, Ibn Abī l-Dunyā, al-Mubarrad and al-Tanūkhī were always first.
-- **Adding 16 outside books of law, criticism and history** left the right answers as they were (34 of 53). Correcting for genre helps with a writer's only work in a genre (the vote of
-  the passages alone: 1 → 5 of 12) and harms the others (38 → 34 of 55).
-- **Disputed works:** nobody was named for any of the four. The closest writer to *al-Maḥāsin wa-l-aḍdād* is al-Bayhaqī; al-Jāḥiẓ is 13th of 19.
+- **When the author is not in the library, a wrong name is given for 16% of 67 books (18% with five candidates).** The program's own
+  estimate, shown in its reports, was lower: 11% and 10%.
+- **Genre is the main obstacle.** With all writers as candidates the right author came first for 22 of 26 books of adab, 3 of 10 of criticism and 1 of 7 of history.
+- **Modern writers are easier to tell apart:** 95% of passages on average over 60 pairs of writers of one genre, against 68% over
+  71 pairs of classical ones, though these also mix genres.
+- **Adding 16 outside books of law, criticism and history** left the right answers as they were (tested with 0.4.0 only).
+- **Disputed works:** nobody was named for any of the four. The closest writer to *al-Maḥāsin wa-l-aḍdād* is al-Bayhaqī; al-Jāḥiẓ is 16th of 19.
 
 **Older reports,** made with research scripts on the older corpus, are in [`reports/`](reports): the first results (`layer3`, `layer3_s40`),
 verification and the disputed works, whether wrong attributions go to contemporaries (`date_confound`), correcting for genre (`genre_norm`), the effect of removing

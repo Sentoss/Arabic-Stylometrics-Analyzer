@@ -1,5 +1,5 @@
 {
- "program": "0.4.0 (numbered 0.3.2 when this was made)",
+ "program": "0.5.0",
  "sides": [
   "al-Kāmil (al-Mubarrad)",
   "ʿUyūn al-akhbār (Ibn Qutayba)"
@@ -29,37 +29,33 @@
   "ʿUyūn al-akhbār (Ibn Qutayba)": 174393
  },
  "by_features": {
-  "function words + clitics": [
-   0.9624584717607974,
-   0.9280730897009967
+  "Particles and pronouns": [
+   0.9553156146179402,
+   0.9209302325581395
   ],
-  "lemmas": [
-   1.0,
-   0.9669435215946844
-  ],
-  "POS 1-3-grams": [
-   0.9320598006644518,
-   0.934717607973422
-  ],
-  "awzān": [
+  "Awzān": [
    0.9682724252491695,
    0.9378737541528239
   ],
-  "iʿrāb (functions, links, roles)": [
-   0.941029900332226,
-   0.8744186046511628
+  "Syntactic functions (of words and attached pronouns)": [
+   0.8141196013289036,
+   0.7667774086378738
   ],
-  "lemma + function + POS + awzān": [
-   0.9696013289036545,
-   0.9566445182724252
+  "Constructions (two neighbours; what a word is linked to)": [
+   0.8659468438538206,
+   0.8426910299003323
   ],
-  "all of the above + iʿrāb": [
-   0.9883720930232558,
-   0.9365448504983389
+  "Vocabulary (nouns, verbs, adjectives)": [
+   0.9727574750830565,
+   0.9656146179401993
+  ],
+  "all five": [
+   0.9928571428571429,
+   0.9553156146179402
   ]
  },
  "separability": {
-  "accuracy": 0.9883720930232558,
+  "accuracy": 0.9928571428571429,
   "by_book": false,
   "folds": [
    {
@@ -86,20 +82,6 @@
    {
     "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
     "chunks": 17,
-    "right": 15,
-    "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)",
-    "title": null
-   },
-   {
-    "truth": "al-Kāmil (al-Mubarrad)",
-    "chunks": 14,
-    "right": 14,
-    "verdict": "al-Kāmil (al-Mubarrad)",
-    "title": null
-   },
-   {
-    "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
-    "chunks": 17,
     "right": 17,
     "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)",
     "title": null
@@ -122,6 +104,20 @@
     "truth": "al-Kāmil (al-Mubarrad)",
     "chunks": 14,
     "right": 14,
+    "verdict": "al-Kāmil (al-Mubarrad)",
+    "title": null
+   },
+   {
+    "truth": "ʿUyūn al-akhbār (Ibn Qutayba)",
+    "chunks": 17,
+    "right": 17,
+    "verdict": "ʿUyūn al-akhbār (Ibn Qutayba)",
+    "title": null
+   },
+   {
+    "truth": "al-Kāmil (al-Mubarrad)",
+    "chunks": 14,
+    "right": 13,
     "verdict": "al-Kāmil (al-Mubarrad)",
     "title": null
    },
@@ -150,31 +146,31 @@
   "distance": [
    [
     0.0,
-    0.549,
-    1.738,
-    1.756
+    0.619,
+    1.714,
+    1.728
    ],
    [
-    0.549,
+    0.619,
     0.0,
-    1.644,
-    1.715
+    1.607,
+    1.681
    ],
    [
-    1.738,
-    1.644,
+    1.714,
+    1.607,
     0.0,
-    0.587
+    0.64
    ],
    [
-    1.756,
-    1.715,
-    0.587,
+    1.728,
+    1.681,
+    0.64,
     0.0
    ]
   ],
-  "within": 0.5679311849832125,
-  "between": 1.7131814245217902,
+  "within": 0.6294741867895521,
+  "between": 1.6822112594597596,
   "nearer_own_side": {
    "al-Kāmil fī l-lugha wa-l-adab, first half": true,
    "al-Kāmil fī l-lugha wa-l-adab, second half": true,
@@ -190,8 +186,8 @@
      "feature": "هذا",
      "d": 2.02,
      "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 15.29,
-     "rate_b": 7.12,
+     "rate_a": 15.15,
+     "rate_b": 7.05,
      "units_agree": 1.0,
      "units": [
       2,
@@ -212,8 +208,8 @@
      "feature": "إنما",
      "d": 1.82,
      "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 5.08,
-     "rate_b": 1.48,
+     "rate_a": 5.04,
+     "rate_b": 1.46,
      "units_agree": 1.0,
      "units": [
       2,
@@ -232,10 +228,10 @@
     {
      "key": "W:كما",
      "feature": "كما",
-     "d": 1.47,
+     "d": 1.46,
      "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 3.58,
-     "rate_b": 0.99,
+     "rate_a": 3.55,
+     "rate_b": 0.98,
      "units_agree": 1.0,
      "units": [
       2,
@@ -256,8 +252,8 @@
      "feature": "أي",
      "d": 1.41,
      "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 4.45,
-     "rate_b": 1.28,
+     "rate_a": 4.42,
+     "rate_b": 1.27,
      "units_agree": 1.0,
      "units": [
       2,
@@ -278,8 +274,8 @@
      "feature": "هو",
      "d": 1.39,
      "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 9.15,
-     "rate_b": 4.95,
+     "rate_a": 9.07,
+     "rate_b": 4.91,
      "units_agree": 1.0,
      "units": [
       2,
@@ -298,10 +294,10 @@
     {
      "key": "W:ذلك",
      "feature": "ذلك",
-     "d": 1.11,
+     "d": 1.12,
      "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 11.02,
-     "rate_b": 6.69,
+     "rate_a": 10.93,
+     "rate_b": 6.63,
      "units_agree": 1.0,
      "units": [
       2,
@@ -322,8 +318,8 @@
      "feature": "كـ (proclitic)",
      "d": 0.98,
      "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 4.52,
-     "rate_b": 2.29,
+     "rate_a": 4.48,
+     "rate_b": 2.27,
      "units_agree": 1.0,
      "units": [
       2,
@@ -340,12 +336,34 @@
      "family": "function"
     },
     {
+     "key": "W:هنا",
+     "feature": "هنا",
+     "d": 0.96,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 0.43,
+     "rate_b": 0.04,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 33,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.52
+     ],
+     "family": "function"
+    },
+    {
      "key": "W:أما",
      "feature": "أما",
      "d": 0.78,
      "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 3.28,
-     "rate_b": 1.95,
+     "rate_a": 3.25,
+     "rate_b": 1.93,
      "units_agree": 1.0,
      "units": [
       2,
@@ -366,8 +384,8 @@
      "feature": "أن",
      "d": 0.75,
      "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 21.04,
-     "rate_b": 17.29,
+     "rate_a": 20.85,
+     "rate_b": 17.15,
      "units_agree": 1.0,
      "units": [
       2,
@@ -382,38 +400,16 @@
       0.52
      ],
      "family": "function"
-    },
-    {
-     "key": "W:لكن",
-     "feature": "لكن",
-     "d": 0.69,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 1.9,
-     "rate_b": 1.14,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 65,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.51
-     ],
-     "family": "function"
     }
    ],
    "ʿUyūn al-akhbār (Ibn Qutayba)": [
     {
      "key": "W:عن",
      "feature": "عن",
-     "d": -1.75,
+     "d": -1.74,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 8.49,
-     "rate_b": 22.05,
+     "rate_a": 8.41,
+     "rate_b": 21.87,
      "units_agree": 1.0,
      "units": [
       2,
@@ -434,8 +430,8 @@
      "feature": "لا",
      "d": -1.61,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 12.34,
-     "rate_b": 22.3,
+     "rate_a": 12.23,
+     "rate_b": 22.12,
      "units_agree": 1.0,
      "units": [
       2,
@@ -456,8 +452,8 @@
      "feature": "بـ (proclitic)",
      "d": -1.02,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 21.01,
-     "rate_b": 26.3,
+     "rate_a": 20.81,
+     "rate_b": 26.08,
      "units_agree": 1.0,
      "units": [
       2,
@@ -478,8 +474,8 @@
      "feature": "إن",
      "d": -1.01,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 13.95,
-     "rate_b": 19.33,
+     "rate_a": 13.82,
+     "rate_b": 19.17,
      "units_agree": 1.0,
      "units": [
       2,
@@ -500,8 +496,8 @@
      "feature": "ـنا (suffix)",
      "d": -0.96,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 6.72,
-     "rate_b": 11.76,
+     "rate_a": 6.65,
+     "rate_b": 11.66,
      "units_agree": 1.0,
      "units": [
       2,
@@ -523,7 +519,7 @@
      "d": -0.82,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
      "rate_a": 0.21,
-     "rate_b": 0.91,
+     "rate_b": 0.9,
      "units_agree": 1.0,
      "units": [
       2,
@@ -542,10 +538,10 @@
     {
      "key": "ENC:ك",
      "feature": "ـك (suffix)",
-     "d": -0.66,
+     "d": -0.67,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 29.46,
-     "rate_b": 41.91,
+     "rate_a": 29.19,
+     "rate_b": 41.59,
      "units_agree": 1.0,
      "units": [
       2,
@@ -566,8 +562,8 @@
      "feature": "ما",
      "d": -0.63,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 15.74,
-     "rate_b": 19.04,
+     "rate_a": 15.6,
+     "rate_b": 18.89,
      "units_agree": 1.0,
      "units": [
       2,
@@ -588,8 +584,8 @@
      "feature": "إلا",
      "d": -0.62,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 4.11,
-     "rate_b": 5.56,
+     "rate_a": 4.07,
+     "rate_b": 5.51,
      "units_agree": 1.0,
      "units": [
       2,
@@ -610,8 +606,8 @@
      "feature": "أنا",
      "d": -0.6,
      "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 1.53,
-     "rate_b": 2.53,
+     "rate_a": 1.51,
+     "rate_b": 2.5,
      "units_agree": 1.0,
      "units": [
       2,
@@ -626,4192 +622,6 @@
       0.58
      ],
      "family": "function"
-    }
-   ]
-  },
-  "lemma": {
-   "al-Kāmil (al-Mubarrad)": [
-    {
-     "key": "قول",
-     "feature": "قول",
-     "d": 2.08,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 12.7,
-     "rate_b": 1.86,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.59
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "جل",
-     "feature": "جل",
-     "d": 1.66,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 2.23,
-     "rate_b": 0.4,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 65,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.54
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "عز",
-     "feature": "عز",
-     "d": 1.47,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 2.09,
-     "rate_b": 0.52,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 66,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.56
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "معنى",
-     "feature": "معنى",
-     "d": 1.4,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 2.39,
-     "rate_b": 0.31,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 62,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.59
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "أصل",
-     "feature": "أصل",
-     "d": 1.31,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 1.33,
-     "rate_b": 0.21,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 54,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.68
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "روى",
-     "feature": "روى",
-     "d": 1.23,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 2.0,
-     "rate_b": 0.43,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 65,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.54
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "جاز",
-     "feature": "جاز",
-     "d": 1.21,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 0.82,
-     "rate_b": 0.1,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 48,
-     "first": [
-      [
-       1,
-       1
-      ],
-      0.5
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "أراد",
-     "feature": "أراد",
-     "d": 1.09,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 3.91,
-     "rate_b": 2.02,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.51
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "عباس",
-     "feature": "عباس",
-     "d": 1.03,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 2.46,
-     "rate_b": 0.88,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 67,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.53
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "ذكر",
-     "feature": "ذكر",
-     "d": 0.96,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 3.57,
-     "rate_b": 1.92,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 69,
-     "first": [
-      [
-       1,
-       1
-      ],
-      0.58
-     ],
-     "family": "lemma"
-    }
-   ],
-   "ʿUyūn al-akhbār (Ibn Qutayba)": [
-    {
-     "key": "حدث",
-     "feature": "حدث",
-     "d": -1.19,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 1.37,
-     "rate_b": 5.77,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 84,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.64
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "بعض",
-     "feature": "بعض",
-     "d": -0.93,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 1.74,
-     "rate_b": 3.4,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 84,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.55
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "حاتم",
-     "feature": "حاتم",
-     "d": -0.89,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 0.16,
-     "rate_b": 0.87,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 59,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.73
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "بلغ",
-     "feature": "بلغ",
-     "d": -0.88,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 0.75,
-     "rate_b": 1.56,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 80,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.53
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "قدر",
-     "feature": "قدر",
-     "d": -0.88,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 0.33,
-     "rate_b": 0.97,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 68,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.56
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "وجد",
-     "feature": "وجد",
-     "d": -0.85,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 0.51,
-     "rate_b": 1.28,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 77,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.51
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "أعرابي",
-     "feature": "أعرابي",
-     "d": -0.84,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 0.58,
-     "rate_b": 1.7,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 66,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.64
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "الأصمعي",
-     "feature": "الأصمعي",
-     "d": -0.82,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 0.55,
-     "rate_b": 1.58,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 72,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.55
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "محمد",
-     "feature": "محمد",
-     "d": -0.79,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 1.11,
-     "rate_b": 2.3,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 79,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.54
-     ],
-     "family": "lemma"
-    },
-    {
-     "key": "أخبر",
-     "feature": "أخبر",
-     "d": -0.78,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 0.34,
-     "rate_b": 0.97,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 65,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.63
-     ],
-     "family": "lemma"
-    }
-   ]
-  },
-  "nfunc": {
-   "al-Kāmil (al-Mubarrad)": [
-    {
-     "key": "مبتدأ>خبر",
-     "feature": "مبتدأ + خبر",
-     "d": 1.49,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 8.98,
-     "rate_b": 5.35,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.56
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "شحاج",
-         false
-        ],
-        [
-         "إنما",
-         false
-        ],
-        [
-         "هو",
-         true
-        ],
-        [
-         "استعارة",
-         true
-        ],
-        [
-         "في",
-         false
-        ],
-        [
-         "شدة",
-         false
-        ],
-        [
-         "الصوت",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "من",
-         false
-        ],
-        [
-         "هو",
-         true
-        ],
-        [
-         "أقرب",
-         true
-        ],
-        [
-         "إلينا",
-         false
-        ],
-        [
-         "على",
-         false
-        ],
-        [
-         "حال",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "F:خبر",
-     "feature": "خبر",
-     "d": 1.3,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 16.61,
-     "rate_b": 10.9,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.57
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "السمع",
-         false
-        ],
-        [
-         "في",
-         false
-        ],
-        [
-         "الأصل",
-         false
-        ],
-        [
-         "مصدر",
-         true
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "هاهنا",
-         false
-        ],
-        [
-         "رجلان",
-         true
-        ],
-        [
-         "كلاهما",
-         false
-        ],
-        [
-         "إليك",
-         false
-        ],
-        [
-         "بغيض",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "مضاف إليه>مبتدأ",
-     "feature": "مضاف إليه + مبتدأ",
-     "d": 1.3,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 3.0,
-     "rate_b": 1.67,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.54
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "استعارة",
-         false
-        ],
-        [
-         "في",
-         false
-        ],
-        [
-         "شدة",
-         false
-        ],
-        [
-         "الصوت",
-         true
-        ],
-        [
-         "وأصله",
-         true
-        ],
-        [
-         "للبغل",
-         false
-        ],
-        [
-         "والعرب",
-         false
-        ],
-        [
-         "تستعير",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "لرجل",
-         false
-        ],
-        [
-         "من",
-         false
-        ],
-        [
-         "بني",
-         false
-        ],
-        [
-         "هاشم",
-         true
-        ],
-        [
-         "وهو",
-         true
-        ],
-        [
-         "جعفر",
-         false
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "محمد",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "F:بدل",
-     "feature": "بدل",
-     "d": 1.26,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 7.95,
-     "rate_b": 5.28,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.53
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "بدئه",
-         false
-        ],
-        [
-         "أي",
-         false
-        ],
-        [
-         "وهذه",
-         false
-        ],
-        [
-         "الحالة",
-         true
-        ],
-        [
-         "والنصب",
-         false
-        ],
-        [
-         "على",
-         false
-        ],
-        [
-         "وجهين",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "الحنفية",
-         false
-        ],
-        [
-         "عبد",
-         false
-        ],
-        [
-         "الله",
-         false
-        ],
-        [
-         "بن",
-         true
-        ],
-        [
-         "الزبير",
-         false
-        ],
-        [
-         "فقال",
-         false
-        ],
-        [
-         "معاوية",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "F:مبتدأ",
-     "feature": "مبتدأ",
-     "d": 1.23,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 27.97,
-     "rate_b": 20.14,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.54
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "شحاج",
-         false
-        ],
-        [
-         "إنما",
-         false
-        ],
-        [
-         "هو",
-         true
-        ],
-        [
-         "استعارة",
-         false
-        ],
-        [
-         "في",
-         false
-        ],
-        [
-         "شدة",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "هاهنا",
-         false
-        ],
-        [
-         "رجلان",
-         false
-        ],
-        [
-         "كلاهما",
-         true
-        ],
-        [
-         "إليك",
-         false
-        ],
-        [
-         "بغيض",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "مضاف إليه>بدل",
-     "feature": "مضاف إليه + بدل",
-     "d": 1.17,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 2.85,
-     "rate_b": 1.42,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.55
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "ويجوز",
-         false
-        ],
-        [
-         "في",
-         false
-        ],
-        [
-         "غير",
-         false
-        ],
-        [
-         "هذا",
-         true
-        ],
-        [
-         "الموضع",
-         true
-        ],
-        [
-         "أن",
-         false
-        ],
-        [
-         "تقع",
-         false
-        ],
-        [
-         "إما",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "بن",
-         false
-        ],
-        [
-         "الحنفية",
-         false
-        ],
-        [
-         "عبد",
-         false
-        ],
-        [
-         "الله",
-         true
-        ],
-        [
-         "بن",
-         true
-        ],
-        [
-         "الزبير",
-         false
-        ],
-        [
-         "فقال",
-         false
-        ],
-        [
-         "معاوية",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "خبر>فعل ماض",
-     "feature": "خبر + فعل ماض",
-     "d": 1.16,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 1.5,
-     "rate_b": 0.72,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 69,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.57
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "ساج",
-         false
-        ],
-        [
-         "أي",
-         false
-        ],
-        [
-         "ساكن",
-         true
-        ],
-        [
-         "قال",
-         true
-        ],
-        [
-         "الله",
-         false
-        ],
-        [
-         "عز",
-         false
-        ],
-        [
-         "وجل",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "ابن",
-         false
-        ],
-        [
-         "السكة",
-         false
-        ],
-        [
-         "وهي",
-         false
-        ],
-        [
-         "أمه",
-         true
-        ],
-        [
-         "وكانت",
-         true
-        ],
-        [
-         "سوداء",
-         false
-        ],
-        [
-         "حبشية",
-         false
-        ],
-        [
-         "وكان",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "خبر>صفة",
-     "feature": "خبر + صفة",
-     "d": 1.16,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 1.24,
-     "rate_b": 0.52,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 66,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.52
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "ضيق",
-         true
-        ],
-        [
-         "شديد",
-         true
-        ],
-        [
-         "الضيق",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "المهيرات",
-         false
-        ],
-        [
-         "مهيرة",
-         false
-        ],
-        [
-         "وهي",
-         false
-        ],
-        [
-         "الحرة",
-         true
-        ],
-        [
-         "الممهورة",
-         true
-        ],
-        [
-         "و",
-         false
-        ],
-        [
-         "مفعول",
-         false
-        ],
-        [
-         "يخرج",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "توكيد>اسم حرف ناسخ",
-     "feature": "توكيد + اسم حرف ناسخ",
-     "d": 1.14,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 0.95,
-     "rate_b": 0.34,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 63,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.6
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "رسول",
-         false
-        ],
-        [
-         "صاحب",
-         false
-        ],
-        [
-         "الثغر",
-         false
-        ],
-        [
-         "فإن",
-         true
-        ],
-        [
-         "إبطاء",
-         true
-        ],
-        [
-         "ساعة",
-         false
-        ],
-        [
-         "يفسد",
-         false
-        ],
-        [
-         "تدبير",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "بلال",
-         false
-        ],
-        [
-         "عند",
-         false
-        ],
-        [
-         "جرير",
-         false
-        ],
-        [
-         "أن",
-         true
-        ],
-        [
-         "جريرا",
-         true
-        ],
-        [
-         "في",
-         false
-        ],
-        [
-         "أول",
-         false
-        ],
-        [
-         "دخوله",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "مبتدأ>مبتدأ",
-     "feature": "مبتدأ + مبتدأ",
-     "d": 1.04,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 0.92,
-     "rate_b": 0.38,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 65,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.57
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "وعوده",
-         false
-        ],
-        [
-         "على",
-         false
-        ],
-        [
-         "بدئه",
-         false
-        ],
-        [
-         "أي",
-         true
-        ],
-        [
-         "وهذه",
-         true
-        ],
-        [
-         "الحالة",
-         false
-        ],
-        [
-         "والنصب",
-         false
-        ],
-        [
-         "على",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "من",
-         true
-        ],
-        [
-         "هو",
-         true
-        ],
-        [
-         "أقرب",
-         false
-        ],
-        [
-         "إلينا",
-         false
-        ],
-        [
-         "على",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    }
-   ],
-   "ʿUyūn al-akhbār (Ibn Qutayba)": [
-    {
-     "key": "مضاف إليه>حرف لا محل له",
-     "feature": "مضاف إليه + حرف لا محل له",
-     "d": -1.43,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 6.49,
-     "rate_b": 9.71,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.56
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "يا",
-         false
-        ],
-        [
-         "أهل",
-         false
-        ],
-        [
-         "الإسلام",
-         true
-        ],
-        [
-         "إن",
-         true
-        ],
-        [
-         "الصبر",
-         false
-        ],
-        [
-         "عز",
-         false
-        ],
-        [
-         "وإن",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "الأنصار",
-         false
-        ],
-        [
-         "فلامه",
-         false
-        ],
-        [
-         "عبد",
-         false
-        ],
-        [
-         "الملك",
-         true
-        ],
-        [
-         "في",
-         true
-        ],
-        [
-         "ذلك",
-         false
-        ],
-        [
-         "فكتب",
-         false
-        ],
-        [
-         "إليه",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "حرف لا محل له>فعل مضارع",
-     "feature": "حرف لا محل له + فعل مضارع",
-     "d": -0.91,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 12.66,
-     "rate_b": 15.87,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.51
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "كنا",
-         false
-        ],
-        [
-         "مائة",
-         false
-        ],
-        [
-         "كالذهب",
-         false
-        ],
-        [
-         "لم",
-         true
-        ],
-        [
-         "نكثر",
-         true
-        ],
-        [
-         "فنتواكل",
-         false
-        ],
-        [
-         "ولم",
-         false
-        ],
-        [
-         "نقل",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "تسمع",
-         false
-        ],
-        [
-         "لأضراسها",
-         false
-        ],
-        [
-         "قعقعة",
-         false
-        ],
-        [
-         "ولا",
-         true
-        ],
-        [
-         "تزال",
-         true
-        ],
-        [
-         "جارتها",
-         false
-        ],
-        [
-         "مفزعة",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "F:اسم مجرور",
-     "feature": "اسم مجرور",
-     "d": -0.83,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 35.41,
-     "rate_b": 38.77,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.51
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "ومن",
-         false
-        ],
-        [
-         "أحسن",
-         true
-        ],
-        [
-         "ما",
-         false
-        ],
-        [
-         "قيل",
-         false
-        ],
-        [
-         "في",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "وعن",
-         false
-        ],
-        [
-         "أنس",
-         true
-        ],
-        [
-         "قال",
-         false
-        ],
-        [
-         "قال",
-         false
-        ],
-        [
-         "رسول",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "حرف لا محل له>اسم مجرور",
-     "feature": "حرف لا محل له + اسم مجرور",
-     "d": -0.83,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 35.23,
-     "rate_b": 38.57,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.51
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "ومن",
-         true
-        ],
-        [
-         "أحسن",
-         true
-        ],
-        [
-         "ما",
-         false
-        ],
-        [
-         "قيل",
-         false
-        ],
-        [
-         "في",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "وعن",
-         true
-        ],
-        [
-         "أنس",
-         true
-        ],
-        [
-         "قال",
-         false
-        ],
-        [
-         "قال",
-         false
-        ],
-        [
-         "رسول",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "مفعول به>حرف لا محل له",
-     "feature": "مفعول به + حرف لا محل له",
-     "d": -0.81,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 3.46,
-     "rate_b": 4.55,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.51
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "وهو",
-         false
-        ],
-        [
-         "بأنطاكية",
-         false
-        ],
-        [
-         "فدعا",
-         false
-        ],
-        [
-         "رجالا",
-         true
-        ],
-        [
-         "من",
-         true
-        ],
-        [
-         "عظمائهم",
-         false
-        ],
-        [
-         "فقال",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "من",
-         false
-        ],
-        [
-         "رجل",
-         false
-        ],
-        [
-         "أحفى",
-         false
-        ],
-        [
-         "شعره",
-         true
-        ],
-        [
-         "ثم",
-         true
-        ],
-        [
-         "أعفاه",
-         false
-        ],
-        [
-         "أو",
-         false
-        ],
-        [
-         "قصر",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "F:فعل أمر",
-     "feature": "فعل أمر",
-     "d": -0.71,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 4.37,
-     "rate_b": 6.19,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.5
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "احرص",
-         true
-        ],
-        [
-         "على",
-         false
-        ],
-        [
-         "الموت",
-         false
-        ],
-        [
-         "توهب",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "شمي",
-         true
-        ],
-        [
-         "عوارضها",
-         false
-        ],
-        [
-         "وانظري",
-         false
-        ],
-        [
-         "إلى",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "اسم مجرور>حرف لا محل له",
-     "feature": "اسم مجرور + حرف لا محل له",
-     "d": -0.71,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 4.14,
-     "rate_b": 5.16,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.53
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "بالمعروف",
-         false
-        ],
-        [
-         "وينهون",
-         false
-        ],
-        [
-         "عن",
-         false
-        ],
-        [
-         "المنكر",
-         true
-        ],
-        [
-         "ولا",
-         true
-        ],
-        [
-         "يظلمون",
-         false
-        ],
-        [
-         "أحدا",
-         false
-        ],
-        [
-         "ويتناصفون",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "وأكرم",
-         false
-        ],
-        [
-         "به",
-         false
-        ],
-        [
-         "من",
-         false
-        ],
-        [
-         "اللؤم",
-         true
-        ],
-        [
-         "فلا",
-         true
-        ],
-        [
-         "عار",
-         false
-        ],
-        [
-         "على",
-         false
-        ],
-        [
-         "مسلم",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "جار ومجرور>مفعول به",
-     "feature": "جار ومجرور + مفعول به",
-     "d": -0.7,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 2.26,
-     "rate_b": 3.21,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.51
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "على",
-         false
-        ],
-        [
-         "الموت",
-         false
-        ],
-        [
-         "توهب",
-         false
-        ],
-        [
-         "لك",
-         true
-        ],
-        [
-         "الحياة",
-         true
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "الله",
-         false
-        ],
-        [
-         "قد",
-         false
-        ],
-        [
-         "رفع",
-         false
-        ],
-        [
-         "بالإسلام",
-         true
-        ],
-        [
-         "الخسيسة",
-         true
-        ],
-        [
-         "وأتم",
-         false
-        ],
-        [
-         "النقيصة",
-         false
-        ],
-        [
-         "وأكرم",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "ظرف مكان>مضاف إليه",
-     "feature": "ظرف مكان + مضاف إليه",
-     "d": -0.7,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 2.01,
-     "rate_b": 2.71,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.5
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "النصر",
-         false
-        ],
-        [
-         "مع",
-         true
-        ],
-        [
-         "الصبر",
-         true
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "قبضها",
-         false
-        ],
-        [
-         "أمره",
-         false
-        ],
-        [
-         "يقسمها",
-         false
-        ],
-        [
-         "بين",
-         true
-        ],
-        [
-         "جلسائه",
-         true
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "فعل أمر>مفعول به",
-     "feature": "فعل أمر + مفعول به",
-     "d": -0.69,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 0.86,
-     "rate_b": 1.53,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 81,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.54
-     ],
-     "family": "nfunc",
-     "examples": [
-      {
-       "words": [
-        [
-         "فإنه",
-         false
-        ],
-        [
-         "ظل",
-         false
-        ],
-        [
-         "الموت",
-         false
-        ],
-        [
-         "واتق",
-         true
-        ],
-        [
-         "الرمح",
-         true
-        ],
-        [
-         "فإنه",
-         false
-        ],
-        [
-         "رشاء",
-         false
-        ],
-        [
-         "المنية",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "شمي",
-         true
-        ],
-        [
-         "عوارضها",
-         true
-        ],
-        [
-         "وانظري",
-         false
-        ],
-        [
-         "إلى",
-         false
-        ],
-        [
-         "عقبها",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    }
-   ]
-  },
-  "nlink": {
-   "al-Kāmil (al-Mubarrad)": [
-    {
-     "key": "بدل→مضاف إليه",
-     "feature": "بدل من «مضاف إليه»",
-     "d": 1.45,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 9.52,
-     "rate_b": 2.5,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.63
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "ويجوز",
-         false
-        ],
-        [
-         "في",
-         false
-        ],
-        [
-         "غير",
-         false
-        ],
-        [
-         "هذا",
-         true
-        ],
-        [
-         "الموضع",
-         true
-        ],
-        [
-         "أن",
-         false
-        ],
-        [
-         "تقع",
-         false
-        ],
-        [
-         "إما",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "إلى",
-         false
-        ],
-        [
-         "قيس",
-         false
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "سعد",
-         true
-        ],
-        [
-         "بن",
-         true
-        ],
-        [
-         "عبادة",
-         false
-        ],
-        [
-         "يعلمه",
-         false
-        ],
-        [
-         "فدخل",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "بدل:-1",
-     "feature": "بدل, linked to the word right before",
-     "d": 1.33,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 15.5,
-     "rate_b": 9.29,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.54
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "على",
-         false
-        ],
-        [
-         "بدئه",
-         false
-        ],
-        [
-         "أي",
-         false
-        ],
-        [
-         "وهذه",
-         true
-        ],
-        [
-         "الحالة",
-         true
-        ],
-        [
-         "والنصب",
-         false
-        ],
-        [
-         "على",
-         false
-        ],
-        [
-         "وجهين",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "إلى",
-         false
-        ],
-        [
-         "قيس",
-         false
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "سعد",
-         true
-        ],
-        [
-         "بن",
-         true
-        ],
-        [
-         "عبادة",
-         false
-        ],
-        [
-         "يعلمه",
-         false
-        ],
-        [
-         "فدخل",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "تعلق→محذوف خبر",
-     "feature": "تعلق بـ«محذوف خبر»",
-     "d": 1.08,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 12.98,
-     "rate_b": 9.01,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       1
-      ],
-      0.51
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "يفعل",
-         false
-        ],
-        [
-         "فعلا",
-         false
-        ],
-        [
-         "فالاسم",
-         false
-        ],
-        [
-         "منه",
-         true
-        ],
-        [
-         "على",
-         false
-        ],
-        [
-         "فعل",
-         false
-        ],
-        [
-         "فرق",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "يومه",
-         false
-        ],
-        [
-         "فمات",
-         false
-        ],
-        [
-         "غريبا",
-         false
-        ],
-        [
-         "بحوران",
-         true
-        ],
-        [
-         "والسلام",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "نعت→خبر",
-     "feature": "نعت لـ«خبر»",
-     "d": 1.03,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 4.02,
-     "rate_b": 1.89,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 66,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.54
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "ضيق",
-         true
-        ],
-        [
-         "شديد",
-         true
-        ],
-        [
-         "الضيق",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "غربان",
-         false
-        ],
-        [
-         "العرب",
-         false
-        ],
-        [
-         "وهو",
-         false
-        ],
-        [
-         "السليك",
-         true
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "عمير",
-         false
-        ],
-        [
-         "السعدي",
-         true
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "توكيد→محذوف خبر",
-     "feature": "توكيد لـ«محذوف خبر»",
-     "d": 0.78,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 0.38,
-     "rate_b": 0.07,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 28,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.61
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "فيه",
-         false
-        ],
-        [
-         "إلا",
-         false
-        ],
-        [
-         "النصب",
-         false
-        ],
-        [
-         "لأنك",
-         true
-        ],
-        [
-         "لست",
-         false
-        ],
-        [
-         "تريد",
-         false
-        ],
-        [
-         "بايعته",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "أمي",
-         false
-        ],
-        [
-         "فتاة",
-         false
-        ],
-        [
-         "فكأني",
-         true
-        ],
-        [
-         "نقصت",
-         false
-        ],
-        [
-         "في",
-         false
-        ],
-        [
-         "عينه",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "بدل:+1",
-     "feature": "بدل, linked to the word right after",
-     "d": 0.75,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 1.08,
-     "rate_b": 0.37,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 45,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.67
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "كعب",
-         false
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "ربيعة",
-         false
-        ],
-        [
-         "بن",
-         true
-        ],
-        [
-         "عامر",
-         true
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "صعصعة",
-         false
-        ],
-        [
-         "وهو",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "ابن",
-         false
-        ],
-        [
-         "عبد",
-         false
-        ],
-        [
-         "الله",
-         false
-        ],
-        [
-         "بن",
-         true
-        ],
-        [
-         "عبد",
-         true
-        ],
-        [
-         "المطلب",
-         false
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "هاشم",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "تعلق→محذوف صفة",
-     "feature": "تعلق بـ«محذوف صفة»",
-     "d": 0.73,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 12.35,
-     "rate_b": 9.42,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 70,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.52
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "شدة",
-         false
-        ],
-        [
-         "الصوت",
-         false
-        ],
-        [
-         "وأصله",
-         false
-        ],
-        [
-         "للبغل",
-         true
-        ],
-        [
-         "والعرب",
-         false
-        ],
-        [
-         "تستعير",
-         false
-        ],
-        [
-         "من",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "احتجنا",
-         false
-        ],
-        [
-         "إلى",
-         false
-        ],
-        [
-         "رأيك",
-         false
-        ],
-        [
-         "فيه",
-         true
-        ],
-        [
-         "فقال",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "بدل→مبتدأ",
-     "feature": "بدل من «مبتدأ»",
-     "d": 0.68,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 1.1,
-     "rate_b": 0.47,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 50,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.53
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "على",
-         false
-        ],
-        [
-         "بدئه",
-         false
-        ],
-        [
-         "أي",
-         false
-        ],
-        [
-         "وهذه",
-         true
-        ],
-        [
-         "الحالة",
-         true
-        ],
-        [
-         "والنصب",
-         false
-        ],
-        [
-         "على",
-         false
-        ],
-        [
-         "وجهين",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "محمد",
-         true
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "الحنفية",
-         false
-        ],
-        [
-         "عبد",
-         false
-        ],
-        [
-         "الله",
-         false
-        ],
-        [
-         "بن",
-         true
-        ],
-        [
-         "الزبير",
-         false
-        ],
-        [
-         "فقال",
-         false
-        ],
-        [
-         "معاوية",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "عطف→خبر",
-     "feature": "عطف على «خبر»",
-     "d": 0.66,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 3.97,
-     "rate_b": 2.5,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 66,
-     "first": [
-      [
-       1,
-       0
-      ],
-      0.57
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "فإنما",
-         false
-        ],
-        [
-         "هي",
-         false
-        ],
-        [
-         "إقبال",
-         true
-        ],
-        [
-         "وإدبار",
-         true
-        ],
-        [
-         "يجوز",
-         false
-        ],
-        [
-         "أن",
-         false
-        ],
-        [
-         "تكون",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "تدركوا",
-         false
-        ],
-        [
-         "شأوه",
-         false
-        ],
-        [
-         "ونحن",
-         false
-        ],
-        [
-         "أنصار",
-         true
-        ],
-        [
-         "الدين",
-         false
-        ],
-        [
-         "الذي",
-         false
-        ],
-        [
-         "خرجت",
-         false
-        ],
-        [
-         "منه",
-         false
-        ],
-        [
-         "وأعداء",
-         true
-        ],
-        [
-         "الدين",
-         false
-        ],
-        [
-         "الذي",
-         false
-        ],
-        [
-         "خرجت",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    },
-    {
-     "key": "حال→فاعل",
-     "feature": "حال من «فاعل»",
-     "d": 0.65,
-     "lead": "al-Kāmil (al-Mubarrad)",
-     "rate_a": 0.74,
-     "rate_b": 0.3,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 42,
-     "first": [
-      [
-       1,
-       1
-      ],
-      0.55
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "زيدت",
-         false
-        ],
-        [
-         "الهمزة",
-         false
-        ],
-        [
-         "أولا",
-         true
-        ],
-        [
-         "في",
-         false
-        ],
-        [
-         "أفعلت",
-         false
-        ],
-        [
-         "…",
-         false
-        ],
-        [
-         "اللص",
-         false
-        ],
-        [
-         "وعافاه",
-         false
-        ],
-        [
-         "الله",
-         true
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      },
-      {
-       "words": [
-        [
-         "عبيطا",
-         true
-        ],
-        [
-         "خرادله",
-         true
-        ],
-        [
-         "فالعبيط",
-         false
-        ],
-        [
-         "الطري",
-         false
-        ],
-        [
-         "يقال",
-         false
-        ]
-       ],
-       "title": "الكامل في اللغة والأدب"
-      }
-     ]
-    }
-   ],
-   "ʿUyūn al-akhbār (Ibn Qutayba)": [
-    {
-     "key": "تعلق:-4-7",
-     "feature": "تعلق, linked to 4–7 words before",
-     "d": -1.19,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 13.04,
-     "rate_b": 17.58,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.51
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "وقال",
-         true
-        ],
-        [
-         "أبو",
-         false
-        ],
-        [
-         "بكر",
-         false
-        ],
-        [
-         "الصديق",
-         false
-        ],
-        [
-         "رضي",
-         false
-        ],
-        [
-         "الله",
-         false
-        ],
-        [
-         "عنه",
-         false
-        ],
-        [
-         "لخالد",
-         true
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "الوليد",
-         false
-        ],
-        [
-         "حين",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "رفع",
-         false
-        ],
-        [
-         "بالإسلام",
-         false
-        ],
-        [
-         "الخسيسة",
-         false
-        ],
-        [
-         "وأتم",
-         true
-        ],
-        [
-         "النقيصة",
-         false
-        ],
-        [
-         "وأكرم",
-         false
-        ],
-        [
-         "به",
-         false
-        ],
-        [
-         "من",
-         true
-        ],
-        [
-         "اللؤم",
-         false
-        ],
-        [
-         "فلا",
-         false
-        ],
-        [
-         "عار",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "تعلق→حرف لا محل له",
-     "feature": "تعلق بـ«حرف لا محل له»",
-     "d": -1.09,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 2.34,
-     "rate_b": 6.11,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 83,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.6
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "إذا",
-         true
-        ],
-        [
-         "استمكن",
-         false
-        ],
-        [
-         "عدوي",
-         false
-        ],
-        [
-         "من",
-         false
-        ],
-        [
-         "ظهري",
-         false
-        ],
-        [
-         "فلا",
-         true
-        ],
-        [
-         "يبق",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "وكيف",
-         false
-        ],
-        [
-         "لا",
-         false
-        ],
-        [
-         "أعجب",
-         true
-        ],
-        [
-         "بهن",
-         true
-        ],
-        [
-         "وهن",
-         false
-        ],
-        [
-         "يأتين",
-         false
-        ],
-        [
-         "بمثلك",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "تعلق:-2-3",
-     "feature": "تعلق, linked to 2–3 words before",
-     "d": -0.97,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 39.15,
-     "rate_b": 45.91,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.52
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "أبو",
-         false
-        ],
-        [
-         "بكر",
-         false
-        ],
-        [
-         "الصديق",
-         false
-        ],
-        [
-         "رضي",
-         true
-        ],
-        [
-         "الله",
-         false
-        ],
-        [
-         "عنه",
-         true
-        ],
-        [
-         "لخالد",
-         false
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "الوليد",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "قال",
-         false
-        ],
-        [
-         "رسول",
-         false
-        ],
-        [
-         "الله",
-         false
-        ],
-        [
-         "صلى",
-         true
-        ],
-        [
-         "الله",
-         false
-        ],
-        [
-         "عليه",
-         true
-        ],
-        [
-         "وسلم",
-         false
-        ],
-        [
-         "وأم",
-         false
-        ],
-        [
-         "سليم",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "عطف:-8+",
-     "feature": "عطف, linked to 8 or more words before",
-     "d": -0.94,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 0.8,
-     "rate_b": 2.44,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 73,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.57
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "وإقامته",
-         true
-        ],
-        [
-         "ظهره",
-         false
-        ],
-        [
-         "وإدارته",
-         false
-        ],
-        [
-         "…",
-         false
-        ],
-        [
-         "إلى",
-         false
-        ],
-        [
-         "أذنه",
-         false
-        ],
-        [
-         "ورفعه",
-         true
-        ],
-        [
-         "بياض",
-         false
-        ],
-        [
-         "عينيه",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "نشأ",
-         false
-        ],
-        [
-         "فيهم",
-         false
-        ],
-        [
-         "علي",
-         true
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "الحسين",
-         false
-        ],
-        [
-         "…",
-         false
-        ],
-        [
-         "أبي",
-         false
-        ],
-        [
-         "بكر",
-         false
-        ],
-        [
-         "وسالم",
-         true
-        ],
-        [
-         "بن",
-         false
-        ],
-        [
-         "عبد",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "تعلق→اسم مجرور",
-     "feature": "تعلق بـ«اسم مجرور»",
-     "d": -0.91,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 1.62,
-     "rate_b": 3.23,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 82,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.51
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "والترك",
-         false
-        ],
-        [
-         "للاستعانة",
-         false
-        ],
-        [
-         "في",
-         false
-        ],
-        [
-         "ضرب",
-         true
-        ],
-        [
-         "الكرة",
-         false
-        ],
-        [
-         "بسوط",
-         true
-        ],
-        [
-         "والتأثير",
-         false
-        ],
-        [
-         "في",
-         false
-        ],
-        [
-         "الأرض",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "وعن",
-         false
-        ],
-        [
-         "الحسن",
-         true
-        ],
-        [
-         "عن",
-         false
-        ],
-        [
-         "سمرة",
-         false
-        ],
-        [
-         "عن",
-         true
-        ],
-        [
-         "النبي",
-         false
-        ],
-        [
-         "صلى",
-         false
-        ],
-        [
-         "الله",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "تعلق→معطوف",
-     "feature": "تعلق بـ«معطوف»",
-     "d": -0.86,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 1.94,
-     "rate_b": 4.21,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 82,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.56
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "وكفه",
-         false
-        ],
-        [
-         "إلى",
-         false
-        ],
-        [
-         "صدره",
-         false
-        ],
-        [
-         "وإلقاؤه",
-         true
-        ],
-        [
-         "ببصره",
-         true
-        ],
-        [
-         "إلى",
-         false
-        ],
-        [
-         "معلم",
-         false
-        ],
-        [
-         "الرمي",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "والحسب",
-         true
-        ],
-        [
-         "على",
-         true
-        ],
-        [
-         "ما",
-         false
-        ],
-        [
-         "قد",
-         false
-        ],
-        [
-         "علمته",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "عطف جملة:-8+",
-     "feature": "عطف جملة, linked to 8 or more words before",
-     "d": -0.86,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 0.33,
-     "rate_b": 1.12,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 60,
-     "first": [
-      [
-       2,
-       0
-      ],
-      0.52
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "بالليل",
-         false
-        ],
-        [
-         "ويوفون",
-         false
-        ],
-        [
-         "بالعهد",
-         false
-        ],
-        [
-         "ويأمرون",
-         true
-        ],
-        [
-         "بالمعروف",
-         false
-        ],
-        [
-         "وينهون",
-         false
-        ],
-        [
-         "عن",
-         false
-        ],
-        [
-         "المنكر",
-         false
-        ],
-        [
-         "ولا",
-         false
-        ],
-        [
-         "يظلمون",
-         false
-        ],
-        [
-         "أحدا",
-         false
-        ],
-        [
-         "ويتناصفون",
-         true
-        ],
-        [
-         "بينهم",
-         false
-        ],
-        [
-         "ومن",
-         false
-        ],
-        [
-         "أجل",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "فكب",
-         true
-        ],
-        [
-         "مجاشع",
-         false
-        ],
-        [
-         "على",
-         false
-        ],
-        [
-         "الكتابة",
-         false
-        ],
-        [
-         "إناء",
-         false
-        ],
-        [
-         "ثم",
-         false
-        ],
-        [
-         "أدخل",
-         false
-        ],
-        [
-         "كاتبا",
-         false
-        ],
-        [
-         "فقرأه",
-         true
-        ],
-        [
-         "فأخرج",
-         false
-        ],
-        [
-         "نصرا",
-         false
-        ],
-        [
-         "وطلقها",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "عطف جملة:-4-7",
-     "feature": "عطف جملة, linked to 4–7 words before",
-     "d": -0.85,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 2.07,
-     "rate_b": 4.1,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 82,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.53
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "لأن",
-         false
-        ],
-        [
-         "القوم",
-         false
-        ],
-        [
-         "يصومون",
-         true
-        ],
-        [
-         "بالنهار",
-         false
-        ],
-        [
-         "ويقومون",
-         false
-        ],
-        [
-         "بالليل",
-         false
-        ],
-        [
-         "ويوفون",
-         true
-        ],
-        [
-         "بالعهد",
-         false
-        ],
-        [
-         "ويأمرون",
-         false
-        ],
-        [
-         "بالمعروف",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "خير",
-         false
-        ],
-        [
-         "نسائكم",
-         false
-        ],
-        [
-         "التي",
-         false
-        ],
-        [
-         "تدخل",
-         true
-        ],
-        [
-         "قيسا",
-         false
-        ],
-        [
-         "وتخرج",
-         false
-        ],
-        [
-         "ميسا",
-         false
-        ],
-        [
-         "وتملأ",
-         true
-        ],
-        [
-         "بيتها",
-         false
-        ],
-        [
-         "أقطا",
-         false
-        ],
-        [
-         "وحيسا",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "عطف:-4-7",
-     "feature": "عطف, linked to 4–7 words before",
-     "d": -0.83,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 4.28,
-     "rate_b": 7.0,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.5
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "جمعوا",
-         false
-        ],
-        [
-         "وكم",
-         false
-        ],
-        [
-         "من",
-         false
-        ],
-        [
-         "ميتة",
-         true
-        ],
-        [
-         "علتها",
-         false
-        ],
-        [
-         "طلب",
-         false
-        ],
-        [
-         "الحياة",
-         false
-        ],
-        [
-         "وحياة",
-         true
-        ],
-        [
-         "سببها",
-         false
-        ],
-        [
-         "التعرض",
-         false
-        ],
-        [
-         "للموت",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "بلى",
-         false
-        ],
-        [
-         "لا",
-         false
-        ],
-        [
-         "أريده",
-         false
-        ],
-        [
-         "أخا",
-         true
-        ],
-        [
-         "فلان",
-         false
-        ],
-        [
-         "ولا",
-         false
-        ],
-        [
-         "ابن",
-         false
-        ],
-        [
-         "فلان",
-         false
-        ],
-        [
-         "ولا",
-         false
-        ],
-        [
-         "الظريف",
-         true
-        ],
-        [
-         "المتظرف",
-         false
-        ],
-        [
-         "ولا",
-         false
-        ],
-        [
-         "السمين",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
-    },
-    {
-     "key": "عطف جملة:-2-3",
-     "feature": "عطف جملة, linked to 2–3 words before",
-     "d": -0.82,
-     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
-     "rate_a": 6.77,
-     "rate_b": 9.58,
-     "units_agree": 1.0,
-     "units": [
-      2,
-      2
-     ],
-     "seen": 86,
-     "first": [
-      [
-       2,
-       1
-      ],
-      0.56
-     ],
-     "family": "nlink",
-     "examples": [
-      {
-       "words": [
-        [
-         "حملوا",
-         false
-        ],
-        [
-         "علينا",
-         false
-        ],
-        [
-         "صدقوا",
-         false
-        ],
-        [
-         "ونحمل",
-         true
-        ],
-        [
-         "عليهم",
-         false
-        ],
-        [
-         "فنكذب",
-         true
-        ],
-        [
-         "ويحملون",
-         false
-        ],
-        [
-         "علينا",
-         false
-        ],
-        [
-         "فلا",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      },
-      {
-       "words": [
-        [
-         "شمي",
-         true
-        ],
-        [
-         "عوارضها",
-         false
-        ],
-        [
-         "وانظري",
-         true
-        ],
-        [
-         "إلى",
-         false
-        ],
-        [
-         "عقبها",
-         false
-        ]
-       ],
-       "title": "عيون الأخبار"
-      }
-     ]
     }
    ]
   },
@@ -5536,6 +1346,3730 @@
        "نهار"
       ]
      }
+    }
+   ]
+  },
+  "role": {
+   "al-Kāmil (al-Mubarrad)": [
+    {
+     "key": "خبر",
+     "feature": "خبر",
+     "d": 1.26,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 27.11,
+     "rate_b": 17.85,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.57
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "السمع",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "الأصل",
+         false
+        ],
+        [
+         "مصدر",
+         true
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "هاهنا",
+         false
+        ],
+        [
+         "رجلان",
+         true
+        ],
+        [
+         "كلاهما",
+         false
+        ],
+        [
+         "إليك",
+         false
+        ],
+        [
+         "بغيض",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "بدل",
+     "feature": "بدل",
+     "d": 1.25,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 12.99,
+     "rate_b": 8.61,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.52
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "بدئه",
+         false
+        ],
+        [
+         "أي",
+         false
+        ],
+        [
+         "وهذه",
+         false
+        ],
+        [
+         "الحالة",
+         true
+        ],
+        [
+         "والنصب",
+         false
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "وجهين",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "الحنفية",
+         false
+        ],
+        [
+         "عبد",
+         false
+        ],
+        [
+         "الله",
+         false
+        ],
+        [
+         "بن",
+         true
+        ],
+        [
+         "الزبير",
+         false
+        ],
+        [
+         "فقال",
+         false
+        ],
+        [
+         "معاوية",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "مبتدأ",
+     "feature": "مبتدأ",
+     "d": 1.2,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 45.62,
+     "rate_b": 32.95,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.54
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "شحاج",
+         false
+        ],
+        [
+         "إنما",
+         false
+        ],
+        [
+         "هو",
+         true
+        ],
+        [
+         "استعارة",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "شدة",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "هاهنا",
+         false
+        ],
+        [
+         "رجلان",
+         false
+        ],
+        [
+         "كلاهما",
+         true
+        ],
+        [
+         "إليك",
+         false
+        ],
+        [
+         "بغيض",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "اسم حرف ناسخ",
+     "feature": "اسم حرف ناسخ",
+     "d": 0.46,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 18.29,
+     "rate_b": 16.27,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.5
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "لأن",
+         false
+        ],
+        [
+         "السمع",
+         true
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "الأصل",
+         false
+        ],
+        [
+         "مصدر",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "مغلوبا",
+         false
+        ],
+        [
+         "فحدثت",
+         false
+        ],
+        [
+         "أن",
+         false
+        ],
+        [
+         "قيسا",
+         true
+        ],
+        [
+         "ليم",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "ذلك",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "توكيد",
+     "feature": "توكيد",
+     "d": 0.45,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.52,
+     "rate_b": 2.81,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.55
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "في",
+         false
+        ],
+        [
+         "قول",
+         false
+        ],
+        [
+         "سيبويه",
+         false
+        ],
+        [
+         "لأن",
+         true
+        ],
+        [
+         "معناه",
+         false
+        ],
+        [
+         "رجع",
+         false
+        ],
+        [
+         "ناقضا",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "وإنما",
+         false
+        ],
+        [
+         "توجع",
+         false
+        ],
+        [
+         "لخالاته",
+         false
+        ],
+        [
+         "لأنهن",
+         true
+        ],
+        [
+         "كن",
+         false
+        ],
+        [
+         "إماء",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "خبر فعل ناسخ",
+     "feature": "خبر فعل ناسخ",
+     "d": 0.41,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 5.49,
+     "rate_b": 4.72,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.5
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "أحدهما",
+         false
+        ],
+        [
+         "أن",
+         false
+        ],
+        [
+         "يكون",
+         false
+        ],
+        [
+         "مفعولا",
+         true
+        ],
+        [
+         "كقولك",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "وكان",
+         false
+        ],
+        [
+         "قيس",
+         false
+        ],
+        [
+         "سناطا",
+         true
+        ],
+        [
+         "فكانت",
+         false
+        ],
+        [
+         "الأنصار",
+         false
+        ],
+        [
+         "تقول",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "صفة",
+     "feature": "صفة",
+     "d": 0.38,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 18.22,
+     "rate_b": 16.15,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       1
+      ],
+      0.52
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "على",
+         false
+        ],
+        [
+         "بدئه",
+         false
+        ],
+        [
+         "والوجه",
+         false
+        ],
+        [
+         "الآخر",
+         true
+        ],
+        [
+         "أن",
+         false
+        ],
+        [
+         "يكون",
+         false
+        ],
+        [
+         "حالا",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "الماء",
+         false
+        ],
+        [
+         "كل",
+         false
+        ],
+        [
+         "شيء",
+         false
+        ],
+        [
+         "حي",
+         true
+        ],
+        [
+         "وقيل",
+         false
+        ],
+        [
+         "لرجل",
+         false
+        ],
+        [
+         "من",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "مفعول مطلق",
+     "feature": "مفعول مطلق",
+     "d": 0.38,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.45,
+     "rate_b": 1.94,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 69,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.5
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "فرق",
+         false
+        ],
+        [
+         "وحذر",
+         false
+        ],
+        [
+         "يحذر",
+         false
+        ],
+        [
+         "حذرا",
+         true
+        ],
+        [
+         "فهو",
+         false
+        ],
+        [
+         "حذر",
+         false
+        ],
+        [
+         "وبطر",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "يا",
+         false
+        ],
+        [
+         "سبحان",
+         true
+        ],
+        [
+         "الله",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "حال",
+     "feature": "حال",
+     "d": 0.35,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 4.26,
+     "rate_b": 3.6,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.52
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "أي",
+         false
+        ],
+        [
+         "مشافهة",
+         false
+        ],
+        [
+         "وبايعته",
+         false
+        ],
+        [
+         "يدا",
+         true
+        ],
+        [
+         "بيد",
+         false
+        ],
+        [
+         "أي",
+         false
+        ],
+        [
+         "نقدا",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "فنالت",
+         false
+        ],
+        [
+         "ثندوته",
+         false
+        ],
+        [
+         "فأطرق",
+         false
+        ],
+        [
+         "مغلوبا",
+         true
+        ],
+        [
+         "فحدثت",
+         false
+        ],
+        [
+         "أن",
+         false
+        ],
+        [
+         "قيسا",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    }
+   ],
+   "ʿUyūn al-akhbār (Ibn Qutayba)": [
+    {
+     "key": "اسم مجرور",
+     "feature": "اسم مجرور",
+     "d": -0.75,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 57.82,
+     "rate_b": 63.4,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 86,
+     "first": [
+      [
+       2,
+       0
+      ],
+      0.51
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "ومن",
+         false
+        ],
+        [
+         "أحسن",
+         true
+        ],
+        [
+         "ما",
+         false
+        ],
+        [
+         "قيل",
+         false
+        ],
+        [
+         "في",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "وعن",
+         false
+        ],
+        [
+         "أنس",
+         true
+        ],
+        [
+         "قال",
+         false
+        ],
+        [
+         "قال",
+         false
+        ],
+        [
+         "رسول",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "فعل أمر",
+     "feature": "فعل أمر",
+     "d": -0.71,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 7.11,
+     "rate_b": 10.06,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 86,
+     "first": [
+      [
+       2,
+       0
+      ],
+      0.51
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "احرص",
+         true
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "الموت",
+         false
+        ],
+        [
+         "توهب",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "شمي",
+         true
+        ],
+        [
+         "عوارضها",
+         false
+        ],
+        [
+         "وانظري",
+         false
+        ],
+        [
+         "إلى",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "مفعول به",
+     "feature": "مفعول به",
+     "d": -0.64,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 67.89,
+     "rate_b": 74.33,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 86,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.51
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "كم",
+         true
+        ],
+        [
+         "كنتم",
+         false
+        ],
+        [
+         "يوم",
+         false
+        ],
+        [
+         "الهباءة",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "شمي",
+         false
+        ],
+        [
+         "عوارضها",
+         true
+        ],
+        [
+         "وانظري",
+         false
+        ],
+        [
+         "إلى",
+         false
+        ],
+        [
+         "عقبها",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "ظرف مكان",
+     "feature": "ظرف مكان",
+     "d": -0.59,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 6.89,
+     "rate_b": 8.4,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 86,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.51
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "النصر",
+         false
+        ],
+        [
+         "مع",
+         true
+        ],
+        [
+         "الصبر",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "قبضها",
+         false
+        ],
+        [
+         "أمره",
+         false
+        ],
+        [
+         "يقسمها",
+         false
+        ],
+        [
+         "بين",
+         true
+        ],
+        [
+         "جلسائه",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "فاعل:ظاهر",
+     "feature": "فاعل:ظاهر",
+     "d": -0.5,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 51.17,
+     "rate_b": 57.2,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 86,
+     "first": [
+      [
+       2,
+       0
+      ],
+      0.51
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "وقال",
+         false
+        ],
+        [
+         "عمر",
+         true
+        ],
+        [
+         "بن",
+         false
+        ],
+        [
+         "الخطاب",
+         false
+        ],
+        [
+         "لبني",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "أنس",
+         false
+        ],
+        [
+         "قال",
+         false
+        ],
+        [
+         "قال",
+         false
+        ],
+        [
+         "رسول",
+         true
+        ],
+        [
+         "الله",
+         false
+        ],
+        [
+         "صلى",
+         false
+        ],
+        [
+         "الله",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "منادي",
+     "feature": "منادي",
+     "d": -0.3,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 2.66,
+     "rate_b": 3.24,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 82,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.52
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "يا",
+         false
+        ],
+        [
+         "أهل",
+         true
+        ],
+        [
+         "الإسلام",
+         false
+        ],
+        [
+         "إن",
+         false
+        ],
+        [
+         "الصبر",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "يا",
+         false
+        ],
+        [
+         "رسول",
+         true
+        ],
+        [
+         "الله",
+         false
+        ],
+        [
+         "المرأة",
+         false
+        ],
+        [
+         "منا",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "مستثني",
+     "feature": "مستثني",
+     "d": -0.3,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.29,
+     "rate_b": 0.47,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 44,
+     "first": [
+      [
+       2,
+       0
+      ],
+      0.53
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "للنساء",
+         false
+        ],
+        [
+         "منه",
+         false
+        ],
+        [
+         "حظ",
+         false
+        ],
+        [
+         "إلا",
+         true
+        ],
+        [
+         "أن",
+         false
+        ],
+        [
+         "يقعد",
+         false
+        ],
+        [
+         "بين",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "لا",
+         false
+        ],
+        [
+         "سر",
+         false
+        ],
+        [
+         "لكم",
+         false
+        ],
+        [
+         "إلا",
+         true
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "ثلاثة",
+         false
+        ],
+        [
+         "مواضع",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "جار ومجرور",
+     "feature": "جار ومجرور",
+     "d": -0.29,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 80.49,
+     "rate_b": 83.81,
+     "units_agree": 0.5,
+     "units": [
+      1,
+      2
+     ],
+     "seen": 86,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.52
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "عمر",
+         false
+        ],
+        [
+         "بن",
+         false
+        ],
+        [
+         "الخطاب",
+         false
+        ],
+        [
+         "لبني",
+         true
+        ],
+        [
+         "عبس",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "الله",
+         false
+        ],
+        [
+         "صلى",
+         false
+        ],
+        [
+         "الله",
+         false
+        ],
+        [
+         "عليه",
+         true
+        ],
+        [
+         "وسلم",
+         false
+        ],
+        [
+         "وأم",
+         false
+        ],
+        [
+         "سليم",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "معطوف",
+     "feature": "معطوف",
+     "d": -0.27,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 25.03,
+     "rate_b": 28.27,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 86,
+     "first": [
+      [
+       2,
+       0
+      ],
+      0.52
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "منهم",
+         false
+        ],
+        [
+         "عددا",
+         false
+        ],
+        [
+         "ولا",
+         false
+        ],
+        [
+         "مالا",
+         true
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "قد",
+         false
+        ],
+        [
+         "تزوج",
+         false
+        ],
+        [
+         "أمته",
+         false
+        ],
+        [
+         "وامرأة",
+         true
+        ],
+        [
+         "عبده",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "مضاف إليه",
+     "feature": "مضاف إليه",
+     "d": -0.25,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 156.39,
+     "rate_b": 161.03,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 86,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.51
+     ],
+     "family": "role",
+     "examples": [
+      {
+       "words": [
+        [
+         "وقال",
+         false
+        ],
+        [
+         "عمر",
+         false
+        ],
+        [
+         "بن",
+         false
+        ],
+        [
+         "الخطاب",
+         true
+        ],
+        [
+         "لبني",
+         false
+        ],
+        [
+         "عبس",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "قال",
+         false
+        ],
+        [
+         "قال",
+         false
+        ],
+        [
+         "رسول",
+         false
+        ],
+        [
+         "الله",
+         true
+        ],
+        [
+         "صلى",
+         false
+        ],
+        [
+         "الله",
+         false
+        ],
+        [
+         "عليه",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    }
+   ]
+  },
+  "frame": {
+   "al-Kāmil (al-Mubarrad)": [
+    {
+     "key": "بدل→مضاف إليه",
+     "feature": "بدل→مضاف إليه",
+     "d": 1.49,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 7.76,
+     "rate_b": 2.15,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.62
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "ويجوز",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "غير",
+         false
+        ],
+        [
+         "هذا",
+         true
+        ],
+        [
+         "الموضع",
+         true
+        ],
+        [
+         "أن",
+         false
+        ],
+        [
+         "تقع",
+         false
+        ],
+        [
+         "إما",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "إلى",
+         false
+        ],
+        [
+         "قيس",
+         false
+        ],
+        [
+         "بن",
+         false
+        ],
+        [
+         "سعد",
+         true
+        ],
+        [
+         "بن",
+         true
+        ],
+        [
+         "عبادة",
+         false
+        ],
+        [
+         "يعلمه",
+         false
+        ],
+        [
+         "فدخل",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "مبتدأ>خبر",
+     "feature": "مبتدأ>خبر",
+     "d": 1.44,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 19.89,
+     "rate_b": 12.1,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.56
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "شحاج",
+         false
+        ],
+        [
+         "إنما",
+         false
+        ],
+        [
+         "هو",
+         true
+        ],
+        [
+         "استعارة",
+         true
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "شدة",
+         false
+        ],
+        [
+         "الصوت",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "من",
+         false
+        ],
+        [
+         "هو",
+         true
+        ],
+        [
+         "أقرب",
+         true
+        ],
+        [
+         "إلينا",
+         false
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "حال",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "مضاف إليه>مبتدأ",
+     "feature": "مضاف إليه>مبتدأ",
+     "d": 1.28,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 6.64,
+     "rate_b": 3.76,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.54
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "استعارة",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "شدة",
+         false
+        ],
+        [
+         "الصوت",
+         true
+        ],
+        [
+         "وأصله",
+         true
+        ],
+        [
+         "للبغل",
+         false
+        ],
+        [
+         "والعرب",
+         false
+        ],
+        [
+         "تستعير",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "لرجل",
+         false
+        ],
+        [
+         "من",
+         false
+        ],
+        [
+         "بني",
+         false
+        ],
+        [
+         "هاشم",
+         true
+        ],
+        [
+         "وهو",
+         true
+        ],
+        [
+         "جعفر",
+         false
+        ],
+        [
+         "بن",
+         false
+        ],
+        [
+         "محمد",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "خبر>خبر",
+     "feature": "خبر>خبر",
+     "d": 1.16,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.04,
+     "rate_b": 0.27,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 55,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.63
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "بني",
+         false
+        ],
+        [
+         "هاشم",
+         false
+        ],
+        [
+         "وهو",
+         false
+        ],
+        [
+         "جعفر",
+         true
+        ],
+        [
+         "بن",
+         true
+        ],
+        [
+         "محمد",
+         false
+        ],
+        [
+         "بن",
+         false
+        ],
+        [
+         "علي",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "كلهم",
+         false
+        ],
+        [
+         "شاعر",
+         false
+        ],
+        [
+         "وهم",
+         false
+        ],
+        [
+         "سعيد",
+         true
+        ],
+        [
+         "بن",
+         true
+        ],
+        [
+         "عبد",
+         false
+        ],
+        [
+         "الحمن",
+         false
+        ],
+        [
+         "بن",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "مضاف إليه>بدل",
+     "feature": "مضاف إليه>بدل",
+     "d": 1.15,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 6.31,
+     "rate_b": 3.22,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.55
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "ويجوز",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "غير",
+         false
+        ],
+        [
+         "هذا",
+         true
+        ],
+        [
+         "الموضع",
+         true
+        ],
+        [
+         "أن",
+         false
+        ],
+        [
+         "تقع",
+         false
+        ],
+        [
+         "إما",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "بن",
+         false
+        ],
+        [
+         "الحنفية",
+         false
+        ],
+        [
+         "عبد",
+         false
+        ],
+        [
+         "الله",
+         true
+        ],
+        [
+         "بن",
+         true
+        ],
+        [
+         "الزبير",
+         false
+        ],
+        [
+         "فقال",
+         false
+        ],
+        [
+         "معاوية",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "خبر>صفة",
+     "feature": "خبر>صفة",
+     "d": 1.15,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.74,
+     "rate_b": 1.17,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 66,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.52
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "ضيق",
+         true
+        ],
+        [
+         "شديد",
+         true
+        ],
+        [
+         "الضيق",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "المهيرات",
+         false
+        ],
+        [
+         "مهيرة",
+         false
+        ],
+        [
+         "وهي",
+         false
+        ],
+        [
+         "الحرة",
+         true
+        ],
+        [
+         "الممهورة",
+         true
+        ],
+        [
+         "و",
+         false
+        ],
+        [
+         "مفعول",
+         false
+        ],
+        [
+         "يخرج",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "خبر>فعل ماض",
+     "feature": "خبر>فعل ماض",
+     "d": 1.13,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.33,
+     "rate_b": 1.63,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 69,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.57
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "ساج",
+         false
+        ],
+        [
+         "أي",
+         false
+        ],
+        [
+         "ساكن",
+         true
+        ],
+        [
+         "قال",
+         true
+        ],
+        [
+         "الله",
+         false
+        ],
+        [
+         "عز",
+         false
+        ],
+        [
+         "وجل",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "ابن",
+         false
+        ],
+        [
+         "السكة",
+         false
+        ],
+        [
+         "وهي",
+         false
+        ],
+        [
+         "أمه",
+         true
+        ],
+        [
+         "وكانت",
+         true
+        ],
+        [
+         "سوداء",
+         false
+        ],
+        [
+         "حبشية",
+         false
+        ],
+        [
+         "وكان",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "توكيد>اسم حرف ناسخ",
+     "feature": "توكيد>اسم حرف ناسخ",
+     "d": 1.12,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.1,
+     "rate_b": 0.77,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 63,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.6
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "رسول",
+         false
+        ],
+        [
+         "صاحب",
+         false
+        ],
+        [
+         "الثغر",
+         false
+        ],
+        [
+         "فإن",
+         true
+        ],
+        [
+         "إبطاء",
+         true
+        ],
+        [
+         "ساعة",
+         false
+        ],
+        [
+         "يفسد",
+         false
+        ],
+        [
+         "تدبير",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "بلال",
+         false
+        ],
+        [
+         "عند",
+         false
+        ],
+        [
+         "جرير",
+         false
+        ],
+        [
+         "أن",
+         true
+        ],
+        [
+         "جريرا",
+         true
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "أول",
+         false
+        ],
+        [
+         "دخوله",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "مبتدأ>مبتدأ",
+     "feature": "مبتدأ>مبتدأ",
+     "d": 1.02,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.03,
+     "rate_b": 0.87,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 65,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.58
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "وعوده",
+         false
+        ],
+        [
+         "على",
+         false
+        ],
+        [
+         "بدئه",
+         false
+        ],
+        [
+         "أي",
+         true
+        ],
+        [
+         "وهذه",
+         true
+        ],
+        [
+         "الحالة",
+         false
+        ],
+        [
+         "والنصب",
+         false
+        ],
+        [
+         "على",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "من",
+         true
+        ],
+        [
+         "هو",
+         true
+        ],
+        [
+         "أقرب",
+         false
+        ],
+        [
+         "إلينا",
+         false
+        ],
+        [
+         "على",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    },
+    {
+     "key": "خبر>فعل مضارع",
+     "feature": "خبر>فعل مضارع",
+     "d": 1.0,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.28,
+     "rate_b": 0.89,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 63,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.63
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "الشعر",
+         false
+        ],
+        [
+         "عيب",
+         false
+        ],
+        [
+         "وهو",
+         false
+        ],
+        [
+         "الذي",
+         true
+        ],
+        [
+         "يسميه",
+         true
+        ],
+        [
+         "النحويون",
+         false
+        ],
+        [
+         "العطف",
+         false
+        ],
+        [
+         "على",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      },
+      {
+       "words": [
+        [
+         "سبلتان",
+         true
+        ],
+        [
+         "وتقول",
+         true
+        ],
+        [
+         "العرب",
+         false
+        ]
+       ],
+       "title": "الكامل في اللغة والأدب"
+      }
+     ]
+    }
+   ],
+   "ʿUyūn al-akhbār (Ibn Qutayba)": [
+    {
+     "key": "تعلق→حرف لا محل له",
+     "feature": "تعلق→حرف لا محل له",
+     "d": -1.14,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.94,
+     "rate_b": 5.27,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 83,
+     "first": [
+      [
+       2,
+       0
+      ],
+      0.59
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "إذا",
+         true
+        ],
+        [
+         "استمكن",
+         false
+        ],
+        [
+         "عدوي",
+         false
+        ],
+        [
+         "من",
+         false
+        ],
+        [
+         "ظهري",
+         false
+        ],
+        [
+         "فلا",
+         true
+        ],
+        [
+         "يبق",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "وكيف",
+         false
+        ],
+        [
+         "لا",
+         false
+        ],
+        [
+         "أعجب",
+         true
+        ],
+        [
+         "بهن",
+         true
+        ],
+        [
+         "وهن",
+         false
+        ],
+        [
+         "يأتين",
+         false
+        ],
+        [
+         "بمثلك",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "تعلق→اسم مجرور",
+     "feature": "تعلق→اسم مجرور",
+     "d": -0.95,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.35,
+     "rate_b": 2.8,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 82,
+     "first": [
+      [
+       2,
+       0
+      ],
+      0.51
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "والترك",
+         false
+        ],
+        [
+         "للاستعانة",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "ضرب",
+         true
+        ],
+        [
+         "الكرة",
+         false
+        ],
+        [
+         "بسوط",
+         true
+        ],
+        [
+         "والتأثير",
+         false
+        ],
+        [
+         "في",
+         false
+        ],
+        [
+         "الأرض",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "وعن",
+         false
+        ],
+        [
+         "الحسن",
+         true
+        ],
+        [
+         "عن",
+         false
+        ],
+        [
+         "سمرة",
+         false
+        ],
+        [
+         "عن",
+         true
+        ],
+        [
+         "النبي",
+         false
+        ],
+        [
+         "صلى",
+         false
+        ],
+        [
+         "الله",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "تعلق→معطوف",
+     "feature": "تعلق→معطوف",
+     "d": -0.89,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.61,
+     "rate_b": 3.68,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 82,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.56
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "وكفه",
+         false
+        ],
+        [
+         "إلى",
+         false
+        ],
+        [
+         "صدره",
+         false
+        ],
+        [
+         "وإلقاؤه",
+         true
+        ],
+        [
+         "ببصره",
+         true
+        ],
+        [
+         "إلى",
+         false
+        ],
+        [
+         "معلم",
+         false
+        ],
+        [
+         "الرمي",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "والحسب",
+         true
+        ],
+        [
+         "على",
+         true
+        ],
+        [
+         "ما",
+         false
+        ],
+        [
+         "قد",
+         false
+        ],
+        [
+         "علمته",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "عطف جملة→فعل مضارع",
+     "feature": "عطف جملة→فعل مضارع",
+     "d": -0.82,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 3.51,
+     "rate_b": 5.96,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 85,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.54
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "حملوا",
+         false
+        ],
+        [
+         "علينا",
+         false
+        ],
+        [
+         "صدقوا",
+         false
+        ],
+        [
+         "ونحمل",
+         true
+        ],
+        [
+         "عليهم",
+         false
+        ],
+        [
+         "فنكذب",
+         true
+        ],
+        [
+         "ويحملون",
+         false
+        ],
+        [
+         "علينا",
+         false
+        ],
+        [
+         "فلا",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "خير",
+         false
+        ],
+        [
+         "نسائكم",
+         false
+        ],
+        [
+         "التي",
+         false
+        ],
+        [
+         "تدخل",
+         true
+        ],
+        [
+         "قيسا",
+         false
+        ],
+        [
+         "وتخرج",
+         true
+        ],
+        [
+         "ميسا",
+         false
+        ],
+        [
+         "وتملأ",
+         false
+        ],
+        [
+         "بيتها",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "جار ومجرور>مفعول به",
+     "feature": "جار ومجرور>مفعول به",
+     "d": -0.74,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 5.02,
+     "rate_b": 7.15,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 86,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.5
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "على",
+         false
+        ],
+        [
+         "الموت",
+         false
+        ],
+        [
+         "توهب",
+         false
+        ],
+        [
+         "لك",
+         true
+        ],
+        [
+         "الحياة",
+         true
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "الله",
+         false
+        ],
+        [
+         "قد",
+         false
+        ],
+        [
+         "رفع",
+         false
+        ],
+        [
+         "بالإسلام",
+         true
+        ],
+        [
+         "الخسيسة",
+         true
+        ],
+        [
+         "وأتم",
+         false
+        ],
+        [
+         "النقيصة",
+         false
+        ],
+        [
+         "وأكرم",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "تعلق→فعل أمر",
+     "feature": "تعلق→فعل أمر",
+     "d": -0.74,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 4.6,
+     "rate_b": 7.28,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 86,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.5
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "احرص",
+         true
+        ],
+        [
+         "على",
+         true
+        ],
+        [
+         "الموت",
+         false
+        ],
+        [
+         "توهب",
+         false
+        ],
+        [
+         "لك",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "شمي",
+         false
+        ],
+        [
+         "عوارضها",
+         false
+        ],
+        [
+         "وانظري",
+         true
+        ],
+        [
+         "إلى",
+         true
+        ],
+        [
+         "عقبها",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "ظرف مكان>مضاف إليه",
+     "feature": "ظرف مكان>مضاف إليه",
+     "d": -0.72,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 4.47,
+     "rate_b": 6.11,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 86,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.5
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "النصر",
+         false
+        ],
+        [
+         "مع",
+         true
+        ],
+        [
+         "الصبر",
+         true
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "قبضها",
+         false
+        ],
+        [
+         "أمره",
+         false
+        ],
+        [
+         "يقسمها",
+         false
+        ],
+        [
+         "بين",
+         true
+        ],
+        [
+         "جلسائه",
+         true
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "فعل أمر>مفعول به",
+     "feature": "فعل أمر>مفعول به",
+     "d": -0.71,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.92,
+     "rate_b": 3.46,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 81,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.54
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "فإنه",
+         false
+        ],
+        [
+         "ظل",
+         false
+        ],
+        [
+         "الموت",
+         false
+        ],
+        [
+         "واتق",
+         true
+        ],
+        [
+         "الرمح",
+         true
+        ],
+        [
+         "فإنه",
+         false
+        ],
+        [
+         "رشاء",
+         false
+        ],
+        [
+         "المنية",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "شمي",
+         true
+        ],
+        [
+         "عوارضها",
+         true
+        ],
+        [
+         "وانظري",
+         false
+        ],
+        [
+         "إلى",
+         false
+        ],
+        [
+         "عقبها",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "مفعول به>فعل أمر",
+     "feature": "مفعول به>فعل أمر",
+     "d": -0.7,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.44,
+     "rate_b": 1.1,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 63,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.53
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "وارتدوا",
+         false
+        ],
+        [
+         "وانتعلوا",
+         false
+        ],
+        [
+         "وألقوا",
+         false
+        ],
+        [
+         "الخفاف",
+         true
+        ],
+        [
+         "وارموا",
+         true
+        ],
+        [
+         "الأغراض",
+         false
+        ],
+        [
+         "وألقوا",
+         false
+        ],
+        [
+         "الركب",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "شمي",
+         false
+        ],
+        [
+         "عوارضها",
+         true
+        ],
+        [
+         "وانظري",
+         true
+        ],
+        [
+         "إلى",
+         false
+        ],
+        [
+         "عقبها",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    },
+    {
+     "key": "عطف جملة→فعل أمر",
+     "feature": "عطف جملة→فعل أمر",
+     "d": -0.67,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.53,
+     "rate_b": 1.52,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 59,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.55
+     ],
+     "family": "frame",
+     "examples": [
+      {
+       "words": [
+        [
+         "ائتزروا",
+         true
+        ],
+        [
+         "وارتدوا",
+         true
+        ],
+        [
+         "وانتعلوا",
+         false
+        ],
+        [
+         "وألقوا",
+         false
+        ],
+        [
+         "الخفاف",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      },
+      {
+       "words": [
+        [
+         "شمي",
+         true
+        ],
+        [
+         "عوارضها",
+         false
+        ],
+        [
+         "وانظري",
+         true
+        ],
+        [
+         "إلى",
+         false
+        ],
+        [
+         "عقبها",
+         false
+        ]
+       ],
+       "title": "عيون الأخبار"
+      }
+     ]
+    }
+   ]
+  },
+  "content": {
+   "al-Kāmil (al-Mubarrad)": [
+    {
+     "key": "قول",
+     "feature": "قول",
+     "d": 2.16,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 20.57,
+     "rate_b": 2.94,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.59
+     ],
+     "family": "content"
+    },
+    {
+     "key": "جل",
+     "feature": "جل",
+     "d": 1.67,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.62,
+     "rate_b": 0.64,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 65,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.54
+     ],
+     "family": "content"
+    },
+    {
+     "key": "عز",
+     "feature": "عز",
+     "d": 1.48,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.39,
+     "rate_b": 0.83,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 66,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.56
+     ],
+     "family": "content"
+    },
+    {
+     "key": "معنى",
+     "feature": "معنى",
+     "d": 1.42,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.87,
+     "rate_b": 0.48,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 62,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.6
+     ],
+     "family": "content"
+    },
+    {
+     "key": "أصل",
+     "feature": "أصل",
+     "d": 1.33,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 2.15,
+     "rate_b": 0.32,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 54,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.69
+     ],
+     "family": "content"
+    },
+    {
+     "key": "روى",
+     "feature": "روى",
+     "d": 1.24,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 3.27,
+     "rate_b": 0.68,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 65,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.54
+     ],
+     "family": "content"
+    },
+    {
+     "key": "جاز",
+     "feature": "جاز",
+     "d": 1.22,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 1.33,
+     "rate_b": 0.16,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 48,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.5
+     ],
+     "family": "content"
+    },
+    {
+     "key": "أراد",
+     "feature": "أراد",
+     "d": 1.12,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 6.37,
+     "rate_b": 3.24,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.51
+     ],
+     "family": "content"
+    },
+    {
+     "key": "ذكر",
+     "feature": "ذكر",
+     "d": 1.0,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 5.84,
+     "rate_b": 3.05,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 69,
+     "first": [
+      [
+       1,
+       1
+      ],
+      0.58
+     ],
+     "family": "content"
+    },
+    {
+     "key": "فعل",
+     "feature": "فعل",
+     "d": 0.93,
+     "lead": "al-Kāmil (al-Mubarrad)",
+     "rate_a": 4.88,
+     "rate_b": 1.95,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 67,
+     "first": [
+      [
+       1,
+       0
+      ],
+      0.61
+     ],
+     "family": "content"
+    }
+   ],
+   "ʿUyūn al-akhbār (Ibn Qutayba)": [
+    {
+     "key": "حدث",
+     "feature": "حدث",
+     "d": -1.17,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 2.24,
+     "rate_b": 9.3,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 84,
+     "first": [
+      [
+       2,
+       0
+      ],
+      0.63
+     ],
+     "family": "content"
+    },
+    {
+     "key": "بعض",
+     "feature": "بعض",
+     "d": -0.91,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 2.82,
+     "rate_b": 5.41,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 84,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.55
+     ],
+     "family": "content"
+    },
+    {
+     "key": "قدر",
+     "feature": "قدر",
+     "d": -0.86,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.55,
+     "rate_b": 1.54,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 68,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.56
+     ],
+     "family": "content"
+    },
+    {
+     "key": "بلغ",
+     "feature": "بلغ",
+     "d": -0.85,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 1.22,
+     "rate_b": 2.5,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 80,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.53
+     ],
+     "family": "content"
+    },
+    {
+     "key": "أعرابي",
+     "feature": "أعرابي",
+     "d": -0.83,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.95,
+     "rate_b": 2.68,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 66,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.64
+     ],
+     "family": "content"
+    },
+    {
+     "key": "وجد",
+     "feature": "وجد",
+     "d": -0.82,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.84,
+     "rate_b": 2.05,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 77,
+     "first": [
+      [
+       2,
+       0
+      ],
+      0.51
+     ],
+     "family": "content"
+    },
+    {
+     "key": "أخبر",
+     "feature": "أخبر",
+     "d": -0.76,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.55,
+     "rate_b": 1.56,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 65,
+     "first": [
+      [
+       2,
+       0
+      ],
+      0.63
+     ],
+     "family": "content"
+    },
+    {
+     "key": "نفس",
+     "feature": "نفس",
+     "d": -0.74,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 2.42,
+     "rate_b": 4.44,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 84,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.58
+     ],
+     "family": "content"
+    },
+    {
+     "key": "حين",
+     "feature": "حين",
+     "d": -0.72,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.45,
+     "rate_b": 1.12,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 59,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.51
+     ],
+     "family": "content"
+    },
+    {
+     "key": "نبي",
+     "feature": "نبي",
+     "d": -0.71,
+     "lead": "ʿUyūn al-akhbār (Ibn Qutayba)",
+     "rate_a": 0.84,
+     "rate_b": 1.83,
+     "units_agree": 1.0,
+     "units": [
+      2,
+      2
+     ],
+     "seen": 70,
+     "first": [
+      [
+       2,
+       1
+      ],
+      0.56
+     ],
+     "family": "content"
     }
    ]
   }
