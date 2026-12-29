@@ -104,7 +104,7 @@ in prose (unmarked editions) is not yet handled.
 - **Unmarked verse.** 17 books (flag `verse_marked = no` in `books.tsv`) have
   less than 1% detected poetry. In adab and history works this usually means the
   edition's verses run on as ordinary lines, so some poetry remains in their
-  chunks. Detecting verses by metre (layer 5) would fix this.
+  chunks. Detecting verses by metre would fix this, but metre is outside the project.
 - **Isnāds are kept in the author's text (user, 23 Dec 2026).** The hand-written
   rule was only partly right. Checked
   against 100 passages marked by hand (Dec 2026): 36 of 45 detected chains are

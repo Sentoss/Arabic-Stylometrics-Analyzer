@@ -3,10 +3,10 @@
 # Al-Qaif (القائف): Arabic stylometrics
 
 A program for stylistic and stylometric analysis of Arabic texts, with a focus on
-**Classical Arabic** (prose, poetry, and the Qur'an). It aims to go beyond
+**Classical Arabic** prose and the Qur'an. It aims to go beyond
 counting surface words: features are computed over morphology (lemmas, roots,
 patterns, part of speech), and the analysis extends to the rhetorical devices of
-the Arabic tradition (بلاغة) and to metre and rhyme in poetry.
+the Arabic tradition (بلاغة). It is made for prose: metre and rhyme are left to [al-Farāhīdī](https://www.faraheedy.com).
 
 > **Status (28 December 2026):** the program for users is published: Arabic screens, a Windows
 > installer and a Linux package. Layers 1 to 3 work and are evaluated; layers 4 to 7 are planned. Scope is
@@ -41,7 +41,7 @@ often its own analysis is right there.
   (فى for في) look like an author's style.
 - Research on Classical Arabic authorship suggests authors differ more in
   syntax than in vocabulary, which argues for morphosyntactic features.
-- No tool brings stylometry, Classical morphology, بلاغة and prosody together.
+- No tool brings stylometry, Classical morphology and بلاغة together.
 
 ## Architecture
 
@@ -52,9 +52,8 @@ often its own analysis is right there.
 | 2b. Classical syntax (iʿrāb) | Each word's function in the terms of naḥw (فاعل، مفعول به، اسم/خبر حرف ناسخ…) and the word it depends on, hidden subjects, the kind and meaning of particles, and the function of the clause a word opens (الحالة الإعرابية and the word's final vowel were relegated to the standalone مُعرِب on 7–8 Dec 2026). A CAMeLBERT-CA model trained on MASAQ's iʿrāb roles, the Quranic Arabic Corpus (morphology and treebank), Muḥyī al-Dīn's iʿrāb of the Alfiyya and its shawāhid; prose iʿrāb to come from hand-checked corpus sentences. See [`layer2b/README.md`](layer2b/README.md) | ⏳ working (`irab_v7`); iʿrāb measured on the Qur'an only |
 | 3. Stylometry | Style portraits, comparisons and attribution, from function words, lemmas, awzān, parts of speech and iʿrāb | ✅ working |
 | 4. Surface rhetoric | Rule-based سجع, جناس, طباق, repetition, parallelism | planned |
-| 5. Poetry | Metre (عروض) and rhyme (قافية); metre also constrains vowels for layer 2 | planned |
-| 6. Semantics | How words are used: word senses (عين = eye / spring / notable), each author's usage of a word learned from its contexts across OpenITI, semantic fields drawn from Classical onomasiological works (Ibn Sīda's *al-Mukhaṣṣaṣ*, al-Thaʿālibī's *Fiqh al-lugha*), collocations; the basis for telling literal from figurative use in layer 7 | planned |
-| 7. Deep rhetoric | استعارة, كناية, تقديم وتأخير, حذف; literal vs figurative use built on layer 6; LLM-assisted with human review | planned |
+| 5. Semantics | How words are used: word senses (عين = eye / spring / notable), each author's usage of a word learned from its contexts across OpenITI, semantic fields drawn from Classical onomasiological works (Ibn Sīda's *al-Mukhaṣṣaṣ*, al-Thaʿālibī's *Fiqh al-lugha*), collocations; the basis for telling literal from figurative use in layer 6 | planned |
+| 6. Deep rhetoric | استعارة, كناية, تقديم وتأخير, حذف; literal vs figurative use built on layer 5; LLM-assisted with human review | planned |
 
 ### Data sources
 - **Qur'an:** Arabic Wikisource, الرسم الإملائي edition (Ḥafṣ). Standard spelling, so no Uthmānī conversion is needed.
@@ -272,9 +271,8 @@ samples/             test passages from al-Maktaba al-Shāmila
 
 **Later layers**
 - Layer 4, surface rhetoric: سجع, جناس, طباق, repetition, parallelism.
-- Layer 5, metre and rhyme, through [al-Farāhīdī](https://www.faraheedy.com).
-- Layer 6, how words are used: senses, semantic fields, collocations. This serves description more than attribution, since it follows the topic.
-- Layer 7, deep rhetoric: استعارة, كناية, تقديم وتأخير, حذف.
+- Layer 5, how words are used: senses, semantic fields, collocations. This serves description more than attribution, since it follows the topic.
+- Layer 6, deep rhetoric: استعارة, كناية, تقديم وتأخير, حذف.
 
 ## License
 
@@ -297,7 +295,6 @@ PARTICULAR PURPOSE. See [`LICENSE`](LICENSE) (the GPL v2 text) for details.
 | [CamelParser](https://github.com/CAMeL-Lab/camel_parser) and its CATiB model | dependency parses (syntax experiments) | see its repository; not redistributed here | parses are produced locally |
 | [OpenITI](https://openiti.org) | benchmark texts, downloaded at build time; the fingerprints of the Qur'an, nine hadith collections and three proverb books by which the program finds quotations (`app/quotes.bin`, made by `corpus/fingerprints.py`) | CC BY-NC-SA 4.0 | texts are not redistributed here. The fingerprint file is under the same licence, **non-commercial**: we changed the texts into numbers from which they cannot be read back |
 | al-Maktaba al-Shāmila | short sample passages for testing | excerpts | — |
-| [al-Farāhīdī](https://www.faraheedy.com) (planned, layer 5) | metre content | CC BY-NC-SA | kept separate from GPL material, or used through its service only |
 | [MASAQ](https://data.mendeley.com/datasets/9yvrzxktmr) | iʿrāb roles of the whole Qur'an (layer 2b) | **version 5 (11 Nov 2024): CC BY 4.0**, used here (MASAQ.csv, sha256 777d0cc8…aca900); version 6 changed to CC BY-NC 3.0 | attribution required, and given here; the model trained on it is ours, under CC BY-NC-SA 4.0 |
 | [Quranic Arabic Corpus](https://corpus.quran.com) (Kais Dukes) | morphology (layer 2a gold labels and test), treebank, case and particle types (layer 2b) | GNU GPL terms of use | used for training; the data is not redistributed, and datasets containing it are kept private |
 | [Lane's *Arabic-English Lexicon*](https://github.com/quranic-research/lexicon_xml) (Perseus TEI XML, ed. Leclaire) | Classical words added to the layer 2a dictionary | may be freely distributed with the credit "Text provided by Perseus Digital Library, with funding from The U.S. Department of Education and The Max Planck Society.", the availability statement intact, and modifications offered to Perseus | credited here and in [`layer2/lane/README.md`](layer2/lane/README.md) |
