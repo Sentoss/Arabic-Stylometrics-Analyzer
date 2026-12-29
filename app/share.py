@@ -27,6 +27,7 @@ from app.library import AR, FEATS_VERSION, GENRES, SHORT, now_called, pack, unkn
 MANY = 3_000_000                     # values in one part of a passage; a real one has some 50,000
 NEED = {"books": {"id", "title", "author", "genre", "death"}, "passages": {"book", "n", "text"}}
 FILES = {"print", "words", "name", "data"}                # an originals table
+MARKS = re.compile("[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]")
 TOKEN = ("raw", "restored", "status", "lemma", "pos", "root", "pattern", "diac", "morph")
 
 
@@ -142,7 +143,8 @@ def _analysis(tokens, segs, parts):
     here = iter(letters)
     if len(letters) - len(mine) > 50 + len(letters) // 50 or not all(c in here for c in mine):
         raise Bad("the words of another text")
-    if not 0.8 * len(text) <= sum(t["status"] != "not_word" for t in tokens) <= 1.25 * len(text) + 5:
+    n = sum(len(AR.findall(MARKS.sub("", t))) for _, t in parts)      # whole words: a vowel mark parts the letters around it
+    if not 0.8 * n <= sum(t["status"] != "not_word" for t in tokens) <= 1.25 * n + 5:
         raise Bad("words")
 
 
