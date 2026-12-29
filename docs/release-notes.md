@@ -1,8 +1,18 @@
-الإصدار الرابع من **القائف: المحلل الأسلوبي الإحصائي**. إن كان عندك إصدار أقدم فثبّت هذا فوقه: مكتبتك وتحليلها يبقيان كما هما، ولا يُعاد تحليل شيء.
+<div dir="rtl">
 
-**قد تختلف بعض الأرقام عن تقاريرك القديمة:** الشعر في الدواوين والمسرحيات، والاقتباس في كل ألف كلمة، وعدد الكلمات في النصوص المشكولة، وحجم الفرق، ومتى يمتنع «من الكاتب؟» عن الجواب. وتفصيل كل منها فيما يلي. فإن كنت تكتب بحثًا فاذكر رقم الإصدار الذي استعملته.
+الإصدار الخامس من **القائف: المحلل الأسلوبي الإحصائي**. إن كان عندك إصدار أقدم فثبّت هذا فوقه: مكتبتك وتحليلها يبقيان كما هما، ولا يُعاد تحليل شيء.
+
+**الجديد في 0.5.0**
+
+- **وصف الأسلوب** صار يصف الكاتب في نفسه، ولا يدخل فيه كتاب آخر من مكتبتك. حُذف منه «ما يميزه عن بقية مكتبتك» وموضعه من المكتبة في تنوّع المفردات ونسبة الاقتباس في بقية المكتبة، لأنها كانت تتغير بما تضيفه من كتب: أديب حديث أمام مكتبة أكثرها من التراث يظهر مختلفًا في كل شيء. **أما الأرقام التي بقيت فلم تتغير.**
+- **ما يميز الكاتب** تعرفه الآن من المقارنة وحدها، وأنت تختار بمن تقيسه. فوق كل وصف زر «قارنه بغيره» يفتح المقارنة وهو في طرفها الأول.
+- **المكتبة كلها** صارت اسمًا في المعادلات، فتكتب: المكتبة كلها − طه حسين. وفي الدليل كيف تقارنه بكتّاب نوعه أو بمعاصريه.
+- **أكثر الأدوات والضمائر المتصلة** جدول جديد في الوصف. وأعدنا ترتيبه: الأسلوب أولًا، والمفردات التي تتبع الموضوع أخيرًا.
+- **هل تجمع المجموعةَ سمات مشتركة؟** انتقل هذا السؤال من وصف المجموعة إلى المقارنة، ويُجاب عنه بالقياس إلى كتّاب الطرف الآخر لا إلى المكتبة كلها، **فقد يختلف الجواب عن تقاريرك القديمة.**
 
 **الجديد في 0.4.0**
+
+**قد تختلف بعض الأرقام عن تقاريرك القديمة:** الشعر في الدواوين والمسرحيات، والاقتباس في كل ألف كلمة، وعدد الكلمات في النصوص المشكولة، وحجم الفرق، ومتى يمتنع «من الكاتب؟» عن الجواب. وتفصيل كل منها فيما يلي. فإن كنت تكتب بحثًا فاذكر رقم الإصدار الذي استعملته.
 
 - **أرسل كتبًا:** علّم على كتب في مكتبتي واضغط «أرسلها»، فيكتب البرنامج ملفًا فيه هذه الكتب وحدها ببياناتها، بلا مجموعاتك ولا مراجعاتك. وتختار: النصوص وحدها، وهو ملف صغير يحلّل كتبَه جهازُ من يستقبلها، أو النصوص مع تحليلها، وهو أكبر كثيرًا وكتبه جاهزة. ويضيفها المستقبل بزر «أضف مكتبة»، **ويحتاج إلى هذا الإصدار.**
 - **تحديث التحليل من ملف:** إذا كان الكتاب عندك وتحليله في الملف أحدث، أو كان تحليله عندك لم يكتمل، عرض «أضف مكتبة» أن يحدّث تحليله وحده، وتبقى بياناته ومجموعاته. فلك أن تحلّل كتبك في جهاز سريع وتنقل التحليل إلى جهاز أبطأ.
@@ -32,49 +42,34 @@
 - **أضف مكتبة:** صار البرنامج يعدّ الخصائص بنفسه من كلمات الكتاب المنقول، ولا يأخذ الأعداد من الملف، ويتأكد أن التحليل تحليل هذا النص. فلا تدخل أرقام تالفة أو مصنوعة في نتائجك. ويستغرق النقل وقتًا أطول قليلًا.
 - **امتلاء القرص** في أثناء نقل مكتبة يظهر الآن برسالة واضحة، ولا يبقى الملف الناقص في جهازك.
 
-**الجديد في 0.3.1**
-
-- **التحليل أسرع:** يحلّل البرنامج مقطعين معًا، ويبحث عن كل كلمة جديدة مرة واحدة لا مرتين. كان على جهاز الاختبار أسرع مرتين تقريبًا، وتختلف النسبة من جهاز إلى آخر. ويحتاج إلى نحو غيغابايت ونصف من الذاكرة، ولك أن تضع حدًّا في الإعدادات.
-- **الأوزان:** الكلمة التي تكون اسمًا وفعلًا بضبط واحد، مثل «ردّ»، كانت قد تُحسب بوزن الأخرى. وقع هذا في نحو كلمة من كل 2,200، وأصلحناه. **عند أول تشغيل يصحّح البرنامج أوزان كتبك وحده، مرة واحدة،** في دقائق، ولا يُعاد تحليلها.
-- **أضف مكتبة:** زر في مكتبتي ينقل كتبًا من ملف library.db آخر مع تحليلها، ويبقى ما عندك كما هو. ولا يقرأ البرنامج من الملف إلا بيانات مجردة، فلا يستطيع ملف مصنوع للأذى أن يشغّل شيئًا في جهازك.
-- **النوع** بدل «الجنس الأدبي»، وفيه الآن: تاريخ، وتراجم وسير، وفكر، وفلسفة. ما كان «مقالة أدبية» صار «مجموع مقالات»، وما كان «تاريخ وتراجم» صار «تاريخ»، **فراجع كتب التراجم عندك.**
-- **من الكاتب؟** تختار دور كل كاتب: مرشح، أو للمقارنة فقط، أو مستبعد، فلا يدخل الروائي الحديث في السؤال عن كتاب قديم. ولم يعد البرنامج يمتنع إذا لم يكن في المكتبة كاتبان من نوع النص غير المرشحين، بل يجيب ويبيّن أن أثر النوع لم يُصحَّح.
-- **في أثناء التحليل** يقول البرنامج إن كان يحلّل مقطعًا واحدًا لا مقطعين، ولماذا. وإذا أوقفته أخبرك في الحال أنه يكمل المقطع الحالي ثم يتوقف.
-- **مراجعة العيّنة:** الزر في مكتبتي يصير «أكمل المراجعة» ما دامت العيّنة ناقصة، ويختفي إذا فرغت منها.
-- **التثبيت على لينكس:** يتأكد من سلامة الملفات ومن المساحة قبل أن يغيّر شيئًا.
-
-**الجديد في 0.3**
-
-- **المجموعات:** صف أسلوب قرن أو عقد أو جنس أدبي كامل، أو قارن بين مجموعتين. تختار الكتب بمعادلة، مثل (وفيات القرن الثالث الهجري ∪ وفيات القرن الرابع الهجري) − التوحيدي، وتحفظها باسم. لكل كاتب في المجموعة وزن واحد، ويقول التقرير عند كم كاتب تكثر كل خاصة، وهل بين كتّاب المجموعة سمات مشتركة.
-- **الاقتباس:** كم يقتبس الكاتب من القرآن والحديث والأمثال والشعر، مع أمثلة.
-- **الشعر داخل النثر** صار يُحفظ ولا يُعدّ. وكان البرنامج يحسب بعض جمل الحوار شعرًا فيُسقطها من التحليل، فأصلحنا ذلك. **إن كانت في مكتبتك روايات كثيرة الحوار فأضف ملفاتها مرة أخرى** لتدخل هذه الجمل في التحليل.
-- **ثراء المفردات:** كان التقرير يقول «فرق ثابت» كثيرًا، حتى بين كتابين لكاتب واحد. صار يقارن الفرق بما تختلف به كتب الكاتب الواحد، ويذكر هذا الحد أمام كل مقياس. وفي وصف الأسلوب سطر يقول أين يقع تنوّع المفردات بين كتب مكتبتك.
-- **ما يعرضه التقرير** من فروق صار مما يتكرر في النص. كانت كلمة وردت مرتين أو ثلاثًا تظهر فيه. والقوائم الكاملة في آخره كما هي.
-- **صفحة الناشر** في كتب EPUB، وفيها العنوان والهاتف وحقوق النشر، وبطاقة الكتاب في كتب الشاملة، لم تعودا تُعدّان من كلام المؤلف.
-- **إضافة كتب كثيرة معًا:** صف «للكتب كلها» تملأ فيه ما تشترك فيه الكتب، كالمؤلف وسنة وفاته، فيُطبَّق عليها جميعًا. وفي المكتبة تعلّم على الكتب، أو تختارها كلها، فتعدّل بياناتها أو تحذفها معًا.
-- **لوحة المفاتيح وقارئ الشاشة:** لم يعد التنقل يرجع إلى أول الصفحة بعد كل اختيار، وصارت الشاشات تُعلن النتيجة لقارئ الشاشة.
-- **في الدليل:** أين تجد كتبًا مجانية، وكيف تنزّل من OpenITI وتراث، ومتى يُعتدّ بالفرق في ثراء المفردات.
-- **سنة وفاة المؤلف** تُكتب بالهجري أو الميلادي. وكانت في 0.2 لا تقبل إلا الهجري.
-- **في أثناء التحليل** يطلب البرنامج من ويندوز ألا يبطئه، ويعرض المدة التي مضت، ويقدّر الباقي بدقة أكبر.
-
 | | |
 |---|---|
-| **ويندوز** | نزّل `AlQaif-0.4.0-Windows-Setup.exe` وافتحه. إن ظهرت رسالة «Windows protected your PC» فاضغط More info ثم Run anyway، لأن البرنامج غير موقّع بشهادة تجارية. |
-| **لينكس** | نزّل `AlQaif-0.4.0-Linux-x86_64.tar.gz`، فكّه، ثم شغّل `./install.sh`. يحتاج ذلك كله إلى نحو 1.5 غيغابايت، ويتأكد المثبّت من سلامة الملفات قبل التثبيت. |
-| **الدليل** | `AlQaif-0.4.0-Manual-Arabic.pdf`، وفيه شرح الطرق الإحصائية. وهو في البرنامج أيضًا. |
+| **ويندوز** | نزّل `AlQaif-0.5.0-Windows-Setup.exe` وافتحه. إن ظهرت رسالة «Windows protected your PC» فاضغط More info ثم Run anyway، لأن البرنامج غير موقّع بشهادة تجارية. |
+| **لينكس** | نزّل `AlQaif-0.5.0-Linux-x86_64.tar.gz`، فكّه، ثم شغّل `./install.sh`. يحتاج ذلك كله إلى نحو 1.5 غيغابايت، ويتأكد المثبّت من سلامة الملفات قبل التثبيت. |
+| **الدليل** | `AlQaif-0.5.0-Manual-Arabic.pdf`، وفيه شرح الطرق الإحصائية. وهو في البرنامج أيضًا. |
 
 - المكتبة فارغة: تضيف كتبك أنت (نص، أو Word، أو EPUB، أو OpenITI).
 - الإعراب من عمل البرنامج: يصيب في نحو 9 كلمات من كل 10، ولم يُقَس بعد على نثر التراث.
 - في كتب الشعر يُعامل الشعر معاملة النثر، بلا وزن ولا قافية.
 - **النماذج المرفقة للاستعمال غير التجاري وحده** (CC BY-NC-SA 4.0). شيفرة البرنامج حرة (GPL-2.0-or-later)، والمعجم برخصة GPL-2.0.
 
+</div>
+
 ---
 
-The fourth release of **Al-Qaif** (القائف, “the tracker”), a program for Arabic stylometrics that runs on your own computer. If you have an older version, install this one over it: your library and its analysis stay as they are, and nothing is analysed again.
+The fifth release of **Al-Qaif** (القائف, “the tracker”), a program for Arabic stylometrics that runs on your own computer. If you have an older version, install this one over it: your library and its analysis stay as they are, and nothing is analysed again.
 
-**Some figures may differ from your older reports:** verse in books of poetry and plays, quotations per thousand words, word counts of vowelled texts, the size of a difference, and when “Who wrote it?” declines to answer. Each is explained below. If you are writing a paper, state the version you used.
+**New in 0.5.0**
+
+- **The style portrait** now describes a writer by himself; no other book of your library enters into it. «ما يميزه عن بقية مكتبتك» (what sets him apart from the rest of your library), his place in the library for variety of vocabulary, and the library's rates of quotation are gone. They changed with whatever books you added: a modern writer in a library of mostly classical books looked different in everything. **The figures that remain are the same as before.**
+- **What sets a writer apart** is now found by comparison alone, where you choose whom to measure him against. A button above every portrait, «قارنه بغيره», opens the comparison with him on its first side.
+- **The whole library** («المكتبة كلها») is now a name in equations, so you can write «المكتبة كلها − طه حسين» (everyone except Ṭāhā Ḥusayn). The manual shows how to compare him with writers of his genre or his time.
+- **The commonest particles and attached pronouns** have a table of their own in the portrait. Its order is new too: style first, and the vocabulary that follows the subject last.
+- **Does the group have anything in common?** This question has moved from the portrait of a group to the comparison. It is now answered against the writers of the other side, not the whole library, **so the answer may differ from your older reports.**
 
 **New in 0.4.0**
+
+**Some figures may differ from your older reports:** verse in books of poetry and plays, quotations per thousand words, word counts of vowelled texts, the size of a difference, and when “Who wrote it?” declines to answer. Each is explained below. If you are writing a paper, state the version you used.
 
 - **Sending books:** tick books in the library and press «أرسلها». The program writes a file with those books alone and their details, without your groups or reviews. You choose the texts only, a small file whose books are analysed on the receiver's computer, or the texts with their analysis, a much larger file whose books are ready at once. The receiver adds it with «أضف مكتبة», **and needs this version.**
 - **Updating an analysis from a file:** if you already have a book and its analysis in the file is newer, or yours is not finished, «أضف مكتبة» offers to update the analysis alone; the book keeps its details and groups. So you can analyse on a fast computer and carry the analysis to a slower one.
@@ -95,36 +90,11 @@ The fourth release of **Al-Qaif** (القائف, “the tracker”), a program f
 - **Books of poetry and plays:** since the first version a fault left their lines of verse out of the counts, and refused a dīwān as too short. It is fixed. **Analyse your books of the genres «شعر» and «مسرحية» again, and add again any that were refused.**
 - **Word counts of vowelled texts:** a word with vowel marks was counted as two or more. The figure was about 12% too high in books from Hindawi, and could be three times too high in a fully vowelled text. The counts in your library are corrected by themselves when you first open it. Awzān, vocabulary and comparisons were not affected, but quotations per thousand words came out too low in these books. Their passages were also shorter than intended, which analysing again puts right.
 
-**New in 0.3.1**
-
-- **Faster analysis:** the program analyses two passages at once, and looks each new word up once instead of twice. On our test machine it was about twice as fast; the gain differs from one computer to another. It needs about 1.5 GB of memory, and you can set a limit in the settings.
-- **Awzān:** a word that can be a noun or a verb with the same vowels, such as ردّ, was sometimes counted under the wazn of the other. This touched about 1 word in 2,200, and is fixed. **The first time you open it, the program corrects the awzān of your books by itself, once,** in a few minutes, without analysing them again.
-- **Adding another library:** a button in مكتبتي brings books from another library.db with their analysis; your own books stay as they are. The program reads nothing but plain data from the file, so one made to do harm cannot run anything on your computer.
-- **Genres:** the list now has history, biography, thought and philosophy (تاريخ، تراجم وسير، فكر، فلسفة). What was «مقالة أدبية» is now «مجموع مقالات», and what was «تاريخ وتراجم» is now «تاريخ», **so check your books of biography.**
-- **Who wrote it?** You choose the part each writer takes: candidate, comparison only, or left out, so a modern novelist no longer enters a question about an old book. The program no longer refuses when your library lacks two writers of the text's genre who are not candidates; it answers, and says that the effect of genre was not corrected.
-- **During an analysis** the program says when it is working on one passage at a time instead of two, and why. When you stop it, it says at once that it is finishing the passage in hand.
-- **Reviewing a sample:** the button in مكتبتي reads «أكمل المراجعة» while a sample is unfinished, and goes away when you have finished it.
-- **Installing on Linux:** the installer checks the files and the free space before it changes anything.
-
-**New in 0.3**
-
-- **Groups:** describe the style of a whole century, decade or genre, or compare two groups of writers. You choose the books by an equation, such as (3rd century AH ∪ 4th century AH) − al-Tawḥīdī, and can save it under a name. Every writer in a group weighs the same. The report says how many of them share each feature, and whether the group has anything in common.
-- **Quotation:** how much a writer quotes the Qur'an, hadith, proverbs and verse, with examples.
-- **Verse inside prose** is now kept, though not counted. The program used to take some lines of dialogue for verse and leave them out of the analysis, and this is fixed. **If your library has novels full of dialogue, add their files again** so that those lines are analysed.
-- **Vocabulary richness:** the report called differences established (فرق ثابت) too readily, even between two books by one writer. It now sets a difference against how much one writer's own books differ, and shows that limit beside each measure. A portrait also says where the variety of vocabulary falls among the books of your library.
-- **The differences a report shows** are now those that recur in the text. A word met two or three times used to appear among them. The complete lists at the end are unchanged.
-- **The publisher's page** of an EPUB (address, telephone, copyright), and the information card in al-Shāmila's books, are no longer counted as the author's words.
-- **Adding many books at once:** a row for all of them, where you fill in what they share, such as the author and his year of death. In the library you can tick books, or all of them, and edit or delete them together.
-- **Keyboard and screen reader:** choosing something no longer throws you back to the top of the page, and results are announced to screen readers.
-- **In the manual:** where to find free books, how to download from OpenITI and Turath, and when a difference in vocabulary richness counts.
-- **The author's year of death** can be given in AH or CE. In 0.2 only AH was accepted.
-- **During an analysis** the program asks Windows not to slow it down, shows the time passed, and estimates the time left more accurately.
-
 **Files**
 
-- **Windows:** download `AlQaif-0.4.0-Windows-Setup.exe` and open it. If Windows shows “Windows protected your PC”, choose More info, then Run anyway: the program has no commercial signature.
-- **Linux:** unpack `AlQaif-0.4.0-Linux-x86_64.tar.gz` and run `./install.sh`. This needs about 1.5 GB in all, and the installer checks that the files are whole before it installs them. It includes a command line, `alqaif`.
-- **Manual:** `AlQaif-0.4.0-Manual-English.pdf`, with an explanation of the statistical methods.
+- **Windows:** download `AlQaif-0.5.0-Windows-Setup.exe` and open it. If Windows shows “Windows protected your PC”, choose More info, then Run anyway: the program has no commercial signature.
+- **Linux:** unpack `AlQaif-0.5.0-Linux-x86_64.tar.gz` and run `./install.sh`. This needs about 1.5 GB in all, and the installer checks that the files are whole before it installs them. It includes a command line, `alqaif`.
+- **Manual:** `AlQaif-0.5.0-Manual-English.pdf`, with an explanation of the statistical methods.
 - The library starts empty; you add your own books (plain text, Word, EPUB, OpenITI).
 - The iʿrāb is automatic: right for about 9 words in 10, and not yet measured on classical prose.
 - **The models inside are for non-commercial use only** (CC BY-NC-SA 4.0). The code is GPL-2.0-or-later, and the dictionary is GPL-2.0.

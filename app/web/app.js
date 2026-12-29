@@ -542,7 +542,7 @@ function builder(title, box, side, changed = () => {}) {
     const chip = s => `<button data-k="${s.kind}" data-v="${esc(s.v)}" class="${on.some(x => same(x, s)) ? "in" : ""}" aria-pressed="${on.some(x => same(x, s))}">${esc(s.name)} <small>${num(s.books)}</small></button>`;
     const strip = (h, rows) => rows.length ? `<h3>${h}</h3><div class="chips">${rows.map(chip).join("")}</div>` : "";
     const useful = rows => q ? rows : rows.filter(s => s.v !== "" || rows.length > 1);
-    let h = strip("مجموعاتي", hit("group")) + strip("زمن وفاة المؤلف", useful(hit("death"))) + strip("زمن الكتابة", useful(hit("written"))) + strip("النسبة إلى المؤلف", hit("disputed")) + strip("النوع", hit("genre"));
+    let h = strip("مجموعاتي", hit("group")) + strip("الكل", hit("all")) + strip("زمن وفاة المؤلف", useful(hit("death"))) + strip("زمن الكتابة", useful(hit("written"))) + strip("النسبة إلى المؤلف", hit("disputed")) + strip("النوع", hit("genre"));
     const by = new Map(), au = new Set(hit("author").map(s => s.v)), bk = new Set(hit("book").map(s => s.v));
     for (const b of state.books) if (au.has(b.author) || bk.has(b.id)) by.set(b.author, [...(by.get(b.author) || []), b]);
     if (by.size) h += `<h3>المؤلفون والكتب</h3>` + [...by].map(([a, bs]) => {
@@ -556,7 +556,7 @@ function builder(title, box, side, changed = () => {}) {
     const b = e.target.closest("button"); if (!b) return;
     e.preventDefault(); const d = b.dataset;
     if (d.k) {
-      const leaf = sets.find(s => s.kind === d.k && String(s.v) === d.v), h = here(), i = h.of.findIndex(x => !isBranch(x) && same(x, leaf));
+      const leaf = sets.find(s => s.kind === d.k && String(s.v ?? "") === d.v), h = here(), i = h.of.findIndex(x => !isBranch(x) && same(x, leaf));
       if (i >= 0 && !h.ready) drop([...open, i]); else { add(leaf); if (find.value) { find.value = ""; draw(); find.focus(); } }
     } else if (d.s) sign(d.s);
     else if (d.sign) { const [p, i] = d.sign.split("|"); change(p ? p.split(",").map(Number) : [], +i); }
@@ -608,7 +608,7 @@ async function run(screen, q) {
       const j = await api("job?job=" + job);
       if (j.done) {
         last[screen] = j.error ? `<div class="report"><p class="warn">${j.error.map(esc).join("<br>")}</p></div>`
-          : `<div class="row noprint"><a class="btn quiet small" href="/export?job=${job}&as=html">احفظ التقرير (صفحة)</a><a class="btn quiet small" href="/export?job=${job}&as=csv">احفظ الأرقام (جدول لإكسل)</a><button class="btn quiet small" id="pr">احفظ PDF أو اطبع</button></div><article class="report">${j.html}</article>`;
+          : `<div class="row noprint"><a class="btn quiet small" href="/export?job=${job}&as=html">احفظ التقرير (صفحة)</a><a class="btn quiet small" href="/export?job=${job}&as=csv">احفظ الأرقام (جدول لإكسل)</a><button class="btn quiet small" id="pr">احفظ PDF أو اطبع</button>${screen === "describe" ? `<button class="btn quiet small" id="cmp">قارنه بغيره</button>` : ""}</div><article class="report">${j.html}</article>`;
         break;
       }
       if (j.progress && route() === screen) $("#out").innerHTML = `<p role="status">يجرّب كتب مكتبتك: ${j.progress[0]} من ${j.progress[1]}</p><progress max="${j.progress[1]}" value="${j.progress[0]}"></progress>`;
@@ -617,21 +617,22 @@ async function run(screen, q) {
   } catch (e) { last[screen] = `<div class="report"><p class="warn">${esc(e.message)}</p></div>`; }
   if (route() === screen) { showLast(screen); if ($("#go")) $("#go").disabled = false; tell($("#out .warn") && !$("#out h2") ? $("#out .warn").textContent : "ظهرت النتيجة أسفل الصفحة: " + ($("#out h2")?.textContent || "")); }
 }
-function showLast(s) { $("#out").innerHTML = last[s] || ""; const p = $("#pr"); if (p) p.onclick = () => {
+function showLast(s) { $("#out").innerHTML = last[s] || ""; if ($("#cmp")) $("#cmp").onclick = () => { choice("a").tree = structuredClone(described); delete last.compare; location.hash = "#compare"; }; const p = $("#pr"); if (p) p.onclick = () => {
   const was = document.title;                      // the browser names the PDF after the page's title
   document.title = $(".report h2")?.textContent.replace(/[\\/:*?"<>|]/g, "") || was;
   addEventListener("afterprint", () => document.title = was, {once: true}); print();
 }; }
 
+let described = null;                                          // what the report on the screen is about
 function describe() {
-  view.innerHTML = `<div class="noprint"><h2>وصف الأسلوب</h2><p class="lede">اختر كتابًا، أو مؤلفًا، أو مجموعة من الكتّاب، لترى المفردات والأوزان والتراكيب وما يميزها عن بقية مكتبتك.</p><div id="p" style="max-width:760px"></div><div class="row"><button class="btn" id="go">صف الأسلوب</button></div></div><div id="out"></div>`;
+  view.innerHTML = `<div class="noprint"><h2>وصف الأسلوب</h2><p class="lede">اختر كتابًا، أو مؤلفًا، أو مجموعة من الكتّاب، لترى كيف يكتب: أفعاله وأدواته وأوزانه وتراكيبه ومفرداته. ولتعرف ما يميزه عن غيره استعمل «مقارنة».</p><div id="p" style="max-width:760px"></div><div class="row"><button class="btn" id="go">صف الأسلوب</button></div></div><div id="out"></div>`;
   const ok = () => $("#go").disabled = !choice("describe").found?.ids.length;
   $("#p").append(builder("الكتب", choice("describe"), 0, ok)); ok();
-  $("#go").onclick = () => run("describe", {kind: "describe", books: plain(tidy(choice("describe").tree))}); showLast("describe");
+  $("#go").onclick = () => { described = structuredClone(choice("describe").tree); run("describe", {kind: "describe", books: plain(tidy(choice("describe").tree))}); }; showLast("describe");
 }
 let keepIn = "";
 function compare() {
-  view.innerHTML = `<div class="noprint"><h2>مقارنة</h2><p class="lede">ضع في كل طرف كتب مؤلف، أو مجموعة من الكتّاب. كلما زادت الكتب في كل طرف كانت النتيجة أوثق.</p><div class="two" id="p"></div><div id="both"></div><div class="row"><button class="btn" id="go">قارن</button></div></div><div id="out"></div>`;
+  view.innerHTML = `<div class="noprint"><h2>مقارنة</h2><p class="lede">ضع في كل طرف كتب مؤلف، أو مجموعة من الكتّاب. كلما زادت الكتب في كل طرف كانت النتيجة أوثق. ولتقارن كاتبًا بغيره جميعًا ضع في الطرف الثاني: المكتبة كلها − اسمه.</p><div class="two" id="p"></div><div id="both"></div><div class="row"><button class="btn" id="go">قارن</button></div></div><div id="out"></div>`;
   const A = choice("a"), B = choice("b");
   const ok = () => {                                      // a book on both sides: the user says where it stays
     const a = A.found?.ids || [], b = B.found?.ids || [], both = a.filter(i => b.includes(i));

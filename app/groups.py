@@ -117,7 +117,7 @@ def offer(lib):
             return (v == "", {"ه": 0, "م": 1, "د": 2}.get(v[:1], 3), int(re.sub(r"\D", "", v) or 0))
         return (0, 0, str(v))
     out = [row("group", g["id"], len(books_of(g["expr"], books, groups))) for g in groups]
-    for kind in ("death", "written", "disputed", "genre", "author", "book"):
+    for kind in ("all", "death", "written", "disputed", "genre", "author", "book"):
         out += [row(*t, count[t]) for t in sorted((t for t in count if t[0] == kind), key=order)]
     return out
 

@@ -5,7 +5,7 @@ import io
 import re
 from html import escape as e
 
-from app.arabic import FAMILY, MEASURE, count, feature, n_authors, n_books, n_passages, n_words
+from app.arabic import FAMILY, MEASURE, count, feature, n_authors, n_books, n_words
 from app.library import died, period
 from app.measures import SHOWN
 
@@ -153,8 +153,8 @@ def everything(c):
 KINDS_OF_QUOTE = {"Q": "القرآن", "H": "الحديث", "M": "الأمثال", "V": "الشعر"}
 
 
-def quotes_html(sides, rest=None):
-    """What is quoted. sides: {name: quotes.measure()}; rest: the same for the rest of the library."""
+def quotes_html(sides):
+    """What is quoted. sides: {name: quotes.measure()}."""
     names = list(sides)
     out = ["<section><h3>الاقتباس</h3><p class='note'>آيات وأحاديث وأمثال وجدها البرنامج بمقارنة ألفاظ النص بالقرآن وكتب الحديث التسعة وثلاثة من كتب الأمثال. "
            "العدد هو عدد المرات في كل ألف كلمة. "
@@ -175,10 +175,8 @@ def quotes_html(sides, rest=None):
                 line += f"<br><small>{count(c['n'], 'مرة', 'مرتان', 'مرات', 'مرة')}" + (f"؛ في {c['books']} من {n_books(m['of'], True)}" if m["of"] > 1 else "") + "</small>"
             row.append(line)
             eg += [quote(x, k != "V") for x in c["examples"]]
-        if rest:
-            row.append(num(rest["kinds"][k]["per_1000"], 2))
         rows.append(row + ["<br>".join(eg)])
-    out.append(table(["", *([e(n) for n in names] if len(names) > 1 else ["في كل ألف كلمة"]), *(["بقية مكتبتك"] if rest else []), "أمثلة"], rows, "quotes"))
+    out.append(table(["", *([e(n) for n in names] if len(names) > 1 else ["في كل ألف كلمة"]), "أمثلة"], rows, "quotes"))
     old = [s for s in names if sides[s]["verse"]["counted_only"] and sides[s]["kinds"]["V"]["n"]]
     if old:
         out.append("<p class='note'>بعض هذه الكتب أُضيف بإصدار أقدم كان يَعُدّ أسطر الشعر ولا يحفظها، وكان يَعُدّ معها بعض جمل الحوار. "
@@ -186,33 +184,19 @@ def quotes_html(sides, rest=None):
     return "".join(out) + "</section>"
 
 
-def place_html(p):
-    """«أغنى من 9 من أصل 14 كتابًا»: a figure alone does not say whether it is high."""
-    if not p:
-        return ""
-    one = p["of"] == "books"
-    what, mine = (("كتب", "هذا الكتاب") if one else ("كتّاب", "هذه المجموعة" if p["group"] else "هذا الكاتب"))
-    n = n_books(p["n"], True) if one else n_authors(p["n"], True)
-    q = (lambda t: f"«{e(t)}»") if one else e
-    k = p["below"]
-    rank = (f"{mine} أفقرها جميعًا" if k == 0 else f"{mine} أغناها جميعًا" if k == p["n"] else f"{mine} أغنى من {k} من أصل {n}")
-    return (f"<p class='note'><b>تنوّع المفردات في مكتبتك:</b> {what} مكتبتك {'من النوع نفسه' if p['same_genre'] else 'من كل الأنواع'} بين "
-            f"{pct(p['low'][0])} ({q(p['low'][1])}) و{pct(p['high'][0])} ({q(p['high'][1])})، و{rank}."
-            + (f" وأكثر هذه الكتب لكاتب واحد ({e(p['mostly'][0])}: {n_books(p['mostly'][1])})، فالترتيب في الأكثر بالقياس إليه." if p["mostly"] else "") + "</p>")
-
-
-def cohesion_html(c):
-    if not c:
-        return ""
-    k, n = sum(c["near"].values()), len(c["near"])
-    far = [a for a, x in c["near"].items() if not x]
-    sure = c["p"] < 0.05
-    return (f"<section class='short'><h3>هل تجمع المجموعةَ سمات مشتركة؟</h3><p><b>{'نعم' if sure else 'لم يثبت ذلك'}</b>: "
-            f"أخفينا كل كاتب ثم قارناه ببقية المجموعة وبمن هم خارجها، فكان {k} من {n_authors(n, True)} أقرب إلى المجموعة"
-            + (f" (والأبعد عنها: {e('، '.join(far))})" if far else "") + ". "
-            + (f"وكتّاب المجموعة أقرب بعضهم إلى بعض من كتّاب نختارهم من مكتبتك بلا قصد." if sure else
-               "وكتّاب المجموعة ليسوا أقرب بعضهم إلى بعض من كتّاب نختارهم من مكتبتك بلا قصد، فلا تجعل ما يلي سمات للمجموعة كلها إلا ما كثر أصحابه.")
-            + " وقد يكون سبب القرب نوع الكتب لا ما جمعتها عليه.</p></section>")
+def cohesion_html(by):
+    """Have the writers of a group anything in common? Asked against the writers of the other side."""
+    out = []
+    for s, c in (by or {}).items():
+        k, n = sum(c["near"].values()), len(c["near"])
+        far = [a for a, x in c["near"].items() if not x]
+        sure = c["p"] < 0.05
+        out.append(f"<p><b>{e(s)}: {'نعم' if sure else 'لم يثبت ذلك'}.</b> أخفينا كل كاتب منها ثم قارناه ببقية مجموعته وبكتّاب الطرف الآخر، "
+                   f"فكان {k} من {n_authors(n, True)} أقرب إلى مجموعته" + (f" (والأبعد عنها: {e('، '.join(far))})" if far else "") + ". "
+                   + ("وكتّابها أقرب بعضهم إلى بعض من كتّاب نختارهم من الطرفين بلا قصد." if sure else
+                      "وليس كتّابها أقرب بعضهم إلى بعض من كتّاب نختارهم من الطرفين بلا قصد، فلا تجعل ما يلي سمات للمجموعة كلها إلا ما كثر أصحابه.") + "</p>")
+    return ("<section class='short'><h3>هل تجمع المجموعةَ سمات مشتركة؟</h3>" + "".join(out)
+            + "<p class='note'>وقد يكون سبب القرب نوع الكتب أو زمنها لا ما جمعتها عليه.</p></section>") if out else ""
 
 
 def counts(r, top=300):
@@ -229,8 +213,8 @@ def counts(r, top=300):
     return "".join(out) + "</section>"
 
 
-EQUAL = ("لكل كاتب في المجموعة وزن واحد، كثرت كتبه عندك أو قلّت، إلا من كان له أقل من نحو 20 ألف كلمة فوزنه على قدر كلامه. "
-         "وأمام كل خاصة عدد الكتّاب الذين تكثر عندهم: ما كان عند أكثرهم فهو للمجموعة، وما كان عند واحد فهو له.")
+WEIGHED = "لكل كاتب في المجموعة وزن واحد، كثرت كتبه عندك أو قلّت، إلا من كان له أقل من نحو 20 ألف كلمة فوزنه على قدر كلامه."
+EQUAL = (WEIGHED + " وأمام كل خاصة عدد الكتّاب الذين تكثر عندهم: ما كان عند أكثرهم فهو للمجموعة، وما كان عند واحد فهو له.")
 
 
 def recipe(formula, name):
@@ -243,7 +227,7 @@ def describe(r):
     many = len(r["authors"]) > 1
     out = [f"<h2>وصف أسلوب {e(name)}</h2>", recipe(r.get("formula"), name), books_list(r["books"]), warn(r["warnings"])]
     if many:
-        out.append(f'<p class="note">في المجموعة {n_authors(len(r["authors"]))}. {EQUAL}</p>')
+        out.append(f'<p class="note">في المجموعة {n_authors(len(r["authors"]))}. {WEIGHED}</p>')
     facts = []
     if r["richness"]:
         v, ci = r["richness"]["mattr"]
@@ -254,21 +238,24 @@ def describe(r):
     t = max(r["tenses"], key=r["tenses"].get)
     facts.append((pct(r["tenses"][t]), f"من الأفعال {({'فعل ماض': 'ماضية', 'فعل مضارع': 'مضارعة', 'فعل أمر': 'أفعال أمر'})[t]}", "زمن الأفعال"))
     out.append('<div class="facts">' + "".join(f"<div><strong>{a}</strong><span>{b}</span></div>" for a, b, _ in facts) + "</div>")
-    out.append(place_html(r["place"]))
+    out.append(f"<p class='note'>هذا وصف الأسلوب في نفسه: أكثر ما فيه ورودًا، لا ما ينفرد به. فكثير من الشائع هنا شائع عند غيره. "
+               "ولتعرف ما يميزه ضعه في «مقارنة» أمام كتّاب من نوعه وعصره.</p>")
+    more = []
+    for m, v in r["richness"].items():
+        f = (lambda x: pct(x, 1)) if m in ("mattr", "hapax") else (lambda x: num(x))
+        more.append([f"{MEASURE[m][0]} <small>{MEASURE[m][1]}</small>", f(v[0]) + (f" <small>± {f(v[1])}</small>" if v[1] else "")])
+    if r["sentences"]:
+        more += [["جمل من خمس كلمات أو أقل", pct(r["sentences"]["short"])], ["جمل من ثلاثين كلمة أو أكثر", pct(r["sentences"]["long"])]]
+    if more:
+        out.append("<section><h3>ثراء المفردات وطول الجمل</h3>" + table(["المقياس", "القيمة"], more) + "</section>")
     if not r["richness"]:
         out.append('<p class="note">لم نقس ثراء المفردات: يحتاج إلى مقطع لا يقل عن 1500 كلمة.</p>')
-    c = r["contrast"]
-    if c:
-        out.append(f"<section class='lead'><h3>{'ما يميز المجموعة' if many else 'ما يميزه'} عن بقية مكتبتك</h3><p class='note'>بالقياس إلى {n_books(c['books'])} في مكتبتك"
-                   + (f"، منها {n_books(c['same_genre'])} من النوع نفسه" if c["same_genre"] else
-                      "، وليس فيها كتاب من نوعه، فبعض ما يلي قد يرجع إلى النوع لا إلى الكاتب") + f". {RATES}</p></section>")
-        out.append(cohesion_html(r["cohesion"]))
-        out.append(features_html(c["features"], c["sides"], groups=c.get("groups", ())))
-    else:
-        out.append('<p class="note">لا يظهر هنا ما يميز هذا الأسلوب عن غيره، لأن النص قصير أو لأن المكتبة لا تكفي للمقارنة. أضف كتبًا أخرى.</p>')
-    top = r["lemmas"][0][1] if r["lemmas"] else 1
-    out.append("<section><h3>أكثر المفردات</h3><p class='note'>الأسماء والأفعال والصفات، مردودة إلى مداخلها المعجمية: عدد المرات في كل ألف كلمة.</p><div class='cols'>"
-               + "".join(f'<div class="r"><span>{e(w)}</span>{bar(n, top)}<em>{num(n)}</em></div>' for w, n in r["lemmas"]) + "</div></section>")
+    out.append("<section><h3>الأفعال</h3>" + table(["المقياس", "القيمة"], [
+        ["الأفعال من كل الكلمات", pct(r["verbs"])], *([{"فعل ماض": "الماضي", "فعل مضارع": "المضارع", "فعل أمر": "الأمر"}[k] + " من الأفعال", pct(v)] for k, v in r["tenses"].items()),
+        ["الأفعال التي فاعلها ضمير مستتر", pct(r["hidden"])]]) + f"<p class='note'>{NOTE_IRAB}</p></section>")
+    bars = lambda rows: "<div class='cols'>" + "".join(f'<div class="r"><span>{e(w)}</span>{bar(n, rows[0][1])}<em>{num(n)}</em></div>' for w, n in rows) + "</div>"
+    out.append("<section><h3>أكثر الأدوات والضمائر المتصلة</h3><p class='note'>حروف العطف والجر والنفي ونحوها، وما اتصل بالكلمات: عدد المرات في كل ألف كلمة. "
+               "وهي أقل أجزاء الكلام تأثرًا بالموضوع.</p>" + bars([(feature("function", w), n) for w, n in r["tools"]]).replace("class='cols'", "class='cols wide'", 1) + "</section>")
     out.append("<section><h3>أكثر الأوزان</h3><p class='note'>الوزن الصرفي للكلمة نفسها، بلا ضمائر ولا علامات تثنية وجمع سالم. النسبة من أفعال النص أو أسمائه أو صفاته.</p><div class='three'>")
     for pos, h in (("verb", "الأفعال"), ("noun", "الأسماء"), ("adj", "الصفات")):
         rows = r["awzan"][pos][:10]
@@ -278,19 +265,10 @@ def describe(r):
     out.append(f"<section><h3>أكثر التراكيب</h3><p class='note'>كلمتان متجاورتان بوظيفتيهما النحويتين: عدد المرات في كل ألف كلمة. {NOTE_IRAB}</p>"
                + table(["التركيب", "في الألف", "أمثلة"], [[f"<b>{e(feature('nfunc', n))}</b>", num(x), "<br>".join(quote(y) for y in ex)]
                                                          for n, x, ex in r["pairs"][:12]]) + "</section>")
-    out.append(quotes_html({"": r["quotes"]}, r.get("quotes_rest")))
-    more = [["الأفعال: " + "، ".join(f"{k} {pct(v)}" for k, v in r["tenses"].items()), ""],
-            ["الأفعال من كل الكلمات", pct(r["verbs"])], ["الأفعال التي فاعلها ضمير مستتر", pct(r["hidden"])]]
-    if r["sentences"]:
-        more += [["جمل من خمس كلمات أو أقل", pct(r["sentences"]["short"])], ["جمل من ثلاثين كلمة أو أكثر", pct(r["sentences"]["long"])]]
-    for m, v in r["richness"].items():
-        more.append([f"{MEASURE[m][0]} <small>{MEASURE[m][1]}</small>",
-                     (pct(v[0], 1) if m in ("mattr", "hapax") else num(v[0])) + (
-                         f" <small>± {pct(v[1], 1) if m in ('mattr', 'hapax') else num(v[1])}</small>" if v[1] else "")])
-    out.append("<section><h3>مقاييس أخرى</h3>" + table(["المقياس", "القيمة"], more) + "</section>")
+    out.append(quotes_html({"": r["quotes"]}))
+    out.append("<section><h3>أكثر المفردات</h3><p class='note'>الأسماء والأفعال والصفات، مردودة إلى مداخلها المعجمية: عدد المرات في كل ألف كلمة. "
+               "وهي أكثر ما في التقرير تأثرًا بموضوع الكتاب.</p>" + bars(r["lemmas"]) + "</section>")
     out.append(counts(r))
-    if c:
-        out.append(everything(c))
     return "".join(out)
 
 
@@ -303,6 +281,7 @@ def compare(r):
     if r["groups"]:
         out.append(f'<p class="note">{EQUAL}</p>')
         out.append(apart_html(r["separability"], r))
+        out.append(cohesion_html(r.get("cohesion")))
     out.append(f'<p class="note">{RATES}</p>')
     out.append(features_html(r["features"], r["sides"], tested=r["tested"], groups=r["groups"]))
     out.append(quotes_html(r["quotes"]))
@@ -458,7 +437,7 @@ def to_csv(kind, r):
         for t in r["tests"]:
             w.writerow([safe(t["title"]), safe(t["truth"]), safe(t["answer"])])
     else:
-        c = r if kind == "compare" else r["contrast"]
+        c = r if kind == "compare" else None
         if c:                                       # every feature measured, not only those on the page
             sides, tested = c["sides"], c.get("tested", True)
             w.writerow(["النوع", "الخاصة", "أكثر عند", "حجم الفرق (d)", f"في الألف: {safe(sides[0])}", f"في الألف: {safe(sides[1])}",

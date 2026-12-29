@@ -2,11 +2,12 @@
 (app/report.py writes it in Arabic). The statistics are those of stylometry/, unchanged."""
 import re
 from collections import Counter, defaultdict
+from math import comb
 
 import numpy as np
 
 from app import quotes
-from app.arabic import bare, fold, spell, n_books, n_passages
+from app.arabic import bare, fold, spell, n_passages
 from app.library import THIN
 from stylometry import compare as C
 from stylometry.methods import Families, cosine_delta, impostors_score, zscore
@@ -202,7 +203,7 @@ def describe(lib, books, k=15):
     sent = [n for f in feats for n in f["sentences"]]
     sent_w = [weight[i] for i, f in enumerate(feats) for _ in f["sentences"]]
     out = {"books": [info[b] for b in books], "words": sum(f["words"] for f in feats), "passages": len(feats),
-           "authors": who, "place": None, "quotes": quotes.measure(lib, books), "cohesion": None,
+           "authors": who, "quotes": quotes.measure(lib, books),
            "warnings": warnings([info[b] for b in books]),
            "richness": {m: interval(v) for m, v in (by_unit(feats, idx, lambda i: writer(metas[i])) if group else richness(feats, idx)).items()},
            "sentences": None}
@@ -229,6 +230,7 @@ def describe(lib, books, k=15):
     hid = tot["nlink"]["hidden:yes"] + tot["nlink"]["hidden:no"]
     out["hidden"] = tot["nlink"]["hidden:yes"] / hid if hid else None
     out["lemmas"] = [(w, 1000 * n / words) for w, n in tot["content"].most_common(k * 2)]
+    out["tools"] = [(w, 1000 * n / words) for w, n in tot["function"].most_common(k * 2)]
     out["rates"] = {f: {w: 1000 * n / size[f] for w, n in tot[f].items()} for f in tot}
     out["counts"] = {f: (sum(raw[f].values()) or 1, [(w, raw[f][w]) for w, _ in tot[f].most_common()] if group else raw[f].most_common()) for f in ("content", "function", "pattern", "nfunc", "nlink")}
     ww = wazn_words(feats, idx, {w for w, _ in tot["pattern"].most_common(200)}, 5)
@@ -240,78 +242,23 @@ def describe(lib, books, k=15):
     pairs = [(n, c) for n, c in tot["nfunc"].most_common() if ">" in n][:k]
     ex = find_examples(lib, metas, {i: "x" for i in idx}, ["x"], {"nfunc": {n for n, _ in pairs}}, per_side=2)
     out["pairs"] = [(n, 1000 * c / words, ex.get(("nfunc", n, "x"), [])) for n, c in pairs]
-    # what sets it apart from the rest of the library
-    rest = [b["id"] for b in lib.books() if b["id"] not in books and b["done"] == b["passages"]]
-    out["contrast"] = None
-    if rest:
-        m2, f2, info2 = load(lib, rest)
-        if out["richness"]:
-            out["place"] = place(out["richness"]["mattr"][0], books, m2, f2, info2, group)
-        if len(feats) >= MIN_SIDE and len(f2) >= MIN_SIDE * 2:
-            sides = ["المجموعة" if group else "هذا الأسلوب", "بقية المكتبة"]
-            m, f = metas + m2, feats + f2
-            y = {i: sides[0] if i < len(metas) else sides[1] for i in range(len(m))}
-            wt, _ = voices(m, y, sides)
-            c, fams, whole = contrast(lib, m, f, y, {i: writer(m[i]) if group else m[i]["book"] for i in range(len(m))}, sides, k=8, weight=wt)
-            if group:
-                out["cohesion"] = cohesion(fams, m, len(metas))
-            own = {info[b]["genre"] for b in books}
-            out["contrast"] = {"sides": sides, "features": c, "all": whole, "books": len(rest),
-                               "same_genre": sum(info2[b]["genre"] in own for b in rest)}
-            if group:                                # what is said of the group, and by how many of its authors
-                out["contrast"]["groups"] = [sides[0]]
-        out["quotes_rest"] = quotes.measure(lib, rest, examples=0)
     return out
 
 
-PLACE_BOOKS, PLACE_WRITERS = 10, 5      # fewer than these and a rank says too little
-
-
-def place(value, books, metas, feats, info, group):
-    """Where a variety of vocabulary (mattr) falls in the library. Like is set against like: one book against the
-    other books; a writer's books together, or a group, against the other writers, each by the mean of his
-    books, so that one with many books counts once. Of the same genre when there are enough of them."""
-    own = {info[b]["author"] for b in books}
-    genres = {info[b]["genre"] for b in books}
-    rows = defaultdict(list)
-    for m, f in zip(metas, feats):
-        if f["rich"]:
-            rows[m["book"]].append(f["rich"]["lemma_nn"]["mattr"])
-    each = {b: float(np.mean(v)) for b, v in rows.items() if len(v) >= 2}
-    one = len(books) == 1
-
-    def ranked(ids):
-        if one:
-            out = [(each[b], info[b]["title"], info[b]["author"]) for b in ids]
-            return out if len(out) >= PLACE_BOOKS and len({a or t for _, t, a in out}) >= 3 else None
-        by = defaultdict(list)
-        for b in ids:
-            if info[b]["author"] and info[b]["author"] not in own:
-                by[info[b]["author"]].append(each[b])
-        return [(float(np.mean(v)), a, a) for a, v in by.items()] if len(by) >= PLACE_WRITERS else None
-    same = ranked([b for b in each if info[b]["genre"] in genres])
-    rest = same or ranked(list(each))
-    if not rest:
-        return None
-    rest.sort()
-    lead, n = Counter(a for _, _, a in rest).most_common(1)[0]
-    return {"of": "books" if one else "writers", "group": group, "same_genre": bool(same), "n": len(rest), "below": sum(v < value for v, _, _ in rest),
-            "low": rest[0][:2], "high": rest[-1][:2], "mostly": (lead, n) if one and lead and 2 * n > len(rest) else None}
-
-
-def cohesion(fams, metas, n, rounds=2000):
-    """Is a group a group? metas[:n] are its passages, the others the rest of the library. Each author is
-    hidden and set against the others of the group and against the authors outside it; and the group is
-    set against as many authors drawn by chance from the whole library."""
-    group = sorted({writer(m) for m in metas[:n]})
-    out = sorted({writer(m) for m in metas[n:]} - set(group))
-    if len(group) < 3 or len(out) < 3:
+def cohesion(fams, metas, mine, rounds=2000):
+    """Is a side of a comparison a group? mine: the rows of its passages; the others are the other side's. Each
+    author is hidden and set against the others of the group and against the other side's authors; and the group
+    is set against as many authors drawn by chance from the two sides. None: too few authors for chance to be
+    ruled out (three of six can be drawn in 20 ways only)."""
+    group = sorted({writer(metas[i]) for i in mine})
+    out = sorted({writer(m) for i, m in enumerate(metas) if i not in mine} - set(group))
+    if len(group) < 3 or len(out) < 3 or comb(len(group) + len(out), len(group)) < 30:
         return None
     names = group + out
     X, _ = fams.select(SPEC, list(range(len(metas))))
     rows = defaultdict(list)
     for i, m in enumerate(metas):                    # an author of the group is judged by his books in it
-        if i < n or writer(m) not in group:
+        if i in mine or writer(m) not in group:
             rows[writer(m)].append(i)
     P = np.vstack([X[rows[a]].mean(0) for a in names])
     Z = zscore(P, list(range(len(names))))
@@ -372,6 +319,7 @@ def compare(lib, a, b, name_a, name_b, progress=lambda done, total: None):
     out["features"] = c
     if groups:
         out["separability"] = apart(fams, metas, idx, y, sides, groups, weight, n)
+        out["cohesion"] = {s: c for s in groups if (c := cohesion(fams, metas, {i for i in idx if y[i] == s}))}
     if not groups and min(n.values()) >= (MIN_SIDE if by_book else 10):
         if not by_book:                            # consecutive blocks of each side
             fold_ = {}

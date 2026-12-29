@@ -31,7 +31,7 @@ q{quotes:none}cite{font:13.5px var(--ui);color:var(--soft)}
 mark{background:var(--lapis-pale);color:inherit;padding:0 2px}.s1 mark{background:var(--gold-pale)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin:18px 0 8px;border-block:1px solid var(--line);padding:14px 0}
 .facts strong{display:block;font:700 32px/1.4 var(--naskh)}.facts span{color:var(--soft);font-size:15px;line-height:1.6;display:block}
-.cols{columns:2;column-gap:40px;margin-top:10px}.cols .r{break-inside:avoid}.cols .r span:first-child{font:18px/1.6 var(--naskh)}
+.cols{columns:2;column-gap:40px;margin-top:10px}.cols .r{break-inside:avoid}.cols.wide .r{grid-template-columns:minmax(80px,56%) 1fr 48px}.cols .r span:first-child{font:18px/1.6 var(--naskh)}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
 .scroll{overflow-x:auto;position:relative}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 table{border-collapse:collapse;width:100%;font-size:15px}
