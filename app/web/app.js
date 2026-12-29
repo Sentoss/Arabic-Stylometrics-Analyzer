@@ -192,7 +192,7 @@ const otherLibrary = attempt(async file => {
   dlg.className = "wide";
   dlg.innerHTML = `<h3>كتب المكتبة</h3><p>${free.length ? "تُضاف الكتب التي تختارها إلى مكتبتك ببياناتها، ومعها تحليلها إن كان في الملف، ويبقى ما عندك كما هو. ولا تنتقل مجموعات المكتبة الأخرى ولا مراجعاتها." : "كل ما في هذه المكتبة موجود في مكتبتك."}</p>
     <div class="scroll tall"><table class="lib"><thead><tr><th><input type="checkbox" id="la" aria-label="اختر الكتب كلها" ${free.length ? "checked" : "disabled"}></th><th>الكتاب</th><th>النوع</th><th>الطول</th></tr></thead><tbody>${l.books.map(b => `<tr><td><input type="checkbox" data-l="${b.id}" ${b.here ? "disabled" : "checked"} aria-label="اختر ${esc(b.title)}"></td>
-    <td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.here ? ` <span class="tag">موجود في مكتبتك</span>` : (b.name ? ` <span class="tag">عندك كتاب بهذا العنوان، ونصه مختلف</span>` : "") + (b.analysed ? "" : ` <span class="tag">يحتاج إلى تحليل</span>`)}</td><td>${esc(b.genre)}</td><td>${num(b.words)}</td></tr>`).join("")}</tbody></table></div>
+    <td><b>${esc(b.title)}</b>${esc(b.author || "مؤلف غير مذكور")}${b.here ? ` <span class="tag">موجود في مكتبتك</span>` : (b.name ? ` <span class="tag">عندك كتاب بهذا العنوان، ونصه مختلف</span>` : "") + (b.analysed ? "" : ` <span class="tag">${b.part ? "لم يكتمل تحليله" : "يحتاج إلى تحليل"}</span>`)}</td><td>${esc(b.genre)}</td><td>${num(b.words)}</td></tr>`).join("")}</tbody></table></div>
     <p id="lw" aria-live="polite"></p><div class="row"><button class="btn" id="lg">أضف</button><button class="btn quiet" id="lx">${free.length ? "إلغاء" : "أغلق"}</button></div>`;
   const draw = () => { $("#lw").textContent = free.length ? `${nBooks(on.size)}، ${num(words())} كلمة` : ""; $("#lg").hidden = !free.length; $("#lg").disabled = !on.size; $("#la").checked = on.size === free.length && on.size > 0; $("#la").indeterminate = on.size > 0 && on.size < free.length; };
   $$("[data-l]", dlg).forEach(x => x.onchange = () => { x.checked ? on.add(+x.dataset.l) : on.delete(+x.dataset.l); draw(); });
@@ -205,8 +205,8 @@ const otherLibrary = attempt(async file => {
     await refresh(); drawBooks();
     if (j.error) return say(j.error.join(" "));
     const r = j.brought;
-    if (r.refused.length || r.anew.length) say([`أُضيف: ${nBooks(r.added)}.`, r.anew.length && `ويحلّل البرنامج الآن ما لم نجد له تحليلًا صالحًا: ${r.anew.map(t => `«${t}»`).join("، ")}.`, r.refused.length && `ولم نستطع إضافة كتب بياناتها تالفة: ${r.refused.map(t => `«${t}»`).join("، ")}.`].filter(Boolean).join(" "));
-    else tell(`أُضيف إلى مكتبتك: ${nBooks(r.added)}.${r.waiting ? (r.waiting === r.added ? " ويبدأ تحليل ما أُضيف الآن." : ` ويبدأ الآن تحليل ما جاء بلا تحليل: ${nBooks(r.waiting)}.`) : ""}`);
+    if (r.refused.length || r.anew.length) say([`أُضيف: ${nBooks(r.added)}.`, r.anew.length && `ويحلّل البرنامج الآن ما لم نجد له تحليلًا صالحًا: ${r.anew.map(t => `«${t}»`).join("، ")}.`, r.waiting && `ويكمل ما لم يكتمل تحليله: ${nBooks(r.waiting)}.`, r.refused.length && `ولم نستطع إضافة كتب بياناتها تالفة: ${r.refused.map(t => `«${t}»`).join("، ")}.`].filter(Boolean).join(" "));
+    else tell(`أُضيف إلى مكتبتك: ${nBooks(r.added)}.${r.waiting ? (r.waiting === r.added ? ` ويبدأ ${its(r.added, "تحليل")} الآن.` : ` ويبدأ الآن تحليل ما لم يكتمل تحليله: ${nBooks(r.waiting)}.`) : ""}`);
   });
   draw(); dlg.showModal();
 });
@@ -352,7 +352,7 @@ const sendBooks = attempt(async bs => {
   const ids = bs.map(b => b.id), w = await api("weigh", {books: ids}), whole = bs.filter(b => b.done === b.passages).length;
   dlg.innerHTML = `<h3>إرسال ${ofBooks(bs.length)}</h3><p>يكتب البرنامج ملفًا فيه هذه الكتب وحدها ببياناتها، لتنقلها إلى جهاز آخر أو ترسلها إلى زميل. يضيفها من يستقبلها بزر «أضف مكتبة». ولا تدخل فيه مجموعاتك ولا مراجعاتك.</p>
     <form><p><label><input type="radio" name="full" value="" checked> <b>النصوص وبياناتها</b>، ${megabytes(w.texts)}</label><br><small>يحلّلها جهاز المستقبل.</small></p>
-    <p><label><input type="radio" name="full" value="1" ${whole ? "" : "disabled"}> <b>النصوص وبياناتها وتحليلها</b>، ${megabytes(w.full)}</label><br><small>${whole === bs.length ? "جاهزة للاستعمال فور إضافتها." : whole ? `اكتمل تحليل ${num(whole)} منها، ويحلّل جهاز المستقبل ما بقي.` : "لم يكتمل تحليل شيء منها بعد."}</small></p>
+    <p><label><input type="radio" name="full" value="1" ${whole ? "" : "disabled"}> <b>النصوص وبياناتها وتحليلها</b>، ${megabytes(w.full)}</label><br><small>${whole === bs.length ? "جاهزة للاستعمال فور إضافتها." : whole ? `تُرسل الكتب كلها: ${nBooks(whole)} منها مع ${its(whole, "تحليل")} كاملًا، والباقي يكمل تحليله جهاز المستقبل.` : "لم يكتمل تحليل شيء منها بعد."}</small></p>
     <p><small>في الملف نصوص الكتب كاملة، فلا ترسل كتبًا لا يحق لك أن توزعها.</small></p>
     <p class="tag" id="ep" role="alert"></p><div class="row"><button class="btn">احفظ الملف</button><button type="button" class="btn quiet">إلغاء</button></div></form>`;
   const go = $("form .btn", dlg), no = $("[type=button]", dlg); let shut = false;

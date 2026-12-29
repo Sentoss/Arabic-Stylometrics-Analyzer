@@ -160,7 +160,7 @@ def import_library(lib, path):
         return 1
     print(f"\n{r['added']} books added, {r['here']} were here already", file=sys.stderr)
     if r["waiting"]:
-        print(f"{r['waiting']} came without an analysis: alqaif analyse")
+        print(f"{r['waiting']} still to be analysed, wholly or in part: alqaif analyse")
     if r["anew"]:
         print("to be analysed (alqaif analyse):", *r["anew"], sep="\n  ")
     if r["refused"]:

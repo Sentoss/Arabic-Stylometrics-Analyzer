@@ -181,7 +181,7 @@ def contents(lib, path):
             n, k = done[b["id"]]
             t, a = _line(b["title"]) or "بلا عنوان", _line(b["author"], 120)
             out.append({"id": b["id"], "title": t, "author": a, "genre": _genre(b["genre"]), "words": _whole(b["words"], 0, 10**9) or 0,
-                        "here": b["fingerprint"] in prints, "name": (t, a) in names, "analysed": bool(k) and k == n})
+                        "here": b["fingerprint"] in prints, "name": (t, a) in names, "analysed": bool(k) and k == n, "part": bool(k) and k < n})
         return out + _files(db, cols, prints, names, keys)
     except (sqlite3.Error, Bad, OverflowError):
         raise NotALibrary("بيانات الكتب في هذا الملف تالفة.")
@@ -222,7 +222,7 @@ def _genre(g):
 
 def bring(lib, path, ids, tell=lambda done, total: None):
     """Add these books of the file. → {added, here, waiting, refused: [title], anew: [title]}.
-    waiting: how many came without an analysis; anew: those whose analysis is of no use."""
+    waiting: how many came without an analysis, or with part of one; anew: those whose analysis is of no use."""
     db, cols = _open(path)
     out = {"added": 0, "here": 0, "waiting": 0, "refused": [], "anew": []}
     try:
@@ -363,7 +363,7 @@ def _book(lib, db, cols, b):
     except (ValueError, AttributeError, TypeError, RecursionError):
         left = {}
     meta = _meta(b) | {"left_out": json.dumps(left)}
-    rows, words, crc, anew, claimed, first = [], 0, 0, False, False, True
+    rows, words, crc, anew, missing, first = [], 0, 0, False, False, True
     ns = [r["n"] for r in db.execute("select n from passages where book=? order by n", (b["id"],))]
     for n, old in enumerate(ns):
         p = _some(db, cols, "passages", ("page_from", "page_to", "text", "tokens", "irab", "feats", "version", "verse", "awzan", "made"),
@@ -375,7 +375,6 @@ def _book(lib, db, cols, b):
         k = sum(len(AR.findall(t)) for _, t in parts)
         words += k
         done = (None,) * 7
-        claimed |= p["feats"] is not None
         if p["version"] == FEATS_VERSION and p["feats"] is not None:
             try:
                 tokens, segs = unpack(p["tokens"]), unpack(p["irab"])
@@ -385,7 +384,8 @@ def _book(lib, db, cols, b):
                 done = (*map(pack, (tokens, segs, feats)), FEATS_VERSION, unknown(tokens), 1 if own else None, _whole(p["made"], 1, ANALYSIS))
             except (Bad, ValueError, TypeError, KeyError, AttributeError, EOFError, IndexError, ArithmeticError, zlib.error):
                 pass
-        anew |= done[0] is None
+        missing |= done[0] is None
+        anew |= done[0] is None and p["feats"] is not None        # it had one, and it is of no use here
         verse = _verse(unpack(p["verse"]))
         rows.append((n, _line(p["page_from"], 40) if type(p["page_from"]) is str else None, _line(p["page_to"], 40) if type(p["page_to"]) is str else None,
                      k, pack(parts), None if verse is None else pack(verse), *done))
@@ -399,7 +399,7 @@ def _book(lib, db, cols, b):
         lib.db.executemany("insert into passages(book, n, page_from, page_to, words, text, verse, tokens, irab, feats, version, unknown, awzan, made) "
                            "values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [(c.lastrowid, *r) for r in rows])
     _keep(lib, db, cols, b, c.lastrowid)
-    return "added" if not anew else "anew" if claimed else "raw"
+    return "anew" if anew else "raw" if missing else "added"
 
 
 # ------------------------------------------------------------------ sending
