@@ -33,6 +33,10 @@ mark{background:var(--lapis-pale);color:inherit;padding:0 2px}.s1 mark{backgroun
 .facts strong{display:block;font:700 32px/1.4 var(--naskh)}.facts span{color:var(--soft);font-size:15px;line-height:1.6;display:block}
 .cols{columns:2;column-gap:40px;margin-top:10px}.cols .r{break-inside:avoid}.cols.wide .r{grid-template-columns:minmax(80px,56%) 1fr 48px}.cols .r span:first-child{font:18px/1.6 var(--naskh)}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.heads.beside{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 28px;margin-bottom:10px}
+table.beside{table-layout:fixed;min-width:560px}table.beside.n4,table.beside.n5{min-width:760px}table.beside td:first-child{width:auto}
+table.beside th:first-child{width:26%}table.beside td small{display:block;font-size:13px;line-height:1.6}table.beside td:not(:first-child){font-variant-numeric:tabular-nums}
+table.beside td:not(:first-child) b{font:600 16px/1.6 var(--ui)}table.beside td .bar{display:block;width:85%;height:6px;margin:2px 0}
 .scroll{overflow-x:auto;position:relative}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th{text-align:start;font-weight:600;color:var(--soft);font-size:14px;border-bottom:2px solid var(--line);padding:6px 8px}
@@ -70,5 +74,6 @@ body{background:#fff;font-size:10.5pt;line-height:1.55}.export main{max-width:no
 table{font-size:9.5pt}td{padding:4px 6px}td b{font-size:12pt}.facts{grid-template-columns:repeat(4,1fr);gap:5mm;padding:7pt 0}.facts strong{font-size:18pt}.facts span{font-size:9pt}
 .all summary{font-size:13pt}.all details:not([open]){display:none}.all:not(:has([open])){display:none}.tight,.long li{font-size:8.5pt}.tight td b,.long b{font-size:10.5pt}.tight td{padding:1px 4px}.tight td .bar{width:46px}.long{column-gap:7mm}
 .hits p{font-size:12pt;line-height:1.6}.hits li{padding:4pt 0}
+table.beside,table.beside.n4,table.beside.n5{min-width:0}table.beside td small{font-size:8pt}table.beside td:not(:first-child) b{font-size:9.5pt}table.beside td .bar{height:4px}
 .f,.hits li,tr,.facts,.short{break-inside:avoid}thead{display:table-header-group}
 }

@@ -20,7 +20,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from app import __version__, groups, measures, originals, quotes, report, review, settings
+from app import __version__, beside, groups, measures, originals, quotes, report, review, settings
 from app.arabic import n_books
 from app.library import GENRES, Library, SHORT, TooShort, before_death, death, year
 
@@ -492,13 +492,19 @@ def calculate(lib, q, progress=lambda d, t: None):
         half = [f"«{b['title']}»" for b in info.values() if b["id"] in used and 0 < b["again"] < b["passages"]]
         if half:
             r["warnings"].insert(0, "تُعاد الآن كتب من هذا التقرير، فبعض مقاطعها بالتحليل الجديد وبعضها بالقديم: " + "، ".join(half) + ". أعد التقرير بعد أن تكتمل.")
+
+    def name(side):
+        authors = {info[i]["author"] for i in side if i in info}
+        if len(authors) == 1 and "" not in authors:
+            return authors.pop()
+        return "، ".join(info[i]["title"] for i in side[:3]) if len(side) <= 3 else ""
     if k == "describe":
-        ids, name, formula = side(q["books"])
+        ids, label, formula = side(q["books"])
         r = measures.describe(lib, ids)
         late(r)
-        r["name"], r["formula"] = name, formula
+        r["name"], r["formula"] = label, formula
         titles = [b["title"] for b in r["books"]]
-        if not name and len(titles) > 3:
+        if not label and len(titles) > 3:
             r["name"] = f"مجموعة من {n_books(len(titles))}"
         return r, "وصف أسلوب " + (r["name"] or "، ".join(titles))
     if k == "compare":
@@ -516,11 +522,6 @@ def calculate(lib, q, progress=lambda d, t: None):
             if q["keep"] != "b":
                 lb = ""
 
-        def name(side):
-            authors = {info[i]["author"] for i in side if i in info}
-            if len(authors) == 1 and "" not in authors:
-                return authors.pop()
-            return "، ".join(info[i]["title"] for i in side[:3]) if len(side) <= 3 else ""
         na, nb = (q.get("name_a") or la or name(a) or "الطرف الأول").strip(), (q.get("name_b") or lb or name(b) or "الطرف الثاني").strip()
         if na == nb:                                   # two books of one author: call them by their titles
             na, nb = ("، ".join(info[i]["title"] for i in s[:3]) for s in (a, b))
@@ -531,6 +532,19 @@ def calculate(lib, q, progress=lambda d, t: None):
             r["warnings"].insert(0, "كان في الطرفين معًا: " + "، ".join(f"«{info[i]['title']}»" for i in sorted(both))
                                  + {"a": ". أبقيناه في الطرف الأول وحده.", "b": ". أبقيناه في الطرف الثاني وحده.", "none": ". أخرجناه من الطرفين."}[q["keep"]])
         return r, f"{na} و{nb}"
+    if k == "beside":
+        cols = [side(x) for x in q["sides"]]
+        names = [(label or name(ids)).strip() for ids, label, _ in cols]
+        twice = {n for n in names if names.count(n) > 1}
+        for i, (ids, _, _) in enumerate(cols):         # two columns of one author: call them by their titles
+            if not names[i] or names[i] in twice:
+                t = "، ".join(info[b]["title"] for b in ids[:3])
+                names[i] = t if len(ids) <= 3 and names.count(t) == 0 else f"العمود {('الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس')[min(i, 4)]}"
+        r = beside.beside(lib, [ids for ids, _, _ in cols], names, [(x["by"], x["query"]) for x in q.get("own") or [] if x["query"].strip()], progress)
+        late(r)
+        for c, (_, _, formula) in zip(r["cols"], cols):
+            c["formula"] = formula
+        return r, "مقارنة وصفية: " + "، ".join(names)
     if k == "search":
         r = measures.search(lib, q["by"], q["query"], books=side(q["books"])[0] if q.get("books") else None,
                             also=(q["also_by"], q["also"]) if q.get("also") else None,

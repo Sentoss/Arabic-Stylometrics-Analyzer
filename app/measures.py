@@ -190,22 +190,13 @@ def interval(v):
 
 
 # ------------------------------------------------------------------ 1. portrait
-def describe(lib, books, k=15):
-    """The style of one book or of several books together."""
-    metas, feats, info = load(lib, books)
-    if not feats:
-        raise NotReady(["اختر كتابًا واحدًا على الأقل."])
-    idx = list(range(len(feats)))
-    weight, who = voices(metas, {i: "x" for i in idx}, ["x"])
-    who = who["x"]
-    group = len(who) > 1
-    words = sum(f["words"] * weight[i] for i, f in enumerate(feats))
-    sent = [n for f in feats for n in f["sentences"]]
-    sent_w = [weight[i] for i, f in enumerate(feats) for _ in f["sentences"]]
-    out = {"books": [info[b] for b in books], "words": sum(f["words"] for f in feats), "passages": len(feats),
-           "authors": who, "quotes": quotes.measure(lib, books),
-           "warnings": warnings([info[b] for b in books]),
-           "richness": {m: interval(v) for m, v in (by_unit(feats, idx, lambda i: writer(metas[i])) if group else richness(feats, idx)).items()},
+def numbers(metas, feats, idx, weight, group):
+    """The figures of a style over the passages idx, for the portrait and for writers set side by side.
+    group: several authors, each weighing the same (weight: voices())."""
+    words = sum(feats[i]["words"] * weight[i] for i in idx)
+    sent = [n for i in idx for n in feats[i]["sentences"]]
+    sent_w = [weight[i] for i in idx for _ in feats[i]["sentences"]]
+    out = {"richness": {m: interval(v) for m, v in (by_unit(feats, idx, lambda i: writer(metas[i])) if group else richness(feats, idx)).items()},
            "sentences": None}
     if len(sent) >= max(10, words / 150):          # the text is punctuated enough to speak of sentences
         s, sw = np.array(sent), np.array(sent_w)
@@ -215,13 +206,12 @@ def describe(lib, books, k=15):
                             "long": float(np.average(s >= 30, weights=sw))}
     tot = {f: Counter() for f in ("content", "pattern", "nfunc", "nlink", "function")}
     raw = {f: Counter() for f in tot}                # as many times as it stands in the texts
-    for i, f in enumerate(feats):
+    for i in idx:
         for fam in tot:
-            for w, n in f[fam].items():
+            for w, n in feats[i][fam].items():
                 w = w.replace("ٱ", "ا") if fam == "content" else w      # ٱبن and ابن are one word for the reader
                 raw[fam][w] += n
                 tot[fam][w] += n * weight[i] if group else n            # so that every author weighs the same
-    size = {fam: sum(c.values()) or 1 for fam, c in tot.items()}
     single = Counter({n: c for n, c in tot["nfunc"].items() if n.startswith("F:")})
     ns = sum(single.values()) or 1
     verbs = {t: single["F:" + t] for t in ("فعل ماض", "فعل مضارع", "فعل أمر")}
@@ -229,6 +219,23 @@ def describe(lib, books, k=15):
     out["verbs"] = sum(verbs.values()) / ns
     hid = tot["nlink"]["hidden:yes"] + tot["nlink"]["hidden:no"]
     out["hidden"] = tot["nlink"]["hidden:yes"] / hid if hid else None
+    return out, words, tot, raw
+
+
+def describe(lib, books, k=15):
+    """The style of one book or of several books together."""
+    metas, feats, info = load(lib, books)
+    if not feats:
+        raise NotReady(["اختر كتابًا واحدًا على الأقل."])
+    idx = list(range(len(feats)))
+    weight, who = voices(metas, {i: "x" for i in idx}, ["x"])
+    who = who["x"]
+    group = len(who) > 1
+    figures, words, tot, raw = numbers(metas, feats, idx, weight, group)
+    size = {fam: sum(c.values()) or 1 for fam, c in tot.items()}
+    out = {"books": [info[b] for b in books], "words": sum(f["words"] for f in feats), "passages": len(feats),
+           "authors": who, "quotes": quotes.measure(lib, books),
+           "warnings": warnings([info[b] for b in books]), **figures}
     out["lemmas"] = [(w, 1000 * n / words) for w, n in tot["content"].most_common(k * 2)]
     out["tools"] = [(w, 1000 * n / words) for w, n in tot["function"].most_common(k * 2)]
     out["rates"] = {f: {w: 1000 * n / size[f] for w, n in tot[f].items()} for f in tot}

@@ -67,11 +67,11 @@ def strength(d):
     return "كبير" if d >= 0.8 else "متوسط" if d >= 0.5 else "صغير"
 
 
-def books_list(books):
+def books_list(books, most=6):
     """The books of a side; a long list is closed until the reader opens it."""
     ul = f"<ul class='books'>{''.join(meta_line(b) for b in books)}</ul>"
     k = len({b["author"] or b["title"] for b in books})
-    return ul if len(books) <= 6 else f"<details class='books'><summary>{n_books(len(books))} {lam(n_authors(k, True))}</summary>{ul}</details>"
+    return ul if len(books) <= most else f"<details class='books'><summary>{n_books(len(books))} {lam(n_authors(k, True))}</summary>{ul}</details>"
 
 
 def lam(t):
@@ -238,7 +238,7 @@ def describe(r):
     t = max(r["tenses"], key=r["tenses"].get)
     facts.append((pct(r["tenses"][t]), f"من الأفعال {({'فعل ماض': 'ماضية', 'فعل مضارع': 'مضارعة', 'فعل أمر': 'أفعال أمر'})[t]}", "زمن الأفعال"))
     out.append('<div class="facts">' + "".join(f"<div><strong>{a}</strong><span>{b}</span></div>" for a, b, _ in facts) + "</div>")
-    out.append(f"<p class='note'>هذا وصف الأسلوب في نفسه: أكثر ما فيه ورودًا، لا ما ينفرد به. فكثير من الشائع هنا شائع عند غيره. "
+    out.append("<p class='note'>هذا وصف الأسلوب في نفسه: أكثر ما فيه ورودًا، لا ما ينفرد به. فكثير من الشائع هنا شائع عند غيره. "
                "ولتعرف ما يميزه ضعه في «مقارنة» أمام كتّاب من نوعه وعصره.</p>")
     more = []
     for m, v in r["richness"].items():
@@ -360,6 +360,103 @@ def search(r):
             + f'</div><ol class="hits" start="{r["offset"] + 1}">{hits(r)}</ol>')
 
 
+# ------------------------------------------------------------------ several side by side
+VERB_ROW = {"all": "الأفعال من كل الكلمات", "فعل ماض": "الماضي من الأفعال", "فعل مضارع": "المضارع من الأفعال", "فعل أمر": "الأمر من الأفعال",
+            "hidden": "الأفعال التي فاعلها ضمير مستتر"}
+SENT_ROW = {"median": "كلمات الجملة الوسطى", "short": "جمل من خمس كلمات أو أقل", "long": "جمل من ثلاثين كلمة أو أكثر"}
+POS_NAME = {"verb": "أوزان الأفعال", "noun": "أوزان الأسماء", "adj": "أوزان الصفات"}
+
+
+def plain(x):
+    """12.3, 1.23, 0: as many digits as can be read at a glance."""
+    return "0" if x == 0 else num(x, 1 if x >= 10 else 2)
+
+
+def beside_row(key):
+    """(the row's name, how its figure is written)"""
+    fam, k = key
+    share = lambda x: pct(x, 1)
+    if fam == "rich":
+        return MEASURE[k][0], share if k in ("mattr", "hapax") else num
+    if fam == "sent":
+        return SENT_ROW[k], (lambda x: num(x, 0)) if k == "median" else share
+    if fam == "verb":
+        return VERB_ROW[k], share
+    if fam == "quote":
+        return KINDS_OF_QUOTE[k], plain
+    if fam == "pattern":
+        return k.split(":", 1)[1], share
+    return k if fam == "content" else feature(fam, k), plain
+
+
+def beside(r):
+    cols = r["cols"]
+    names = [e(c["name"]) for c in cols]
+    n = len(cols)
+
+    def cells(got, form, bars, extra=None, none="–"):
+        top = max((v[0] or 0 for v in got), default=0)
+        out = []
+        for j, (v, lo, hi) in enumerate(got):
+            t = f"<b>{form(v)}</b>" if v is not None else none
+            if bars and v:
+                t += bar(v, top)
+            if hi:
+                t += f"<small><bdi>{form(lo)}</bdi> إلى <bdi>{form(hi)}</bdi></small>"
+            if extra:
+                t += f"<small>{count(extra[j], 'مرة', 'مرتان', 'مرات', 'مرة') if extra[j] else 'لم يرد'}</small>"
+            out.append(t)
+        return out
+
+    def part(title, rows, note="", bars=True, head="", level="h3"):
+        if not rows:
+            return ""
+        body = []
+        for key, got in rows:
+            name, form = beside_row(key)
+            body.append([f"<b>{e(name)}</b>" + (f"<small>{MEASURE[key[1]][1]}</small>" if key[0] == "rich" else ""), *cells(got, form, bars, none="محسوب في النص" if key == ("quote", "V") else "–")])
+        return (f"<{level}>{title}</{level}>" if title else "") + (f"<p class='note'>{note}</p>" if note else "") + table([head or "الخاصة", *names], body, f"beside n{n}")
+
+    sec = lambda x: f"<section>{x}</section>" if x else ""
+    out = [f"<h2>مقارنة وصفية: {'، '.join(names)}</h2>", f"<div class='heads beside n{n}'>" + "".join(
+        f'<div class="side"><h4 role="heading" aria-level="3">{e(c["name"])}</h4>{recipe(c.get("formula"), c["name"])}'
+        f'{books_list(c["books"], 2)}</div>' for c in cols) + "</div>", warn(r["warnings"])]
+    ranged = [c for c in cols if c["parts"] > 1]
+    out.append("<p class='note'>الصفوف واحدة لكل الأعمدة، فترى فيمَ يتفقون وفيمَ يختلفون. ولا يحكم البرنامج هنا على شيء: "
+               "لتعرف أثابت الفرق بين اثنين منهم فاجعلهما في «مقارنة تحليلية». "
+               + ("وتحت كل رقم أقل ما بلغه وأكثره في كتب الكاتب نفسه" + (" (وفي المجموعة: عند كتّابها)" if any(c["group"] for c in cols) else "")
+                  + ". فإن تداخل المديان في عمودين فلا تبنِ على الفرق بينهما وحده" + (". وما لا مدى تحته ليس فيه إلا كتاب واحد" if len(ranged) < n else "") + "." if ranged else "") + "</p>")
+    if any(c["group"] for c in cols):
+        out.append(f"<p class='note'>{WEIGHED}</p>")
+    if r["shared"]:
+        out.append(f"<p class='note'>في أكثر من عمود: {n_books(r['shared'])}. وهذا يقرّب بين أرقام هذه الأعمدة.</p>")
+    if r["own"]:
+        rows = [[f"<b>{e(q)}</b><small>{KIND[k]}</small>", *cells(got, plain, True, times)] for (k, q), got, times in r["own"]]
+        out.append(sec("<h3>ما سألت عنه</h3><p class='note'>في كل ألف كلمة، بعد البحث في نصوصهم كلها.</p>" + table(["الخاصة", *names], rows, f"beside n{n}")))
+    out.append(sec(part("ثراء المفردات وطول الجمل", r["richness"] + r["sentences"],
+                        "طول الجملة يُحسب بعلامات الترقيم، وهي في كتب التراث من وضع المحقق.", bars=False, head="المقياس")))
+    out.append(sec(part("الأفعال", r["verbs"], bars=False, head="المقياس")))
+    out.append(sec(part("الأدوات والضمائر المتصلة", r["function"], "أكثرها ورودًا عند كل واحد منهم، مجموعة في جدول واحد. في كل ألف كلمة.")))
+    out.append(sec("<h3>الأوزان</h3><p class='note'>النسبة من أفعال النص أو أسمائه أو صفاته.</p>"
+                   + "".join(part(POS_NAME[p], rows, level="h4", head="الوزن") for p, rows in r["awzan"].items())))
+    out.append(sec(part("التراكيب", r["nfunc"], f"كلمتان متجاورتان بوظيفتيهما النحويتين، في كل ألف كلمة. {NOTE_IRAB}", head="التركيب")))
+    out.append(sec(part("الاقتباس", r["quotes"], "عدد المرات في كل ألف كلمة. ولتقرأ أمثلته افتح وصف أسلوب كل واحد.", head="المصدر")))
+    out.append(sec(part("المفردات", r["content"], "الأسماء والأفعال والصفات، في كل ألف كلمة. وهي أكثر ما في التقرير تأثرًا بموضوع الكتب.")))
+    out.append("<section class='all'><h3>القوائم الطويلة</h3><p class='note'>حتى 300 من كل نوع، بالمعدلات التي في الجداول. والصفر معناه أن البرنامج لم يجده في النص كله. "
+               "وملف «احفظ الأرقام» فيه كل ما ورد بلا حد.</p>")
+    for fam, rows in r["all"].items():
+        name = "المفردات: الأسماء والأفعال والصفات" if fam == "content" else FAMILY[fam]
+        body = []
+        for i, (key, got) in enumerate(rows[:300], 1):
+            label, form = beside_row(key)
+            label = feature("pattern", key[1]) if fam == "pattern" else label
+            body.append(f"<tr><td>{i}</td><td><b>{e(label)}</b></td>" + "".join(f"<td>{form(v[0])}</td>" for v in got) + "</tr>")
+        more = f" من {len(rows):,}" if len(rows) > 300 else ""
+        out.append(f"<details><summary>{name} <small>{min(300, len(rows)):,}{more}</small></summary><div class='scroll'><table class='tight'><thead><tr>"
+                   f"<th><span class='sr'>الترتيب</span></th><th>الخاصة</th>{''.join(f'<th>{x}</th>' for x in names)}</tr></thead><tbody>{''.join(body)}</tbody></table></div></details>")
+    return "".join(out) + "</section>"
+
+
 # ------------------------------------------------------------------ attribution
 def likeness(x):
     """The share of rounds in words: «100٪» reads as a judgement that he wrote it, and it only says that he
@@ -401,7 +498,7 @@ def who(r):
     return "".join(out)
 
 
-VIEWS = {"describe": describe, "compare": compare, "search": search, "who": who}
+VIEWS = {"describe": describe, "compare": compare, "beside": beside, "search": search, "who": who}
 
 
 # ------------------------------------------------------------------ export
@@ -426,6 +523,20 @@ def to_csv(kind, r):
         for h in r["hits"]:
             w.writerow([safe(x) for x in (r["titles"][h["book"]], h["page"] or f"المقطع {h['passage']}", h["before"], h["word"], h["after"],
                                           h["lemma"], h["root"], h["wazn"], h["function"])])
+    elif kind == "beside":
+        names = [c["name"] for c in r["cols"]]
+        w.writerow(["النوع", "الخاصة", *(safe(f"{n}{x}") for n in names for x in ("", ": الأقل", ": الأكثر", ": عدد المرات"))])
+        put = lambda kind_, name, got, times=None: w.writerow([safe(kind_), safe(name), *(
+            x for j, v in enumerate(got) for x in (*("" if y is None else round(y, 5) for y in v), "" if times is None else times[j]))])
+        for (k, q), got, times in r["own"]:
+            put("ما سألت عنه: " + KIND[k], q, got, times)
+        for title, rows in (("ثراء المفردات وطول الجمل", r["richness"] + r["sentences"]), ("الأفعال", r["verbs"]), ("الاقتباس في كل ألف كلمة", r["quotes"])):
+            for key, got in rows:
+                put(title, beside_row(key)[0], got)
+        for fam, rows in r["all"].items():
+            title = "المفردات في كل ألف كلمة" if fam == "content" else FAMILY[fam] + (": النسبة من قسمها" if fam == "pattern" else ": في كل ألف كلمة")
+            for key, got in rows:
+                put(title, key[1] if fam == "content" else feature(fam, key[1]), got, [c[fam][key[1]] for c in r["raw"]])
     elif kind == "who":
         w.writerow(["الكاتب", "كتبه", "نسبة المقاطع", "نسبة الجولات التي فاز بها", "درجة القرب", "الدور"])
         for c in r["candidates"]:

@@ -600,6 +600,8 @@ function keep(expr, name, id) {
 
 // ---------------------------------------------------------------- the four functions
 async function run(screen, q) {
+  const key = q.kind;                               // the two comparisons share a screen, and each keeps its own result
+  const shown = () => route() === screen && (screen !== "compare" || way === key);
   const out = $("#out"), btn = $("#go");
   btn.disabled = true; out.innerHTML = `<p role="status">يحسب…</p>`;
   try {
@@ -607,17 +609,17 @@ async function run(screen, q) {
     for (;;) {
       const j = await api("job?job=" + job);
       if (j.done) {
-        last[screen] = j.error ? `<div class="report"><p class="warn">${j.error.map(esc).join("<br>")}</p></div>`
+        last[key] = j.error ? `<div class="report"><p class="warn">${j.error.map(esc).join("<br>")}</p></div>`
           : `<div class="row noprint"><a class="btn quiet small" href="/export?job=${job}&as=html">احفظ التقرير (صفحة)</a><a class="btn quiet small" href="/export?job=${job}&as=csv">احفظ الأرقام (جدول لإكسل)</a><button class="btn quiet small" id="pr">احفظ PDF أو اطبع</button>${screen === "describe" ? `<button class="btn quiet small" id="cmp">قارنه بغيره</button>` : ""}</div><article class="report">${j.html}</article>`;
         break;
       }
-      if (j.progress && route() === screen) $("#out").innerHTML = `<p role="status">يجرّب كتب مكتبتك: ${j.progress[0]} من ${j.progress[1]}</p><progress max="${j.progress[1]}" value="${j.progress[0]}"></progress>`;
+      if (j.progress && shown()) $("#out").innerHTML = `<p role="status">${key === "beside" ? "يقرأ الكتب" : "يجرّب كتب مكتبتك"}: ${j.progress[0]} من ${j.progress[1]}</p><progress max="${j.progress[1]}" value="${j.progress[0]}"></progress>`;
       await new Promise(r => setTimeout(r, 400));
     }
-  } catch (e) { last[screen] = `<div class="report"><p class="warn">${esc(e.message)}</p></div>`; }
-  if (route() === screen) { showLast(screen); if ($("#go")) $("#go").disabled = false; tell($("#out .warn") && !$("#out h2") ? $("#out .warn").textContent : "ظهرت النتيجة أسفل الصفحة: " + ($("#out h2")?.textContent || "")); }
+  } catch (e) { last[key] = `<div class="report"><p class="warn">${esc(e.message)}</p></div>`; }
+  if (shown()) { showLast(key); if ($("#go")) $("#go").disabled = false; tell($("#out .warn") && !$("#out h2") ? $("#out .warn").textContent : "ظهرت النتيجة أسفل الصفحة: " + ($("#out h2")?.textContent || "")); }
 }
-function showLast(s) { $("#out").innerHTML = last[s] || ""; if ($("#cmp")) $("#cmp").onclick = () => { choice("a").tree = structuredClone(described); delete last.compare; location.hash = "#compare"; }; const p = $("#pr"); if (p) p.onclick = () => {
+function showLast(s) { $("#out").innerHTML = last[s] || ""; if ($("#cmp")) $("#cmp").onclick = () => { choice("a").tree = structuredClone(described); delete last.compare; delete last.beside; location.hash = "#compare"; }; const p = $("#pr"); if (p) p.onclick = () => {
   const was = document.title;                      // the browser names the PDF after the page's title
   document.title = $(".report h2")?.textContent.replace(/[\\/:*?"<>|]/g, "") || was;
   addEventListener("afterprint", () => document.title = was, {once: true}); print();
@@ -631,8 +633,37 @@ function describe() {
   $("#go").onclick = () => { described = structuredClone(choice("describe").tree); run("describe", {kind: "describe", books: plain(tidy(choice("describe").tree))}); }; showLast("describe");
 }
 let keepIn = "";
-function compare() {
-  view.innerHTML = `<div class="noprint"><h2>مقارنة</h2><p class="lede">ضع في كل طرف كتب مؤلف، أو مجموعة من الكتّاب. كلما زادت الكتب في كل طرف كانت النتيجة أوثق. ولتقارن كاتبًا بغيره جميعًا ضع في الطرف الثاني: المكتبة كلها − اسمه.</p><div class="two" id="p"></div><div id="both"></div><div class="row"><button class="btn" id="go">قارن</button></div></div><div id="out"></div>`;
+let way = "compare", columns = 3, own = [];                    // which of the two comparisons; the descriptive one's columns and extra rows
+const WAYS = {compare: ["مقارنة تحليلية", "فيمَ يختلف الطرفان، وهل الفرق ثابت؟"], beside: ["مقارنة وصفية", "فيمَ يتفقون وفيمَ يختلفون؟"]};
+const ways = () => `<fieldset class="kinds"><legend class="sr">نوع المقارنة</legend>${Object.entries(WAYS).map(([k, [n, t]]) => `<label><input type="radio" name="way" value="${k}" ${way === k ? "checked" : ""}> <b>${n}</b><small>${t}</small></label>`).join("")}</fieldset>`;
+const waysWork = () => $$("[name=way]").forEach(r => r.onchange = () => { way = r.value; compare(); $("[name=way]:checked").focus(); });
+function compare() { way === "beside" ? besideScreen() : twoSides(); waysWork(); }
+const NTH = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس"];
+function besideScreen() {
+  const boxes = ["a", "b", "c", "d", "e"].slice(0, columns).map(choice);
+  view.innerHTML = `<div class="noprint"><h2>مقارنة</h2>${ways()}<p class="lede">ضع في كل عمود كاتبًا أو كتابًا أو مجموعة، حتى خمسة. تُعرض الخصائص نفسها لهم جميعًا في جدول واحد، بلا اختبار ولا حكم. والعمود الذي تتركه فارغًا لا يدخل.</p>
+    <div class="colsof" id="p"></div><div class="row">${columns < 5 ? `<button class="btn quiet small" id="more">أضف عمودًا</button>` : ""}${columns > 2 ? `<button class="btn quiet small" id="less">احذف العمود ${NTH[columns - 1]}</button>` : ""}</div>
+    <div class="own"><b>أضف صفوفًا من عندك</b> <small>(اختياري) كلمة أو جذر أو وزن أو وظيفة، ويعدّها البرنامج في نصوصهم كلها.</small><div id="rows"></div><div class="row"><button class="btn quiet small" id="addrow">أضف صفًا</button></div></div>
+    <div class="row"><button class="btn" id="go">قارن</button></div></div><div id="out"></div>`;
+  const ok = () => $("#go").disabled = boxes.filter(b => b.found?.ids.length).length < 2;
+  $("#p").append(...boxes.map((b, i) => builder("العمود " + NTH[i], b, 0, ok))); ok();
+  const redo = f => () => { f(); besideScreen(); waysWork(); };
+  if ($("#more")) $("#more").onclick = redo(() => columns++);
+  if ($("#less")) $("#less").onclick = redo(() => { picked["abcde"[--columns]] = {tree: blank()}; });
+  const drawRows = () => {
+    $("#rows").innerHTML = own.map((r, i) => `<div class="form" data-i="${i}"><select aria-label="نوع الصف ${i + 1}">${kindsOf(r.by)}</select>${r.by === "function"
+      ? `<select class="q" aria-label="الوظيفة"><option value="">اختر…</option>${about.functions.map(f => `<option ${r.query === f ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>`
+      : `<input type="text" class="q" aria-label="ما يُعدّ في الصف ${i + 1}" placeholder="${BY[r.by][1]}" value="${esc(r.query)}">`}<button class="btn quiet small" type="button">احذفه</button></div>`).join("");
+    $$("#rows .form").forEach(d => { const r = own[+d.dataset.i];
+      $("select", d).onchange = e => { r.by = e.target.value; r.query = ""; drawRows(); $$("#rows .q")[+d.dataset.i].focus(); };
+      $(".q", d).oninput = $(".q", d).onchange = e => { r.query = e.target.value; };
+      $("button", d).onclick = () => { own.splice(+d.dataset.i, 1); drawRows(); $("#addrow").focus(); }; });
+  };
+  $("#addrow").onclick = () => { own.push({by: "lemma", query: ""}); drawRows(); $$("#rows .q").at(-1).focus(); }; drawRows();
+  $("#go").onclick = () => run("compare", {kind: "beside", sides: boxes.filter(b => b.found?.ids.length).map(b => plain(tidy(b.tree))), own: own.filter(r => r.query.trim())}); showLast("beside");
+}
+function twoSides() {
+  view.innerHTML = `<div class="noprint"><h2>مقارنة</h2>${ways()}<p class="lede">ضع في كل طرف كتب مؤلف، أو مجموعة من الكتّاب. كلما زادت الكتب في كل طرف كانت النتيجة أوثق. ولتقارن كاتبًا بغيره جميعًا ضع في الطرف الثاني: المكتبة كلها − اسمه.</p><div class="two" id="p"></div><div id="both"></div><div class="row"><button class="btn" id="go">قارن</button></div></div><div id="out"></div>`;
   const A = choice("a"), B = choice("b");
   const ok = () => {                                      // a book on both sides: the user says where it stays
     const a = A.found?.ids || [], b = B.found?.ids || [], both = a.filter(i => b.includes(i));
@@ -647,12 +678,12 @@ function compare() {
   $("#go").onclick = () => run("compare", {kind: "compare", a: plain(tidy(A.tree)), b: plain(tidy(B.tree)), keep: keepIn}); showLast("compare");
 }
 const BY = {word: ["الكلمة كما كُتبت", "مثل: استعجل"], lemma: ["الكلمة بكل صورها", "مثل: كتاب، فتجد: الكتابُ وكتابه وكتب"], root: ["الجذر", "مثل: ع ل م"], wazn: ["الوزن", "مثل: استفعل"], function: ["الوظيفة النحوية", ""]};
+const kindsOf = v => Object.entries(BY).map(([k, [n]]) => `<option value="${k}" ${v === k ? "selected" : ""}>${n}</option>`).join("");
 let sq = {by: "lemma", query: "", also_by: "function", also: ""};
 function search() {
-  const kinds = v => Object.entries(BY).map(([k, [n]]) => `<option value="${k}" ${v === k ? "selected" : ""}>${n}</option>`).join("");
   view.innerHTML = `<div class="noprint"><h2>بحث</h2><p class="lede">ابحث في كتب مكتبتك بالكلمة أو الجذر أو الوزن أو الإعراب. الحركات اختيارية: إن كتبتها التزم البحث بها.</p>
-    <form><div class="form"><select name="by" aria-label="ابحث بـ">${kinds(sq.by)}</select><span id="q1"></span><button class="btn" id="go">ابحث</button>
-    <select name="also_by" aria-label="شرط ثانٍ">${kinds(sq.also_by)}</select><span id="q2"></span><small>شرط ثانٍ على الكلمة نفسها (اختياري)</small></div></form>
+    <form><div class="form"><select name="by" aria-label="ابحث بـ">${kindsOf(sq.by)}</select><span id="q1"></span><button class="btn" id="go">ابحث</button>
+    <select name="also_by" aria-label="شرط ثانٍ">${kindsOf(sq.also_by)}</select><span id="q2"></span><small>شرط ثانٍ على الكلمة نفسها (اختياري)</small></div></form>
     <details style="margin-top:16px;max-width:760px" ${choice("search").tree.of.length ? "open" : ""}><summary>ابحث في كتب بعينها</summary><div id="p" style="margin-top:10px"></div></details></div><div id="out"></div>`;
   const field = (box, name, by) => {
     $(box).innerHTML = by === "function" ? `<select name="${name}" aria-label="الوظيفة"><option value="">اختر…</option>${about.functions.map(f => `<option ${sq[name] === f ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>`

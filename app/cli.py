@@ -8,6 +8,8 @@
   alqaif analyse --again BOOK…|old    analyse these books again, or those that older rules analysed
   alqaif describe BOOK…               one style, from one book or several
   alqaif compare --a BOOK… --b BOOK…
+  alqaif beside BOOK_OR_EQUATION…     two to five writers side by side, the same rows for all, without a verdict
+      --row root:"ع ل م"              a row of your own (word, lemma, root, wazn or function); may be repeated
   alqaif search (word|lemma|root|wazn|function) QUERY [--books BOOK…]
   alqaif who BOOK                     which of the library's authors wrote it?
       --candidates "الجاحظ" "المبرد"  only these can be the answer; the others are compared
@@ -21,11 +23,11 @@
   alqaif remove BOOK…
   alqaif memory [MB|auto]             show or set the memory limit
 
-Instead of book numbers, describe, compare and search take an equation of names and numbers with
+Instead of book numbers, describe, compare, beside and search take an equation of names and numbers with
 ∪ (together), ∩ (only what they share), − (except): alqaif describe "(وفيات القرن الثالث الهجري ∪ 12) − الجاحظ"
 A book on both sides of a comparison: --keep a, --keep b or --keep none
 
-describe, compare, search and who write a report: -o report.html (default) or -o figures.csv
+describe, compare, beside, search and who write a report: -o report.html (default) or -o figures.csv
 """
 import argparse
 import re
@@ -52,6 +54,7 @@ def main(argv=None):
     p = S.add_parser("describe"); p.add_argument("books", nargs="+"); p.add_argument("-o")
     p = S.add_parser("compare"); p.add_argument("--a", nargs="+", required=True); p.add_argument("--keep", choices=("a", "b", "none"))
     p.add_argument("--b", nargs="+", required=True); p.add_argument("--name-a"); p.add_argument("--name-b"); p.add_argument("-o")
+    p = S.add_parser("beside"); p.add_argument("sides", nargs="+"); p.add_argument("--row", action="append", default=[]); p.add_argument("-o")
     p = S.add_parser("search"); p.add_argument("by", choices=("word", "lemma", "root", "wazn", "function")); p.add_argument("query")
     p.add_argument("--books", nargs="+"); p.add_argument("-o")
     p = S.add_parser("groups"); p.add_argument("--save", nargs=2); p.add_argument("--delete")
@@ -138,6 +141,11 @@ def main(argv=None):
         for k in ("books", "a", "b"):                  # 3 5 8, or an equation
             if q.get(k):
                 q[k] = [int(x) for x in q[k]] if all(x.isdigit() for x in q[k]) else groups.read(lib, " ".join(q[k]))
+        if a.cmd == "beside":                          # each argument is a column: a book's number, or an equation in quotes
+            q["sides"] = [[int(x)] if x.isdigit() else groups.read(lib, x) for x in a.sides]
+            q["own"] = [dict(zip(("by", "query"), x.split(":", 1))) for x in a.row]
+            if any(len(x) < 2 for x in q["own"]):
+                raise Problem('--row: word, lemma, root, wazn or function, then a colon: --row root:"ع ل م"')
         r, title = calculate(lib, q, lambda d, t: print(f"\r{d}/{t}", end="", file=sys.stderr, flush=True))
     except (NotReady, Problem, groups.Wrong) as e:
         print(*(e.args[0] if isinstance(e.args[0], list) else e.args), sep="\n", file=sys.stderr)

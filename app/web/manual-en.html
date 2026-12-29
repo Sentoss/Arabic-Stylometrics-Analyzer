@@ -137,10 +137,24 @@
 <p>When you study a book with many shawāhid, read the examples before you credit a feature to its author.</p>
 
 <h2 id="compare">Comparison (مقارنة)</h2>
+<p>There are two kinds; choose at the top of the screen:</p>
+<table><tr><th></th><th>Analytical («تحليلية»)</th><th>Descriptive («وصفية»)</th></tr>
+<tr><td>Question</td><td>In what do the two sides differ, and does the difference hold?</td><td>In what do they agree, and in what do they differ?</td></tr>
+<tr><td>How many?</td><td>two sides</td><td>two to five</td></tr>
+<tr><td>Features</td><td>the program looks for what separates them</td><td>the same rows for all, and you can add your own</td></tr>
+<tr><td>Verdict</td><td>the program tests the difference</td><td>none; the comparing is yours</td></tr></table>
+<h3>Analytical comparison</h3>
 <p>On each side put a book, an author or a <a href="#groups">group</a>. If a book falls on both sides, the program asks where it should stay. The report shows what each side uses more: at most ten features of each kind. Blue is the first side, gold the second. The figures are rates per thousand of the same kind (per thousand lemmas, or per thousand words that have a wazn).</p>
 <img src="manual/2.png" alt="Part of a report comparing two writers">
 <p>There are five kinds: particles and attached pronouns, vocabulary, syntactic functions (an object, or a past verb followed by a prepositional phrase), links between words (an adjective modifying what, and at what distance), and awzān. Each construction comes with an example from the text, with the relevant words highlighted. <b>Read the examples before relying on a figure</b>, because the iʿrāb is the program's own.</p>
 <p>A short paragraph also says whether the difference between the two sides holds up. <a href="#stats">Statistical methods</a> explains how that is tested.</p>
+<h3 id="beside">Descriptive comparison</h3>
+<p>Every writer, book or group has a column. The rows are vocabulary richness, sentences, verbs and quotation, then the commonest particles, awzān, constructions and words of each of them, joined in one table. If a word is common in one, you see how often it occurs in the others, however rarely. The figures are the same as in the style portrait.</p>
+<ul><li><b>The range under a figure,</b> such as «2.9 إلى 9.0» (2.9 to 9.0), is the lowest and highest rate in the writer's own books, or among the writers of a group. If two ranges overlap, do not build on the difference between the two figures alone. Books under 4,000 words are left out of it, and it does not appear for a writer with one book. It widens as books are added, so it is not a statistical test.</li>
+<li><b>Rows of your own:</b> click «أضف صفًا» and type a word, a root or a wazn, or choose a syntactic function. The program counts it in the whole of the texts, as in a <a href="#search">search</a>.</li>
+<li><b>Zero</b> means that the program did not find the feature anywhere in the text. The cause may be a word it does not know or has misread.</li>
+<li>A book may stand in more than one column, such as al-Jāḥiẓ beside the writers who died in the 3rd century AH. To keep them apart, take him out of the group.</li>
+<li>If you see a difference between two of them and want to know whether it holds, go to the analytical comparison.</li></ul>
 
 <h3>Saving a report</h3>
 <p>Three buttons stand above every report, and a fourth, «قارنه بغيره», above a portrait. «احفظ PDF أو اطبع» opens the browser’s print window: choose “Save as PDF” there in place of a printer. «احفظ التقرير» saves a page that opens in any browser. A comparison ends with «كل ما قيس» (everything measured), and a portrait with «القوائم الطويلة» (the long lists): the complete lists, the 300 lemmas among them, closed until you open them. A list you open before saving a PDF goes into it; one you leave closed does not. «احفظ الأرقام» saves a table for Excel with <b>every</b> feature that was measured, not only the most marked: 300 lemmas, up to 150 particles and pronouns, up to 200 awzān, and the rest, each with both rates and the size of the difference. For a style portrait it holds the count of every word, particle, wazn and construction in the text.</p>
@@ -262,6 +276,8 @@
   alqaif analyse --again BOOK…|old    analyse these books again, or those that older rules analysed
   alqaif describe BOOK…               one style, from one book or several
   alqaif compare --a BOOK… --b BOOK…
+  alqaif beside BOOK_OR_EQUATION…     two to five writers side by side, the same rows for all, without a verdict
+      --row root:&quot;ع ل م&quot;              a row of your own (word, lemma, root, wazn or function); may be repeated
   alqaif search (word|lemma|root|wazn|function) QUERY [--books BOOK…]
   alqaif who BOOK                     which of the library&#x27;s authors wrote it?
       --candidates &quot;الجاحظ&quot; &quot;المبرد&quot;  only these can be the answer; the others are compared
@@ -275,11 +291,11 @@
   alqaif remove BOOK…
   alqaif memory [MB|auto]             show or set the memory limit
 
-Instead of book numbers, describe, compare and search take an equation of names and numbers with
+Instead of book numbers, describe, compare, beside and search take an equation of names and numbers with
 ∪ (together), ∩ (only what they share), − (except): alqaif describe &quot;(وفيات القرن الثالث الهجري ∪ 12) − الجاحظ&quot;
 A book on both sides of a comparison: --keep a, --keep b or --keep none
 
-describe, compare, search and who write a report: -o report.html (default) or -o figures.csv</pre>
+describe, compare, beside, search and who write a report: -o report.html (default) or -o figures.csv</pre>
 
 <h2 id="licence">Licences</h2>
 <p>The code is free software under the GNU GPL, version 2 or later. The morphology and iʿrāb models are under CC BY-NC-SA 4.0: <b>non-commercial use only</b>, with attribution. The dictionary inside is under the GNU GPL, version 2. The reports you produce are yours.</p>
