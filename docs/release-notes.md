@@ -1,6 +1,8 @@
-تحديث للإصدار الثالث من **القائف: المحلل الأسلوبي الإحصائي**. إن كان عندك إصدار أقدم فثبّت هذا فوقه: مكتبتك وتحليلها يبقيان كما هما، ولا يُعاد تحليل شيء.
+الإصدار الرابع من **القائف: المحلل الأسلوبي الإحصائي**. إن كان عندك إصدار أقدم فثبّت هذا فوقه: مكتبتك وتحليلها يبقيان كما هما، ولا يُعاد تحليل شيء.
 
-**الجديد في 0.3.2**
+**قد تختلف بعض الأرقام عن تقاريرك القديمة:** الشعر في الدواوين والمسرحيات، والاقتباس في كل ألف كلمة، وعدد الكلمات في النصوص المشكولة، وحجم الفرق، ومتى يمتنع «من الكاتب؟» عن الجواب. وتفصيل كل منها فيما يلي. فإن كنت تكتب بحثًا فاذكر رقم الإصدار الذي استعملته.
+
+**الجديد في 0.4.0**
 
 - **أرسل كتبًا:** علّم على كتب في مكتبتي واضغط «أرسلها»، فيكتب البرنامج ملفًا فيه هذه الكتب وحدها ببياناتها، بلا مجموعاتك ولا مراجعاتك. وتختار: النصوص وحدها، وهو ملف صغير يحلّل كتبَه جهازُ من يستقبلها، أو النصوص مع تحليلها، وهو أكبر كثيرًا وكتبه جاهزة. ويضيفها المستقبل بزر «أضف مكتبة»، **ويحتاج إلى هذا الإصدار.**
 - **تحديث التحليل من ملف:** إذا كان الكتاب عندك وتحليله في الملف أحدث، أو كان تحليله عندك لم يكتمل، عرض «أضف مكتبة» أن يحدّث تحليله وحده، وتبقى بياناته ومجموعاته. فلك أن تحلّل كتبك في جهاز سريع وتنقل التحليل إلى جهاز أبطأ.
@@ -56,9 +58,9 @@
 
 | | |
 |---|---|
-| **ويندوز** | نزّل `AlQaif-0.3.2-Windows-Setup.exe` وافتحه. إن ظهرت رسالة «Windows protected your PC» فاضغط More info ثم Run anyway، لأن البرنامج غير موقّع بشهادة تجارية. |
-| **لينكس** | نزّل `AlQaif-0.3.2-Linux-x86_64.tar.gz`، فكّه، ثم شغّل `./install.sh`. يحتاج ذلك كله إلى نحو 1.5 غيغابايت، ويتأكد المثبّت من سلامة الملفات قبل التثبيت. |
-| **الدليل** | `AlQaif-0.3.2-Manual-Arabic.pdf`، وفيه شرح الطرق الإحصائية. وهو في البرنامج أيضًا. |
+| **ويندوز** | نزّل `AlQaif-0.4.0-Windows-Setup.exe` وافتحه. إن ظهرت رسالة «Windows protected your PC» فاضغط More info ثم Run anyway، لأن البرنامج غير موقّع بشهادة تجارية. |
+| **لينكس** | نزّل `AlQaif-0.4.0-Linux-x86_64.tar.gz`، فكّه، ثم شغّل `./install.sh`. يحتاج ذلك كله إلى نحو 1.5 غيغابايت، ويتأكد المثبّت من سلامة الملفات قبل التثبيت. |
+| **الدليل** | `AlQaif-0.4.0-Manual-Arabic.pdf`، وفيه شرح الطرق الإحصائية. وهو في البرنامج أيضًا. |
 
 - المكتبة فارغة: تضيف كتبك أنت (نص، أو Word، أو EPUB، أو OpenITI).
 - الإعراب من عمل البرنامج: يصيب في نحو 9 كلمات من كل 10، ولم يُقَس بعد على نثر التراث.
@@ -67,9 +69,11 @@
 
 ---
 
-An update to the third release of **Al-Qaif** (القائف, “the tracker”), a program for Arabic stylometrics that runs on your own computer. If you have an older version, install this one over it: your library and its analysis stay as they are, and nothing is analysed again.
+The fourth release of **Al-Qaif** (القائف, “the tracker”), a program for Arabic stylometrics that runs on your own computer. If you have an older version, install this one over it: your library and its analysis stay as they are, and nothing is analysed again.
 
-**New in 0.3.2**
+**Some figures may differ from your older reports:** verse in books of poetry and plays, quotations per thousand words, word counts of vowelled texts, the size of a difference, and when “Who wrote it?” declines to answer. Each is explained below. If you are writing a paper, state the version you used.
+
+**New in 0.4.0**
 
 - **Sending books:** tick books in the library and press «أرسلها». The program writes a file with those books alone and their details, without your groups or reviews. You choose the texts only, a small file whose books are analysed on the receiver's computer, or the texts with their analysis, a much larger file whose books are ready at once. The receiver adds it with «أضف مكتبة», **and needs this version.**
 - **Updating an analysis from a file:** if you already have a book and its analysis in the file is newer, or yours is not finished, «أضف مكتبة» offers to update the analysis alone; the book keeps its details and groups. So you can analyse on a fast computer and carry the analysis to a slower one.
@@ -116,9 +120,9 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 
 **Files**
 
-- **Windows:** download `AlQaif-0.3.2-Windows-Setup.exe` and open it. If Windows shows “Windows protected your PC”, choose More info, then Run anyway: the program has no commercial signature.
-- **Linux:** unpack `AlQaif-0.3.2-Linux-x86_64.tar.gz` and run `./install.sh`. This needs about 1.5 GB in all, and the installer checks that the files are whole before it installs them. It includes a command line, `alqaif`.
-- **Manual:** `AlQaif-0.3.2-Manual-English.pdf`, with an explanation of the statistical methods.
+- **Windows:** download `AlQaif-0.4.0-Windows-Setup.exe` and open it. If Windows shows “Windows protected your PC”, choose More info, then Run anyway: the program has no commercial signature.
+- **Linux:** unpack `AlQaif-0.4.0-Linux-x86_64.tar.gz` and run `./install.sh`. This needs about 1.5 GB in all, and the installer checks that the files are whole before it installs them. It includes a command line, `alqaif`.
+- **Manual:** `AlQaif-0.4.0-Manual-English.pdf`, with an explanation of the statistical methods.
 - The library starts empty; you add your own books (plain text, Word, EPUB, OpenITI).
 - The iʿrāb is automatic: right for about 9 words in 10, and not yet measured on classical prose.
 - **The models inside are for non-commercial use only** (CC BY-NC-SA 4.0). The code is GPL-2.0-or-later, and the dictionary is GPL-2.0.

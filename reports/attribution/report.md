@@ -1,6 +1,6 @@
 # «من الكاتب؟» tested on whole books (28 Dec 2026)
 
-Program 0.3.2 (commit 7c185d1), unchanged during and after the test. The rules were written down before any result was seen ([`plan.md`](plan.md)). 78 OpenITI books by 26 writers (d. 255–429 AH), 9.5M words; at most 40 passages of a book, as the program does (4.1M words analysed, 65 minutes). Isnāds and quotations kept. 95% Wilson intervals in brackets.
+Program 0.4.0 (numbered 0.3.2 when this was made) (commit 7c185d1), unchanged during and after the test. The rules were written down before any result was seen ([`plan.md`](plan.md)). 78 OpenITI books by 26 writers (d. 255–429 AH), 9.5M words; at most 40 passages of a book, as the program does (4.1M words analysed, 65 minutes). Isnāds and quotations kept. 95% Wilson intervals in brackets.
 
 ## Results
 | Test | Books | Right writer comes first | Named, right | Named, wrong | Names nobody |

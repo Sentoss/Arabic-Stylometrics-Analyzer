@@ -1,6 +1,6 @@
 # «من الكاتب؟» on whole books: rules fixed before any result was seen (28 Dec 2026)
 
-Program: القائف 0.3.2, commit 7c185d1, models morph_v9 and irab_v7 (small copies). The program is not changed after the results are seen.
+Program: القائف 0.4.0 (numbered 0.3.2 when this was made), commit 7c185d1, models morph_v9 and irab_v7 (small copies). The program is not changed after the results are seen.
 
 **Books.** The 78 usable books of `corpus/books.tsv` (OpenITI versions named there): 67 secure books by 19 writers with two or more; 7 books by 7 writers with one; 4 disputed. Three books that are uncorrected OCR stay out, as before.
 **Text.** Read by the program's own reader; isnads and quotations kept, verse left out, passages of about 2,000 words. The program uses at most 40 passages of a book, evenly spread; only those are analysed. Spelling habits are taken from the whole book, as in the program.

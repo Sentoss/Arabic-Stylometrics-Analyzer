@@ -2,7 +2,7 @@
 
 Question: genre was the main obstacle in the test of this afternoon. Does it help the user to add books of the text's genre by writers who are «للمقارنة فقط»?
 
-**Program:** القائف 0.3.2, `measures.py` unchanged since that test. Nothing in it is changed after the results are seen.
+**Program:** القائف 0.4.0 (numbered 0.3.2 when this was made), `measures.py` unchanged since that test. Nothing in it is changed after the results are seen.
 **Library:** the same 78 books with the same analyses, and the 16 outside books of December by 16 writers (`corpus/normalization_books.tsv` without the two not found then): law 5, criticism 6, history 5; same editions, whole files read by the program, at most 40 passages a book analysed. All 16 writers are always «للمقارنة فقط».
 **Questions:** the same as before (all candidates, five candidates, writer missing in both; 14 writers with one other book; 4 disputed; the 67 hidden in turn), with the same candidates in each.
 **Counted:** as before, with the change per question (paired; McNemar exact). Groups fixed now:

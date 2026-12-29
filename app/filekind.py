@@ -1,5 +1,5 @@
 """What a file is, by what is inside it and not by its name; and is it Arabic text at all?
-Before 0.3.2 any unknown kind was read as an old Windows Arabic file (cp1256), an encoding in which almost
+Before 0.4.0 any unknown kind was read as an old Windows Arabic file (cp1256), an encoding in which almost
 any data turns into Arabic letters: an image became a «book» of half a million words."""
 import io
 import re

@@ -126,7 +126,7 @@ def sizes(lib):
 
 
 def cleaned(data):
-    """A kept file, ready to go to someone else: a Word file kept before 0.3.2 was finished may still name people."""
+    """A kept file, ready to go to someone else: a Word file kept before 0.4.0 was finished may still name people."""
     raw = unpacked(data)
     if raw[:4] != b"PK\x03\x04" or b"word/document.xml" not in raw:
         return data

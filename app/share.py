@@ -138,7 +138,7 @@ def _analysis(tokens, segs, parts):
         if any(not (v is None or type(v) in (str, int, float, bool)) for w in s for v in w.values()):
             raise Bad("segment")
     text = [w for _, t in parts for w in AR.findall(t)]
-    # letter by letter, in the text's order (before 0.3.2 a word could be split in two); a few words may be left out
+    # letter by letter, in the text's order (before 0.4.0 a word could be split in two); a few words may be left out
     letters, mine = "".join(text), "".join(w for t in tokens for w in AR.findall(t["raw"]))
     here = iter(letters)
     if len(letters) - len(mine) > 50 + len(letters) // 50 or not all(c in here for c in mine):

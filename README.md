@@ -21,8 +21,8 @@ described or compared like a writer. It can also draw a random sample of a book 
 often its own analysis is right there.
 
 - **Download:** the [Releases page](https://github.com/Sentoss/Arabic-Stylometrics-Analyzer/releases).
-- **Manual:** [Arabic](docs/manual/AlQaif-0.3.2-Manual-Arabic.pdf) and
-  [English](docs/manual/AlQaif-0.3.2-Manual-English.pdf), with an explanation of the statistical methods.
+- **Manual:** [Arabic](docs/manual/AlQaif-0.4.0-Manual-Arabic.pdf) and
+  [English](docs/manual/AlQaif-0.4.0-Manual-English.pdf), with an explanation of the statistical methods.
 - **Licence:** the code is GPL-2.0-or-later. **The models are for non-commercial use only** (CC BY-NC-SA 4.0), and so are
   the quotation fingerprints. The dictionary is GPL-2.0.
 - **From the source:** install `packaging/requirements.txt` and then `pip install --no-deps camel-tools==1.6.0`; put the files of the
@@ -176,9 +176,9 @@ Each book is cut into passages of about 2,000 words. In each the program counts 
 - **Who wrote it? (من الكاتب؟)** It estimates which of several candidates wrote a text, with logistic regression corrected for genre, General Impostors
   and Cosine Delta, and may decline to name anyone.
 
-The [manual](docs/manual/AlQaif-0.3.2-Manual-English.pdf) explains each function and its statistics.
+The [manual](docs/manual/AlQaif-0.4.0-Manual-English.pdf) explains each function and its statistics.
 
-Results of 28 December 2026, made with the program (version 0.3.2) on whole books, isnāds and quotations kept.
+Results of 28 December 2026, made with the program (version 0.4.0, then still numbered 0.3.2) on whole books, isnāds and quotations kept.
 
 **Comparing two sides.** Each book is hidden in turn, or each of five consecutive parts when there is one book a side:
 

@@ -51,7 +51,7 @@ create table if not exists reviews(
   what text not null, created real not null, version integer not null, data blob not null);
 create table if not exists groups(id integer primary key, name text not null unique, expr text not null);
 """
-# 0.3.2. What the list of books needs of each passage, kept apart: in the table itself these stand after the
+# 0.4.0. What the list of books needs of each passage, kept apart: in the table itself these stand after the
 # saved analysis, and reading them means passing over all of it. SQLite keeps them right by itself, and an
 # older version of the program can still open the library.
 INDEXES = """
@@ -71,7 +71,7 @@ ADDED = {"books": {"written": "integer", "written_to": "integer", "era": "text n
          # null = added by an older version, which did not keep them. quotes: see app/quotes.py
          "passages": {"unknown": "integer", "verse": "blob", "quotes": "blob",
                       "awzan": "integer",      # 0.3.1: null = counted by an older version (engine.repair)
-                      # 0.3.2. made: the rules that made the analysis (ANALYSIS; null = 0.3.1 or before).
+                      # 0.4.0. made: the rules that made the analysis (ANALYSIS; null = 0.3.1 or before).
                       # again: 1 = to be analysed again; until then its old analysis stays in use
                       "made": "integer", "again": "integer"}}
 DOUBTFUL = 0.08               # share of unknown words above which the text itself is in doubt
@@ -214,7 +214,7 @@ ROOM = 4 * 2**20                # empty bytes in a file that are worth writing i
 
 
 def shrink(db, path):
-    """Write the file anew without its empty room, when there is much of it; and once in any case: until 0.3.2
+    """Write the file anew without its empty room, when there is much of it; and once in any case: until 0.4.0
     deleted texts stayed readable in it. → was it done"""
     try:
         size, pages, free, clean = (db.execute(f"pragma {x}").fetchone()[0] for x in ("page_size", "page_count", "freelist_count", "user_version"))
@@ -250,7 +250,7 @@ class Library:
                     if c not in has:
                         self.db.execute(f"alter table {table} add column {c} {kind}")
             self.db.executescript(INDEXES)
-            # until 0.3.2 the page's books got the number of their verse lines here, so that poems and plays lost their verse
+            # until 0.4.0 the page's books got the number of their verse lines here, so that poems and plays lost their verse
             self.db.execute("update books set verses='auto' where verses not in ('auto', 'yes', 'no')")
             for old, new in RENAMED.items():
                 self.db.execute("update books set genre=? where genre=?", (new, old))
@@ -363,7 +363,7 @@ class Library:
                      i, ANALYSIS if old_only else 1)
 
     def recount(self):
-        """Once, for a library from before 0.3.2: a vowelled word was counted as several. The numbers alone are put
+        """Once, for a library from before 0.4.0: a vowelled word was counted as several. The numbers alone are put
         right; the passages, which came out short, are divided anew when the book is analysed again."""
         with self.lock:
             v = self.db.execute("pragma user_version").fetchone()[0]
@@ -551,5 +551,5 @@ class Library:
 
 FEATS_VERSION = 2             # raise it when an old analysis can no longer be read or counted: books are analysed anew, without asking
 # Raise it when the models or the rules get better: the user is told, and «أعد التحليل» does it when he likes.
-# 1: 0.1.0 to 0.3.1. 2: the spelling rules of 0.3.2.
+# 1: 0.1.0 to 0.3.1. 2: the spelling rules of 0.4.0.
 ANALYSIS = 2                  # and «أضف مكتبة» offers a book again when its analysis there has a higher number

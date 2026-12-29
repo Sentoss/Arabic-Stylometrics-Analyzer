@@ -26,7 +26,7 @@ def processor():
 
 def from_log(text):
     """(lines about the analyses, this version's errors, older ones) of the log, without the errors'
-    messages and the folders' names. Until 0.3.2 an error was logged without its time and version."""
+    messages and the folders' names. Until 0.4.0 an error was logged without its time and version."""
     runs = [m[0] for m in re.finditer(r"^(?:analysed [\d,]+ words|the second process ended|awzan corrected in \d+).*$", text, re.M)]
     errors, old = [], []
     for m in re.finditer(r"^(?:\[(\d{4}-\d\d-\d\d \d\d:\d\d), ([\w.]+)\]\n)?Traceback \(most recent call last\):\n((?:[ \t].*\n|\n)*)([\w.]+)", text, re.M):

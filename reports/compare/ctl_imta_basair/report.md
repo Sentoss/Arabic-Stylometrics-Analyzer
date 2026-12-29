@@ -1,8 +1,8 @@
 # al-Imtāʿ wa-l-muʾānasa vs al-Baṣāʾir wa-l-dhakhāʾir
 
-> **Made again on 28 Dec 2026** with the program itself, version 0.3.2, in place of the page of 24 Dec, which came from a separate research script on texts with isnāds and quotations taken out. **A control:** both works are by al-Tawḥīdī. It shows how far two works by one author can differ.
+> **Made again on 28 Dec 2026** with the program itself, version 0.4.0 (numbered 0.3.2 when this was made), in place of the page of 24 Dec, which came from a separate research script on texts with isnāds and quotations taken out. **A control:** both works are by al-Tawḥīdī. It shows how far two works by one author can differ.
 
-Made with the program itself (القائف 0.3.2, «مقارنة»). 53 passages of al-Imtāʿ wa-l-muʾānasa (al-Imtāʿ wa-l-muʾānasa) and 144 of al-Baṣāʾir wa-l-dhakhāʾir (al-Baṣāʾir wa-l-dhakhāʾir), about 2,000 words each; 412,815 words in all. Isnāds and quotations count as the author's words; verse is left out.
+Made with the program itself (القائف 0.4.0 (numbered 0.3.2 when this was made), «مقارنة»). 53 passages of al-Imtāʿ wa-l-muʾānasa (al-Imtāʿ wa-l-muʾānasa) and 144 of al-Baṣāʾir wa-l-dhakhāʾir (al-Baṣāʾir wa-l-dhakhāʾir), about 2,000 words each; 412,815 words in all. Isnāds and quotations count as the author's words; verse is left out.
 
 | book | OpenITI file | words |
 |---|---|---|

@@ -1,8 +1,8 @@
 # al-Kāmil (al-Mubarrad) vs ʿUyūn al-akhbār (Ibn Qutayba)
 
-> **Made again on 28 Dec 2026** with the program itself, version 0.3.2, in place of the page of 24 Dec, which came from a separate research script on texts with isnāds and quotations taken out. The earlier figure was 98.1%. The comparison was run on two computers, with identical reports from the same build. **This does not show that the authors differ:** two works by one author can be told apart nearly as well, al-Bayān from al-Ḥayawān 92.1% (`ctl_bayan_hayawan`), al-Imtāʿ from al-Baṣāʾir 84.2% (`ctl_imta_basair`).
+> **Made again on 28 Dec 2026** with the program itself, version 0.4.0 (numbered 0.3.2 when this was made), in place of the page of 24 Dec, which came from a separate research script on texts with isnāds and quotations taken out. The earlier figure was 98.1%. The comparison was run on two computers, with identical reports from the same build. **This does not show that the authors differ:** two works by one author can be told apart nearly as well, al-Bayān from al-Ḥayawān 92.1% (`ctl_bayan_hayawan`), al-Imtāʿ from al-Baṣāʾir 84.2% (`ctl_imta_basair`).
 
-Made with the program itself (القائف 0.3.2, «مقارنة»). 70 passages of al-Kāmil (al-Mubarrad) (al-Kāmil fī l-lugha wa-l-adab) and 86 of ʿUyūn al-akhbār (Ibn Qutayba) (ʿUyūn al-akhbār), about 2,000 words each; 316,999 words in all. Isnāds and quotations count as the author's words; verse is left out.
+Made with the program itself (القائف 0.4.0 (numbered 0.3.2 when this was made), «مقارنة»). 70 passages of al-Kāmil (al-Mubarrad) (al-Kāmil fī l-lugha wa-l-adab) and 86 of ʿUyūn al-akhbār (Ibn Qutayba) (ʿUyūn al-akhbār), about 2,000 words each; 316,999 words in all. Isnāds and quotations count as the author's words; verse is left out.
 
 | book | OpenITI file | words |
 |---|---|---|
