@@ -233,8 +233,6 @@ def describe(r):
         v, ci = r["richness"]["mattr"]
         facts.append((pct(v), "من الكلمات مختلف في كل 500 كلمة", "تنوّع المفردات"))
         facts.append((num(r["richness"]["mtld"][0], 0), "كلمة قبل أن تبدأ المفردات بالتكرار", "طول التجدد"))
-    if r["sentences"]:
-        facts.append((num(r["sentences"]["median"], 0), "كلمات في الجملة الوسطى، بحسب علامات الترقيم في النص", "طول الجملة"))
     t = max(r["tenses"], key=r["tenses"].get)
     facts.append((pct(r["tenses"][t]), f"من الأفعال {({'فعل ماض': 'ماضية', 'فعل مضارع': 'مضارعة', 'فعل أمر': 'أفعال أمر'})[t]}", "زمن الأفعال"))
     out.append('<div class="facts">' + "".join(f"<div><strong>{a}</strong><span>{b}</span></div>" for a, b, _ in facts) + "</div>")
@@ -244,10 +242,8 @@ def describe(r):
     for m, v in r["richness"].items():
         f = (lambda x: pct(x, 1)) if m in ("mattr", "hapax") else (lambda x: num(x))
         more.append([f"{MEASURE[m][0]} <small>{MEASURE[m][1]}</small>", f(v[0]) + (f" <small>± {f(v[1])}</small>" if v[1] else "")])
-    if r["sentences"]:
-        more += [["جمل من خمس كلمات أو أقل", pct(r["sentences"]["short"])], ["جمل من ثلاثين كلمة أو أكثر", pct(r["sentences"]["long"])]]
     if more:
-        out.append("<section><h3>ثراء المفردات وطول الجمل</h3>" + table(["المقياس", "القيمة"], more) + "</section>")
+        out.append("<section><h3>ثراء المفردات</h3>" + table(["المقياس", "القيمة"], more) + "</section>")
     if not r["richness"]:
         out.append('<p class="note">لم نقس ثراء المفردات: يحتاج إلى مقطع لا يقل عن 1500 كلمة.</p>')
     out.append("<section><h3>الأفعال</h3>" + table(["المقياس", "القيمة"], [
@@ -363,7 +359,6 @@ def search(r):
 # ------------------------------------------------------------------ several side by side
 VERB_ROW = {"all": "الأفعال من كل الكلمات", "فعل ماض": "الماضي من الأفعال", "فعل مضارع": "المضارع من الأفعال", "فعل أمر": "الأمر من الأفعال",
             "hidden": "الأفعال التي فاعلها ضمير مستتر"}
-SENT_ROW = {"median": "كلمات الجملة الوسطى", "short": "جمل من خمس كلمات أو أقل", "long": "جمل من ثلاثين كلمة أو أكثر"}
 POS_NAME = {"verb": "أوزان الأفعال", "noun": "أوزان الأسماء", "adj": "أوزان الصفات"}
 
 
@@ -378,8 +373,6 @@ def beside_row(key):
     share = lambda x: pct(x, 1)
     if fam == "rich":
         return MEASURE[k][0], share if k in ("mattr", "hapax") else num
-    if fam == "sent":
-        return SENT_ROW[k], (lambda x: num(x, 0)) if k == "median" else share
     if fam == "verb":
         return VERB_ROW[k], share
     if fam == "quote":
@@ -433,8 +426,7 @@ def beside(r):
     if r["own"]:
         rows = [[f"<b>{e(q)}</b><small>{KIND[k]}</small>", *cells(got, plain, True, times)] for (k, q), got, times in r["own"]]
         out.append(sec("<h3>ما سألت عنه</h3><p class='note'>في كل ألف كلمة، بعد البحث في نصوصهم كلها.</p>" + table(["الخاصة", *names], rows, f"beside n{n}")))
-    out.append(sec(part("ثراء المفردات وطول الجمل", r["richness"] + r["sentences"],
-                        "طول الجملة يُحسب بعلامات الترقيم، وهي في كتب التراث من وضع المحقق.", bars=False, head="المقياس")))
+    out.append(sec(part("ثراء المفردات", r["richness"], bars=False, head="المقياس")))
     out.append(sec(part("الأفعال", r["verbs"], bars=False, head="المقياس")))
     out.append(sec(part("الأدوات والضمائر المتصلة", r["function"], "أكثرها ورودًا عند كل واحد منهم، مجموعة في جدول واحد. في كل ألف كلمة.")))
     out.append(sec("<h3>الأوزان</h3><p class='note'>النسبة من أفعال النص أو أسمائه أو صفاته.</p>"
@@ -530,7 +522,7 @@ def to_csv(kind, r):
             x for j, v in enumerate(got) for x in (*("" if y is None else round(y, 5) for y in v), "" if times is None else times[j]))])
         for (k, q), got, times in r["own"]:
             put("ما سألت عنه: " + KIND[k], q, got, times)
-        for title, rows in (("ثراء المفردات وطول الجمل", r["richness"] + r["sentences"]), ("الأفعال", r["verbs"]), ("الاقتباس في كل ألف كلمة", r["quotes"])):
+        for title, rows in (("ثراء المفردات", r["richness"]), ("الأفعال", r["verbs"]), ("الاقتباس في كل ألف كلمة", r["quotes"])):
             for key, got in rows:
                 put(title, beside_row(key)[0], got)
         for fam, rows in r["all"].items():

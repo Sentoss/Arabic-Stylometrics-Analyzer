@@ -61,7 +61,6 @@ create index if not exists p_todo on passages(book, n) where feats is null;
 create index if not exists p_verse on passages(book) where verse is not null;
 create index if not exists p_state on passages(book, version, made, n) where feats is not null;
 create index if not exists p_again on passages(book, n) where again is not null;
-create index if not exists p_ends on passages(book, n) where ends is null and feats is not null;
 create index if not exists p_awzan on passages(book, n, version) where awzan is null and feats is not null;
 """
 # columns added after 0.1.0: a library made by an older version gets them when it is opened
@@ -74,9 +73,7 @@ ADDED = {"books": {"written": "integer", "written_to": "integer", "era": "text n
                       "awzan": "integer",      # 0.3.1: null = counted by an older version (engine.repair)
                       # 0.4.0. made: the rules that made the analysis (ANALYSIS; null = 0.3.1 or before).
                       # again: 1 = to be analysed again; until then its old analysis stays in use
-                      "made": "integer", "again": "integer",
-                      # 0.5.0. ends: null = its sentences were counted without the ends of paragraphs (Library.mend)
-                      "ends": "integer"}}
+                      "made": "integer", "again": "integer"}}
 DOUBTFUL = 0.08               # share of unknown words above which the text itself is in doubt
 DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
@@ -511,7 +508,7 @@ class Library:
             if self.db.execute("select 1 from passages where book=? and n=? and feats is not null", (book, n)).fetchone():
                 # a sample judged the analysis that goes now: it stays to be seen, and no longer speaks for the book
                 self.db.execute("update reviews set version=0 where book=?", (book,))
-            self.db.execute("update passages set tokens=?, irab=?, feats=?, version=?, unknown=?, made=?, awzan=1, ends=1, again=null where book=? and n=?",
+            self.db.execute("update passages set tokens=?, irab=?, feats=?, version=?, unknown=?, made=?, awzan=1, again=null where book=? and n=?",
                             (*new, book, n))
 
     def old_awzan(self):
@@ -530,24 +527,10 @@ class Library:
         feats["pattern"], feats["wazn_words"] = awzan.count(words)
         k = sum(a != t["wazn"] for a, t in zip(was, words))
         if k:
-            self.run("update passages set tokens=?, feats=?, awzan=1, ends=null where book=? and n=? and awzan is null and feats is not null", pack(tokens), pack(feats), book, n)
+            self.run("update passages set tokens=?, feats=?, awzan=1 where book=? and n=? and awzan is null and feats is not null", pack(tokens), pack(feats), book, n)
         else:
             self.run("update passages set awzan=1 where book=? and n=?", book, n)
         return k
-
-    def mend(self, books=None):
-        """Passages analysed before 0.5.0, or come from a file: the lengths of their sentences are counted again, with
-        the ends of paragraphs. Nothing is analysed anew. Done when the program starts, and before a report needs them."""
-        from app.sentences import lengths
-        todo = self.q("select book, n from passages where ends is null and feats is not null")
-        for book, n in [(r["book"], r["n"]) for r in todo if books is None or r["book"] in books]:
-            with self.lock, self.db:                 # so that nothing else writes its counts in between
-                r = self.db.execute("select text, tokens, feats from passages where book=? and n=? and ends is null and feats is not null", (book, n)).fetchone()
-                if r:
-                    feats = unpack(r["feats"])
-                    was, feats["sentences"] = feats["sentences"], lengths(unpack(r["tokens"]), unpack(r["text"]))
-                    self.db.execute("update passages set feats=?, ends=1 where book=? and n=?",
-                                    (pack(feats) if was != feats["sentences"] else r["feats"], book, n))
 
     def count_unknown(self):
         """For passages analysed by 0.1.0, which did not count them."""

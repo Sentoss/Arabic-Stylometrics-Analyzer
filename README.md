@@ -167,7 +167,7 @@ older reports was cleaned and cut.
 Each book is cut into passages of about 2,000 words. In each the program counts function words and attached pronouns, lemmas, parts of speech, awzān, and iʿrāb
 (functions, links and roles). Three of its functions are built on these counts:
 
-- **Style portrait (وصف الأسلوب): what is this style like?** It takes a book, a writer or a group, and describes it by itself: richness of vocabulary, sentence length, the
+- **Style portrait (وصف الأسلوب): what is this style like?** It takes a book, a writer or a group, and describes it by itself: richness of vocabulary, the
   tenses of verbs, the commonest particles, awzān, constructions and words, with examples from the text, and how often it quotes the Qur'an, hadith, proverbs and
   verse. What sets a writer apart is a question for a comparison.
 - **Analytical comparison (مقارنة تحليلية): in what do the two sides differ, and does the difference hold?** It shows what each side uses more, with examples. A logistic

@@ -27,8 +27,6 @@ def values(got, metas, feats, idx, weight, found, n_own):
     """{row: figure} of one column, or of one book in it."""
     fig, words, tot, _ = got
     out = {("rich", m): v[0] for m, v in fig["richness"].items()}
-    if fig["sentences"]:
-        out |= {("sent", k): fig["sentences"][k] for k in ("median", "short", "long")}
     out |= {("verb", "all"): fig["verbs"], ("verb", "hidden"): fig["hidden"], **{("verb", t): x for t, x in fig["tenses"].items()}}
     out |= {("function", w): 1000 * n / words for w, n in tot["function"].items()}
     out |= {("content", w): 1000 * n / words for w, n in tot["content"].items()}
@@ -121,7 +119,7 @@ def beside(lib, sides, names, own=(), progress=lambda d, t: None):
     return {"cols": [{k: v for k, v in c.items() if k not in ("v", "each", "raw")} for c in cols], "warnings": ws,
             "shared": sum(sum(b in s for s in sides) > 1 for b in every),
             "own": [(x, row(("own", j)), [c["own"][j] for c in cols]) for j, x in enumerate(own)],
-            "richness": fixed("rich", ("mattr", "mtld", "yule_k", "hapax")), "sentences": fixed("sent", ("median", "short", "long")),
+            "richness": fixed("rich", ("mattr", "mtld", "yule_k", "hapax")),
             "verbs": fixed("verb", ("all", "فعل ماض", "فعل مضارع", "فعل أمر", "hidden")),
             "function": commonest("function", 15), "awzan": {p: commonest("pattern", 7, p) for p in POS},
             "nfunc": commonest("nfunc", 8), "quotes": fixed("quote", quotes.KINDS), "content": commonest("content", 15),

@@ -36,7 +36,6 @@ def load(lib, books):
     wait = [info[b]["title"] for b in books if b in info and info[b]["done"] < info[b]["passages"]]
     if wait:
         raise NotReady([f"لم يكتمل تحليل: {'، '.join('«' + w + '»' for w in wait)}. انتظر حتى ينتهي ثم أعد المحاولة."])
-    lib.mend(books)
     metas, feats = [], []
     for b in books:
         for n, f in lib.feats(b):
@@ -195,16 +194,7 @@ def numbers(metas, feats, idx, weight, group):
     """The figures of a style over the passages idx, for the portrait and for writers set side by side.
     group: several authors, each weighing the same (weight: voices())."""
     words = sum(feats[i]["words"] * weight[i] for i in idx)
-    sent = [n for i in idx for n in feats[i]["sentences"]]
-    sent_w = [weight[i] for i in idx for _ in feats[i]["sentences"]]
-    out = {"richness": {m: interval(v) for m, v in (by_unit(feats, idx, lambda i: writer(metas[i])) if group else richness(feats, idx)).items()},
-           "sentences": None}
-    if len(sent) >= max(10, words / 150):          # the text is punctuated enough to speak of sentences
-        s, sw = np.array(sent), np.array(sent_w)
-        o = np.argsort(s)
-        mid = float(s[o][np.searchsorted(np.cumsum(sw[o]), sw.sum() / 2)]) if group else float(np.median(s))
-        out["sentences"] = {"n": len(s), "median": mid, "short": float(np.average(s <= 5, weights=sw)),
-                            "long": float(np.average(s >= 30, weights=sw))}
+    out = {"richness": {m: interval(v) for m, v in (by_unit(feats, idx, lambda i: writer(metas[i])) if group else richness(feats, idx)).items()}}
     tot = {f: Counter() for f in ("content", "pattern", "nfunc", "nlink", "function")}
     raw = {f: Counter() for f in tot}                # as many times as it stands in the texts
     for i in idx:
