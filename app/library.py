@@ -506,4 +506,4 @@ class Library:
 FEATS_VERSION = 2             # raise it when an old analysis can no longer be read or counted: books are analysed anew, without asking
 # Raise it when the models or the rules get better: the user is told, and «أعد التحليل» does it when he likes.
 # 1: 0.1.0 to 0.3.1. 2: the spelling rules of 0.3.2.
-ANALYSIS = 2
+ANALYSIS = 2                  # and «أضف مكتبة» offers a book again when its analysis there has a higher number

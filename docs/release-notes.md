@@ -3,6 +3,7 @@
 **الجديد في 0.3.2**
 
 - **أرسل كتبًا:** علّم على كتب في مكتبتي واضغط «أرسلها»، فيكتب البرنامج ملفًا فيه هذه الكتب وحدها ببياناتها، بلا مجموعاتك ولا مراجعاتك. وتختار: النصوص وحدها، وهو ملف صغير يحلّل كتبَه جهازُ من يستقبلها، أو النصوص مع تحليلها، وهو أكبر كثيرًا وكتبه جاهزة. ويضيفها المستقبل بزر «أضف مكتبة»، **ويحتاج إلى هذا الإصدار.**
+- **تحديث التحليل من ملف:** إذا كان الكتاب عندك وتحليله في الملف أحدث، أو كان تحليله عندك لم يكتمل، عرض «أضف مكتبة» أن يحدّث تحليله وحده، وتبقى بياناته ومجموعاته. فلك أن تحلّل كتبك في جهاز سريع وتنقل التحليل إلى جهاز أبطأ.
 - **المكتبات الكبيرة:** تُعرض الكتب خمسين في كل صفحة، في مكتبتك وعند إضافة كتب جديدة، فلا تتأخر الكتابة إذا أضفت مئات الكتب معًا. وفي مكتبتي خانة بحث، وقسم للمجموعات وحدها.
 - **البرنامج أخف في أثناء العمل:** كان يقرأ ملف المكتبة كله تقريبًا كل ثانيتين ونصف ليعرف ما اكتمل. صار يقرأ فهرسًا صغيرًا، يضيفه مرة واحدة عند أول تشغيل. ولا يتغير شيء من كتبك ولا نتائجك.
 - **الملفات غير المقبولة:** كان البرنامج يقبل ملفات ليست نصوصًا، ككتب كيندل والصور والملفات المضغوطة، ويحللها كأنها كتب، فيطول التحليل بلا فائدة. صار ينظر في ما داخل الملف، فيرفضه ويقول ما هو وما تفعل. **إن كان في مكتبتك كتاب كلماته غير مفهومة فاحذفه.** ولم يعد يقبل صفحات الإنترنت (html).
@@ -69,6 +70,7 @@ An update to the third release of **Al-Qaif** (القائف, “the tracker”),
 **New in 0.3.2**
 
 - **Sending books:** tick books in the library and press «أرسلها». The program writes a file with those books alone and their details, without your groups or reviews. You choose the texts only, a small file whose books are analysed on the receiver's computer, or the texts with their analysis, a much larger file whose books are ready at once. The receiver adds it with «أضف مكتبة», **and needs this version.**
+- **Updating an analysis from a file:** if you already have a book and its analysis in the file is newer, or yours is not finished, «أضف مكتبة» offers to update the analysis alone; the book keeps its details and groups. So you can analyse on a fast computer and carry the analysis to a slower one.
 - **Large libraries:** books are shown fifty to a page, in your library and while you add new ones, so typing no longer lags when you add hundreds together. The library has a search box, and a tab of its own for groups.
 - **Lighter while it works:** every two and a half seconds the program went through nearly the whole library file to see what was finished. It now reads a small index, added once when you first open it. Your books and results do not change.
 - **Files it cannot read:** the program used to accept files that are not text, such as Kindle books, images and compressed files, and analyse them as if they were books, a long analysis for nothing. It now looks at what is inside a file, refuses it, and says what it is and what to do. **If your library has a book of meaningless words, delete it.** Web pages (html) are no longer accepted.

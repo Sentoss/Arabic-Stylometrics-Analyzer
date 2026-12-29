@@ -22,7 +22,7 @@ from collections import Counter
 from pathlib import Path
 
 from app import originals
-from app.library import ANALYSIS, AR, FEATS_VERSION, GENRES, SHORT, now_called, pack, unknown, unpack
+from app.library import AR, FEATS_VERSION, GENRES, SHORT, now_called, pack, unknown, unpack
 
 MANY = 3_000_000                     # values in one part of a passage; a real one has some 50,000
 NEED = {"books": {"id", "title", "author", "genre", "death"}, "passages": {"book", "n", "text"}}
@@ -164,24 +164,28 @@ def _counted(tokens, segs, old):
 # ------------------------------------------------------------------ the two steps
 def contents(lib, path):
     """What the file holds: [{id, title, author, genre, words, here, analysed}]. A book that is there as a file
-    alone has a number below zero."""
+    alone has a number below zero. update: for a text that is here, why its analysis is better than mine (better)."""
     db, cols = _open(path)
     try:
-        prints = {r["fingerprint"] for r in lib.q("select fingerprint from books")}
+        prints = {r["fingerprint"]: r["id"] for r in lib.q("select id, fingerprint from books")}
         names = {(b["title"], b["author"]) for b in lib.books()}
         out, keys = [], set()
         if "books" not in cols:
             return _files(db, cols, prints, names, keys)
         ready = "sum(p.feats is not null and p.version=?)" if {"feats", "version"} <= cols["passages"] else "0 * ?"
-        done = {r["book"]: (r["n"], r["k"]) for r in db.execute(f"select book, count(*) n, {ready} k from passages p group by book", (FEATS_VERSION,))}
+        rules = "min(case when p.feats is not null then ifnull(p.made, 1) end)" if {"feats", "made"} <= cols["passages"] else "1"
+        done = {r["book"]: (r["n"], r["k"], _whole(r["r"], 1, 999) or 1) for r in
+                db.execute(f"select book, count(*) n, {ready} k, {rules} r from passages p group by book", (FEATS_VERSION,))}
         for b in _some(db, cols, "books", ("id", "title", "author", "genre", "words", "fingerprint"), "order by author, title"):
             keys.add((b["fingerprint"], b["words"]))
             if type(b["id"]) is not int or b["id"] < 0 or b["id"] not in done:
                 continue
-            n, k = done[b["id"]]
+            n, k, rule = done[b["id"]]
+            here = prints.get(b["fingerprint"])
             t, a = _line(b["title"]) or "بلا عنوان", _line(b["author"], 120)
             out.append({"id": b["id"], "title": t, "author": a, "genre": _genre(b["genre"]), "words": _whole(b["words"], 0, 10**9) or 0,
-                        "here": b["fingerprint"] in prints, "name": (t, a) in names, "analysed": bool(k) and k == n, "part": bool(k) and k < n})
+                        "here": here is not None, "update": None if here is None else better(_mine(lib, here), (n, k or 0, rule, 0)),
+                        "name": (t, a) in names, "analysed": bool(k) and k == n, "part": bool(k) and k < n})
         return out + _files(db, cols, prints, names, keys)
     except (sqlite3.Error, Bad, OverflowError):
         raise NotALibrary("بيانات الكتب في هذا الملف تالفة.")
@@ -199,7 +203,7 @@ def _files(db, cols, prints, names, but):
             d = _details(r["details"])
             t, a = _line(d.get("title")) or _stem(r["name"]), _line(d.get("author"), 120)
             out.append({"id": -r["rowid"], "title": t, "author": a, "genre": _genre(d.get("genre")), "words": _whole(r["words"], 0, 10**9) or 0,
-                        "here": r["print"] in prints, "name": (t, a) in names, "analysed": False})
+                        "here": r["print"] in prints, "update": None, "name": (t, a) in names, "analysed": False})
     return sorted(out, key=lambda b: (b["author"], b["title"]))
 
 
@@ -220,11 +224,12 @@ def _genre(g):
     return g if g in GENRES else "نوع آخر"
 
 
-def bring(lib, path, ids, tell=lambda done, total: None):
-    """Add these books of the file. → {added, here, waiting, refused: [title], anew: [title]}.
+def bring(lib, path, ids, tell=lambda done, total: None, update=False):
+    """Add these books of the file. → {added, updated, here, waiting, refused: [title], anew: [title], unused: [title]}.
+    update: a text that is here gets the file's analysis, where that is better; unused: it was damaged, and mine stays.
     waiting: how many came without an analysis, or with part of one; anew: those whose analysis is of no use."""
     db, cols = _open(path)
-    out = {"added": 0, "here": 0, "waiting": 0, "refused": [], "anew": []}
+    out = {"added": 0, "updated": 0, "here": 0, "waiting": 0, "refused": [], "anew": [], "unused": []}
     try:
         for k, i in enumerate(ids):
             tell(k, len(ids))
@@ -243,7 +248,7 @@ def bring(lib, path, ids, tell=lambda done, total: None):
             if not b:
                 continue
             try:
-                how = _book(lib, db, cols, b[0])
+                how = _book(lib, db, cols, b[0], update)
             except (Bad, ValueError, TypeError, KeyError, AttributeError, EOFError, IndexError, OverflowError, RecursionError, MemoryError, zlib.error, sqlite3.Error) as e:
                 print(f"a book of the other library was refused: {type(e).__name__}: {e}", flush=True)
                 try:
@@ -251,8 +256,11 @@ def bring(lib, path, ids, tell=lambda done, total: None):
                 except Bad:
                     out["refused"].append("بلا عنوان")
                 continue
-            if how == "here":
-                out["here"] += 1
+            if how in ("here", "updated"):
+                out[how] += 1
+                continue
+            if how == "unused":
+                out["unused"].append(_line(b[0]["title"]))
                 continue
             out["added"] += 1
             out["waiting"] += how == "raw"
@@ -357,12 +365,13 @@ def _meta(b):
             "written_to": _year(b["written_to"], y, written) if written else None, "era": y if written else "", "about": int(b["about"] == 1)}
 
 
-def _book(lib, db, cols, b):
+def _read(db, cols, b):
+    """A book of the file, every value checked → (what was left out, its passages as they are saved here, words,
+    the sum of its text, was an analysis of no use, is one missing)."""
     try:
         left = {k: v for k, v in json.loads(b["left_out"] or "{}").items() if k in ("footnotes", "verses", "headings") and type(v) is int and 0 <= v < 10**7}
     except (ValueError, AttributeError, TypeError, RecursionError):
         left = {}
-    meta = _meta(b) | {"left_out": json.dumps(left)}
     rows, words, crc, anew, missing, first = [], 0, 0, False, False, True
     ns = [r["n"] for r in db.execute("select n from passages where book=? order by n", (b["id"],))]
     for n, old in enumerate(ns):
@@ -381,7 +390,7 @@ def _book(lib, db, cols, b):
                 _analysis(tokens, segs, parts)
                 feats = _counted(tokens, segs, unpack(p["feats"]))
                 own = p["awzan"] == 1 and all("wazn" in t for t in tokens if t["status"] != "not_word")
-                done = (*map(pack, (tokens, segs, feats)), FEATS_VERSION, unknown(tokens), 1 if own else None, _whole(p["made"], 1, ANALYSIS))
+                done = (*map(pack, (tokens, segs, feats)), FEATS_VERSION, unknown(tokens), 1 if own else None, _whole(p["made"], 1, 999))      # a later version may have made it
             except (Bad, ValueError, TypeError, KeyError, AttributeError, EOFError, IndexError, ArithmeticError, zlib.error):
                 pass
         missing |= done[0] is None
@@ -391,15 +400,66 @@ def _book(lib, db, cols, b):
                      k, pack(parts), None if verse is None else pack(verse), *done))
     if words < SHORT:
         raise Bad("short")
+    return json.dumps(left), rows, words, str(crc), anew, missing
+
+
+def _book(lib, db, cols, b, update):
+    left, rows, words, print_, anew, missing = _read(db, cols, b)
+    if lib.has(print_) is not None:
+        return _update(lib, db, cols, b, left, rows, print_, anew or missing) if update else "here"
+    meta = _meta(b) | {"left_out": left}
     with lib.lock, lib.db:
-        if lib.has(str(crc)) is not None:
+        if lib.has(print_) is not None:
             return "here"
         c = lib.db.execute(f"insert into books({', '.join(meta)}, added, words, fingerprint) values({', '.join('?' * (len(meta) + 3))})",
-                           (*meta.values(), time.time(), words, str(crc)))
-        lib.db.executemany("insert into passages(book, n, page_from, page_to, words, text, verse, tokens, irab, feats, version, unknown, awzan, made) "
-                           "values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [(c.lastrowid, *r) for r in rows])
+                           (*meta.values(), time.time(), words, print_))
+        lib.db.executemany(PASSAGE, [(c.lastrowid, *r) for r in rows])
     _keep(lib, db, cols, b, c.lastrowid)
     return "anew" if anew else "raw" if missing else "added"
+
+
+PASSAGE = ("insert into passages(book, n, page_from, page_to, words, text, verse, tokens, irab, feats, version, unknown, awzan, made) "
+           "values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+
+
+def _update(lib, db, cols, b, left, rows, print_, broken):
+    """Put the file's analysis in place of mine, for a text that is here. The book keeps its details, groups and samples."""
+    if broken:                                         # mine stays, whole
+        return "unused"
+    with lib.lock, lib.db:
+        i = lib.q("select id from books where fingerprint=?", print_)[0]["id"]
+        if not better(_mine(lib, i), (len(rows), len(rows), min(r[-1] or 1 for r in rows), 0)):
+            return "here"
+        old = lib.q("select words, verse, feats is not null k from passages where book=? order by n", i)
+        if any(r[5] is None for r in rows) and all(r["verse"] is not None for r in old):      # its verse was not kept there, and is here
+            if [r["words"] for r in old] != [r[3] for r in rows]:
+                return "here"
+            rows, left = [(*r[:5], o["verse"], *r[6:]) for r, o in zip(rows, old)], None
+        lib.db.execute("delete from passages where book=?", (i,))
+        lib.db.executemany(PASSAGE, [(i, *r) for r in rows])
+        if left:
+            lib.db.execute("update books set left_out=? where id=?", (left, i))
+        if any(r["k"] for r in old):
+            lib.db.execute("update reviews set version=0 where book=?", (i,))      # they judged the analysis that went
+    if originals.key(lib, i) not in originals.kept(lib):
+        _keep(lib, db, cols, b, i)
+    return "updated"
+
+
+def _mine(lib, i):
+    """How far a book of this library is analysed: (passages, how many are done, their oldest rules, their newest)."""
+    r = lib.q("select count(*) n, sum(feats is not null and version=?) k, min(case when feats is not null and version=? then ifnull(made, 1) end) a, "
+              "max(case when feats is not null and version=? then ifnull(made, 1) end) z from passages where book=?", *[FEATS_VERSION] * 3, i)[0]
+    return r["n"], r["k"] or 0, r["a"] or 0, r["z"] or 0
+
+
+def better(mine, theirs):
+    """Is their analysis worth taking? "newer": made by newer rules; "whole": finished, and mine is not. Never one that
+    is unfinished itself, or older than a part of mine."""
+    n, done, oldest, newest = mine
+    if theirs[1] < theirs[0] or theirs[2] < newest:
+        return None
+    return "whole" if done < n else "newer" if theirs[2] > oldest else None
 
 
 # ------------------------------------------------------------------ sending

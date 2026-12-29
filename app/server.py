@@ -243,8 +243,8 @@ class Program:
     def _bring(self, job, p, ids):
         from app import share
         try:
-            job["brought"] = share.bring(self.lib, p, ids, lambda d, t: job.update(progress=[d, t]))
-            if job["brought"]["added"]:
+            job["brought"] = share.bring(self.lib, p, ids, lambda d, t: job.update(progress=[d, t]), update=True)      # those here already were ticked for it
+            if job["brought"]["added"] or job["brought"]["updated"]:
                 self.worker.start()                        # what has no analysis, and old awzan
                 threading.Thread(target=quotes.fill, args=(self.lib,), daemon=True).start()
         except share.NotALibrary as e:

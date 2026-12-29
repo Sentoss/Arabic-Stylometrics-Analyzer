@@ -15,6 +15,7 @@
   alqaif send BOOK… [-o books.db]     write these books to a file for another library
       --with-analysis                 with their analysis too (a larger file, ready at once)
   alqaif import books.db              the books of such a file, of a library.db, or of an originals.db
+      --update                        and a better analysis for books that are here already
   alqaif groups                       the ready-made groups (periods, genres, authors) and your own
   alqaif groups --save NAME EQUATION | --delete NAME
   alqaif remove BOOK…
@@ -46,7 +47,7 @@ def main(argv=None):
     p = S.add_parser("import"); p.add_argument("paths", nargs="+")
     for x in ("genre", "author", "title", "source"):
         p.add_argument("--" + x)
-    p.add_argument("--death"); p.add_argument("--disputed", action="store_true"); p.add_argument("--written")
+    p.add_argument("--death"); p.add_argument("--disputed", action="store_true"); p.add_argument("--written"); p.add_argument("--update", action="store_true")
     S.add_parser("books"); p = S.add_parser("analyse"); p.add_argument("--again", nargs="+")
     p = S.add_parser("describe"); p.add_argument("books", nargs="+"); p.add_argument("-o")
     p = S.add_parser("compare"); p.add_argument("--a", nargs="+", required=True); p.add_argument("--keep", choices=("a", "b", "none"))
@@ -150,15 +151,20 @@ def main(argv=None):
     return 0
 
 
-def import_library(lib, path):
+def import_library(lib, path, update=False):
     from app import share
     try:
-        ids = [b["id"] for b in share.contents(lib, path)]
-        r = share.bring(lib, path, ids, lambda d, t: print(f"\r{d} of {t} books   ", end="", file=sys.stderr, flush=True))
+        books = share.contents(lib, path)
+        ids, more = [b["id"] for b in books], sum(bool(b["update"]) for b in books)
+        r = share.bring(lib, path, ids, lambda d, t: print(f"\r{d} of {t} books   ", end="", file=sys.stderr, flush=True), update)
     except (share.NotALibrary, OSError) as e:
         print(f"\nnot imported: {path}: {e}", file=sys.stderr)
         return 1
-    print(f"\n{r['added']} books added, {r['here']} were here already", file=sys.stderr)
+    print(f"\n{r['added']} books added, {r['updated']} updated, {r['here']} were here already", file=sys.stderr)
+    if more and not update:
+        print(f"the file has a better analysis for {more} of those: import it again with --update")
+    if r["unused"]:
+        print("not updated, their analysis in the file is damaged:", *r["unused"], sep="\n  ")
     if r["waiting"]:
         print(f"{r['waiting']} still to be analysed, wholly or in part: alqaif analyse")
     if r["anew"]:
@@ -170,7 +176,7 @@ def import_library(lib, path):
 
 def import_(lib, a, genres):
     if len(a.paths) == 1 and a.paths[0].lower().endswith(".db"):
-        return import_library(lib, Path(a.paths[0]))
+        return import_library(lib, Path(a.paths[0]), a.update)
     from app.library import now_called
     a.genre = now_called(a.genre) if a.genre else None        # or what the file's tags say
     from app import readers
