@@ -380,12 +380,13 @@ class Program:
         b = self.lib.book(int(q["book"]))
         if not b or b["done"] < b["passages"]:
             raise Problem("لم يكتمل تحليل هذا الكتاب بعد.")
-        if q["what"] not in review.WHAT:
-            raise Problem("طلب غير معروف.")
-        return self._tell(lambda: review.sample(self.lib, review.draw(self.lib, b["id"], q["what"])))
+        return self._tell(lambda: review.sample(self.lib, review.draw(self.lib, b["id"])))
 
     def mark(self, q):
         return self._tell(review.mark, self.lib, int(q["id"]), int(q["piece"]), q["marks"], q["done"], set(measures.functions()), set(measures.clauses()))
+
+    def count(self, q):
+        return self._tell(review.count, self.lib, int(q["id"]), q["kinds"])
 
     def forget(self, q):
         self.lib.run("delete from reviews where id=?", int(q["id"]))
@@ -573,7 +574,7 @@ def css():
 def handler(prog):
     get = {"state": prog.state, "about": prog.about, "job": prog.job, "review": prog.review, "sample": prog.sample, "sets": prog.sets}
     post = {"add": prog.add, "weigh": prog.weigh, "send": prog.send_books, "ready": prog.ready, "bring": prog.bring, "forget_library": prog.forget_library, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "reanalyse": prog.reanalyse, "work": prog.work,
-            "settings": prog.save_settings, "problem": prog.problem, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "forget": prog.forget,
+            "settings": prog.save_settings, "problem": prog.problem, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "count": prog.count, "forget": prog.forget,
             "update_many": prog.update_many, "remove_many": prog.remove_many, "resolve": prog.resolve, "save_group": prog.save_group, "drop_group": prog.drop_group}
 
     class H(BaseHTTPRequestHandler):

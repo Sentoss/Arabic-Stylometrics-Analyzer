@@ -13,10 +13,10 @@ from html import escape  # noqa: E402
 
 WEB = ROOT / "app" / "web"
 MEM = {"ar": "غيغابايت ونصف في أثناء التحليل، وتزيد في العمل الطويل ما لم تضع لها حدًّا", "en": "1.5 GB during the analysis, and more in a long one unless you set a limit"}
-ALT = {"ar": ("شاشة المكتبة وفيها جدول الكتب", "جزء من تقرير مقارنة بين كاتبين", "قطعة من عيّنة، وتحت كل كلمة قراءتها وإعرابها",
+ALT = {"ar": ("شاشة المكتبة وفيها جدول الكتب", "جزء من تقرير مقارنة بين كاتبين", "قطعة من عيّنة، وتحت كل كلمة قراءتها وإعرابها، وتحت أول الجملة وظيفتها",
               "معادلة من ثلاثة أسماء، وتحتها العلامات وخانة البحث والقائمة", "جدول الاقتباس في مقارنة بين كاتبين",
               "كتاب مفتوح في موقع تراث، وقائمة الترس الذي تحت النص، وفي آخرها تنزيل EPUB"),
-       "en": ("The library screen with its table of books", "Part of a report comparing two writers", "A piece of a sample, with the reading and iʿrāb under each word",
+       "en": ("The library screen with its table of books", "Part of a report comparing two writers", "A piece of a sample, with the reading and iʿrāb under each word, and the function of a clause under its first word",
               "An equation of three names, with the signs, the search box and the list below it", "The table of quotations in a comparison of two writers",
               "A book open on the Turath site, with the menu of the gear under the text and the EPUB download at its end")}
 CAP = {"ar": "الكتب في الصورة مثال أضفناه للشرح، وليست مع البرنامج.",

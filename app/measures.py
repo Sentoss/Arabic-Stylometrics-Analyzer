@@ -31,7 +31,7 @@ def load(lib, books):
     from app.review import of_book
     for b in books:                                  # what the user's own reviewing says of each book
         if b in info:
-            info[b]["review"] = of_book(lib, b)
+            info[b]["review"] = of_book(lib, b)[0]
     wait = [info[b]["title"] for b in books if b in info and info[b]["done"] < info[b]["passages"]]
     if wait:
         raise NotReady([f"لم يكتمل تحليل: {'، '.join('«' + w + '»' for w in wait)}. انتظر حتى ينتهي ثم أعد المحاولة."])

@@ -120,10 +120,10 @@ try:
         time.sleep(1)
     note = (home / "بيانات" / "log.txt").read_text(encoding="utf-8")
     assert not st["waiting"] and "two processes" in note and "second process ended" not in note, f"two processes: {st['worker']} {note[-2000:]}"
-    s = post("draw", {"book": 1, "what": "both"})              # review a sample and save it
+    s = post("draw", {"book": 1})              # review a sample and save it
     k = next(i for i, w in enumerate(s["pieces"][0]["words"]) if w.get("judge"))
     for i in range(len(s["pieces"])):
-        got = post("mark", {"id": s["id"], "piece": i, "marks": {str(k): {"irab": "x", "irab_right": "حال"}} if i == 0 else {}, "done": True})
+        got = post("mark", {"id": s["id"], "piece": i, "marks": {str(k): {"irab": "x", "irab_right": "حال"}} if i == 0 else {}, "done": True})["score"]
     saved = web.open(f"{url}/export?review={s['id']}&as=full").read().decode()
     assert got["irab"]["right"] == got["irab"]["n"] - 1 and "alqaif-review" in saved, f"the review is not right: {got}"
     web.open(url + "/api/quit", data=b"{}").read()
