@@ -3,7 +3,7 @@
 Its lines cannot be told one by one: in a printed play a line is a whole bayt, a hemistich or a few words that the next
 speaker completes, with names and stage directions between. So the play is judged as a whole, by its rhyme: how often a
 short line ends with the letter (الروي) of one of the two short lines before it. Tried on 24 plays of Hindawi's (31 Dec
-2026): 0.14 to 0.19 in those in prose; 0.30 to 0.51 in Shawqi's eight in verse and in those that mix the two."""
+2026): 0.14 to 0.19 in those in prose; 0.30 to 0.51 in Shawqi's seven in verse and in those that mix the two."""
 import re
 
 from app.arabic import bare
