@@ -15,6 +15,8 @@
 - **خمسة أنواع في كل تقرير:** الأدوات والضمائر، والأوزان، والوظائف النحوية، والتراكيب، والمفردات. وهي نفسها في الجداول والقوائم والاختبار و«من الكاتب؟». كانت سبعة يكرر بعضها بعضًا: الأدوات تُعدّ مرة أخرى في المفردات، والارتباط الواحد يُعدّ مرتين.
 - **الوظائف النحوية** جدول جديد، ويدخل فيه الضمير المتصل: هاء «رأيته» مفعول به. كان عدد المفعول به في التقارير نحو نصف الحقيقي. والفاعل ثلاثة صفوف: ظاهر ومتصل ومستتر.
 - **النسب في المقارنة و«من الكاتب؟» تختلف عن تقاريرك القديمة** بسبب ذلك، والكتب لا تحتاج إلى إعادة تحليل. فلا تقارن نسبة من 0.4.0 بنسبة من 0.5.0.
+- **الأفعال والأسماء والصفات** في ثلاث قوائم، في كل منها أكثر 100 كلمة ومعدلها في كل ألف، بعد أن كانت قائمة واحدة. وذلك في وصف الأسلوب والمقارنة الوصفية.
+- **الأفعال لكل نعت:** سطر جديد في جدول الأفعال، وهو صورة أولى من معادلة بوزيمان كما طبّقها سعد مصلوح. وفي الدليل ما بين العدّين من فروق.
 - **ترتيب الوصف** جديد: الأسلوب أولًا، والمفردات التي تتبع الموضوع أخيرًا.
 - **هل تجمع المجموعةَ سمات مشتركة؟** انتقل هذا السؤال من وصف المجموعة إلى المقارنة، ويُجاب عنه بالقياس إلى كتّاب الطرف الآخر لا إلى المكتبة كلها، **فقد يختلف الجواب عن تقاريرك القديمة.**
 
@@ -70,6 +72,8 @@ The fifth release of **Al-Qaif** (القائف, “the tracker”), a program fo
 **New in 0.5.0**
 
 - **Descriptive comparison («مقارنة وصفية»):** a new kind of comparison that sets two to five writers in one table, with the same rows for all, so you see in what they agree and in what they differ. Under each figure stand its lowest and highest in the writer's own books, and you can add a word, root, wazn or syntactic function to be counted in the whole of the texts. The program gives no verdict here. **The old comparison is now called «مقارنة تحليلية» (analytical).**
+- **Verbs, nouns and adjectives** now have a list each, with the 100 commonest words and their rate per thousand, in place of one mixed list. This is so in the style portrait and the descriptive comparison.
+- **Verbs for each naʿt:** a new line in the table of verbs, a first form of Busemann's ratio as Saʿd Maṣlūḥ applied it to Arabic. The manual says where the two counts differ.
 - **The style portrait** now describes a writer by himself; no other book of your library enters into it. «ما يميزه عن بقية مكتبتك» (what sets him apart from the rest of your library), his place in the library for variety of vocabulary, and the library's rates of quotation are gone. They changed with whatever books you added: a modern writer in a library of mostly classical books looked different in everything.
 - **What sets a writer apart** is now found by comparison alone, where you choose whom to measure him against. A button above every portrait, «قارنه بغيره», opens the comparison with him on its first side.
 - **Sentence length** is gone from the program. It was counted by the punctuation, which in classical books is the editor's, so it said little of the writer's style.

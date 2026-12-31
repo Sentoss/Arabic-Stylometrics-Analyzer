@@ -144,7 +144,7 @@ def features(tokens, segs, count):
     from stylometry.irab_features import irab_features
     from stylometry.richness import MEASURES, PIECE, units
     words = [t for t in tokens if t["status"] != "not_word"]
-    from app.scheme import extra
+    from app.scheme import extra, parts
     seen = [known(t) for t in words]
     f = chunk_features(seen)
     out = {k: dict(f[k]) for k in ("lemma", "function", "pos")}
@@ -157,6 +157,7 @@ def features(tokens, segs, count):
         if min(len(s) for s in u.values()) >= PIECE else None
     out["content"] = dict(Counter(
         bare(t["lemma"]) for t in words if t["lemma"] and t["pos"] in ("noun", "verb", "adj")))
+    out["parts"] = parts(words)
     out["sentences"] = []            # not measured since 0.5.0 (punctuation is the editor's); version 0.4.0 looks for it
     return out
 

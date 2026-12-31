@@ -22,6 +22,8 @@ SUBJECT = "فاعل"
 NOUN, ATTACHED, HIDDEN = "فاعل:ظاهر", "فاعل:متصل", "فاعل:مستتر"
 # the functions an attached pronoun can have. «مجرور» is left out: in له and منه the whole word is already «جار ومجرور»
 PRONOUN = {"فاعل", "نائب فاعل", "اسم فعل ناسخ", "مفعول به", "مفعول به أول", "مفعول به ثان", "مضاف إليه", "اسم حرف ناسخ"}
+PARTS = ("verb", "noun", "adj")       # the vocabulary by part of speech, for its three lists
+LISTED = 100                         # words in each of them
 SMALL = ("adv", "interj")            # parts of speech that are neither particles nor vocabulary in the dictionary
 
 
@@ -35,6 +37,12 @@ def extra(words, segs):
     from app.arabic import bare
     return {"attached": dict(Counter(x for s in segs for w in s for x in pronouns(w))),
             "small": dict(Counter("W:" + bare(t["lemma"]) for t in words if t["pos"] in SMALL and t["lemma"]))}
+
+
+def parts(words):
+    """The vocabulary («content») again, each word with its part of speech: {"verb:قال": 12}."""
+    from app.arabic import bare
+    return dict(Counter(f"{t['pos']}:{bare(t['lemma'])}" for t in words if t["lemma"] and t["pos"] in PARTS))
 
 
 def grouped(f):
@@ -57,7 +65,10 @@ def grouped(f):
     function.update(f["small"])
     for k, n in f["content"].items():
         content[k.replace("ٱ", "ا")] += n              # ٱبن and ابن are one word for the reader
-    return {**f, "function": function, "role": role, "frame": frame, "content": content}
+    kinds = Counter()
+    for k, n in f["parts"].items():
+        kinds[k.replace("ٱ", "ا")] += n
+    return {**f, "function": function, "role": role, "frame": frame, "content": content, "parts": kinds}
 
 
 def occurrences(segs):

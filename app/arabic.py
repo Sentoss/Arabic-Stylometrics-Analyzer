@@ -5,6 +5,7 @@ from stylometry.profile import POS_AR
 
 FAMILY = {"function": "الأدوات والضمائر", "pattern": "الأوزان", "role": "الوظائف النحوية", "frame": "التراكيب",
           "content": "المفردات: الأسماء والأفعال والصفات"}
+PARTS = {"verb": "الأفعال", "noun": "الأسماء", "adj": "الصفات"}
 SUBJECT = {"فاعل:ظاهر": "فاعل: اسم ظاهر", "فاعل:متصل": "فاعل: ضمير متصل", "فاعل:مستتر": "فاعل: ضمير مستتر"}
 CLASS = {"noun": "اسم", "adj": "صفة", "verb": "فعل", "adv": "ظرف"}
 LINK = {"نعت": "نعت لـ", "تعلق": "متعلق بـ", "عطف": "معطوف على ", "عطف جملة": "جملة معطوفة على ",
@@ -46,6 +47,8 @@ def _feature(fam, name):
                 "ف": "الفاء منفصلة"}.get(w, w)
     if fam == "content":
         return name
+    if fam == "parts":
+        return name.split(":", 1)[1]
     if fam == "role":
         return SUBJECT.get(name, name)
     if fam == "pattern" and ":" in name:

@@ -9,7 +9,7 @@ import numpy as np
 from app import quotes
 from app.arabic import bare, fold, spell, n_passages
 from app.library import THIN
-from app.scheme import GROUPS, SIZES, SPEC, TEST, grouped, occurrences, pronouns
+from app.scheme import GROUPS, PARTS, SIZES, SPEC, TEST, grouped, occurrences, pronouns
 from stylometry import compare as C
 from stylometry.methods import Families, cosine_delta, impostors_score, zscore
 
@@ -191,7 +191,7 @@ def numbers(metas, feats, idx, weight, group):
     group: several authors, each weighing the same (weight: voices())."""
     words = sum(feats[i]["words"] * weight[i] for i in idx)
     out = {"richness": {m: interval(v) for m, v in (by_unit(feats, idx, lambda i: writer(metas[i])) if group else richness(feats, idx)).items()}}
-    tot = {f: Counter() for f in (*GROUPS, "nfunc", "nlink")}
+    tot = {f: Counter() for f in (*GROUPS, "parts", "nfunc", "nlink")}
     raw = {f: Counter() for f in tot}                # as many times as it stands in the texts
     for i in idx:
         for fam in tot:
@@ -203,6 +203,7 @@ def numbers(metas, feats, idx, weight, group):
     verbs = {t: single["F:" + t] for t in ("فعل ماض", "فعل مضارع", "فعل أمر")}
     out["tenses"] = {t: n / (sum(verbs.values()) or 1) for t, n in verbs.items()}
     out["verbs"] = sum(verbs.values()) / ns
+    out["naat"] = sum(verbs.values()) / single["F:صفة"] if single["F:صفة"] else None       # after Busemann: see the note in the report
     hid = tot["nlink"]["hidden:yes"] + tot["nlink"]["hidden:no"]
     out["hidden"] = tot["nlink"]["hidden:yes"] / hid if hid else None
     return out, words, tot, raw
@@ -222,10 +223,13 @@ def describe(lib, books, k=15):
     out = {"books": [info[b] for b in books], "words": sum(f["words"] for f in feats), "passages": len(feats),
            "authors": who, "quotes": quotes.measure(lib, books),
            "warnings": warnings([info[b] for b in books]), **figures}
-    out["lemmas"] = [(w, 1000 * n / words) for w, n in tot["content"].most_common(k * 2)]
+    out["parts"] = {}                                 # the vocabulary by part of speech: all together, and each word
+    for p in PARTS:
+        rows = [(w, n) for w, n in tot["parts"].most_common() if w.startswith(p)]
+        out["parts"][p] = {"all": 1000 * sum(n for _, n in rows) / words, "rows": [(w, raw["parts"][w], 1000 * n / words) for w, n in rows]}
     out["tools"] = [(w, 1000 * n / words) for w, n in tot["function"].most_common(k * 2)]
     out["rates"] = {f: {w: 1000 * n / size[f] for w, n in tot[f].items()} for f in tot}
-    out["counts"] = {f: (sum(raw[f].values()) or 1, [(w, raw[f][w]) for w, _ in tot[f].most_common()] if group else raw[f].most_common()) for f in GROUPS}
+    out["counts"] = {f: (sum(raw[f].values()) or 1, [(w, raw[f][w]) for w, _ in tot[f].most_common()] if group else raw[f].most_common()) for f in GROUPS if f != "content"}
     ww = wazn_words(feats, idx, {w for w, _ in tot["pattern"].most_common(200)}, 5)
     out["awzan"] = {}
     for pos in ("verb", "noun", "adj"):

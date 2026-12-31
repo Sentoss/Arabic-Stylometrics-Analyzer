@@ -1,7 +1,7 @@
 """Several writers side by side (مقارنة وصفية): the same rows for all of them, and no verdict. A figure is the
 portrait's own (measures.numbers); under it stands how far the writer's books, or the group's writers, range."""
 from app import quotes
-from app.scheme import GROUPS
+from app.scheme import GROUPS, PARTS
 from app.measures import NotReady, load, matcher, numbers, voices, warnings, writer
 
 MOST = 5                        # columns that can still be read next to each other
@@ -28,9 +28,10 @@ def values(got, metas, feats, idx, weight, found, n_own):
     """{row: figure} of one column, or of one book in it."""
     fig, words, tot, _ = got
     out = {("rich", m): v[0] for m, v in fig["richness"].items()}
-    out |= {("verb", "all"): fig["verbs"], ("verb", "hidden"): fig["hidden"], **{("verb", t): x for t, x in fig["tenses"].items()}}
+    out |= {("verb", "all"): fig["verbs"], ("verb", "hidden"): fig["hidden"], ("verb", "naat"): fig["naat"], **{("verb", t): x for t, x in fig["tenses"].items()}}
     out |= {("function", w): 1000 * n / words for w, n in tot["function"].items()}
-    out |= {("content", w): 1000 * n / words for w, n in tot["content"].items()}
+    out |= {("parts", w): 1000 * n / words for w, n in tot["parts"].items()}
+    out |= {("total", p): 1000 * sum(n for w, n in tot["parts"].items() if w.startswith(p)) / words for p in PARTS}
     out |= {(f, w): 1000 * n / words for f in ("role", "frame") for w, n in tot[f].items()}
     for p in POS:
         rows = {w: n for w, n in tot["pattern"].items() if w.startswith(p)}
@@ -40,7 +41,7 @@ def values(got, metas, feats, idx, weight, found, n_own):
     return out
 
 
-ZERO = (*GROUPS, "own", "quote")      # here a missing figure means: not once
+ZERO = (*GROUPS, "parts", "total", "own", "quote")      # here a missing figure means: not once
 
 
 def beside(lib, sides, names, own=(), progress=lambda d, t: None):
@@ -121,8 +122,8 @@ def beside(lib, sides, names, own=(), progress=lambda d, t: None):
             "shared": sum(sum(b in s for s in sides) > 1 for b in every),
             "own": [(x, row(("own", j)), [c["own"][j] for c in cols]) for j, x in enumerate(own)],
             "richness": fixed("rich", ("mattr", "mtld", "yule_k", "hapax")),
-            "verbs": fixed("verb", ("all", "فعل ماض", "فعل مضارع", "فعل أمر", "hidden")),
+            "verbs": fixed("verb", ("all", "فعل ماض", "فعل مضارع", "فعل أمر", "hidden", "naat")),
             "function": commonest("function", 15), "awzan": {p: commonest("pattern", 7, p) for p in POS},
-            "role": commonest("role", 10 ** 6), "frame": commonest("frame", 12), "quotes": fixed("quote", quotes.KINDS), "content": commonest("content", 15),
-            "all": {f: commonest(f, 10 ** 6) for f in GROUPS},
-            "raw": [{f: c["raw"][f] for f in GROUPS} for c in cols]}
+            "role": commonest("role", 10 ** 6), "frame": commonest("frame", 12), "quotes": fixed("quote", quotes.KINDS), "parts": {p: fixed("total", (p,)) + commonest("parts", 10, p) for p in PARTS},
+            "all": {f: commonest(f, 10 ** 6) for f in GROUPS if f != "content"} | {p: commonest("parts", 10 ** 6, p) for p in PARTS},
+            "raw": [{f: c["raw"][f] for f in (*GROUPS, "parts")} for c in cols]}
