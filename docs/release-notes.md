@@ -4,7 +4,7 @@
 
 **الجديد في 0.5.0**
 
-- **مقارنة وصفية:** نوع جديد من المقارنة يضع من كاتبين إلى خمسة في جدول واحد، والصفوف نفسها لهم جميعًا، فترى فيمَ يتفقون وفيمَ يختلفون. تحت كل رقم أقل ما بلغه وأكثره في كتب الكاتب، ولك أن تضيف كلمة أو جذرًا أو وزنًا أو وظيفة نحوية تعدّها في النصوص كلها. ولا يحكم البرنامج فيها على شيء. **والمقارنة القديمة اسمها الآن «مقارنة تحليلية».**
+- **مقارنة وصفية:** نوع جديد من المقارنة يضع من كاتبين إلى خمسة في جدول واحد، والصفوف نفسها لهم جميعًا، فترى فيمَ يتفقون وفيمَ يختلفون. تحت كل رقم أقل ما بلغه وأكثره في كتب الكاتب، أو في مقاطع الكتاب إن كان واحدًا، ولك أن تضيف كلمة أو جذرًا أو وزنًا أو وظيفة نحوية تعدّها في النصوص كلها. ولا يحكم البرنامج فيها على شيء. **والمقارنة القديمة اسمها الآن «مقارنة تحليلية».**
 - **وصف الأسلوب** صار يصف الكاتب في نفسه، ولا يدخل فيه كتاب آخر من مكتبتك. حُذف منه «ما يميزه عن بقية مكتبتك» وموضعه من المكتبة في تنوّع المفردات ونسبة الاقتباس في بقية المكتبة، لأنها كانت تتغير بما تضيفه من كتب: أديب حديث أمام مكتبة أكثرها من التراث يظهر مختلفًا في كل شيء. 
 - **ما يميز الكاتب** تعرفه الآن من المقارنة وحدها، وأنت تختار بمن تقيسه. فوق كل وصف زر «قارنه بغيره» يفتح المقارنة وهو في طرفها الأول.
 - **طول الجملة** حُذف من البرنامج. كان يُحسب بعلامات الترقيم، وهي في كتب التراث من وضع المحقق، فلا يدل على أسلوب الكاتب.
@@ -15,7 +15,7 @@
 - **خمسة أنواع في كل تقرير:** الأدوات والضمائر، والأوزان، والوظائف النحوية، والتراكيب، والمفردات. وهي نفسها في الجداول والقوائم والاختبار و«من الكاتب؟». كانت سبعة يكرر بعضها بعضًا: الأدوات تُعدّ مرة أخرى في المفردات، والارتباط الواحد يُعدّ مرتين.
 - **الوظائف النحوية** جدول جديد، ويدخل فيه الضمير المتصل: هاء «رأيته» مفعول به. كان عدد المفعول به في التقارير نحو نصف الحقيقي. والفاعل ثلاثة صفوف: ظاهر ومتصل ومستتر.
 - **النسب في المقارنة و«من الكاتب؟» تختلف عن تقاريرك القديمة** بسبب ذلك، والكتب لا تحتاج إلى إعادة تحليل. فلا تقارن نسبة من 0.4.0 بنسبة من 0.5.0.
-- **الأفعال والأسماء والصفات** في ثلاث قوائم، في كل منها أكثر 100 كلمة ومعدلها في كل ألف، بعد أن كانت قائمة واحدة. وذلك في وصف الأسلوب والمقارنة الوصفية.
+- **الأفعال والأسماء والصفات** لكل منها قائمة في «القوائم الطويلة»، فيها أكثر 100 كلمة ومعدلها في كل ألف، مكان قائمة المفردات الواحدة. وذلك في وصف الأسلوب والمقارنة الوصفية.
 - **الأفعال لكل نعت:** رقم جديد في وصف الأسلوب وفي نوعي المقارنة، وهو صورة أولى من معادلة بوزيمان كما طبّقها سعد مصلوح. وفي الدليل ما بين العدّين من فروق.
 - **ترتيب الوصف** جديد: الأسلوب أولًا، والمفردات التي تتبع الموضوع أخيرًا.
 - **هل تجمع المجموعةَ سمات مشتركة؟** انتقل هذا السؤال من وصف المجموعة إلى المقارنة، ويُجاب عنه بالقياس إلى كتّاب الطرف الآخر لا إلى المكتبة كلها، **فقد يختلف الجواب عن تقاريرك القديمة.**
@@ -71,8 +71,8 @@ The fifth release of **Al-Qaif** (القائف, “the tracker”), a program fo
 
 **New in 0.5.0**
 
-- **Descriptive comparison («مقارنة وصفية»):** a new kind of comparison that sets two to five writers in one table, with the same rows for all, so you see in what they agree and in what they differ. Under each figure stand its lowest and highest in the writer's own books, and you can add a word, root, wazn or syntactic function to be counted in the whole of the texts. The program gives no verdict here. **The old comparison is now called «مقارنة تحليلية» (analytical).**
-- **Verbs, nouns and adjectives** now have a list each, with the 100 commonest words and their rate per thousand, in place of one mixed list. This is so in the style portrait and the descriptive comparison.
+- **Descriptive comparison («مقارنة وصفية»):** a new kind of comparison that sets two to five writers in one table, with the same rows for all, so you see in what they agree and in what they differ. Under each figure stand its lowest and highest in the writer's own books, or in the passages of the book when there is only one, and you can add a word, root, wazn or syntactic function to be counted in the whole of the texts. The program gives no verdict here. **The old comparison is now called «مقارنة تحليلية» (analytical).**
+- **Verbs, nouns and adjectives** now have a list each among the long lists, with the 100 commonest words and their rate per thousand, in place of one mixed list. This is so in the style portrait and the descriptive comparison.
 - **Verbs for each naʿt:** a new figure in the style portrait and in both kinds of comparison, a first form of Busemann's ratio as Saʿd Maṣlūḥ applied it to Arabic. The manual says where the two counts differ.
 - **The style portrait** now describes a writer by himself; no other book of your library enters into it. «ما يميزه عن بقية مكتبتك» (what sets him apart from the rest of your library), his place in the library for variety of vocabulary, and the library's rates of quotation are gone. They changed with whatever books you added: a modern writer in a library of mostly classical books looked different in everything.
 - **What sets a writer apart** is now found by comparison alone, where you choose whom to measure him against. A button above every portrait, «قارنه بغيره», opens the comparison with him on its first side.

@@ -205,24 +205,35 @@ def cohesion_html(by):
 NAAT = ("«الأفعال لكل نعت» عدد الأفعال مقسومًا على عدد النعوت. وهو صورة أولى من معادلة بوزيمان كما طبّقها سعد مصلوح على العربية: "
         "يرتفع في السرد والكلام المنطوق، وينخفض في النثر العلمي. ولا تدخل فيه كان وأخواتها ولا أفعال المقاربة. "
         "وبينه وبين عدّ مصلوح فروق، فلا تقارنه بأرقامه: انظرها في الدليل.")
-NOTE_PARTS = ("مردودة إلى مداخلها المعجمية، بلا أسماء أعلام: عدد المرات في كل ألف كلمة. والقسمة إلى أفعال وأسماء وصفات من نوع الكلمة في المعجم، لا من وظيفتها في الجملة: "
+PARTS_BY = ("والقسمة إلى أفعال وأسماء وصفات من نوع الكلمة في المعجم، لا من وظيفتها في الجملة: "
               "فمن الأعداد ما يقع في الصفات، ومن النعوت ما يقع في الأسماء.")
 
 
-def each_part(r):
-    """The totals and the commonest verbs, nouns and adjectives, side by side."""
-    out = []
-    for p, x in r["parts"].items():
-        rows = x["rows"][:15]
-        out.append(f"<div><h4>{PARTS[p]}</h4><p class='note'>كلها: {num(x['all'])} في كل ألف كلمة</p>" + (table(["الكلمة", "في الألف"], [
-            [f"<b>{e(feature('parts', w))}</b>", bar(n, rows[0][2]) + f"<bdi>{num(n, 2)}</bdi>"] for w, _, n in rows]) if rows else "") + "</div>")
-    return "<div class='three'>" + "".join(out) + "</div>"
+RANGE = {"passages": "في مقاطع الكتاب، وكل مقطع نحو 2,000 كلمة", "books": "في كتب الكاتب", "writers": "عند كتّاب المجموعة"}
+
+
+def ranges(kinds, where="تحت كل رقم"):
+    """What the small figures under a value are. kinds: the kinds of pieces() of the columns that have a range."""
+    kinds = [k for k in RANGE if k in kinds]
+    if not kinds:
+        return ""
+    if len(kinds) == 1:
+        return f"و{where} أقل ما بلغه وأكثره {RANGE[kinds[0]]}. "
+    return (f"و{where} أقل ما بلغه وأكثره: " + "؛ ".join({"passages": "من كان له كتاب واحد ففي مقاطعه، وكل مقطع نحو 2,000 كلمة", "books": "ومن كانت له كتب ففي كتبه",
+                                                      "writers": "والمجموعة عند كتّابها"}[k] for k in kinds).lstrip("و")
+            + ". ولا تقارن مدى المقاطع بمدى الكتب: فكلما قصرت القطعة اتسع المدى. " * ("passages" in kinds))
+
+
+def spanned(x):
+    """«7.9» and under it «6.4 إلى 12.4»"""
+    return "–" if x["value"] is None else f"<b>{num(x['value'])}</b>" + (
+        f"<small><bdi>{num(x['low'])}</bdi> إلى <bdi>{num(x['high'])}</bdi></small>" if x["high"] is not None else "")
 
 
 def counts(r, top=300):
     """The commonest words, awzan and constructions of a portrait, well past those on the page."""
     out = ["<section class='all'><h3>القوائم الطويلة</h3><p class='note'>أكثر ما ورد في هذا الأسلوب، حتى 300 من كل نوع، و100 من الأفعال ومثلها من الأسماء ومن الصفات. أمام كل واحد عدد مراته في النص، "
-           "ثم عدده في كل ألف من نوعه، والأفعال والأسماء والصفات في كل ألف كلمة من النص. " + ("والترتيب بحسب هذا المعدل، وفيه لكل كاتب وزن واحد، لا بحسب عدد المرات. " if len(r["authors"]) > 1 else "") + "وملف «احفظ الأرقام» فيه كل ما ورد بلا حد.</p>"]
+           "ثم عدده في كل ألف من نوعه، والأفعال والأسماء والصفات في كل ألف كلمة من النص. " + PARTS_BY + " " + ("والترتيب بحسب هذا المعدل، وفيه لكل كاتب وزن واحد، لا بحسب عدد المرات. " if len(r["authors"]) > 1 else "") + "وملف «احفظ الأرقام» فيه كل ما ورد بلا حد.</p>"]
     for fam, (_, rows) in r["counts"].items():
         rate = r["rates"][fam]
         name = FAMILY[fam]
@@ -273,7 +284,7 @@ def describe(r):
         out.append('<p class="note">لم نقس ثراء المفردات: يحتاج إلى مقطع لا يقل عن 1500 كلمة.</p>')
     out.append("<section><h3>الأفعال</h3>" + table(["المقياس", "القيمة"], [
         ["الأفعال من كل الكلمات", pct(r["verbs"])], *([{"فعل ماض": "الماضي", "فعل مضارع": "المضارع", "فعل أمر": "الأمر"}[k] + " من الأفعال", pct(v)] for k, v in r["tenses"].items()),
-        ["الأفعال التي فاعلها ضمير مستتر", pct(r["hidden"])], ["الأفعال لكل نعت", num(r["naat"]) if r["naat"] else "–"]]) + f"<p class='note'>{NAAT}</p><p class='note'>{NOTE_IRAB}</p></section>")
+        ["الأفعال التي فاعلها ضمير مستتر", pct(r["hidden"])], ["الأفعال لكل نعت", spanned(r["ratio"]).replace("<b>", "").replace("</b>", "").replace("<small>", " <small>(من ").replace("</small>", ")</small>")]]) + f"<p class='note'>{NAAT} {ranges([r['ratio']['of']] if r['ratio']['high'] is not None else [], 'بين القوسين')}</p><p class='note'>{NOTE_IRAB}</p></section>")
     bars = lambda rows: "<div class='cols'>" + "".join(f'<div class="r"><span>{e(w)}</span>{bar(n, rows[0][1])}<em>{num(n)}</em></div>' for w, n in rows) + "</div>"
     out.append("<section><h3>أكثر الأدوات والضمائر</h3><p class='note'>حروف العطف والجر والنفي ونحوها، وما اتصل بالكلمات: عدد المرات في كل ألف كلمة. "
                "وهي أقل أجزاء الكلام تأثرًا بالموضوع.</p>" + bars([(feature("function", w), n) for w, n in r["tools"]]).replace("class='cols'", "class='cols wide'", 1) + "</section>")
@@ -289,7 +300,9 @@ def describe(r):
                + table(["التركيب", "في الألف", "أمثلة"], [[f"<b>{e(feature('frame', n))}</b>", num(x), "<br>".join(quote(y) for y in ex)]
                                                          for n, x, ex in r["frames"][:12]]) + "</section>")
     out.append(quotes_html({"": r["quotes"]}))
-    out.append("<section><h3>أكثر المفردات</h3><p class='note'>أكثر الأفعال والأسماء والصفات، " + NOTE_PARTS + " والمفردات أكثر ما في التقرير تأثرًا بموضوع الكتاب.</p>" + each_part(r) + "</section>")
+    out.append("<section><h3>أكثر المفردات</h3><p class='note'>الأسماء والأفعال والصفات، مردودة إلى مداخلها المعجمية: عدد المرات في كل ألف كلمة. "
+               "وهي أكثر ما في التقرير تأثرًا بموضوع الكتاب. " + "، و".join(f"{PARTS[p]} كلها {num(x['all'])}" for p, x in r["parts"].items())
+               + " في كل ألف كلمة، وقائمة كل منها في القوائم الطويلة.</p>" + bars(r["lemmas"]) + "</section>")
     out.append(counts(r))
     return "".join(out)
 
@@ -307,11 +320,9 @@ def compare(r):
     out.append(f'<p class="note">{RATES}</p>')
     out.append(features_html(r["features"], r["sides"], tested=r["tested"], groups=r["groups"]))
     out.append(quotes_html(r["quotes"]))
-    cell = lambda v: "–" if v[0] is None else f"<b>{num(v[0])}</b>" + (f"<small><bdi>{num(v[1])}</bdi> إلى <bdi>{num(v[2])}</bdi></small>" if v[2] is not None else "")
-    ranged = any(v[2] is not None for v in r["naat"].values())
-    out.append(f"<section><h3>الأفعال لكل نعت</h3><p class='note'>{NAAT}" + (" وتحت كل رقم أقل ما بلغه وأكثره في كتب الكاتب نفسه" + (" (وفي المجموعة: عند كتّابها)" if r["groups"] else "")
-               + ". فإن تداخل المديان فلا تبنِ على الفرق وحده." if ranged else "") + " ولم يختبر البرنامج هذا الفرق، ولا يدخل في الحكم على الطرفين.</p>"
-               + table(["المقياس", e(a), e(b)], [["<b>الأفعال لكل نعت</b>", cell(r["naat"][a]), cell(r["naat"][b])]], "beside n2") + "</section>")
+    wide = [v["of"] for v in r["naat"].values() if v["high"] is not None]
+    out.append(f"<section><h3>الأفعال لكل نعت</h3><p class='note'>{NAAT} {ranges(wide)}" + ("فإن تداخل المديان فلا تبنِ على الفرق وحده. " if len(wide) > 1 else "") + "ولم يختبر البرنامج هذا الفرق، ولا يدخل في الحكم على الطرفين.</p>"
+               + table(["المقياس", e(a), e(b)], [["<b>الأفعال لكل نعت</b>", spanned(r["naat"][a]), spanned(r["naat"][b])]], "beside n2") + "</section>")
     if r.get("richness"):
         rows = []
         for m, v in r["richness"].items():
@@ -450,8 +461,7 @@ def beside(r):
     ranged = [c for c in cols if c["parts"] > 1]
     out.append("<p class='note'>الصفوف واحدة لكل الأعمدة، فترى فيمَ يتفقون وفيمَ يختلفون. ولا يحكم البرنامج هنا على شيء: "
                "لتعرف أثابت الفرق بين اثنين منهم فاجعلهما في «مقارنة تحليلية». "
-               + ("وتحت كل رقم أقل ما بلغه وأكثره في كتب الكاتب نفسه" + (" (وفي المجموعة: عند كتّابها)" if any(c["group"] for c in cols) else "")
-                  + ". فإن تداخل المديان في عمودين فلا تبنِ على الفرق بينهما وحده" + (". وما لا مدى تحته ليس فيه إلا كتاب واحد" if len(ranged) < n else "") + "." if ranged else "") + "</p>")
+               + (ranges([c["of"] for c in ranged]) + "فإن تداخل المديان في عمودين فلا تبنِ على الفرق بينهما وحده." if ranged else "") + "</p>")
     if any(c["group"] for c in cols):
         out.append(f"<p class='note'>{WEIGHED}</p>")
     if r["shared"]:
@@ -467,9 +477,8 @@ def beside(r):
     out.append(sec(part("الوظائف النحوية", r["role"], f"{NOTE_ROLE} في كل ألف كلمة. {NOTE_IRAB}", head="الوظيفة")))
     out.append(sec(part("التراكيب", r["frame"], f"{NOTE_FRAME} في كل ألف كلمة.", head="التركيب")))
     out.append(sec(part("الاقتباس", r["quotes"], "عدد المرات في كل ألف كلمة. ولتقرأ أمثلته افتح وصف أسلوب كل واحد.", head="المصدر")))
-    out.append(sec(f"<h3>المفردات</h3><p class='note'>أكثر ما ورد عند كل واحد منهم، {NOTE_PARTS} والمفردات أكثر ما في التقرير تأثرًا بموضوع الكتب.</p>"
-                   + "".join(part(PARTS[p], rows, level="h4", head="الكلمة", bars=False) for p, rows in r["parts"].items())))
-    out.append("<section class='all'><h3>القوائم الطويلة</h3><p class='note'>حتى 300 من كل نوع، و100 من الأفعال ومثلها من الأسماء ومن الصفات، بالمعدلات التي في الجداول. والصفر معناه أن البرنامج لم يجده في النص كله. "
+    out.append(sec(part("المفردات", r["content"], "الأسماء والأفعال والصفات، في كل ألف كلمة. وهي أكثر ما في التقرير تأثرًا بموضوع الكتب.")))
+    out.append("<section class='all'><h3>القوائم الطويلة</h3><p class='note'>حتى 300 من كل نوع، و100 من الأفعال ومثلها من الأسماء ومن الصفات، بالمعدلات التي في الجداول. " + PARTS_BY + " والصفر معناه أن البرنامج لم يجده في النص كله. "
                "وملف «احفظ الأرقام» فيه كل ما ورد بلا حد.</p>")
     for fam, rows in r["all"].items():
         name, top = (PARTS[fam], LISTED) if fam in PARTS else (FAMILY[fam], 300)
@@ -594,10 +603,11 @@ def to_csv(kind, r):
             w.writerow([])
             w.writerow(["الأفعال لكل نعت", "النسبة", "أقل ما بلغته", "أكثره"])
             for s in sides:
-                w.writerow([safe(s), *("" if x is None else round(x, 3) for x in c["naat"][s])])
+                w.writerow([safe(s), *("" if (x := c["naat"][s][k]) is None else round(x, 3) for k in ("value", "low", "high"))])
         if kind == "describe":
             w.writerow([])
-            w.writerow(["الأفعال لكل نعت", "" if r["naat"] is None else round(r["naat"], 3)])
+            w.writerow(["الأفعال لكل نعت", "أقل ما بلغته", "أكثره"])
+            w.writerow(["" if (x := r["ratio"][k]) is None else round(x, 3) for k in ("value", "low", "high")])
             w.writerow([])
             w.writerow(["كل ما ورد في هذا الأسلوب", "الخاصة", "العدد", "في الألف من نوعه"])
             for fam, (_, rows) in r["counts"].items():

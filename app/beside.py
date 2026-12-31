@@ -2,7 +2,7 @@
 portrait's own (measures.numbers); under it stands how far the writer's books, or the group's writers, range."""
 from app import quotes
 from app.scheme import GROUPS, PARTS
-from app.measures import ENOUGH, NotReady, load, matcher, numbers, voices, warnings, writer
+from app.measures import NotReady, load, matcher, numbers, pieces, voices, warnings
 
 MOST = 5                        # columns that can still be read next to each other
 POS = ("verb", "noun", "adj")
@@ -29,6 +29,7 @@ def values(got, metas, feats, idx, weight, found, n_own):
     out = {("rich", m): v[0] for m, v in fig["richness"].items()}
     out |= {("verb", "all"): fig["verbs"], ("verb", "hidden"): fig["hidden"], ("verb", "naat"): fig["naat"], **{("verb", t): x for t, x in fig["tenses"].items()}}
     out |= {("function", w): 1000 * n / words for w, n in tot["function"].items()}
+    out |= {("content", w): 1000 * n / words for w, n in tot["content"].items()}
     out |= {("parts", w): 1000 * n / words for w, n in tot["parts"].items()}
     out |= {("total", p): 1000 * sum(n for w, n in tot["parts"].items() if w.startswith(p)) / words for p in PARTS}
     out |= {(f, w): 1000 * n / words for f in ("role", "frame") for w, n in tot[f].items()}
@@ -81,16 +82,15 @@ def beside(lib, sides, names, own=(), progress=lambda d, t: None):
                "v": values(got, metas, feats, idx, weight, found, len(own)) | quoting(books), "raw": got[3],
                "own": [sum(c[j] for b in books for c in found[b].values()) for j in range(len(own))],
                "words": sum(feats[i]["words"] for i in idx)}
-        parts = {}                                   # what the range is taken over: a group's writers, a writer's books
-        for i in idx:
-            parts.setdefault(writer(metas[i]) if group else metas[i]["book"], []).append(i)
-        parts = [ii for ii in parts.values() if sum(feats[i]["words"] for i in ii) >= ENOUGH]
+        col["of"], parts = pieces(metas, feats, idx, group)       # what the range is taken over
         col["parts"] = len(parts)
+        quoted_in = (lambda ii: dict.fromkeys((("quote", k) for k in quotes.KINDS))) if col["of"] == "passages" else (       # counted for whole books only
+            lambda ii: quoting(list(dict.fromkeys(metas[i]["book"] for i in ii))))
         col["each"] = []
         if len(parts) > 1:
             one = dict.fromkeys(idx, 1.0)
             col["each"] = [values(numbers(metas, feats, ii, one, False), metas, feats, ii, one, found, len(own))
-                           | quoting(list(dict.fromkeys(metas[i]["book"] for i in ii))) for ii in parts]
+                           | quoted_in(ii) for ii in parts]
         cols.append(col)
 
     def row(key):
@@ -123,6 +123,6 @@ def beside(lib, sides, names, own=(), progress=lambda d, t: None):
             "richness": fixed("rich", ("mattr", "mtld", "yule_k", "hapax")),
             "verbs": fixed("verb", ("all", "فعل ماض", "فعل مضارع", "فعل أمر", "hidden", "naat")),
             "function": commonest("function", 15), "awzan": {p: commonest("pattern", 7, p) for p in POS},
-            "role": commonest("role", 10 ** 6), "frame": commonest("frame", 12), "quotes": fixed("quote", quotes.KINDS), "parts": {p: fixed("total", (p,)) + commonest("parts", 10, p) for p in PARTS},
+            "role": commonest("role", 10 ** 6), "frame": commonest("frame", 12), "quotes": fixed("quote", quotes.KINDS), "content": fixed("total", PARTS) + commonest("content", 15),
             "all": {f: commonest(f, 10 ** 6) for f in GROUPS if f != "content"} | {p: commonest("parts", 10 ** 6, p) for p in PARTS},
             "raw": [{f: c["raw"][f] for f in (*GROUPS, "parts")} for c in cols]}

@@ -213,14 +213,28 @@ def numbers(metas, feats, idx, weight, group):
 ENOUGH = 4000                   # words: a shorter book says little of how far a writer ranges
 
 
-def verbs_per_naat(metas, feats, idx, weight, group):
-    """(the ratio of a side, its lowest and its highest in the books of its writer, or among the writers of a group)"""
+PIECE = 1500                    # words: a shorter remainder of a book is not set beside its passages of about 2,000
+
+
+def pieces(metas, feats, idx, group):
+    """What the range of a side is taken over: ("writers" | "books" | "passages", [rows of each]). A group's writers,
+    a writer's books, or, when there is one book only, its passages."""
     parts = defaultdict(list)
     for i in idx:
         parts[writer(metas[i]) if group else metas[i]["book"]].append(i)
-    each = [numbers(metas, feats, ii, dict.fromkeys(ii, 1.0), False)[0]["naat"] for ii in parts.values() if sum(feats[i]["words"] for i in ii) >= ENOUGH]
+    parts = [ii for ii in parts.values() if sum(feats[i]["words"] for i in ii) >= ENOUGH]
+    if len(parts) > 1:
+        return ("writers" if group else "books"), parts
+    return "passages", [[i] for i in idx if feats[i]["words"] >= PIECE]
+
+
+def verbs_per_naat(metas, feats, idx, weight, group):
+    """{"value", "low", "high", "of"}: the ratio of a side, and its lowest and highest over its pieces()."""
+    of, parts = pieces(metas, feats, idx, group)
+    each = [numbers(metas, feats, ii, dict.fromkeys(ii, 1.0), False)[0]["naat"] for ii in parts]
     each = [x for x in each if x is not None]
-    return (numbers(metas, feats, idx, weight, group)[0]["naat"], *((min(each), max(each)) if len(each) > 1 else (None, None)))
+    low, high = (min(each), max(each)) if len(each) > 1 else (None, None)
+    return {"value": numbers(metas, feats, idx, weight, group)[0]["naat"], "low": low, "high": high, "of": of}
 
 
 def describe(lib, books, k=15):
@@ -237,6 +251,8 @@ def describe(lib, books, k=15):
     out = {"books": [info[b] for b in books], "words": sum(f["words"] for f in feats), "passages": len(feats),
            "authors": who, "quotes": quotes.measure(lib, books),
            "warnings": warnings([info[b] for b in books]), **figures}
+    out["ratio"] = verbs_per_naat(metas, feats, idx, weight, group)
+    out["lemmas"] = [(w, 1000 * n / words) for w, n in tot["content"].most_common(k * 2)]
     out["parts"] = {}                                 # the vocabulary by part of speech: all together, and each word
     for p in PARTS:
         rows = [(w, n) for w, n in tot["parts"].most_common() if w.startswith(p)]
