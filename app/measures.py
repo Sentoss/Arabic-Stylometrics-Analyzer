@@ -9,7 +9,7 @@ import numpy as np
 from app import quotes
 from app.arabic import bare, fold, spell, n_passages
 from app.library import THIN
-from app.scheme import GROUPS, PARTS, SIZES, SPEC, TEST, grouped, occurrences, pronouns
+from app.scheme import GROUPS, PARTS, SIZES, SPEC, TEST, WEAK, grouped, occurrences, pronouns
 from stylometry import compare as C
 from stylometry.methods import Families, cosine_delta, impostors_score, zscore
 
@@ -203,10 +203,24 @@ def numbers(metas, feats, idx, weight, group):
     verbs = {t: single["F:" + t] for t in ("فعل ماض", "فعل مضارع", "فعل أمر")}
     out["tenses"] = {t: n / (sum(verbs.values()) or 1) for t, n in verbs.items()}
     out["verbs"] = sum(verbs.values()) / ns
-    out["naat"] = sum(verbs.values()) / single["F:صفة"] if single["F:صفة"] else None       # after Busemann: see the note in the report
+    full = max(0, sum(verbs.values()) - sum(tot["parts"]["verb:" + w] for w in WEAK))
+    out["naat"] = full / single["F:صفة"] if single["F:صفة"] else None       # after Busemann: see the note in the report
     hid = tot["nlink"]["hidden:yes"] + tot["nlink"]["hidden:no"]
     out["hidden"] = tot["nlink"]["hidden:yes"] / hid if hid else None
     return out, words, tot, raw
+
+
+ENOUGH = 4000                   # words: a shorter book says little of how far a writer ranges
+
+
+def verbs_per_naat(metas, feats, idx, weight, group):
+    """(the ratio of a side, its lowest and its highest in the books of its writer, or among the writers of a group)"""
+    parts = defaultdict(list)
+    for i in idx:
+        parts[writer(metas[i]) if group else metas[i]["book"]].append(i)
+    each = [numbers(metas, feats, ii, dict.fromkeys(ii, 1.0), False)[0]["naat"] for ii in parts.values() if sum(feats[i]["words"] for i in ii) >= ENOUGH]
+    each = [x for x in each if x is not None]
+    return (numbers(metas, feats, idx, weight, group)[0]["naat"], *((min(each), max(each)) if len(each) > 1 else (None, None)))
 
 
 def describe(lib, books, k=15):
@@ -329,6 +343,7 @@ def compare(lib, a, b, name_a, name_b, progress=lambda done, total: None):
         out["separability"] = {"accuracy": bal, "by_book": by_book, "folds": [
             {**v, "title": info[k]["title"] if by_book else None} for k, v in verdicts.items()]}
     out["quotes"] = {name_a: quotes.measure(lib, a, examples=1), name_b: quotes.measure(lib, b, examples=1)}
+    out["naat"] = {s: verbs_per_naat(metas, feats, [i for i in idx if y[i] == s], weight, s in groups) for s in sides}
     rich = {s: richness(feats, [i for i in idx if y[i] == s]) for s in sides}
     if groups:                                     # one value for an author (or for a book, on a side with one author)
         rich = {s: by_unit(feats, [i for i in idx if y[i] == s], lambda i, s=s: writer(metas[i]) if s in groups else metas[i]["book"]) for s in sides}

@@ -203,8 +203,8 @@ def cohesion_html(by):
 
 
 NAAT = ("«الأفعال لكل نعت» عدد الأفعال مقسومًا على عدد النعوت. وهو صورة أولى من معادلة بوزيمان كما طبّقها سعد مصلوح على العربية: "
-        "يرتفع في السرد والكلام المنطوق، وينخفض في النثر العلمي. ولا تقارنه بأرقام مصلوح: فهو يُخرج كان وأخواتها إذا كانت ناقصة وأفعال المقاربة والشروع "
-        "والأفعال الجامدة، ويعدّ المعطوف على النعت نعتًا، والبرنامج لا يفعل ذلك بعد.")
+        "يرتفع في السرد والكلام المنطوق، وينخفض في النثر العلمي. ولا تدخل فيه كان وأخواتها ولا أفعال المقاربة. "
+        "وبينه وبين عدّ مصلوح فروق، فلا تقارنه بأرقامه: انظرها في الدليل.")
 NOTE_PARTS = ("مردودة إلى مداخلها المعجمية، بلا أسماء أعلام: عدد المرات في كل ألف كلمة. والقسمة إلى أفعال وأسماء وصفات من نوع الكلمة في المعجم، لا من وظيفتها في الجملة: "
               "فمن الأعداد ما يقع في الصفات، ومن النعوت ما يقع في الأسماء.")
 
@@ -307,6 +307,11 @@ def compare(r):
     out.append(f'<p class="note">{RATES}</p>')
     out.append(features_html(r["features"], r["sides"], tested=r["tested"], groups=r["groups"]))
     out.append(quotes_html(r["quotes"]))
+    cell = lambda v: "–" if v[0] is None else f"<b>{num(v[0])}</b>" + (f"<small><bdi>{num(v[1])}</bdi> إلى <bdi>{num(v[2])}</bdi></small>" if v[2] is not None else "")
+    ranged = any(v[2] is not None for v in r["naat"].values())
+    out.append(f"<section><h3>الأفعال لكل نعت</h3><p class='note'>{NAAT}" + (" وتحت كل رقم أقل ما بلغه وأكثره في كتب الكاتب نفسه" + (" (وفي المجموعة: عند كتّابها)" if r["groups"] else "")
+               + ". فإن تداخل المديان فلا تبنِ على الفرق وحده." if ranged else "") + " ولم يختبر البرنامج هذا الفرق، ولا يدخل في الحكم على الطرفين.</p>"
+               + table(["المقياس", e(a), e(b)], [["<b>الأفعال لكل نعت</b>", cell(r["naat"][a]), cell(r["naat"][b])]], "beside n2") + "</section>")
     if r.get("richness"):
         rows = []
         for m, v in r["richness"].items():
@@ -585,7 +590,14 @@ def to_csv(kind, r):
                         w.writerow([safe(v) for v in (FAMILY[fam], feature(fam, x["key"]), s, abs(x["d"]) if tested else "",
                                                       x["rate_a"], x["rate_b"], "نعم" if y else "", eg,
                                                       *(x["units"] + [x["first"][0]] if s in c.get("groups", ()) else ["", "", ""]))])
+        if c:
+            w.writerow([])
+            w.writerow(["الأفعال لكل نعت", "النسبة", "أقل ما بلغته", "أكثره"])
+            for s in sides:
+                w.writerow([safe(s), *("" if x is None else round(x, 3) for x in c["naat"][s])])
         if kind == "describe":
+            w.writerow([])
+            w.writerow(["الأفعال لكل نعت", "" if r["naat"] is None else round(r["naat"], 3)])
             w.writerow([])
             w.writerow(["كل ما ورد في هذا الأسلوب", "الخاصة", "العدد", "في الألف من نوعه"])
             for fam, (_, rows) in r["counts"].items():

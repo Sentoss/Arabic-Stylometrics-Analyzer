@@ -24,6 +24,9 @@ NOUN, ATTACHED, HIDDEN = "فاعل:ظاهر", "فاعل:متصل", "فاعل:م�
 PRONOUN = {"فاعل", "نائب فاعل", "اسم فعل ناسخ", "مفعول به", "مفعول به أول", "مفعول به ثان", "مضاف إليه", "اسم حرف ناسخ"}
 PARTS = ("verb", "noun", "adj")       # the vocabulary by part of speech, for its three lists
 LISTED = 100                         # words in each of them
+# كان and its sisters and the verbs of nearness, which Busemann's ratio leaves out wherever they stand: nearly always ناقصة
+# (user, 31 Dec 2026), and the iʿrāb does not yet mark the few that are تامة. كرب is not here: in prose it is another verb
+WEAK = ("كان", "صار", "أصبح", "أضحى", "أمسى", "ظل", "بات", "ليس", "زال", "دام", "برح", "فتئ", "انفك", "كاد", "أوشك", "عسى")
 SMALL = ("adv", "interj")            # parts of speech that are neither particles nor vocabulary in the dictionary
 
 

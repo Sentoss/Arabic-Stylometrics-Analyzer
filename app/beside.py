@@ -2,10 +2,9 @@
 portrait's own (measures.numbers); under it stands how far the writer's books, or the group's writers, range."""
 from app import quotes
 from app.scheme import GROUPS, PARTS
-from app.measures import NotReady, load, matcher, numbers, voices, warnings, writer
+from app.measures import ENOUGH, NotReady, load, matcher, numbers, voices, warnings, writer
 
 MOST = 5                        # columns that can still be read next to each other
-ENOUGH = 4000                   # words: a shorter book says little of how far a writer ranges
 POS = ("verb", "noun", "adj")
 
 
