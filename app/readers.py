@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import unquote
 from xml.etree import ElementTree as ET
 
-from app import filekind
+from app import filekind, plays
 from corpus.openiti import FOOTNOTE, parse_markdown, verse_lines, words_in
 
 AR = re.compile("[ء-ي]+")
@@ -74,6 +74,8 @@ def read(path):
     todo = [p for p in b.paras if p["type"] is None]          # Word and EPUB: judged together, once all are read
     for p, v in zip(todo, verse_lines([p["text"] for p in todo])):
         p["type"] = "poetry" if v else "prose"
+    if b.genre == plays.PLAY:
+        b.genre = plays.kind([p["text"] for p in b.paras if p["type"] != "heading"])
     b.title = b.title or re.sub(r"[_]+", " ", path.stem).strip()
     if not b.words:
         raise Unreadable("لم نجد في الملف نصًّا عربيًّا.")
@@ -98,7 +100,7 @@ def from_tags(b, texts):
             pass
     for t in (x for text in texts for x in re.split(r"[,،;؛\n]", text or "")):
         t = re.sub(r"\s+", " ", re.sub(r"[\u064B-\u0652\u0640\u200e\u200f]", "", t)).strip()
-        if now_called(t) in GENRES:
+        if now_called(t) in GENRES or t == plays.PLAY:
             b.genre = b.genre or now_called(t)
             continue
         m = SAYS.fullmatch(t)

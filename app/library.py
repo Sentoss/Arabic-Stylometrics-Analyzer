@@ -20,16 +20,17 @@ from app import originals
 from app.settings import data_dir
 from corpus.editorial import clean_editorial
 from corpus.openiti import words_in
+from app.plays import PLAY, PROSE as PROSE_PLAY, VERSE as VERSE_PLAY, kind as play_kind
 from corpus.paragraphs import split_long
 
 AR = re.compile("[ء-ي]+")
 PASSAGE = 2000                # words in a passage
 SHORT = 200                   # a text below this is refused
 THIN = 2000                   # below this the program warns: measures are unsteady
-GENRES = ["رواية", "قصة قصيرة", "شعر", "مسرحية", "مجموع مقالات", "خطبة", "رسائل", "مقامات",
+GENRES = ["رواية", "قصة قصيرة", "شعر", VERSE_PLAY, PROSE_PLAY, "مجموع مقالات", "خطبة", "رسائل", "مقامات",
           "أدب قديم (أخبار ونوادر)", "سيرة ذاتية", "رحلات", "تاريخ", "تراجم وسير", "نقد", "فكر", "فلسفة", "نوع آخر"]
 RENAMED = {"مقالة أدبية": "مجموع مقالات", "تاريخ وتراجم": "تاريخ"}      # 0.3.0 and before → 0.3.1
-VERSE_GENRES = {"شعر", "مسرحية"}
+VERSE_GENRES = {"شعر", VERSE_PLAY}
 LARGEST = 256 * 2**20          # bytes of one unpacked value; real ones have less than half a megabyte
 
 
@@ -257,6 +258,21 @@ class Library:
                 self.db.execute("update groups set expr=replace(expr, ?, ?) where expr like '%\"genre\"%'",
                                 (json.dumps(old, ensure_ascii=False), json.dumps(new, ensure_ascii=False)))
 
+        self.name_plays()
+
+    def name_plays(self):
+        """«مسرحية» was one genre until 0.5.0. Each such book becomes a play in verse or in prose, by its text, and an
+        equation that had the old genre gets both. Their analysis stays as it is."""
+        plays = self.q("select id from books where genre=?", PLAY)
+        for b in plays:
+            lines = [t for r in self.q("select text, verse from passages where book=? order by n", b["id"])
+                     for t in [x[1] for x in unpack(r["text"]) or []] + [x[2] for x in unpack(r["verse"]) or []]]
+            self.update(b["id"], genre=play_kind(lines))
+        old = json.dumps({"kind": "genre", "v": PLAY}, ensure_ascii=False)
+        both = json.dumps({"op": "∪", "of": [{"kind": "genre", "v": VERSE_PLAY}, {"kind": "genre", "v": PROSE_PLAY}]}, ensure_ascii=False)
+        for g in self.q("select id, expr from groups where instr(expr, ?)", old):
+            self.run("update groups set expr=? where id=?", g["expr"].replace(old, both), g["id"])
+
     def q(self, sql, *args):
         with self.lock:
             return self.db.execute(sql, args).fetchall()
@@ -274,6 +290,8 @@ class Library:
         m = {**{k: getattr(book, k) for k in ("title", "author", "genre", "death", "source")},
              **{k: v for k, v in meta.items() if v is not None}}
         file, old = meta.get("file"), meta.get("replace")
+        if m.get("genre") == PLAY:
+            m["genre"] = play_kind([p["text"] for p in book.paras if p["type"] != "heading"])
         rows, stats, words, print_ = self._rows(book, m.get("genre"), m.get("verses", "auto"))
         same = self.q("select id, title from books where fingerprint=?", print_)
         if old and self.book(old) and (not same or same[0]["id"] == old):
@@ -431,7 +449,7 @@ class Library:
 
     @staticmethod
     def count_verses(genre, choice):
-        return genre in VERSE_GENRES if choice == "auto" else choice == "yes"
+        return genre in VERSE_GENRES | {PLAY} if choice == "auto" else choice == "yes"
 
     def update(self, book, **changes):
         self.update_all({book: changes})

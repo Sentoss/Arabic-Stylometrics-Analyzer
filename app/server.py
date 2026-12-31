@@ -287,7 +287,8 @@ class Program:
         except ValueError as e:
             raise Problem(str(e))
         if not before_death(when):
-            raise Problem(f"سنة التأليف ({when['written']}{when['era']}) بعد سنة وفاة المؤلف ({when['death']}{when['death_era']}). راجع السنتين.")
+            raise Problem(f"سنة التأليف ({when['written']}{when['era']}) بعد سنة وفاة المؤلف ({when['death']}{when['death_era']}). "
+                          "وهي سنة كتابته لا سنة نشره: فإن نُشر الكتاب بعد وفاة مؤلفه فاكتب السنة التي كتبه فيها، أو اتركها فارغة.")
         return {**when, "title": title, "author": str(m.get("author") or "").strip(), "genre": m["genre"],
                 "disputed": int(bool(m.get("disputed"))),
                 "source": str(m.get("source") or "").strip()}

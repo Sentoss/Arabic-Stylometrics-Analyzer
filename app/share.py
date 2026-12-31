@@ -23,6 +23,7 @@ from pathlib import Path
 
 from app import originals
 from corpus.openiti import words_in
+from app.plays import PLAY
 from app.library import AR, FEATS_VERSION, GENRES, SHORT, now_called, pack, unknown, unpack
 
 MANY = 3_000_000                     # values in one part of a passage; a real one has some 50,000
@@ -223,7 +224,7 @@ def _details(x):
 
 def _genre(g):
     g = now_called(_line(g, 60))
-    return g if g in GENRES else "نوع آخر"
+    return g if g in GENRES or g == PLAY else "نوع آخر"
 
 
 def bring(lib, path, ids, tell=lambda done, total: None, update=False):
@@ -271,6 +272,7 @@ def bring(lib, path, ids, tell=lambda done, total: None, update=False):
         tell(len(ids), len(ids))
         return out
     finally:
+        lib.name_plays()                       # an older version had one genre for plays
         db.close()
 
 

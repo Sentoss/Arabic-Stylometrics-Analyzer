@@ -189,7 +189,7 @@ def import_(lib, a, genres):
     a.genre = now_called(a.genre) if a.genre else None        # or what the file's tags say
     from app import readers
     from app.library import death, year
-    if a.genre and a.genre not in genres:
+    if a.genre and a.genre not in genres and a.genre != "مسرحية":        # that one is settled by the text
         print("--genre must be one of:", *genres, sep="\n  ", file=sys.stderr)
         return 1
     try:
