@@ -49,6 +49,9 @@ cli("analyse", ALQAIF_PROCESSES="2")
 if "two processes" not in cli.err or "second process ended" in cli.err:
     say("error", "the second process did not work: " + cli.err[-3000:])
     sys.exit(1)
+if "numpy threads: 1" not in cli.err:                   # with more, the analysis takes nearly twice as long
+    say("error", "numpy is not kept to one thread: " + cli.err[-3000:])
+    sys.exit(1)
 for i in (2, 3, 4):
     cli("remove", i)
 text2 = home / "نص ثان.txt"                           # with a verse of the Qur'an, a line of verse and a line of dialogue

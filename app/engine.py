@@ -309,6 +309,15 @@ def cores():
     return psutil.cpu_count(logical=False) or max(1, (os.cpu_count() or 2) // 2)
 
 
+def numpy_threads():
+    """The threads that numpy really has, for the log: 1, unless the limit in app/__init__.py did not reach it."""
+    try:
+        from threadpoolctl import threadpool_info
+        return max((x["num_threads"] for x in threadpool_info() if x["user_api"] == "blas"), default=0)
+    except Exception:
+        return "?"
+
+
 def why_alone(passages):
     """Why there is no second process: None when there can be one, else what the user is told ("" for a
     text so short that it makes no difference)."""
@@ -397,7 +406,7 @@ class Worker:
                     self.state["finished"] = {"words": self.words, "seconds": s}
                 print(f"analysed {self.words:,} words in {s / 60:.1f} minutes ({self.words / s:.0f} a second); "
                       f"{'two processes' if two else 'one process'} (limit {settings.memory_limit()} MB, {room} MB free at the start), at most {guard.peak:.0f} MB, "
-                      f"memory emptied {guard.freed} times; full speed asked: {full}", file=sys.stderr, flush=True)
+                      f"memory emptied {guard.freed} times; full speed asked: {full}; numpy threads: {numpy_threads()}", file=sys.stderr, flush=True)
         except Exception as e:                      # shown to the user; the rest of the program lives on
             import traceback
             traceback.print_exc()

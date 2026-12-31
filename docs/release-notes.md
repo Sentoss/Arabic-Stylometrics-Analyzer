@@ -9,6 +9,7 @@
 - **ما يميز الكاتب** تعرفه الآن من المقارنة وحدها، وأنت تختار بمن تقيسه. فوق كل وصف زر «قارنه بغيره» يفتح المقارنة وهو في طرفها الأول.
 - **طول الجملة** حُذف من البرنامج. كان يُحسب بعلامات الترقيم، وهي في كتب التراث من وضع المحقق، فلا يدل على أسلوب الكاتب.
 - **إعراب الجمل في «راجع عيّنة»:** ترى تحت أول كلمة من الجملة وظيفتها (خبر، صفة، حال…) وتحكم عليها، مع القراءة والإعراب في عيّنة واحدة. وعند النتيجة تُخرج من الحساب ما لم تنظر فيه. تعلّمه البرنامج من القرآن وحده ولم نقس دقته في النثر، فلا يدخل في التقارير، ومراجعاتكم تعيننا على قياسه.
+- **تحليل أسرع:** كانت مكتبة الحساب (numpy) تشغل المعالج كله بلا فائدة وتزاحم التحليل. على جهاز فيه Core i5-1135G7 صارت السرعة 448 كلمة في الثانية، وكانت نحو 256. والنتائج هي نفسها.
 - **عيّنات الكتاب معًا:** تُجمع عيّنات الكتاب كلها في نتيجة واحدة، وصارت تظهر أيضًا تحت نتيجة كل عيّنة.
 - **المكتبة كلها** صارت اسمًا في المعادلات، فتكتب: المكتبة كلها − طه حسين. وفي الدليل كيف تقارنه بكتّاب نوعه أو بمعاصريه.
 - **خمسة أنواع في كل تقرير:** الأدوات والضمائر، والأوزان، والوظائف النحوية، والتراكيب، والمفردات. وهي نفسها في الجداول والقوائم والاختبار و«من الكاتب؟». كانت سبعة يكرر بعضها بعضًا: الأدوات تُعدّ مرة أخرى في المفردات، والارتباط الواحد يُعدّ مرتين.
@@ -73,6 +74,7 @@ The fifth release of **Al-Qaif** (القائف, “the tracker”), a program fo
 - **What sets a writer apart** is now found by comparison alone, where you choose whom to measure him against. A button above every portrait, «قارنه بغيره», opens the comparison with him on its first side.
 - **Sentence length** is gone from the program. It was counted by the punctuation, which in classical books is the editor's, so it said little of the writer's style.
 - **Clauses in «راجع عيّنة»:** under the first word of a clause you see its function (خبر, صفة, حال…) and judge it, together with the reading and the iʿrāb in one sample. At the result you take out what you did not look at. The program learnt this from the Qur'an alone, and its accuracy on prose has not been measured, so it does not enter the reports. Your reviews help us measure it.
+- **Faster analysis:** the maths library (numpy) kept the whole processor busy to no purpose and got in the way of the analysis. On a computer with a Core i5-1135G7 the speed is now 448 words a second, up from about 256. The results are the same.
 - **A book's samples together:** all the samples of a book add up to one result, which now also appears under the result of each sample.
 - **The whole library** («المكتبة كلها») is now a name in equations, so you can write «المكتبة كلها − طه حسين» (everyone except Ṭāhā Ḥusayn). The manual shows how to compare him with writers of his genre or his time.
 - **Five kinds in every report:** particles and pronouns, awzān, syntactic functions, constructions, and vocabulary, the same in the tables, the lists, the test and «من الكاتب؟». There were seven, which repeated each other: particles were counted again in the vocabulary, and every link twice.
