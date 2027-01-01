@@ -5,6 +5,7 @@
 .manual nav{display:flex;flex-wrap:wrap;gap:4px 18px;border-block:1px solid var(--line);padding:10px 0;margin:18px 0}
 .manual pre{background:var(--ground);padding:16px;overflow:auto;font:13px/1.7 ui-monospace,Consolas,monospace;border-radius:4px;white-space:pre-wrap}
 .manual code{font:.9em ui-monospace,Consolas,monospace;background:var(--ground);padding:1px 5px}.manual pre code{padding:0}
+.manual .ex{border-inline-start:3px solid var(--line);padding-inline-start:14px}.manual bdi{white-space:nowrap}
 .manual .math{font:italic 20px/1.6 var(--naskh);text-align:center;max-width:none}.manual img{width:100%;border:1px solid var(--line);margin:12px 0}
 .manual table{margin:10px 0}.manual .refs{font-size:14.5px;text-align:left}
 html[lang=en] .manual{font-size:16px;line-height:1.65}

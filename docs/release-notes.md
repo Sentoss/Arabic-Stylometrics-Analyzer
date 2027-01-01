@@ -13,6 +13,7 @@
 - **مسرحية شعرية ومسرحية نثرية:** نوعان مكان «مسرحية». ولا يُعدّ فيهما إلا كلام الشخصيات: أسماء المتكلمين والإرشادات المسرحية تبقى في مواضعها خارج العدّ.
 - **الشعر في ملفات EPUB من هنداوي:** كان أكثره يُقرأ نثرًا، لأن كل شطر في سطر. صار البرنامج يعرفه، فيخرج الشعر المقتبس في كتب النثر من العدّ كما في غيرها. **فأعد تحليل كتبك التي من هنداوي.**
 - **المعتاد من الفرق من كتبك أنت:** في الإعدادات تختار الكتب التي يُحسب منها الحد الذي يُعتدّ به في ثراء المفردات، وتُكتب في أول المقارنة التحليلية. وفي الدليل معادلته وقواعد اختيارها.
+- **أمثلة في قسم «الطرق الإحصائية» من الدليل:** مع كل طريقة مثال محسوب، أكثرها من مقارنة بين الجاحظ والتوحيدي.
 - **اسم العمل:** خانة في بيانات الكتاب تجعل أجزاء العمل الواحد كتابًا واحدًا في هذا الحساب.
 - **سنة التأليف:** إن كتبت سنة بعد وفاة المؤلف قال لك البرنامج إنها سنة الكتابة لا سنة النشر، وماذا تفعل بكتاب نُشر بعد وفاة صاحبه.
 - **عيّنات الكتاب معًا:** تُجمع عيّنات الكتاب كلها في نتيجة واحدة، وصارت تظهر أيضًا تحت نتيجة كل عيّنة.
@@ -87,6 +88,7 @@ The fifth release of **Al-Qaif** (القائف, “the tracker”), a program fo
 - **Verse plays and prose plays** are now two genres in place of «مسرحية». Only what the characters say is counted in them: the speakers' names and the stage directions stay in their places, outside the counts.
 - **Verse in Hindawi's EPUB files** was mostly read as prose, because each hemistich stands on its own line. The program now knows it, so verse quoted in prose books is left out of the counts as it is in other files. **Analyse your books from Hindawi again.**
 - **The usual difference, from your own books:** in the settings you choose the books that the limit for richness of vocabulary is worked out from, and they are listed at the head of the analytical comparison. The manual has the equation and the rules for choosing.
+- **Examples in the manual's section on statistical methods:** a worked example for every method, most of them from a comparison of al-Jāḥiẓ with al-Tawḥīdī.
 - **Name of the work:** a field in a book's details that makes the volumes of one work a single book in this calculation.
 - **The year of writing:** if you type a year after the author's death, the program now says that it wants the year of writing, not of publication, and what to do with a posthumous book.
 - **A book's samples together:** all the samples of a book add up to one result, which now also appears under the result of each sample.
