@@ -20,7 +20,7 @@ from app import originals
 from app.settings import data_dir
 from corpus.editorial import clean_editorial
 from corpus.openiti import words_in
-from app.plays import PROSE as PROSE_PLAY, VERSE as VERSE_PLAY
+from app.plays import PROSE as PROSE_PLAY, VERSE as VERSE_PLAY, staged
 from corpus.paragraphs import split_long
 
 AR = re.compile("[ء-ي]+")
@@ -30,6 +30,7 @@ THIN = 2000                   # below this the program warns: measures are unste
 GENRES = ["رواية", "قصة قصيرة", "شعر", VERSE_PLAY, PROSE_PLAY, "مجموع مقالات", "خطبة", "رسائل", "مقامات",
           "أدب قديم (أخبار ونوادر)", "سيرة ذاتية", "رحلات", "تاريخ", "تراجم وسير", "نقد", "فكر", "فلسفة", "نوع آخر"]
 VERSE_GENRES = {"شعر", VERSE_PLAY}
+PLAYS = {VERSE_PLAY, PROSE_PLAY}
 LARGEST = 256 * 2**20          # bytes of one unpacked value; real ones have less than half a megabyte
 
 
@@ -46,7 +47,8 @@ create table if not exists passages(
   book integer not null references books(id) on delete cascade, n integer not null,
   page_from text, page_to text, words integer, text blob, tokens blob, irab blob, feats blob, version integer,
   unknown integer,              -- words that the dictionary does not know
-  verse blob,                   -- the lines left out of the counts, [(they stand before this part, page, text)]
+  verse blob,                   -- the lines left out of the counts, [(they stand before this part, page, text)]; of a play also
+                                -- (…, text, "name" or "direction")
   quotes blob,                  -- see app/quotes.py
   made integer,                 -- the rules that made the analysis (ANALYSIS)
   again integer,                -- 1 = to be analysed again; until then its old analysis stays in use
@@ -167,12 +169,15 @@ class TooShort(ValueError):
 def passages_of(paras, size=PASSAGE, verses=False):
     """Yield (page_from, page_to, words, [(page, text), …], verse). verses: count the lines of verse too
     (poetry is treated like prose; each line then ends like a sentence). Otherwise they are kept
-    apart in `verse`, each with the number of the part it stands before."""
+    apart in `verse`, each with the number of the part it stands before. So is what is not speech in a play."""
     keep = []
     for p in paras:
         if p["type"] == "heading":
             continue
         t = p["text"]
+        if p["type"] == "aside":
+            keep.append({"type": "verse", "page": p["page"], "text": t, "of": (p["of"],)})
+            continue
         if p["type"] == "poetry" and not verses:
             keep.append({"type": "verse", "page": p["page"], "text": t})
             continue
@@ -184,7 +189,7 @@ def passages_of(paras, size=PASSAGE, verses=False):
     out, cur, n, verse = [], [], 0, []
     for p in split_long(keep, size // 4):
         if p["type"] == "verse":
-            verse.append((len(cur), p["page"], p["text"]))
+            verse.append((len(cur), p["page"], p["text"], *p.get("of", ())))
             continue
         w = len(words_in(p["text"]))
         if w:
@@ -196,7 +201,7 @@ def passages_of(paras, size=PASSAGE, verses=False):
     if cur or verse:
         if out and n < size // 2:              # a short tail joins the passage before it
             a, m, v = out[-1]
-            out[-1] = (a + cur, m + n, v + [(len(a) + i, g, t) for i, g, t in verse])
+            out[-1] = (a + cur, m + n, v + [(len(a) + i, *rest) for i, *rest in verse])
         elif cur:
             out.append((cur, n, verse))
     for parts, n, verse in out:
@@ -303,12 +308,15 @@ class Library:
         paras = []
         from collections import Counter
         c = Counter()
-        for p in book.paras:
+        play = genre in PLAYS
+        for p in staged(book.paras) if play else book.paras:
             t = p["text"] if p["type"] == "heading" or book.cleaned else clean_editorial(p["text"], c)[0]
             if AR.search(t):
                 paras.append({**p, "text": t})
         stats = {"footnotes": book.notes, "verses": sum(p["type"] == "poetry" for p in paras),
                  "headings": sum(p["type"] == "heading" for p in paras)}
+        if play:
+            stats |= {"names": sum(p.get("of") == "name" for p in paras), "directions": sum(p.get("of") == "direction" for p in paras)}
         rows = list(passages_of(paras, verses=self.count_verses(genre, verses)))
         words = sum(r[2] for r in rows)
         if words < SHORT:
@@ -350,12 +358,13 @@ class Library:
         set apart."""
         from app.readers import Book
         b, paras = self.book(book), []
+        line = lambda page, text, of=None: {"type": "aside", "of": of, "page": page, "text": text} if of else {"type": "poetry", "page": page, "text": text}
         for r in self.q("select text, verse from passages where book=? order by n", book):
             verse = unpack(r["verse"]) or []
             for j, (page, t) in enumerate(unpack(r["text"])):
-                paras += [{"type": "poetry", "page": g, "text": v} for at, g, v in verse if at == j]
+                paras += [line(*v) for at, *v in verse if at == j]
                 paras.append({"type": "prose", "page": page, "text": t})
-            paras += [{"type": "poetry", "page": g, "text": v} for at, g, v in verse if at > j]
+            paras += [line(*v) for at, *v in verse if at > j]
         return Book(title=b["title"], paras=paras, cleaned=True), b["left_out"]
 
     def refresh(self, books, tell=lambda done, total: None):

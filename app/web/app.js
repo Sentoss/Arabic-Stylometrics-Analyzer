@@ -333,7 +333,8 @@ function drawBooks() {
 // books whose analysis was made by older rules: said once, above the list, and done only when the user asks
 let hushed = false;
 const its = (n, w) => w + (n === 1 ? "ه" : n === 2 ? "هما" : "ها");      // نتائجه، نتائجهما، نتائجها
-const note = b => b.old && !b.again ? `<br><small>بإصدار أقدم</small>` : "";
+const note = b => (b.old && !b.again ? `<br><small>بإصدار أقدم</small>` : "") + (!b.genre.startsWith("مسرحية") ? "" : `<br><small>${b.left_out.names == null ? "أعد تحليلها لتخرج أسماء المتكلمين والإرشادات المسرحية من العدّ"
+  : b.left_out.names ? `خارج العدّ: أسماء المتكلمين (${num(b.left_out.names)}) والإرشادات المسرحية (${num(b.left_out.directions)})` : "لم يجد البرنامج أسماء المتكلمين، فإن كانت في الملف فهي معدودة مع الكلام"}</small>`);
 function drawOlder() {
   const box = $("#older"), old = state.books.filter(b => b.old && !b.again); if (!box) return;
   box.innerHTML = hushed || !old.length ? "" : `<div class="notebox">${old.length ? `<p>${old.length === state.books.length && old.length > 1 ? "كتب مكتبتك كلها حلّلها" : `في مكتبتك ${nBooks(old.length)} ${its(old.length, "حلّل")}`} إصدار أقدم من البرنامج. ${its(old.length, "نتائج")} صالحة، وإعادة ${its(old.length, "تحليل")} تفيد${its(old.length, "")} بما تحسّن بعده.</p>` : ""}

@@ -121,7 +121,7 @@ def measure(lib, books, examples=2):
     pool = defaultdict(list)
     for b in info.values():
         total += b["words"]
-        kept = any(unpack(r["verse"]) for r in lib.q("select verse from passages where book=?", b["id"]))
+        kept = any(len(v) == 3 for r in lib.q("select verse from passages where book=?", b["id"]) for v in unpack(r["verse"]) or [])
         inside = lib.count_verses(b["genre"], b["verses"]) and not kept      # the genre may have been changed since
         verse["in_text" if inside else "saved"] += 1
         lines = 0 if inside else b["left_out"].get("verses", 0)
@@ -133,7 +133,7 @@ def measure(lib, books, examples=2):
                 c["books"].add(b["id"])
                 pool[q[0]].append((b["id"], r["n"], q))
             if not inside:
-                for v in unpack(r["verse"]) or []:
+                for v in (v for v in unpack(r["verse"]) or [] if len(v) == 3):       # not the names and directions of a play
                     verse["words"] += len(words_in(v[2]))
                     pool["V"].append((b["id"], r["n"], v))
         if lines:

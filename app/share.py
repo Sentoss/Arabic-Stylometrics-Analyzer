@@ -115,10 +115,10 @@ def _parts(x):
 def _verse(x):
     if x is None:
         return []
-    if type(plain(x)) is not list or not all(type(v) in (tuple, list) and len(v) == 3 and type(v[0]) is int and type(v[2]) is str
+    if type(plain(x)) is not list or not all(type(v) in (tuple, list) and (len(v) == 3 or len(v) == 4 and v[3] in ("name", "direction")) and type(v[0]) is int and type(v[2]) is str
                                              and (v[1] is None or type(v[1]) in (str, int)) for v in x):
         raise Bad("verse")
-    return [(a, None if g is None else _line(str(g), 40), t) for a, g, t in x]
+    return [(a, None if g is None else _line(str(g), 40), *t) for a, g, *t in x]
 
 
 def _analysis(tokens, segs, parts):
@@ -364,7 +364,7 @@ def _read(db, cols, b):
     """A book of the file, every value checked → (what was left out, its passages as they are saved here, words,
     the sum of its text, was an analysis of no use, is one missing)."""
     try:
-        left = {k: v for k, v in json.loads(b["left_out"] or "{}").items() if k in ("footnotes", "verses", "headings") and type(v) is int and 0 <= v < 10**7}
+        left = {k: v for k, v in json.loads(b["left_out"] or "{}").items() if k in ("footnotes", "verses", "headings", "names", "directions") and type(v) is int and 0 <= v < 10**7}
     except (ValueError, AttributeError, TypeError, RecursionError):
         left = {}
     rows, words, crc, anew, missing, first = [], 0, 0, False, False, True

@@ -1,7 +1,8 @@
 """Reading a user's files: plain text, Word, EPUB and OpenITI.
 
 read(path) -> Book(title, author, death, genre, source, paras), where each paragraph is
-{"type": "prose" | "poetry" | "heading", "page": "", "text": ""}. The author's words are kept;
+{"type": "prose" | "poetry" | "heading", "page": "", "text": ""}, and in a
+play that marks them "label" (the speaker's name, which opens the text) and "aside" (a stage direction). The author's words are kept;
 page numbers go to "page", and the editor's footnotes are left out where the file marks them
 (their number is reported in `notes`).
 """
@@ -30,7 +31,7 @@ NOTE_LINE = re.compile(rf"^\s*[\(\[]\s*[{DIG}*]{{1,3}}\s*[\)\]]")
 TO_ASCII = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 
-READER = 1                    # raise it when files are read better: «أعد التحليل» then reads the kept files anew
+READER = 2                    # raise it when files are read better: «أعد التحليل» then reads the kept files anew
 
 
 class Unreadable(Exception):
@@ -75,7 +76,7 @@ def read(path):
     for p, v in zip(todo, verse_lines([p["text"] for p in todo])):
         p["type"] = "poetry" if v else "prose"
     if b.genre == plays.PLAY:
-        b.genre = plays.kind([p["text"] for p in b.paras if p["type"] != "heading"])
+        b.genre = plays.kind(b.paras)
     b.title = b.title or re.sub(r"[_]+", " ", path.stem).strip()
     if not b.words:
         raise Unreadable("لم نجد في الملف نصًّا عربيًّا.")
@@ -167,11 +168,21 @@ def page_of(line):
     return f"{vol}/{p}" if vol else p
 
 
+LABEL = "\ue000"               # stands after a speaker's name while the file is read
+
+
 def add(b, text, page="", kind=None):
     text = re.sub(r"\s+", " ", FOOTNOTE.sub(" ", text)).strip()
+    label, _, said = text.partition(LABEL)
+    text = label + said
     if not AR.search(text) or BARE_NUMBER.match(text):
         return
-    b.paras.append({"type": kind, "page": page, "text": text.replace("%~%", " ... ")})
+    p = {"type": None if kind in ("direction", "list") else kind, "page": page, "text": text.replace("%~%", " ... ")}
+    if _ and label.strip():
+        p["label"] = label.strip()
+    elif kind in ("direction", "list"):
+        p[{"direction": "aside", "list": "list"}[kind]] = True
+    b.paras.append(p)
 
 
 def split_name(uri):
@@ -252,7 +263,10 @@ def read_docx(path):
 
 # ------------------------------------------------------------------ EPUB
 class _Page(HTMLParser):
-    """The paragraphs of one EPUB page; the editor's footnotes set apart."""
+    """The paragraphs of one EPUB page; the editor's footnotes set apart.
+
+    Hindawi's files say what is what, and so it is taken: in `poetry_container` each child is a line of verse, and its
+    own children are the hemistichs; a `dialogue` is a speech, which opens with the speaker in bold, to the colon."""
     BLOCK = {"p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "blockquote", "section", "article", "td"}
     SKIP = {"script", "style", "head", "nav", "svg", "sup"}
     NOTE = re.compile(r"(?i)foot-?note|\bnote|hamesh|hamish|حاشية|هامش")
@@ -260,16 +274,47 @@ class _Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.out, self.buf, self.stack, self.after_rule = [], [], [], False
+        self.verse, self.halves, self.half = None, [], ""      # verse: how deep the container of the verse stands
+        self.speech, self.naming, self.play = None, False, False      # speech: the same of the speech; naming: its speaker is being read
 
     def flush(self):
-        t = "".join(self.buf).strip()
+        t = "".join(self.buf)
         self.buf = []
+        kinds = [k for _, k in self.stack]
+        if self.verse is not None:
+            if not {"skip", "note"} & set(kinds):
+                self.half += t
+            return
+        t = t.strip()
         if t:
-            kinds = [k for _, k in self.stack]
             kind = "skip" if "skip" in kinds else "note" if "note" in kinds else "heading" if "heading" in kinds else None
             if kind is None and self.after_rule and NOTE_LINE.match(t):
                 kind = "note"                          # Shamela: a line, then (١) …
+            tags = [x for x, _ in self.stack]
+            if kind is None and "p" in tags:
+                kind = "outside" if self.speech is None else "direction" if t.startswith("(") else None
+            elif kind is None and "li" in tags:
+                kind = "list"
             self.out.append((kind, t))
+
+    def paragraphs(self):
+        """[(kind, text)]. In a page of speeches the paragraphs between them are stage directions."""
+        self.flush()
+        return [(("direction" if self.play else None) if k == "outside" else k, t) for k, t in self.out]
+
+    def end_half(self):
+        if self.half.strip():
+            self.halves.append(self.half.strip())
+        self.half = ""
+
+    def end_line(self):
+        self.end_half()
+        text = ""
+        for h in self.halves:                          # a word that the metre cuts in two (السنيـ / ـن) is one word
+            text = text[:-1] + h.lstrip("ـ") if text.endswith("ـ") else f"{text} … {h}" if text else h
+        self.halves = []
+        if text:
+            self.out.append(("poetry", text))
 
     def handle_starttag(self, tag, attrs):
         if tag in ("br",):
@@ -289,8 +334,20 @@ class _Page(HTMLParser):
             kind = "skip" if tag in ("a", "sup", "span") else "note"
         elif re.match(r"h[1-6]$", tag):
             kind = "heading"
+        names = (a.get("class") or "").split()
         if tag in self.BLOCK or kind:
+            if self.naming and "".join(self.buf).strip():      # a name without a colon
+                self.buf.append(LABEL)
+                self.naming = False
             self.flush()
+        if self.verse is not None and tag in self.BLOCK:
+            self.end_half()
+            if len(self.stack) == self.verse + 1:
+                self.end_line()
+        if tag == "div" and "poetry_container" in names and self.verse is None:
+            self.verse = len(self.stack)
+        if tag == "div" and "dialogue" in names:
+            self.speech, self.naming, self.play = len(self.stack), True, True
         self.stack.append((tag, kind))
 
     def handle_endtag(self, tag):
@@ -302,6 +359,17 @@ class _Page(HTMLParser):
             t, _ = self.stack.pop()
             if t == tag:
                 break
+        if tag == "b" and self.naming and "".join(self.buf).rstrip().endswith(":"):
+            self.buf.append(LABEL)
+            self.naming = False
+        if self.verse is not None and tag in self.BLOCK:
+            self.end_half()
+            if len(self.stack) <= self.verse + 1:
+                self.end_line()
+            if len(self.stack) <= self.verse:
+                self.verse = None
+        if self.speech is not None and len(self.stack) <= self.speech:
+            self.speech, self.naming = None, False
 
     def handle_data(self, data):
         self.buf.append(re.sub(r"[ \t\r\n]+", " ", data))
@@ -347,13 +415,13 @@ def read_epub(path):
                 continue
             h = _Page()
             h.feed(z.read(name).decode("utf-8", "replace"))
-            h.flush()
-            if publishers(name, h.out):
-                said = re.search(rf"المؤلف\s*:[^\n]*?[\(\[]\s*(?:ت|المتوفى)\s*:?\s*([{DIG}]{{1,4}})\s*ه", "\n".join(t for _, t in h.out))
+            out = h.paragraphs()
+            if publishers(name, out):
+                said = re.search(rf"المؤلف\s*:[^\n]*?[\(\[]\s*(?:ت|المتوفى)\s*:?\s*([{DIG}]{{1,4}})\s*ه", "\n".join(t for _, t in out))
                 if said and not b.death:
                     b.death = int(said.group(1).translate(TO_ASCII))
                 continue
-            for kind, text in h.out:
+            for kind, text in out:
                 if kind == "skip":
                     continue
                 if kind == "note":
@@ -365,6 +433,10 @@ def read_epub(path):
                         page = m
                     else:
                         add(b, line, page, kind)
+    first = next((i for i, p in enumerate(b.paras) if "label" in p), 0)
+    for i, p in enumerate(b.paras):
+        if p.pop("list", False) and i < first:             # before the first speech: who is in the play
+            p["aside"] = True
     from_tags(b, tags)
     return b
 

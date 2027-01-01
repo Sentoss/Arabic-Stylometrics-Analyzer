@@ -10,7 +10,8 @@
 - **طول الجملة** حُذف من البرنامج. كان يُحسب بعلامات الترقيم، وهي في كتب التراث من وضع المحقق، فلا يدل على أسلوب الكاتب.
 - **إعراب الجمل في «راجع عيّنة»:** ترى تحت أول كلمة من الجملة وظيفتها (خبر، صفة، حال…) وتحكم عليها، مع القراءة والإعراب في عيّنة واحدة. وعند النتيجة تُخرج من الحساب ما لم تنظر فيه. تعلّمه البرنامج من القرآن وحده ولم نقس دقته في النثر، فلا يدخل في التقارير، ومراجعاتكم تعيننا على قياسه.
 - **تحليل أسرع:** كانت مكتبة الحساب (numpy) تشغل المعالج كله بلا فائدة وتزاحم التحليل. على جهاز فيه Core i5-1135G7 صارت السرعة 448 كلمة في الثانية، وكانت نحو 256. والنتائج هي نفسها.
-- **مسرحية شعرية ومسرحية نثرية:** نوعان مكان «مسرحية».
+- **مسرحية شعرية ومسرحية نثرية:** نوعان مكان «مسرحية». ولا يُعدّ فيهما إلا كلام الشخصيات: أسماء المتكلمين والإرشادات المسرحية تبقى في مواضعها خارج العدّ.
+- **الشعر في ملفات EPUB من هنداوي:** كان أكثره يُقرأ نثرًا، لأن كل شطر في سطر. صار البرنامج يعرفه، فيخرج الشعر المقتبس في كتب النثر من العدّ كما في غيرها. **فأعد تحليل كتبك التي من هنداوي.**
 - **سنة التأليف:** إن كتبت سنة بعد وفاة المؤلف قال لك البرنامج إنها سنة الكتابة لا سنة النشر، وماذا تفعل بكتاب نُشر بعد وفاة صاحبه.
 - **عيّنات الكتاب معًا:** تُجمع عيّنات الكتاب كلها في نتيجة واحدة، وصارت تظهر أيضًا تحت نتيجة كل عيّنة.
 - **المكتبة كلها** صارت اسمًا في المعادلات، فتكتب: المكتبة كلها − طه حسين. وفي الدليل كيف تقارنه بكتّاب نوعه أو بمعاصريه.
@@ -81,7 +82,8 @@ The fifth release of **Al-Qaif** (القائف, “the tracker”), a program fo
 - **Sentence length** is gone from the program. It was counted by the punctuation, which in classical books is the editor's, so it said little of the writer's style.
 - **Clauses in «راجع عيّنة»:** under the first word of a clause you see its function (خبر, صفة, حال…) and judge it, together with the reading and the iʿrāb in one sample. At the result you take out what you did not look at. The program learnt this from the Qur'an alone, and its accuracy on prose has not been measured, so it does not enter the reports. Your reviews help us measure it.
 - **Faster analysis:** the maths library (numpy) kept the whole processor busy to no purpose and got in the way of the analysis. On a computer with a Core i5-1135G7 the speed is now 448 words a second, up from about 256. The results are the same.
-- **Verse plays and prose plays** are now two genres in place of «مسرحية».
+- **Verse plays and prose plays** are now two genres in place of «مسرحية». Only what the characters say is counted in them: the speakers' names and the stage directions stay in their places, outside the counts.
+- **Verse in Hindawi's EPUB files** was mostly read as prose, because each hemistich stands on its own line. The program now knows it, so verse quoted in prose books is left out of the counts as it is in other files. **Analyse your books from Hindawi again.**
 - **The year of writing:** if you type a year after the author's death, the program now says that it wants the year of writing, not of publication, and what to do with a posthumous book.
 - **A book's samples together:** all the samples of a book add up to one result, which now also appears under the result of each sample.
 - **The whole library** («المكتبة كلها») is now a name in equations, so you can write «المكتبة كلها − طه حسين» (everyone except Ṭāhā Ḥusayn). The manual shows how to compare him with writers of his genre or his time.
