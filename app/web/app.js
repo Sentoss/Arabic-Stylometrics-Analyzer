@@ -333,7 +333,7 @@ function drawBooks() {
 // books whose analysis was made by older rules: said once, above the list, and done only when the user asks
 let hushed = false;
 const its = (n, w) => w + (n === 1 ? "ه" : n === 2 ? "هما" : "ها");      // نتائجه، نتائجهما، نتائجها
-const note = b => (b.old && !b.again ? `<br><small>بإصدار أقدم</small>` : "") + (!b.genre.startsWith("مسرحية") ? "" : `<br><small>${b.left_out.names == null ? "أعد تحليلها لتخرج أسماء المتكلمين والإرشادات المسرحية من العدّ"
+const note = b => (b.work ? `<br><small>من «${esc(b.work)}»</small>` : "") + (b.old && !b.again ? `<br><small>بإصدار أقدم</small>` : "") + (!b.genre.startsWith("مسرحية") ? "" : `<br><small>${b.left_out.names == null ? "أعد تحليلها لتخرج أسماء المتكلمين والإرشادات المسرحية من العدّ"
   : b.left_out.names ? `خارج العدّ: أسماء المتكلمين (${num(b.left_out.names)}) والإرشادات المسرحية (${num(b.left_out.directions)})` : "لم يجد البرنامج أسماء المتكلمين، فإن كانت في الملف فهي معدودة مع الكلام"}</small>`);
 function drawOlder() {
   const box = $("#older"), old = state.books.filter(b => b.old && !b.again); if (!box) return;
@@ -429,12 +429,12 @@ function drawGroups() {
 function editMany(bs) {
   const f = (n, l) => `<label class="field"><span>${l}</span><input type="text" name="${n}" placeholder="كما هو"></label>`;
   dlg.innerHTML = `<h3>عدّل بيانات ${ofBooks(bs.length)}</h3><p>املأ ما تريد تغييره في هذه الكتب كلها. وما تتركه فارغًا يبقى في كل كتاب كما هو.</p><form>${f("author", "المؤلف")}<label class="field"><span>النوع</span><select name="genre">${genres("").replace("اختر…", "كما هو")}</select></label>
-    <label class="field when"><span>سنة وفاة المؤلف</span><span><input type="text" name="death" placeholder="كما هي">${era("death_era")}</span></label><label class="field when"><span>سنة التأليف، أو مدته مثل 1920-1935</span><span><input type="text" name="written" placeholder="كما هي">${era("era")}</span></label><label class="field"><span></span><span><input type="checkbox" name="about"> السنة تقريبية</span></label>${f("source", "المصدر أو الطبعة")}
+    <label class="field when"><span>سنة وفاة المؤلف</span><span><input type="text" name="death" placeholder="كما هي">${era("death_era")}</span></label><label class="field when"><span>سنة التأليف، أو مدته مثل 1920-1935</span><span><input type="text" name="written" placeholder="كما هي">${era("era")}</span></label><label class="field"><span></span><span><input type="checkbox" name="about"> السنة تقريبية</span></label>${f("source", "المصدر أو الطبعة")}${f("work", "اسم العمل، إن كانت أجزاء من عمل واحد")}
     <label class="field"><span>النسبة إلى المؤلف</span><select name="disputed"><option value="">كما هي</option><option value="1">مختلف فيها</option><option value="0">غير مختلف فيها</option></select></label><p class="tag" id="ep" role="alert"></p><div class="row"><button class="btn">احفظ</button><button type="button" class="btn quiet">إلغاء</button></div></form>`;
   $("[type=button]", dlg).onclick = () => dlg.close();
   $("form", dlg).onsubmit = async e => {
     e.preventDefault(); const v = n => { const i = $(`[name=${n}]`, dlg); return i.type === "checkbox" ? i.checked : i.value.trim(); }, set = {};
-    for (const n of ["author", "genre", "source"]) if (v(n)) set[n] = v(n);
+    for (const n of ["author", "genre", "source", "work"]) if (v(n)) set[n] = v(n);
     if (v("death")) Object.assign(set, {death: v("death"), death_era: v("death_era")});
     if (v("written")) Object.assign(set, {written: v("written"), era: v("era"), about: v("about")});
     if (v("disputed")) set.disputed = v("disputed") === "1";
@@ -445,7 +445,7 @@ function editMany(bs) {
 function edit(b) {
   const f = (n, l, v) => `<label class="field"><span>${l}</span><input type="text" name="${n}" value="${esc(v ?? "")}"></label>`;
   dlg.innerHTML = `<h3>بيانات الكتاب</h3><form>${f("title", "العنوان", b.title)}${f("author", "المؤلف", b.author)}<label class="field"><span>النوع</span><select name="genre">${genres(b.genre)}</select></label>
-    <label class="field when"><span>سنة وفاة المؤلف</span><span><input type="text" name="death" value="${b.death ?? ""}">${era("death_era", b.death ? b.death_era : "")}</span></label><label class="field when"><span>سنة التأليف، أو مدته مثل 1920-1935</span><span><input type="text" name="written" value="${b.written ?? ""}${b.written_to ? "-" + b.written_to : ""}">${era("era", b.era)}</span></label><label class="field"><span></span><span><input type="checkbox" name="about" ${b.about ? "checked" : ""}> السنة تقريبية</span></label>${f("source", "المصدر أو الطبعة", b.source)}<label><input type="checkbox" name="disputed" ${b.disputed ? "checked" : ""}> نسبته إلى المؤلف مختلف فيها</label>
+    <label class="field when"><span>سنة وفاة المؤلف</span><span><input type="text" name="death" value="${b.death ?? ""}">${era("death_era", b.death ? b.death_era : "")}</span></label><label class="field when"><span>سنة التأليف، أو مدته مثل 1920-1935</span><span><input type="text" name="written" value="${b.written ?? ""}${b.written_to ? "-" + b.written_to : ""}">${era("era", b.era)}</span></label><label class="field"><span></span><span><input type="checkbox" name="about" ${b.about ? "checked" : ""}> السنة تقريبية</span></label>${f("source", "المصدر أو الطبعة", b.source)}${f("work", "اسم العمل، إن كان هذا جزءًا منه", b.work)}<label><input type="checkbox" name="disputed" ${b.disputed ? "checked" : ""}> نسبته إلى المؤلف مختلف فيها</label>
     <p class="tag" id="ep"></p><div class="row"><button class="btn">احفظ</button><button type="button" class="btn quiet">إلغاء</button></div></form>`;
   $("[type=button]", dlg).onclick = () => dlg.close();
   $("form", dlg).onsubmit = async e => {
@@ -732,9 +732,22 @@ function settings() {
     <form><p><label><input type="radio" name="m" value="0" ${m ? "" : "checked"}> تلقائي: نصف ذاكرة الجهاز</label></p>
     <p><label><input type="radio" name="m" value="1" ${m ? "checked" : ""}> لا يزيد على</label> <input type="number" id="mb" style="width:130px" min="${about.memory_min}" step="100" value="${m || about.memory_limit}" aria-label="الحد بالميغابايت"> ميغابايت</p>
     <div class="row"><button class="btn">احفظ</button><span id="ok" role="status"></span></div></form>
+    <h3>المعتاد من الفرق</h3><p>كتب الكاتب الواحد تختلف في ثراء المفردات، ومن مقدار هذا الاختلاف يعرف البرنامج الفرق الذي يُعتدّ به في «مقارنة تحليلية». رقم البرنامج مأخوذ من كتب أكثرها من أدب القرنين الثالث والرابع ومن روايات محفوظ. فإن كنت تدرس غيرها فاختر من مكتبتك كتبًا تشبه ما تقارنه، قبل أن ترى نتيجة المقارنة.</p>
+    <p><label><input type="radio" name="u" value="0" ${about.usual ? "" : "checked"}> رقم البرنامج</label></p><p><label><input type="radio" name="u" value="1" ${about.usual ? "checked" : ""}> من كتب أختارها</label></p>
+    <div id="ub" style="max-width:760px"></div><div class="row"><button class="btn quiet" id="ut">احسب</button><button class="btn" id="us">احفظ</button></div><div id="uo" role="status"></div>
     <h3>مكان المكتبة</h3><p>كتبك وتحليلها محفوظة على جهازك وحده، في هذا المجلد:</p><p dir="ltr" style="text-align:right"><code>${esc(about.folder)}</code></p><p>انسخه لتحتفظ بنسخة احتياطية.</p>
     <h3>إن واجهتك مشكلة</h3><p>إذا أبطأ البرنامج أو تعطل فاكتب لنا تقريرًا قبل أن تغلق هذه الصفحة أو تعيد تحميلها، لأنها تحفظ ما تأخر فيها منذ فتحتها. ليس فيه أسماء كتبك ولا مؤلفيها ولا شيء من نصوصها، ولا يُرسَل إلا إذا أرسلته أنت.</p><div class="row"><button class="btn quiet" id="pr">تقرير عن مشكلة</button></div></div>`;
   $("#pr").onclick = attempt(problem);
+  const box = {tree: !about.usual ? blank() : isBranch(about.usual) ? {...structuredClone(about.usual), ready: false} : {op: "∪", of: [about.usual], ready: false}, saving: true}, mine = () => $("[name=u]:checked").value === "1";
+  const open = () => { $("#ub").hidden = !mine(); $("#uo").innerHTML = ""; };
+  $("#ub").append(builder("الكتب", box, 0, () => $("#uo").innerHTML = "")); $$("[name=u]").forEach(r => r.onchange = open); open();
+  const usual = save => attempt(async () => {
+    const t = tidy(box.tree); if (mine() && !t) { $("#uo").innerHTML = `<p class="tag">اختر كتابًا أو مجموعة أولًا.</p>`; return; }
+    $("#uo").innerHTML = "<p>يحسب…</p>";
+    try { const r = await api("usual", {expr: mine() ? plain(t) : null, save}); about.usual = r.expr; $("#uo").innerHTML = r.text + (save ? "<p>حُفظ. يسري على كل مقارنة بعد الآن.</p>" : ""); }
+    catch (e) { $("#uo").innerHTML = `<p class="tag">${esc(e.message)}</p>`; }
+  });
+  $("#ut").onclick = usual(false); $("#us").onclick = usual(true);
   $("#mb").onfocus = () => $("[value='1']").checked = true;
   $("form").onsubmit = attempt(async e => { e.preventDefault(); $("#ok").textContent = ""; about = await api("settings", {memory_mb: $("[name=m]:checked").value === "1" ? $("#mb").value : 0}); $("#ok").textContent = "حُفظ. يسري عند تشغيل التحليل."; });
 }

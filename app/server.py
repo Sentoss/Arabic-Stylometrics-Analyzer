@@ -20,7 +20,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from app import __version__, beside, groups, measures, quotes, report, review, settings
+from app import __version__, beside, groups, measures, quotes, report, review, settings, usual
 from app.arabic import n_books
 from app.library import GENRES, Library, SHORT, TooShort, before_death, death, year
 
@@ -76,7 +76,7 @@ class Program:
         return {"version": __version__, "genres": GENRES, "memory_mb": s["memory_mb"],
                 "memory_limit": settings.memory_limit(), "memory_min": settings.MIN_MEMORY_MB,
                 "memory_total": int(psutil.virtual_memory().total / 2**20), "folder": str(settings.data_dir()),
-                "functions": measures.functions(), "clauses": measures.clauses(), "short": SHORT, "email": review.EMAIL, "doubt": measures.DOUBT, "pos": {k: review.pos_ar(k) for k in review.POS_AR}}
+                "functions": measures.functions(), "clauses": measures.clauses(), "short": SHORT, "usual": s["usual"], "email": review.EMAIL, "doubt": measures.DOUBT, "pos": {k: review.pos_ar(k) for k in review.POS_AR}}
 
     def upload(self, name, data):
         """One file from the page → its details, for the user to confirm. A book's text waits here
@@ -282,7 +282,7 @@ class Program:
                           "وهي سنة كتابته لا سنة نشره: فإن نُشر الكتاب بعد وفاة مؤلفه فاكتب السنة التي كتبه فيها، أو اتركها فارغة.")
         return {**when, "title": title, "author": str(m.get("author") or "").strip(), "genre": m["genre"],
                 "disputed": int(bool(m.get("disputed"))),
-                "source": str(m.get("source") or "").strip()}
+                "source": str(m.get("source") or "").strip(), "work": str(m.get("work") or "").strip()}
 
     def update(self, q):
         self.lib.update(int(q["book"]), **self._meta(q))
@@ -291,7 +291,7 @@ class Program:
     def update_many(self, q):
         """The same details for many books: only those in `set` change. All of them, or none."""
         ids, new = {int(b) for b in q["books"]}, q["set"]
-        if not new or not set(new) <= {"author", "genre", "death", "death_era", "written", "era", "about", "source", "disputed"}:
+        if not new or not set(new) <= {"author", "genre", "death", "death_era", "written", "era", "about", "source", "disputed", "work"}:
             raise Problem("املأ خانة واحدة على الأقل.")
         ready, wrong = [], []
         for b in self.lib.books():
@@ -360,6 +360,13 @@ class Program:
         except ValueError:
             raise Problem(f"لا يستطيع البرنامج أن يعمل بأقل من {settings.MIN_MEMORY_MB} ميغابايت.")
         return self.about(q)
+
+    def usual(self, q):
+        """What the chosen books give (expr: null = the program's own figure); save: use it from now on."""
+        r = self._tell(usual.learn, self.lib, q["expr"]) if q["expr"] else {"s": usual.OURS, "df": (None, None)}
+        if q.get("save"):
+            settings.save(usual=groups.check(q["expr"]) if q["expr"] else None)
+        return {"text": report.usual_line(r | {"ours": not q["expr"]}), "expr": settings.load()["usual"]}
 
     # ------------------------------------------------------------- reviewing a sample
     def review(self, q):
@@ -566,7 +573,7 @@ def css():
 def handler(prog):
     get = {"state": prog.state, "about": prog.about, "job": prog.job, "review": prog.review, "sample": prog.sample, "sets": prog.sets}
     post = {"add": prog.add, "weigh": prog.weigh, "send": prog.send_books, "ready": prog.ready, "bring": prog.bring, "forget_library": prog.forget_library, "discard": prog.discard, "update": prog.update, "remove": prog.remove, "reanalyse": prog.reanalyse, "work": prog.work,
-            "settings": prog.save_settings, "problem": prog.problem, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "count": prog.count, "forget": prog.forget,
+            "settings": prog.save_settings, "usual": prog.usual, "problem": prog.problem, "run": prog.run, "quit": prog.quit, "draw": prog.draw, "mark": prog.mark, "count": prog.count, "forget": prog.forget,
             "update_many": prog.update_many, "remove_many": prog.remove_many, "resolve": prog.resolve, "save_group": prog.save_group, "drop_group": prog.drop_group}
 
     class H(BaseHTTPRequestHandler):

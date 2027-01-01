@@ -56,6 +56,7 @@ create table if not exists passages(
 create table if not exists reviews(
   id integer primary key, book integer not null references books(id) on delete cascade,
   what text not null, created real not null, version integer not null, data blob not null);
+create table if not exists works(book integer primary key references books(id) on delete cascade, name text not null);      -- the work that a volume belongs to
 create table if not exists groups(id integer primary key, name text not null unique, expr text not null);
 """
 # What the list of books needs of each passage, kept apart: in the table itself these stand after the
@@ -397,7 +398,11 @@ class Library:
         with self.lock, self.db:
             for i, c in changes.items():
                 for k, v in c.items():
-                    if k in ok:
+                    if k == "work":
+                        self.db.execute("delete from works where book=?", (i,))
+                        if v:
+                            self.db.execute("insert into works(book, name) values(?,?)", (i, v))
+                    elif k in ok:
                         self.db.execute(f"update books set {k}=? where id=?", (v, i))
         originals.note(self, set(changes))
 
@@ -425,7 +430,7 @@ class Library:
         originals.tidy(self)
 
     def books(self):
-        rows = self.q("select b.*, coalesce(p.n, 0) as passages, d.n as done, a.n as again, o.n as old, p.bad, p.seen from books b "
+        rows = self.q("select b.*, ifnull(w.name, '') as work, coalesce(p.n, 0) as passages, d.n as done, a.n as again, o.n as old, p.bad, p.seen from books b left join works w on w.book=b.id "
                       "left join (select book, count(*) as n, sum(unknown) as bad, sum(case when unknown is not null then words end) as seen "
                       "from passages group by book) p on p.book=b.id "
                       "left join (select book, count(*) as n from passages where feats is not null and version=? group by book) d on d.book=b.id "

@@ -6,6 +6,7 @@ import re
 from html import escape as e
 
 from app.arabic import FAMILY, MEASURE, PARTS, count, feature, n_authors, n_books, n_words
+from app import usual
 from app.library import died, period
 from app.scheme import GROUPS, LISTED
 
@@ -304,11 +305,28 @@ def describe(r):
 
 
 # ------------------------------------------------------------------ comparison
+def usual_line(u):
+    """Which books «المعتاد من الفرق» was learnt from, and what it comes to: at the head of a comparison, and in the settings."""
+    came = f"رقم البرنامج، من {n_books(60)} {lam(n_authors(19, True))}" if u["ours"] else f"كتب اختيرت في الإعدادات، وهي {n_books(u['books'])} {lam(n_authors(u['writers'], True))}"
+    out = (f"<p class='note'><b>المعتاد من الفرق في ثراء المفردات</b> من {came}. تختلف كتب الكاتب الواحد في تنوّع المفردات بنحو {num(100 * u['s']['mattr'][0])}، "
+           f"فالحد بين كتابين منفردين {num(100 * usual.pair(u))}."
+           + (f" أما المجموعات فحدّها من رقم البرنامج، لأن كتّاب هذه الكتب أقل من {usual.LEAST + 2}." if u["s"]["mattr"][1] is None else "") + "</p>")
+    if u.get("why"):
+        out = warn(["لم يُؤخذ المعتاد من الفرق من الكتب المختارة في الإعدادات. " + u["why"]]) + out
+    if not u["ours"]:
+        by = {}
+        for a, t in u["titles"]:
+            by.setdefault(a, []).append(t)
+        out += (f"<details class='books'><summary>الكتب التي أُخذ منها</summary>{recipe(u['formula'], '')}<ul class='books'>"
+                + "".join(f"<li><b>{e(a)}</b> <span>{e('، '.join(ts))}</span></li>" for a, ts in by.items()) + "</ul></details>")
+    return out
+
+
 def compare(r):
     a, b = r["sides"]
     out = [f"<h2>{e(a)} و{e(b)}</h2>", '<div class="pair heads">' + "".join(
         f'<div class="side s{k}"><h4 role="heading" aria-level="3">{e(s)}</h4>{recipe(r.get("formulas", ["", ""])[k], s)}{books_list(r["books"][s])}</div>'
-        for k, s in enumerate(r["sides"])) + "</div>", warn(r["warnings"])]
+        for k, s in enumerate(r["sides"])) + "</div>", warn(r["warnings"]), usual_line(r["usual"]) if r.get("richness") else ""]
     if r["groups"]:
         out.append(f'<p class="note">{EQUAL}</p>')
         out.append(apart_html(r["separability"], r))
