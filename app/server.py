@@ -20,7 +20,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from app import __version__, beside, groups, measures, originals, quotes, report, review, settings
+from app import __version__, beside, groups, measures, quotes, report, review, settings
 from app.arabic import n_books
 from app.library import GENRES, Library, SHORT, TooShort, before_death, death, year
 
@@ -49,15 +49,6 @@ class Program:
         shutil.rmtree(self.stage, ignore_errors=True)
         self.stage.mkdir(parents=True, exist_ok=True)
         self.server = None
-        threading.Thread(target=self._mend, daemon=True).start()
-
-    def _mend(self):
-        """What an older version left to be put right, in the background."""
-        try:
-            self.lib.recount()
-            originals.note(self.lib)                   # files kept without their details
-        except Exception:
-            traceback.print_exc()
 
     # ------------------------------------------------------------- what the page asks for
     def state(self, q):
@@ -747,8 +738,8 @@ def serve(port=0, browser=True):
     print(f"Open in the browser: {url}", flush=True)
     if browser:
         threading.Timer(0.3, webbrowser.open, [url]).start()
-    threading.Thread(target=lambda: (prog.lib.count_unknown(), prog.lib.complete(), quotes.fill(prog.lib), prog.tidy()), daemon=True).start()
-    if prog.lib.waiting() or prog.lib.old_awzan():
+    threading.Thread(target=lambda: (quotes.fill(prog.lib), prog.tidy()), daemon=True).start()
+    if prog.lib.waiting():
         prog.worker.start()                            # go on where the last session stopped
     try:
         prog.server.serve_forever()

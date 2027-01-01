@@ -180,10 +180,6 @@ def quotes_html(sides):
             eg += [quote(x, k != "V") for x in c["examples"]]
         rows.append(row + ["<br>".join(eg)])
     out.append(table(["", *([e(n) for n in names] if len(names) > 1 else ["في كل ألف كلمة"]), "أمثلة"], rows, "quotes"))
-    old = [s for s in names if sides[s]["verse"]["counted_only"] and sides[s]["kinds"]["V"]["n"]]
-    if old:
-        out.append("<p class='note'>بعض هذه الكتب أُضيف بإصدار أقدم كان يَعُدّ أسطر الشعر ولا يحفظها، وكان يَعُدّ معها بعض جمل الحوار. "
-                   "أضف ملف الكتاب مرة أخرى ليحفظ البرنامج شعره.</p>")
     return "".join(out) + "</section>"
 
 

@@ -88,13 +88,13 @@ function drawWork() {
   const min = w.words_per_second ? Math.ceil(left / w.words_per_second / 60) : 0;
   const b = state.books.find(x => x.id === w.book);
   const alone = w.running && !w.loading && w.alone ? `يحلّل مقطعًا واحدًا في كل مرة لا مقطعين، وهو أبطأ، ${w.alone}.` : "";
-  let t = w.stopping ? (w.repairing || w.loading ? "يتوقف البرنامج…" : "يتوقف التحليل بعد إكمال المقطع الحالي. ما اكتمل محفوظ.") : w.error ? "توقف التحليل بسبب خطأ: " + w.error : w.repairing ? `يصحّح البرنامج أوزان كتبك المحللة من قبل، مرة واحدة: ${num(w.done)} من ${num(w.total)}. لا يلزمك شيء.`
+  let t = w.stopping ? (w.loading ? "يتوقف البرنامج…" : "يتوقف التحليل بعد إكمال المقطع الحالي. ما اكتمل محفوظ.") : w.error ? "توقف التحليل بسبب خطأ: " + w.error
     : w.loading ? "يستعد البرنامج للتحليل…"
     : w.running ? `يحلّل ${b ? "«" + b.title + "»" : "النصوص"}${` منذ ${took(w.elapsed)}`}${min ? `، والباقي نحو ${took(min * 60)}` : ""}. يمكنك أن تغلق هذه الصفحة ويستمر التحليل.`
     : "التحليل متوقف. ما اكتمل منه محفوظ.";
   const total = state.books.reduce((n, b) => n + b.passages, 0);
-  box.innerHTML = `<div><span role="status">${esc(t)}</span>${alone && !w.stopping ? `<br><small>${esc(alone)}</small>` : ""}<progress max="${w.repairing ? w.total : total}" value="${w.repairing ? w.done : total - state.waiting}"></progress></div>
-    <button class="btn quiet small" ${w.stopping ? "disabled" : ""}>${w.stopping ? "يتوقف…" : w.repairing ? "أوقف" : w.running ? "أوقف التحليل" : "تابع التحليل"}</button>`;
+  box.innerHTML = `<div><span role="status">${esc(t)}</span>${alone && !w.stopping ? `<br><small>${esc(alone)}</small>` : ""}<progress max="${total}" value="${total - state.waiting}"></progress></div>
+    <button class="btn quiet small" ${w.stopping ? "disabled" : ""}>${w.stopping ? "يتوقف…" : w.running ? "أوقف التحليل" : "تابع التحليل"}</button>`;
   $("button", box).onclick = attempt(async () => {
     const run = !w.running;
     if (!run) { w.stopping = true; drawWork(); }               // seen at once; the passage in hand is finished first
@@ -178,7 +178,6 @@ async function upload(files) {
   for (const f of files) {
     try { staged.push(f.size > 200 * 2 ** 20 ? {name: f.name, error: "الملف أكبر من 200 ميغابايت."} : await api("upload", f, {"X-Name": encodeURIComponent(f.name)})); }
     catch (e) { staged.push({name: f.name, error: e.message}); }
-    { const s = staged.at(-1); if (s.id && older(s)) s.swap = !older(s).verse_saved; }      // a book that needs its file again: this is it
     inherit(staged.at(-1)); knownDeath(staged.at(-1)); uploads.done++; drawDrop();
   }
   uploads = null; drawDrop(); drawStaged();
@@ -334,10 +333,10 @@ function drawBooks() {
 // books whose analysis was made by older rules: said once, above the list, and done only when the user asks
 let hushed = false;
 const its = (n, w) => w + (n === 1 ? "ه" : n === 2 ? "هما" : "ها");      // نتائجه، نتائجهما، نتائجها
-const note = b => b.verse_saved ? b.old && !b.again ? `<br><small>بإصدار أقدم</small>` : "" : `<br><small>أضف ملفه مرة أخرى</small>`;
+const note = b => b.old && !b.again ? `<br><small>بإصدار أقدم</small>` : "";
 function drawOlder() {
-  const box = $("#older"), old = state.books.filter(b => b.old && !b.again), file = state.books.filter(b => !b.verse_saved); if (!box) return;
-  box.innerHTML = hushed || !old.length && !file.length ? "" : `<div class="notebox">${old.length ? `<p>${old.length === state.books.length && old.length > 1 ? "كتب مكتبتك كلها حلّلها" : `في مكتبتك ${nBooks(old.length)} ${its(old.length, "حلّل")}`} إصدار أقدم من البرنامج. ${its(old.length, "نتائج")} صالحة، وإعادة ${its(old.length, "تحليل")} تفيد${its(old.length, "")} بما تحسّن بعده.</p>` : ""}${file.length ? `<p>${nBooks(file.length)} من قبل الإصدار 0.3 قد ينقص${its(file.length, "")} بعض الحوار أو الشعر، ولا تردّه إعادة التحليل. أضف ${file.length === 2 ? "ملفيهما" : its(file.length, file.length > 2 ? "ملفات" : "ملف")} مرة أخرى.</p>` : ""}
+  const box = $("#older"), old = state.books.filter(b => b.old && !b.again); if (!box) return;
+  box.innerHTML = hushed || !old.length ? "" : `<div class="notebox">${old.length ? `<p>${old.length === state.books.length && old.length > 1 ? "كتب مكتبتك كلها حلّلها" : `في مكتبتك ${nBooks(old.length)} ${its(old.length, "حلّل")}`} إصدار أقدم من البرنامج. ${its(old.length, "نتائج")} صالحة، وإعادة ${its(old.length, "تحليل")} تفيد${its(old.length, "")} بما تحسّن بعده.</p>` : ""}
     <div class="row">${old.length ? `<button class="btn small" id="oa">أعد ${its(old.length, "تحليل")}…</button>` : ""}<button class="btn quiet small" id="oh">ليس الآن</button></div></div>`;
   if ($("#oa")) $("#oa").onclick = () => reanalyse(old);
   if ($("#oh")) $("#oh").onclick = () => { hushed = true; drawOlder(); };

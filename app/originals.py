@@ -56,11 +56,7 @@ TABLE = ("create table if not exists originals(print text not null, words intege
 def _open(lib):
     db = sqlite3.connect(lib.path.with_name("originals.db"), timeout=30)
     db.execute("pragma secure_delete=on")            # as in library.db
-    if not db.execute("select 1 from sqlite_master").fetchone():
-        db.execute("pragma user_version=1")
     db.execute(TABLE)
-    if "details" not in {r[1] for r in db.execute("pragma table_info(originals)")}:
-        db.execute("alter table originals add column details text not null default ''")
     return db
 
 
@@ -123,18 +119,6 @@ def sizes(lib):
     if not lib.path.with_name("originals.db").exists():
         return {}
     return {(p, w): n for p, w, n in _do(lib, lambda db: db.execute("select print, words, length(data) from originals").fetchall()) or ()}
-
-
-def cleaned(data):
-    """A kept file, ready to go to someone else: a Word file kept before 0.4.0 was finished may still name people."""
-    raw = unpacked(data)
-    if raw[:4] != b"PK\x03\x04" or b"word/document.xml" not in raw:
-        return data
-    with tempfile.TemporaryDirectory() as d:
-        p = Path(d) / "book.docx"
-        p.write_bytes(raw)
-        new = lean(p)
-    return data if new == raw else bz2.compress(new)
 
 
 def move(lib, was, now, read=True):

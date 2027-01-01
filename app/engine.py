@@ -158,7 +158,6 @@ def features(tokens, segs, count):
     out["content"] = dict(Counter(
         bare(t["lemma"]) for t in words if t["lemma"] and t["pos"] in ("noun", "verb", "adj")))
     out["parts"] = parts(words)
-    out["sentences"] = []            # not measured since 0.5.0 (punctuation is the editor's); version 0.4.0 looks for it
     return out
 
 
@@ -218,19 +217,6 @@ def known(t):
         if hit and len(hit) == 1:
             return {**t, "lemma": next(iter(hit))}
     return {**t, "pos": "UNK"}
-
-
-def repair(lib, awzan, stop=lambda: False, tell=lambda done, total: None):
-    """Books analysed before 0.3.1: a word that is both noun and verb (رَدّ) could be counted under the wazn
-    of the other. Their awzan are worked out again from the readings that are saved; once for each passage."""
-    todo = lib.old_awzan()
-    changed = 0
-    for i, (book, n) in enumerate(todo):
-        if stop():
-            break
-        tell(i, len(todo))
-        changed += lib.correct(book, n, awzan)
-    return changed
 
 
 class Second:
@@ -346,7 +332,7 @@ class Worker:
         self.lib, self.on_change = library, on_change or (lambda: None)
         self.pipe = None
         self.thread, self.stop_flag = None, threading.Event()
-        self.state = {"running": False, "loading": False, "repairing": False, "book": None, "done": 0, "total": 0,
+        self.state = {"running": False, "loading": False, "book": None, "done": 0, "total": 0,
                       "words_per_second": 0, "error": "", "started": 0, "finished": None, "at_once": 0, "alone": ""}
 
     def start(self, books=None):
@@ -365,7 +351,6 @@ class Worker:
     def _run(self, books):
         full, helper = full_speed(True), None
         try:
-            self._repair()
             todo = self.lib.waiting(books)
             if self.stop_flag.is_set() or not todo:
                 return
@@ -416,17 +401,8 @@ class Worker:
             if helper:
                 helper.close()
             full_speed(False)
-            self.state.update(running=False, loading=False, repairing=False, book=None)
+            self.state.update(running=False, loading=False, book=None)
             self.on_change()
-
-    def _repair(self):
-        if not self.lib.old_awzan():
-            return
-        self.state["repairing"] = True
-        tell = lambda i, n: self.state.update(done=i, total=n)
-        n = repair(self.lib, self.pipe.awzan if self.pipe else Awzan(), self.stop_flag.is_set, tell)
-        self.state.update(repairing=False, done=0, total=0)
-        print(f"awzan corrected in {n} words of books analysed by an older version", file=sys.stderr, flush=True)
 
     def _next(self, books):
         """The next passage that nobody works on, with its text."""

@@ -9,7 +9,7 @@ import re
 from app.arabic import bare
 from corpus.openiti import words_in
 
-PLAY = "مسرحية"                 # the one genre there was until 0.5.0; still in files' tags and in other libraries
+PLAY = "مسرحية"                 # what a file's tags may say
 VERSE, PROSE = "مسرحية شعرية", "مسرحية نثرية"
 RHYMED = 0.25
 FEWEST = 30                    # short lines; with fewer there is nothing to judge by

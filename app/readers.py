@@ -90,7 +90,7 @@ def from_tags(b, texts):
     """Genre and years from the tags of an EPUB or the keywords of a Word file, when they were written
     for this program: a genre of its list to the letter, «كُتب 1926م», «توفي 1937م». A year needs its
     calendar. Nothing else is guessed: a file's own date is the day the file was made."""
-    from app.library import GENRES, death, now_called, year
+    from app.library import GENRES, death, year
     m = re.search(rf"\s*[\(\[]\s*(?:ت|المتوفى|توفي)\s*:?\s*(?:سنة\s+)?([{DIG}]{{2,4}})\s*(ه|م)[^)\]]*[\)\]]\s*$", b.author)      # after his name: (ت 255هـ)
     if m:
         try:
@@ -100,8 +100,8 @@ def from_tags(b, texts):
             pass
     for t in (x for text in texts for x in re.split(r"[,،;؛\n]", text or "")):
         t = re.sub(r"\s+", " ", re.sub(r"[\u064B-\u0652\u0640\u200e\u200f]", "", t)).strip()
-        if now_called(t) in GENRES or t == plays.PLAY:
-            b.genre = b.genre or now_called(t)
+        if t in GENRES or t == plays.PLAY:
+            b.genre = b.genre or t
             continue
         m = SAYS.fullmatch(t)
         try:

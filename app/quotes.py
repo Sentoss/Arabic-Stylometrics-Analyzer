@@ -112,19 +112,18 @@ def fill(lib):
 
 def measure(lib, books, examples=2):
     """How much these books quote. {kind: {n, words, per_1000, share, books, examples}}, with
-    "words" (the prose) and "verse_known" (books whose verse lines were saved, or only counted)."""
+    "words" (the prose)."""
     from app.library import unpack
     info = {b["id"]: b for b in lib.books() if b["id"] in set(books)}
     n = {k: {"n": 0, "words": 0, "books": set(), "examples": []} for k in KINDS}
     total = 0
-    verse = {"words": 0, "lines": 0, "saved": 0, "counted_only": 0, "in_text": 0}
+    verse = {"words": 0, "lines": 0, "saved": 0, "in_text": 0}
     pool = defaultdict(list)
     for b in info.values():
         total += b["words"]
-        saved = b["verse_saved"]
         kept = any(unpack(r["verse"]) for r in lib.q("select verse from passages where book=?", b["id"]))
         inside = lib.count_verses(b["genre"], b["verses"]) and not kept      # the genre may have been changed since
-        verse["in_text" if inside else "saved" if saved else "counted_only"] += 1
+        verse["in_text" if inside else "saved"] += 1
         lines = 0 if inside else b["left_out"].get("verses", 0)
         for r in lib.q("select n, verse from passages where book=? order by n", b["id"]):
             for q in of_passage(lib, b["id"], r["n"]):
@@ -133,7 +132,7 @@ def measure(lib, books, examples=2):
                 c["words"] += q[5]
                 c["books"].add(b["id"])
                 pool[q[0]].append((b["id"], r["n"], q))
-            if saved and not inside:
+            if not inside:
                 for v in unpack(r["verse"]) or []:
                     verse["words"] += len(words_in(v[2]))
                     pool["V"].append((b["id"], r["n"], v))
@@ -158,11 +157,8 @@ def measure(lib, books, examples=2):
                     continue
                 page, text = parts[q[2]]
                 c["examples"].append({"title": title, "page": page, "words": around(text, q[3], q[4])})
-    if not verse["counted_only"]:
-        n["V"]["words"] = verse["words"]
-        n["V"]["share"] = verse["words"] / (total + verse["words"]) if total else 0
-    else:
-        n["V"]["share"] = None
+    n["V"]["words"] = verse["words"]
+    n["V"]["share"] = verse["words"] / (total + verse["words"]) if total else 0
     return {"words": total, "kinds": n, "verse": verse, "of": len(info)}
 
 

@@ -11,7 +11,11 @@ ISSUES = "github.com/Sentoss/Arabic-Stylometrics-Analyzer/issues"
 
 def explain(err, folder, log):
     """The message for the user."""
-    if isinstance(err, sqlite3.OperationalError) and "locked" in str(err):
+    if type(err).__name__ == "Older":                       # library.Older; not imported, for the import may be what failed
+        what = "هذه المكتبة من إصدار أقدم، ولا يستطيع هذا الإصدار أن يفتحها."
+        do = ("انقل الملفين library.db وoriginals.db إلى مجلد آخر، ثم افتح البرنامج: يبدأ بمكتبة فارغة. وأضف إليها library.db الذي نقلته "
+              "بزر «أضف مكتبة»، فتعود كتبك وتحليلها. ولا تنتقل المجموعات ولا العيّنات التي راجعتها.")
+    elif isinstance(err, sqlite3.OperationalError) and "locked" in str(err):
         what = "مكتبتك مفتوحة في نسخة أخرى من البرنامج."
         do = "أغلق النسخة الأخرى، أو أعد تشغيل الجهاز، ثم افتح البرنامج."
     elif isinstance(err, sqlite3.DatabaseError) and not isinstance(err, sqlite3.OperationalError):

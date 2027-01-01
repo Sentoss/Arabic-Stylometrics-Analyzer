@@ -23,8 +23,7 @@ from pathlib import Path
 
 from app import originals
 from corpus.openiti import words_in
-from app.plays import PLAY
-from app.library import AR, FEATS_VERSION, GENRES, SHORT, now_called, pack, unknown, unpack
+from app.library import AR, FEATS_VERSION, GENRES, SHORT, pack, unknown, unpack
 
 MANY = 3_000_000                     # values in one part of a passage; a real one has some 50,000
 NEED = {"books": {"id", "title", "author", "genre", "death"}, "passages": {"book", "n", "text"}}
@@ -63,7 +62,7 @@ def _open(path):
 
 
 def _some(db, cols, table, want, where="", *args):
-    """The columns that the file has; an older version had fewer."""
+    """The columns that the file has."""
     have = [c for c in want if c in cols[table]]
     return [dict.fromkeys(want) | dict(r) for r in db.execute(f"select {', '.join(have)} from {table} {where}", args)]
 
@@ -115,7 +114,7 @@ def _parts(x):
 
 def _verse(x):
     if x is None:
-        return None
+        return []
     if type(plain(x)) is not list or not all(type(v) in (tuple, list) and len(v) == 3 and type(v[0]) is int and type(v[2]) is str
                                              and (v[1] is None or type(v[1]) in (str, int)) for v in x):
         raise Bad("verse")
@@ -139,7 +138,7 @@ def _analysis(tokens, segs, parts):
         if any(not (v is None or type(v) in (str, int, float, bool)) for w in s for v in w.values()):
             raise Bad("segment")
     text = [w for _, t in parts for w in AR.findall(t)]
-    # letter by letter, in the text's order (before 0.4.0 a word could be split in two); a few words may be left out
+    # letter by letter, in the text's order; a few words may be left out
     letters, mine = "".join(text), "".join(w for t in tokens for w in AR.findall(t["raw"]))
     here = iter(letters)
     if len(letters) - len(mine) > 50 + len(letters) // 50 or not all(c in here for c in mine):
@@ -149,19 +148,12 @@ def _analysis(tokens, segs, parts):
         raise Bad("words")
 
 
-def _counted(tokens, segs, old):
-    """The counts of a passage, made here. old: its awzan are from before 0.3.1; the worker puts them right from
-    the dictionary, and until then the file's own count serves, where the words do not have theirs."""
+def _counted(tokens, segs):
+    """The counts of a passage, made here."""
     from app.engine import features, saved_awzan
-    words = [t for t in tokens if t["status"] != "not_word"]
-    if all("wazn" in t for t in words):
-        return features(tokens, segs, saved_awzan)
-    awzan = [old.get(k) if type(plain(old)) is dict else None for k in ("pattern", "wazn_words")]
-    if any(type(x) is not dict or any(type(v) is not int or not 0 < v <= len(words) for v in x.values()) for x in awzan):
+    if not all("wazn" in t for t in tokens if t["status"] != "not_word"):
         raise Bad("awzan")
-    if any(type(k) is not str for k in awzan[0]) or any(type(k) is not tuple or len(k) != 2 for k in awzan[1]):
-        raise Bad("awzan")
-    return features(tokens, segs, lambda _: awzan)
+    return features(tokens, segs, saved_awzan)
 
 
 # ------------------------------------------------------------------ the two steps
@@ -223,8 +215,8 @@ def _details(x):
 
 
 def _genre(g):
-    g = now_called(_line(g, 60))
-    return g if g in GENRES or g == PLAY else "نوع آخر"
+    g = _line(g, 60)
+    return g if g in GENRES else "نوع آخر"
 
 
 def bring(lib, path, ids, tell=lambda done, total: None, update=False):
@@ -272,12 +264,11 @@ def bring(lib, path, ids, tell=lambda done, total: None, update=False):
         tell(len(ids), len(ids))
         return out
     finally:
-        lib.name_plays()                       # an older version had one genre for plays
         db.close()
 
 
 def _year(x, era, least=1):
-    """A year of its calendar, or None: 0.1 kept every year of death as hijri, 1937 too."""
+    """A year of its calendar, or None."""
     return _whole(x, least, 2100 if era == "م" else 1500)
 
 
@@ -379,7 +370,7 @@ def _read(db, cols, b):
     rows, words, crc, anew, missing, first = [], 0, 0, False, False, True
     ns = [r["n"] for r in db.execute("select n from passages where book=? order by n", (b["id"],))]
     for n, old in enumerate(ns):
-        p = _some(db, cols, "passages", ("page_from", "page_to", "text", "tokens", "irab", "feats", "version", "verse", "awzan", "made"),
+        p = _some(db, cols, "passages", ("page_from", "page_to", "text", "tokens", "irab", "feats", "version", "verse", "made"),
                   "where book=? and n=?", b["id"], old)[0]
         parts = _parts(unpack(p["text"]))
         for _, t in parts:                         # the same sum as Library.add makes of the whole text
@@ -387,21 +378,20 @@ def _read(db, cols, b):
             first = False
         k = sum(len(words_in(t)) for _, t in parts)
         words += k
-        done = (None,) * 7
+        done = (None,) * 6
         if p["version"] == FEATS_VERSION and p["feats"] is not None:
             try:
                 tokens, segs = unpack(p["tokens"]), unpack(p["irab"])
                 _analysis(tokens, segs, parts)
-                feats = _counted(tokens, segs, unpack(p["feats"]))
-                own = p["awzan"] == 1 and all("wazn" in t for t in tokens if t["status"] != "not_word")
-                done = (*map(pack, (tokens, segs, feats)), FEATS_VERSION, unknown(tokens), 1 if own else None, _whole(p["made"], 1, 999))      # a later version may have made it
+                feats = _counted(tokens, segs)
+                done = (*map(pack, (tokens, segs, feats)), FEATS_VERSION, unknown(tokens), _whole(p["made"], 1, 999))      # a later version may have made it
             except (Bad, ValueError, TypeError, KeyError, AttributeError, EOFError, IndexError, ArithmeticError, zlib.error):
                 pass
         missing |= done[0] is None
         anew |= done[0] is None and p["feats"] is not None        # it had one, and it is of no use here
         verse = _verse(unpack(p["verse"]))
         rows.append((n, _line(p["page_from"], 40) if type(p["page_from"]) is str else None, _line(p["page_to"], 40) if type(p["page_to"]) is str else None,
-                     k, pack(parts), None if verse is None else pack(verse), *done))
+                     k, pack(parts), pack(verse), *done))
     if words < SHORT:
         raise Bad("short")
     return json.dumps(left), rows, words, str(crc), anew, missing
@@ -422,8 +412,8 @@ def _book(lib, db, cols, b, update):
     return "anew" if anew else "raw" if missing else "added"
 
 
-PASSAGE = ("insert into passages(book, n, page_from, page_to, words, text, verse, tokens, irab, feats, version, unknown, awzan, made) "
-           "values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+PASSAGE = ("insert into passages(book, n, page_from, page_to, words, text, verse, tokens, irab, feats, version, unknown, made) "
+           "values(?,?,?,?,?,?,?,?,?,?,?,?,?)")
 
 
 def _update(lib, db, cols, b, left, rows, print_, broken):
@@ -434,12 +424,7 @@ def _update(lib, db, cols, b, left, rows, print_, broken):
         i = lib.q("select id from books where fingerprint=?", print_)[0]["id"]
         if not better(_mine(lib, i), (len(rows), len(rows), min(r[-1] or 1 for r in rows), 0)):
             return "here"
-        old = lib.q("select text, verse, feats is not null k from passages where book=? order by n", i)
-        if any(r[5] is None for r in rows) and all(r["verse"] is not None for r in old):      # its verse was not kept there, and is here
-            text = lambda x: [t for _, t in unpack(x)]
-            if [text(r["text"]) for r in old] != [text(r[4]) for r in rows]:
-                return "here"
-            rows, left = [(*r[:5], o["verse"], *r[6:]) for r, o in zip(rows, old)], None
+        old = lib.q("select feats is not null k from passages where book=? order by n", i)
         lib.db.execute("delete from passages where book=?", (i,))
         lib.db.executemany(PASSAGE, [(i, *r) for r in rows])
         if left:
@@ -468,7 +453,7 @@ def better(mine, theirs):
 
 
 # ------------------------------------------------------------------ sending
-ANALYSED = ("tokens", "irab", "feats", "version", "unknown", "awzan", "made")
+ANALYSED = ("tokens", "irab", "feats", "version", "unknown", "made")
 
 
 def weigh(lib, ids):
@@ -493,7 +478,7 @@ def send(lib, ids, path, analysis, tell=lambda done, total: None):
     out = sqlite3.connect(path)
     sent = 0
     try:
-        out.executescript("pragma journal_mode=off; pragma user_version=1; " + originals.TABLE)
+        out.executescript("pragma journal_mode=off; pragma user_version=8; " + originals.TABLE)
         out.execute("attach ? as lib", (str(lib.path),))
         want = {t: [r[1] for r in out.execute(f"pragma lib.table_info({t})")] for t in NEED}
         for t in NEED:
@@ -508,7 +493,7 @@ def send(lib, ids, path, analysis, tell=lambda done, total: None):
             r = originals.get(lib, (b["fingerprint"], b["words"]))
             if r:
                 out.execute("insert or replace into originals(print, words, name, reader, data, details) values(?,?,?,?,?,?)",
-                            (b["fingerprint"], b["words"], _plain_name(r[0]), r[1], originals.cleaned(r[2]), originals.details(b)))
+                            (b["fingerprint"], b["words"], _plain_name(r[0]), r[1], r[2], originals.details(b)))
             if analysis or not r:
                 for t, whose in (("books", "id"), ("passages", "book")):
                     cols = ", ".join(c for c in want[t] if t == "books" or c not in skip)

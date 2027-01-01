@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-الإصدار الخامس من **القائف: المحلل الأسلوبي الإحصائي**. إن كان عندك إصدار أقدم فثبّت هذا فوقه: مكتبتك وتحليلها يبقيان كما هما، ولا يُعاد تحليل شيء.
+الإصدار الخامس من **القائف: المحلل الأسلوبي الإحصائي**. **لا يفتح هذا الإصدار مكتبة الإصدارات السابقة كما هي.** إن كانت عندك مكتبة منها فانقل الملفين library.db وoriginals.db من مجلدها إلى مجلد آخر، ثم افتح البرنامج وأضف library.db بزر «أضف مكتبة»، فتعود كتبك وتحليلها بلا إعادة. ولا تنتقل المجموعات ولا العيّنات التي راجعتها. والمسرحيات يصير نوعها «نوع آخر»، فاختره من جديد.
 
 **الجديد في 0.5.0**
 
@@ -10,7 +10,7 @@
 - **طول الجملة** حُذف من البرنامج. كان يُحسب بعلامات الترقيم، وهي في كتب التراث من وضع المحقق، فلا يدل على أسلوب الكاتب.
 - **إعراب الجمل في «راجع عيّنة»:** ترى تحت أول كلمة من الجملة وظيفتها (خبر، صفة، حال…) وتحكم عليها، مع القراءة والإعراب في عيّنة واحدة. وعند النتيجة تُخرج من الحساب ما لم تنظر فيه. تعلّمه البرنامج من القرآن وحده ولم نقس دقته في النثر، فلا يدخل في التقارير، ومراجعاتكم تعيننا على قياسه.
 - **تحليل أسرع:** كانت مكتبة الحساب (numpy) تشغل المعالج كله بلا فائدة وتزاحم التحليل. على جهاز فيه Core i5-1135G7 صارت السرعة 448 كلمة في الثانية، وكانت نحو 256. والنتائج هي نفسها.
-- **مسرحية شعرية ومسرحية نثرية:** نوعان مكان «مسرحية». يقسم البرنامج ما عندك منها وحده، بالقافية، ولك أن تغيّره.
+- **مسرحية شعرية ومسرحية نثرية:** نوعان مكان «مسرحية».
 - **سنة التأليف:** إن كتبت سنة بعد وفاة المؤلف قال لك البرنامج إنها سنة الكتابة لا سنة النشر، وماذا تفعل بكتاب نُشر بعد وفاة صاحبه.
 - **عيّنات الكتاب معًا:** تُجمع عيّنات الكتاب كلها في نتيجة واحدة، وصارت تظهر أيضًا تحت نتيجة كل عيّنة.
 - **المكتبة كلها** صارت اسمًا في المعادلات، فتكتب: المكتبة كلها − طه حسين. وفي الدليل كيف تقارنه بكتّاب نوعه أو بمعاصريه.
@@ -69,7 +69,7 @@
 
 ---
 
-The fifth release of **Al-Qaif** (القائف, “the tracker”), a program for Arabic stylometrics that runs on your own computer. If you have an older version, install this one over it: your library and its analysis stay as they are, and nothing is analysed again.
+The fifth release of **Al-Qaif** (القائف, “the tracker”), a program for Arabic stylometrics that runs on your own computer. **This version does not open a library of an earlier version as it is.** If you have one, move library.db and originals.db from its folder to another, open the program, and add that library.db with «أضف مكتبة»: your books come back with their analysis, and nothing is analysed again. Groups and the samples you reviewed do not come with it. Plays arrive under «نوع آخر» (other), so choose their genre again.
 
 **New in 0.5.0**
 
@@ -81,7 +81,7 @@ The fifth release of **Al-Qaif** (القائف, “the tracker”), a program fo
 - **Sentence length** is gone from the program. It was counted by the punctuation, which in classical books is the editor's, so it said little of the writer's style.
 - **Clauses in «راجع عيّنة»:** under the first word of a clause you see its function (خبر, صفة, حال…) and judge it, together with the reading and the iʿrāb in one sample. At the result you take out what you did not look at. The program learnt this from the Qur'an alone, and its accuracy on prose has not been measured, so it does not enter the reports. Your reviews help us measure it.
 - **Faster analysis:** the maths library (numpy) kept the whole processor busy to no purpose and got in the way of the analysis. On a computer with a Core i5-1135G7 the speed is now 448 words a second, up from about 256. The results are the same.
-- **Verse plays and prose plays** are now two genres in place of «مسرحية». The program divides the ones you have by itself, by their rhyme, and you can change it.
+- **Verse plays and prose plays** are now two genres in place of «مسرحية».
 - **The year of writing:** if you type a year after the author's death, the program now says that it wants the year of writing, not of publication, and what to do with a posthumous book.
 - **A book's samples together:** all the samples of a book add up to one result, which now also appears under the result of each sample.
 - **The whole library** («المكتبة كلها») is now a name in equations, so you can write «المكتبة كلها − طه حسين» (everyone except Ṭāhā Ḥusayn). The manual shows how to compare him with writers of his genre or his time.

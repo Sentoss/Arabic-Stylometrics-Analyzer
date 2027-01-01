@@ -185,11 +185,9 @@ def import_library(lib, path, update=False):
 def import_(lib, a, genres):
     if len(a.paths) == 1 and a.paths[0].lower().endswith(".db"):
         return import_library(lib, Path(a.paths[0]), a.update)
-    from app.library import now_called
-    a.genre = now_called(a.genre) if a.genre else None        # or what the file's tags say
     from app import readers
     from app.library import death, year
-    if a.genre and a.genre not in genres and a.genre != "مسرحية":        # that one is settled by the text
+    if a.genre and a.genre not in genres:
         print("--genre must be one of:", *genres, sep="\n  ", file=sys.stderr)
         return 1
     try:
