@@ -271,7 +271,7 @@ class Library:
         if old and self.book(old) and (not same or same[0]["id"] == old):
             how = self.put_text(old, book, file, m.get("genre"))
             self.update(old, title=m["title"].strip(), author=(m["author"] or "").strip(), genre=m["genre"] or "", death=m["death"],
-                        disputed=int(bool(m.get("disputed"))), source=m["source"] or "", **{k: m[k] for k in WHEN if m.get(k) is not None})
+                        disputed=int(bool(m.get("disputed"))), source=m["source"] or "", **{k: m[k] for k in (*WHEN, "work") if m.get(k) is not None})
             return old, how
         if same:
             i = same[0]["id"]
@@ -290,7 +290,7 @@ class Library:
                  int(bool(m.get("disputed"))), m["source"] or "", time.time(), words, m.get("verses", "auto"),
                  json.dumps(stats), print_)).lastrowid
             self._passages(i, rows)
-        self.update(i, **{k: m[k] for k in WHEN if m.get(k) is not None})
+        self.update(i, **{k: m[k] for k in (*WHEN, "work") if m.get(k) is not None})
         if file:
             originals.put(self, i, file)
         return i, "new"

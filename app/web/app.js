@@ -223,10 +223,11 @@ function eras(box) {
 const genres = v => `<option value="">اختر…</option>` + about.genres.map(g => `<option ${g === v ? "selected" : ""}>${esc(g)}</option>`).join("");
 let sp = 0;                                         // the page of the books being added
 let all = {};                                        // what is typed in the row «للكتب كلها»
+const WORK = "اسم العمل، إن كان الكتاب جزءًا منه";
 // one row for all the books: a field that is left empty changes nothing
 function forAll(n) {
   const f = (n, l) => `<input type="text" name="${n}" value="${esc(all[n] || "")}" placeholder="كما هو" aria-label="${l} للكتب كلها">`;
-  return `<tr class="all"><td><b>للكتب كلها</b><small>${n > PER ? `يُطبَّق على ${ofBooks(n)}، في الصفحات كلها. ` : ""}املأ ما تريد تطبيقه، واترك الباقي فارغًا.</small></td><td>${f("author", "المؤلف")}</td><td><select name="genre" aria-label="النوع للكتب كلها">${genres(all.genre).replace("اختر…", "كما هو")}</select></td>
+  return `<tr class="all"><td><b>للكتب كلها</b><small>${n > PER ? `يُطبَّق على ${ofBooks(n)}، في الصفحات كلها. ` : ""}املأ ما تريد تطبيقه، واترك الباقي فارغًا.</small><input type="text" name="work" value="${esc(all.work || "")}" placeholder="اسم العمل للأجزاء" title="${WORK}" aria-label="${WORK}، للكتب كلها" style="margin-top:6px"></td><td>${f("author", "المؤلف")}</td><td><select name="genre" aria-label="النوع للكتب كلها">${genres(all.genre).replace("اختر…", "كما هو")}</select></td>
     <td class="when"><span>${f("death", "سنة الوفاة")}${era("death_era", all.death_era)}</span></td><td class="when"><span>${f("written", "سنة التأليف")}${era("era", all.era)}</span><label><input type="checkbox" name="about" ${all.about ? "checked" : ""}> تقريبًا</label></td><td>${f("source", "المصدر")}</td>
     <td><select name="disputed" aria-label="النسبة للكتب كلها">${[["", "كما هي"], ["1", "مختلف فيها"], ["0", "غير مختلف فيها"]].map(([v, t]) => `<option value="${v}" ${all.disputed === v ? "selected" : ""}>${t}</option>`).join("")}</select></td><td><button class="btn small" id="ap">طبّق</button></td></tr>`;
 }
@@ -249,7 +250,7 @@ function drawStaged() {
   box.innerHTML = `<h3 class="t">راجع بيانات الكتب ثم أضفها${good.length > PER ? ` (${nBooks(good.length)})` : ""}</h3>` + (wrong ? `<p class="warnbox">لم يُضَف ${nBooks(wrong)}، وتحت ${wrong > 1 ? "عنوان كل منها" : "عنوانه"} ما يحتاج إلى مراجعة. <button class="btn quiet small" id="nx">اذهب إلى ${wrong > 1 ? "أولها" : "الكتاب"}</button></p>` : "") + (bad.length ? `<div class="warnbox">${Object.entries(why).map(([e, ns]) => `<p>لم نستطع إضافة ${ns.slice(0, 5).map(x => `«<bdi>${esc(x)}</bdi>»`).join("، ")}${ns.length > 5 ? `، و${files(ns.length - 5)} معها` : ""}: ${esc(e)}</p>`).join("")}</div>` : "") + skipped
     + (good.length ? `${pg}
     <div class="scroll"><table class="edit"><thead><tr><th>العنوان</th><th>المؤلف</th><th>النوع</th><th>وفاة المؤلف</th><th>سنة التأليف</th><th>المصدر أو الطبعة</th><th>النسبة</th><th><span class="sr">أفعال</span></th></tr></thead><tbody>${good.length > 1 ? forAll(good.length) : ""}${good.slice(sp * PER, (sp + 1) * PER).map(s => `<tr data-id="${s.id}">
-    <td style="width:17%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div>${older(s) ? `<label class="old"><input type="checkbox" name="swap" ${s.swap ? "checked" : ""}> ضعه مكان النسخة التي في مكتبتك</label>` : ""}</td>
+    <td style="width:17%"><input type="text" name="title" aria-label="العنوان" value="${esc(s.title)}"><input type="text" name="work" placeholder="اسم العمل للأجزاء" title="${WORK}" aria-label="${WORK}" style="margin-top:6px" value="${esc(s.work || "")}"><small>${num(s.words)} كلمة${s.verses ? `، ${num(s.verses)} سطر شعر` : ""}</small><div class="bad">${esc(s.problem || "")}</div>${older(s) ? `<label class="old"><input type="checkbox" name="swap" ${s.swap ? "checked" : ""}> ضعه مكان النسخة التي في مكتبتك</label>` : ""}</td>
     <td style="width:14%"><input type="text" name="author" aria-label="المؤلف" value="${esc(s.author)}"></td><td style="width:12%"><select name="genre" aria-label="النوع">${genres(s.genre)}</select></td>
     <td class="when" style="width:13%"><span><input type="text" name="death" aria-label="سنة الوفاة" value="${esc(s.death ?? "")}">${era("death_era", s.death_era || (s.death ? "هـ" : ""))}</span></td><td class="when" style="width:13%"><span><input type="text" name="written" aria-label="سنة التأليف" value="${esc(s.written ?? "")}">${era("era", s.era)}</span><label><input type="checkbox" name="about" ${s.about ? "checked" : ""}> تقريبًا</label></td><td style="width:13%"><input type="text" name="source" aria-label="المصدر" value="${esc(s.source)}"></td>
     <td><label><input type="checkbox" name="disputed" ${s.disputed ? "checked" : ""}> مختلف فيها</label></td><td><button class="btn quiet small" data-x="${s.id}">استبعد</button></td></tr>`).join("")}</tbody></table></div>${pg}<p id="apd"></p>` : "")
@@ -270,6 +271,7 @@ function drawStaged() {
       if (v("death")) { put({death: v("death"), death_era: all.death_era}); done.push("وفاة المؤلف"); }
       if (v("written")) { put({written: v("written"), era: all.era, about: all.about}); done.push("سنة التأليف"); }
       if (v("source")) { put({source: v("source")}); done.push("المصدر"); }
+      if (v("work")) { put({work: v("work")}); done.push("اسم العمل"); }
       if (v("disputed")) { put({disputed: v("disputed") === "1"}); done.push("النسبة"); }
       good.forEach(knownDeath);
       const t = done.length ? `طُبّق على ${ofBooks(good.length)}: ${done.join("، ")}.` : "املأ خانة واحدة على الأقل من صف «للكتب كلها»، ثم اضغط «طبّق».";
@@ -295,7 +297,7 @@ function faulty() {                                      // to the first book th
 }
 function inherit(s) {                                    // a book that is here already: its details need not be typed again
   const o = s.id && older(s); if (!o) return;
-  for (const k of ["author", "genre", "source"]) s[k] ||= o[k];
+  for (const k of ["author", "genre", "source", "work"]) s[k] ||= o[k];
   if (!s.death && o.death) { s.death = o.death; s.death_era = o.death_era; }
   if (!s.written && o.written) { s.written = o.written + (o.written_to ? "-" + o.written_to : ""); s.era = o.era; s.about = !!o.about; }
   s.disputed ||= !!o.disputed;
